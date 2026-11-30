@@ -552,5 +552,90 @@ class PosTerminalTest extends TestCase
         $this->assertEquals(0.00, (float) $partialOrder->remaining_amount);
         $this->assertSame('paid', $invoice->payment_status);
     }
+
+    public function test_pos_products_include_and_filter_product_tags(): void
+    {
+        $admin = $this->makeAdmin();
+        $uniq = strtoupper(uniqid());
+
+        $activeTag = \App\Models\ProductTag::create([
+            'name' => "Occasion {$uniq}",
+            'icon' => 'fas fa-certificate',
+            'style_type' => 'solid',
+            'bg_color' => '#7c3aed',
+            'text_color' => '#ffffff',
+            'shape' => 'pill',
+            'status' => 'active',
+            'is_discount_tag' => false,
+            'sort_order' => 1,
+        ]);
+
+        $inactiveTag = \App\Models\ProductTag::create([
+            'name' => "Masqué {$uniq}",
+            'style_type' => 'solid',
+            'bg_color' => '#64748b',
+            'text_color' => '#ffffff',
+            'shape' => 'rounded',
+            'status' => 'inactive',
+            'is_discount_tag' => false,
+            'sort_order' => 2,
+        ]);
+
+        $taggedProduct = Product::create([
+            'name' => "TaggedCamera {$uniq}",
+            'slug' => 'tagged-cam-' . strtolower($uniq),
+            'sku' => 'TAG-SKU-' . $uniq,
+            'price' => 1200,
+            'stock' => 5,
+            'stock_quantity' => 5,
+            'status' => 'active',
+        ]);
+        $taggedProduct->tags()->sync([$activeTag->id, $inactiveTag->id]);
+
+        $untaggedProduct = Product::create([
+            'name' => "UntaggedCamera {$uniq}",
+            'slug' => 'untagged-cam-' . strtolower($uniq),
+            'sku' => 'UNTAG-SKU-' . $uniq,
+            'price' => 800,
+            'stock' => 5,
+            'stock_quantity' => 5,
+            'status' => 'active',
+        ]);
+
+        // 1. POS page renders the tag filter and product card tag badge renderer
+        $this->actingAs($admin)
+            ->get(route('pos.index'))
+            ->assertOk()
+            ->assertSee('id="tagFilter"', false)
+            ->assertSee("Occasion {$uniq}")
+            ->assertSee('pos-product-tags', false)
+            ->assertSee('product-card-tag-badge', false);
+
+        // 2. POS search returns active tags (with icon & inline_style) and excludes inactive tags
+        $searchRes = $this->actingAs($admin)
+            ->getJson(route('pos.search', ['query' => $uniq]))
+            ->assertOk();
+
+        $items = collect($searchRes->json());
+        $foundTagged = $items->firstWhere('id', $taggedProduct->id);
+        $foundUntagged = $items->firstWhere('id', $untaggedProduct->id);
+
+        $this->assertNotNull($foundTagged);
+        $this->assertNotNull($foundUntagged);
+        $this->assertCount(1, $foundTagged['tags']);
+        $this->assertSame("Occasion {$uniq}", $foundTagged['tags'][0]['name']);
+        $this->assertSame('fas fa-certificate', $foundTagged['tags'][0]['icon']);
+        $this->assertStringContainsString('--tag-bg:', $foundTagged['tags'][0]['inline_style']);
+        $this->assertSame([], $foundUntagged['tags']);
+
+        // 3. Filtering POS search by tag_id returns only products carrying that active tag
+        $filteredRes = $this->actingAs($admin)
+            ->getJson(route('pos.search', ['query' => $uniq, 'tag_id' => $activeTag->id]))
+            ->assertOk();
+
+        $filteredIds = collect($filteredRes->json())->pluck('id')->all();
+        $this->assertContains($taggedProduct->id, $filteredIds);
+        $this->assertNotContains($untaggedProduct->id, $filteredIds);
+    }
 }
 

@@ -822,6 +822,22 @@
     flex-direction: column;
 }
 
+.pos-product-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    margin-bottom: 5px;
+}
+
+.pos-product-tags .product-card-tag-badge {
+    font-size: 9.5px !important;
+    padding: 2px 6px !important;
+    line-height: 1.2 !important;
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
 .card-title {
     font-size: 13px;
     font-weight: 600;
@@ -1600,6 +1616,18 @@
                         <option value="">Toutes marques</option>
                         @foreach($brands as $brand)
                             <option value="{{ $brand->id }}">{{ $brand->name }}</option>
+                        @endforeach
+                    </select>
+                </div>
+                @endif
+
+                @if(isset($productTags) && $productTags->count() > 0)
+                <div class="pos-store-picker" title="Filtrer par tag produit">
+                    <i class="fas fa-tags"></i>
+                    <select id="tagFilter" class="pos-store-select">
+                        <option value="">Tous les tags</option>
+                        @foreach($productTags as $posTag)
+                            <option value="{{ $posTag->id }}">{{ $posTag->name }}</option>
                         @endforeach
                     </select>
                 </div>
@@ -2846,6 +2874,8 @@ window.resetPosFilters = function() {
     if (searchInput) searchInput.value = '';
     const brandFilter = document.getElementById('brandFilter');
     if (brandFilter) brandFilter.value = '';
+    const tagFilter = document.getElementById('tagFilter');
+    if (tagFilter) tagFilter.value = '';
     const stockFilter = document.getElementById('stockFilter');
     if (stockFilter) stockFilter.value = 'all';
     document.querySelectorAll('.category-btn').forEach(b => b.classList.remove('active'));
@@ -2857,6 +2887,7 @@ function updateFilterUiState() {
     const query = (document.getElementById('searchInput')?.value || '').trim();
     const categoryId = document.querySelector('.category-btn.active')?.dataset.category || '';
     const brandId = document.getElementById('brandFilter')?.value || '';
+    const tagId = document.getElementById('tagFilter')?.value || '';
     const stockFilter = document.getElementById('stockFilter')?.value || 'all';
 
     const clearBtn = document.getElementById('clearSearchBtn');
@@ -2864,7 +2895,7 @@ function updateFilterUiState() {
 
     const resetBtn = document.getElementById('resetFiltersBtn');
     if (resetBtn) {
-        const hasFilters = query !== '' || categoryId !== '' || brandId !== '' || stockFilter !== 'all';
+        const hasFilters = query !== '' || categoryId !== '' || brandId !== '' || tagId !== '' || stockFilter !== 'all';
         resetBtn.style.display = hasFilters ? 'inline-flex' : 'none';
     }
 }
@@ -2873,6 +2904,7 @@ function loadProducts() {
     const query = (document.getElementById('searchInput')?.value || '').trim();
     const categoryId = document.querySelector('.category-btn.active')?.dataset.category || '';
     const brandId = document.getElementById('brandFilter')?.value || '';
+    const tagId = document.getElementById('tagFilter')?.value || '';
     const stockFilter = document.getElementById('stockFilter')?.value || 'all';
     const storeId = document.getElementById('posStoreSelect')?.value || '';
 
@@ -2881,6 +2913,7 @@ function loadProducts() {
     let url = `{{ route('pos.search') }}?query=${encodeURIComponent(query)}&stock_filter=${encodeURIComponent(stockFilter)}`;
     if (categoryId) url += `&category_id=${encodeURIComponent(categoryId)}`;
     if (brandId) url += `&brand_id=${encodeURIComponent(brandId)}`;
+    if (tagId) url += `&tag_id=${encodeURIComponent(tagId)}`;
     if (storeId) url += `&store_id=${encodeURIComponent(storeId)}`;
 
     fetch(url, { credentials: 'same-origin', headers: { 'Accept': 'application/json' } })
@@ -2963,6 +2996,15 @@ function renderProducts() {
                </button>`
             : '';
 
+        const productTags = Array.isArray(product.tags) ? product.tags : [];
+        const productTagsHtml = productTags.length > 0
+            ? `<div class="pos-product-tags">` + productTags.map(tag => {
+                const iconHtml = tag.icon ? `<i class="${escapeHtml(tag.icon)}"></i>` : '';
+                const nameHtml = tag.name ? `<span>${escapeHtml(tag.name)}</span>` : '';
+                return `<span class="product-card-tag-badge" style="${escapeHtml(tag.inline_style || '')}" title="${escapeHtml(tag.name || '')}">${iconHtml}${nameHtml}</span>`;
+            }).join('') + `</div>`
+            : '';
+
         return `
             <div class="pos-product-card ${isOut ? 'out-of-stock-card' : ''}"
                  onclick="${isOut ? `openPosQuickRestock(${product.id})` : `addToCart(${product.id})`}"
@@ -2977,6 +3019,7 @@ function renderProducts() {
                 </div>
                 ${stockBadge}
                 <div class="card-content">
+                    ${productTagsHtml}
                     <div class="card-title">${escapeHtml(product.name)}</div>
                     ${product.sku ? `<div class="card-sku">${escapeHtml(product.sku)}</div>` : ''}
                     ${storeTagsHtml}
@@ -4605,6 +4648,7 @@ function initPosTerminal() {
 
     document.getElementById('posStoreSelect')?.addEventListener('change', loadProducts);
     document.getElementById('brandFilter')?.addEventListener('change', loadProducts);
+    document.getElementById('tagFilter')?.addEventListener('change', loadProducts);
     document.getElementById('stockFilter')?.addEventListener('change', loadProducts);
 
     document.getElementById('discountAmount')?.addEventListener('input', updateTotals);

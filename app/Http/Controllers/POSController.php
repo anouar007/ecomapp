@@ -13,6 +13,7 @@ use App\Models\OrderItem;
 use App\Models\Payment;
 use App\Models\Product;
 use App\Models\ProductStock;
+use App\Models\ProductTag;
 use App\Models\StockAlert;
 use App\Models\Store;
 use Illuminate\Http\Request;
@@ -38,6 +39,10 @@ class POSController extends Controller
             ->orderBy('name')
             ->get(['id', 'name']);
 
+        $productTags = ProductTag::active()
+            ->where('is_discount_tag', false)
+            ->get(['id', 'name', 'icon']);
+
         $customers = Customer::where('status', 'active')
             ->select('id', 'name', 'email', 'phone', 'city', 'customer_code', 'credit_limit', 'current_balance')
             ->orderBy('name')
@@ -59,6 +64,7 @@ class POSController extends Controller
         return view('pos.index', compact(
             'categories',
             'brands',
+            'productTags',
             'customers',
             'stores',
             'defaultStore',
@@ -75,6 +81,7 @@ class POSController extends Controller
         $query = trim((string) $request->get('query', ''));
         $categoryId = $request->filled('category_id') ? (int) $request->get('category_id') : null;
         $brandId = $request->filled('brand_id') ? (int) $request->get('brand_id') : null;
+        $tagId = $request->filled('tag_id') ? (int) $request->get('tag_id') : null;
         $storeId = $request->filled('store_id') ? (int) $request->get('store_id') : null;
         $stockFilter = (string) $request->get('stock_filter', 'all');
 
@@ -126,7 +133,12 @@ class POSController extends Controller
             ->when($brandId, function ($q) use ($brandId) {
                 $q->where('brand_id', $brandId);
             })
-            ->with(['images', 'primaryImage', 'productCategory', 'storeStocks.store']);
+            ->when($tagId, function ($q) use ($tagId) {
+                $q->whereHas('activeTags', function ($tq) use ($tagId) {
+                    $tq->where('product_tags.id', $tagId);
+                });
+            })
+            ->with(['images', 'primaryImage', 'productCategory', 'storeStocks.store', 'activeTags']);
 
         if ($query !== '') {
             $lower = mb_strtolower($query);
@@ -155,7 +167,17 @@ class POSController extends Controller
      */
     protected function formatPosProduct(Product $product, ?int $storeId = null): array
     {
-        $product->loadMissing(['images', 'primaryImage', 'productCategory', 'storeStocks.store']);
+        $product->loadMissing(['images', 'primaryImage', 'productCategory', 'storeStocks.store', 'activeTags']);
+
+        $tagsList = $product->activeTags
+            ->map(fn (ProductTag $tag) => [
+                'id' => (int) $tag->id,
+                'name' => $tag->name,
+                'icon' => $tag->icon,
+                'inline_style' => $tag->inline_style,
+            ])
+            ->values()
+            ->all();
 
         $categoryName = null;
         if ($product->productCategory) {
@@ -201,6 +223,7 @@ class POSController extends Controller
             'stock' => $availableStock,
             'global_stock' => $globalStock,
             'stores' => $storesList,
+            'tags' => $tagsList,
             'category' => $categoryName,
             'image' => $product->thumbnail,
         ];
