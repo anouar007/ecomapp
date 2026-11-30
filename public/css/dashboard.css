@@ -5339,6 +5339,27 @@ i.fa-sparkles:before {
     line-height: 1.2;
 }
 
+.order-edited-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 0.66rem;
+    font-weight: 700 !important;
+    padding: 2px 8px;
+    border-radius: 999px !important;
+    background: #f5f3ff !important;
+    color: #6d28d9 !important;
+    border: 1px solid #c4b5fd !important;
+    white-space: nowrap;
+    line-height: 1.25;
+}
+
+.orders-index-page .orders-quick-chip.is-edited.active {
+    background: #6d28d9 !important;
+    border-color: #5b21b6 !important;
+    color: #ffffff !important;
+}
+
 .order-show-kpi-grid {
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));

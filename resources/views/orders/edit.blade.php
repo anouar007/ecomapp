@@ -2,7 +2,185 @@
 
 @section('title', 'Modifier la commande #' . $order->order_number)
 
+@push('styles')
+<style>
+    .edit-order-item-row {
+        background: #ffffff;
+        border: 1px solid #e2e8f0;
+        border-radius: 12px;
+        padding: 12px 14px;
+        transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    .edit-order-item-row:hover {
+        border-color: #cbd5e1;
+        box-shadow: 0 3px 10px rgba(15, 23, 42, 0.04);
+    }
+    .edit-order-item-row.is-new-row {
+        border-color: #93c5fd;
+        background: #f8fbff;
+    }
+    .edit-item-qty-stepper {
+        display: inline-flex;
+        align-items: center;
+        border: 1px solid #cbd5e1;
+        border-radius: 8px;
+        background: #ffffff;
+        overflow: hidden;
+        height: 34px;
+    }
+    .edit-item-qty-stepper button {
+        border: 0;
+        background: #f8fafc;
+        color: #334155;
+        width: 28px;
+        height: 100%;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 0.72rem;
+        cursor: pointer;
+        transition: background 0.12s ease;
+    }
+    .edit-item-qty-stepper button:hover {
+        background: #e2e8f0;
+        color: #0f172a;
+    }
+    .edit-item-qty-stepper input {
+        border: 0 !important;
+        box-shadow: none !important;
+        width: 48px;
+        text-align: center;
+        font-weight: 700;
+        font-size: 0.85rem;
+        padding: 0 2px;
+        height: 100%;
+        -moz-appearance: textfield;
+    }
+    .edit-item-qty-stepper input::-webkit-outer-spin-button,
+    .edit-item-qty-stepper input::-webkit-inner-spin-button {
+        -webkit-appearance: none;
+        margin: 0;
+    }
+    .edit-quick-search-dropdown {
+        position: absolute;
+        top: calc(100% + 4px);
+        left: 0;
+        right: 0;
+        z-index: 1040;
+        background: #ffffff;
+        border: 1px solid #cbd5e1;
+        border-radius: 12px;
+        max-height: 320px;
+        overflow-y: auto;
+        box-shadow: 0 12px 28px rgba(15, 23, 42, 0.14);
+    }
+</style>
+@endpush
+
 @section('content')
+    @php
+        $isPosOrderEdit = $order->isPosOrder();
+        $discountBakedEdit = $order->detectDiscountBakedInItems();
+        $unbakedOrderDiscount = $discountBakedEdit ? 0.0 : round((float) ($order->discount ?? 0), 2);
+        $posZeroTaxMode = $isPosOrderEdit && (float) $order->tax == 0.0;
+        $editTaxRatePct = floatval(setting('tax_rate', 20));
+        $fallbackThumb = asset('images/camera/cat_cameras.jpg');
+
+        $editStoresPayload = ($stores ?? collect())->map(fn ($st) => [
+            'id' => (int) $st->id,
+            'name' => $st->name,
+            'code' => $st->code,
+            'is_default' => (bool) $st->is_default,
+            'badge_bg_color' => $st->resolved_badge_bg_color,
+            'badge_text_color' => $st->resolved_badge_text_color,
+            'badge_border_color' => $st->resolved_border_color,
+        ])->values()->all();
+
+        // Hydrate initial items from old('items') on validation error, or from $order->items
+        $oldItemsInput = old('items');
+        $initialEditItems = [];
+
+        if (is_array($oldItemsInput) && !empty($oldItemsInput)) {
+            $oldProdIds = collect($oldItemsInput)->pluck('product_id')->filter()->unique()->values()->all();
+            $loadedProducts = \App\Models\Product::with(['images', 'primaryImage', 'variants', 'storeStocks.store'])
+                ->whereIn('id', $oldProdIds)
+                ->get()
+                ->keyBy('id');
+
+            foreach (array_values($oldItemsInput) as $idx => $oldRow) {
+                $pid = !empty($oldRow['product_id']) ? (int) $oldRow['product_id'] : null;
+                $prod = $pid ? $loadedProducts->get($pid) : null;
+                $vid = !empty($oldRow['variant_id']) ? (int) $oldRow['variant_id'] : null;
+                $variantObj = ($prod && $vid) ? $prod->variants->firstWhere('id', $vid) : null;
+
+                $initialEditItems[] = [
+                    'row_key' => 'r' . $idx,
+                    'id' => !empty($oldRow['id']) ? (int) $oldRow['id'] : null,
+                    'product_id' => $pid,
+                    'product_name' => $prod ? $prod->name : ($oldRow['product_name'] ?? 'Produit'),
+                    'product_sku' => $variantObj ? ($variantObj->sku ?: ($prod?->sku ?: 'N/A')) : ($prod?->sku ?: 'N/A'),
+                    'image' => ($variantObj && !empty($variantObj->image_url)) ? $variantObj->image_url : ($prod ? $prod->thumbnail : $fallbackThumb),
+                    'has_variants' => $prod ? ((bool) $prod->has_variants && $prod->variants->isNotEmpty()) : false,
+                    'variant_id' => $vid,
+                    'variant_name' => $variantObj?->name ?? '',
+                    'variants' => $prod ? $prod->variants->map(fn ($v) => [
+                        'id' => (int) $v->id,
+                        'name' => $v->name,
+                        'sku' => $v->sku ?: ($prod->sku ?: 'N/A'),
+                        'price' => round((float) $v->price, 2),
+                        'stock' => (int) ($v->stock ?? 0),
+                        'image' => $v->image_url ?: $prod->thumbnail,
+                    ])->values()->all() : [],
+                    'store_id' => !empty($oldRow['store_id']) ? (int) $oldRow['store_id'] : null,
+                    'store_stocks' => $prod ? $prod->storeStocks->map(fn ($ss) => [
+                        'store_id' => (int) $ss->store_id,
+                        'quantity' => (int) $ss->quantity,
+                        'location_code' => $ss->location_code,
+                    ])->values()->all() : [],
+                    'price' => round(max(0.0, (float) ($oldRow['price'] ?? 0)), 2),
+                    'catalog_price' => $variantObj ? round((float) $variantObj->price, 2) : ($prod ? round((float) $prod->active_price, 2) : 0),
+                    'quantity' => max(1, (int) ($oldRow['quantity'] ?? 1)),
+                    'is_new' => empty($oldRow['id']),
+                ];
+            }
+        } else {
+            foreach ($order->items->values() as $idx => $item) {
+                $prod = $item->product;
+                $initialEditItems[] = [
+                    'row_key' => 'r' . $idx,
+                    'id' => (int) $item->id,
+                    'product_id' => $item->product_id ? (int) $item->product_id : null,
+                    'product_name' => $item->clean_product_name,
+                    'product_sku' => $item->product_sku ?: ($prod?->sku ?: 'N/A'),
+                    'image' => $item->product_image,
+                    'has_variants' => $prod ? ((bool) $prod->has_variants && $prod->variants->isNotEmpty()) : false,
+                    'variant_id' => $item->variant_id ? (int) $item->variant_id : null,
+                    'variant_name' => $item->variant_name ?? '',
+                    'variants' => $prod ? $prod->variants->map(fn ($v) => [
+                        'id' => (int) $v->id,
+                        'name' => $v->name,
+                        'sku' => $v->sku ?: ($prod->sku ?: 'N/A'),
+                        'price' => round((float) $v->price, 2),
+                        'stock' => (int) ($v->stock ?? 0),
+                        'image' => $v->image_url ?: $prod->thumbnail,
+                    ])->values()->all() : [],
+                    'store_id' => $item->store_id ? (int) $item->store_id : null,
+                    'store_stocks' => $prod ? $prod->storeStocks->map(fn ($ss) => [
+                        'store_id' => (int) $ss->store_id,
+                        'quantity' => (int) $ss->quantity,
+                        'location_code' => $ss->location_code,
+                    ])->values()->all() : [],
+                    'price' => round((float) $item->price, 2),
+                    'catalog_price' => $item->original_price
+                        ? round((float) $item->original_price, 2)
+                        : ($item->variant ? round((float) $item->variant->price, 2) : ($prod ? round((float) $prod->active_price, 2) : round((float) $item->price, 2))),
+                    'quantity' => max(1, (int) $item->quantity),
+                    'is_new' => false,
+                ];
+            }
+        }
+    @endphp
+
     <!-- En-tête de page (Clean & Pro) -->
     <div class="brand-header">
         <div class="d-flex align-items-center gap-2.5">
@@ -10,8 +188,8 @@
                 <i class="fas fa-pencil-alt"></i>
             </div>
             <div>
-                <div class="d-flex align-items-center gap-2 text-muted small mb-1">
-                    <a href="{{ $order->isPosOrder() ? route('orders.pos') : route('orders.index') }}" class="text-decoration-none text-muted">{{ $order->isPosOrder() ? 'Commandes POS' : 'Commandes' }}</a>
+                <div class="d-flex align-items-center gap-2 text-muted small mb-1 flex-wrap">
+                    <a href="{{ $isPosOrderEdit ? route('orders.pos') : route('orders.index') }}" class="text-decoration-none text-muted">{{ $isPosOrderEdit ? 'Commandes POS' : 'Commandes Site Web' }}</a>
                     <i class="fas fa-chevron-right" style="font-size: 10px;"></i>
                     <a href="{{ route('orders.show', $order) }}" class="text-decoration-none text-muted font-monospace">#{{ $order->order_number }}</a>
                     <i class="fas fa-chevron-right" style="font-size: 10px;"></i>
@@ -19,7 +197,11 @@
                 </div>
                 <h1 class="brand-title">Modifier : <span class="font-monospace">#{{ $order->order_number }}</span></h1>
                 <p class="brand-subtitle d-flex align-items-center gap-2 flex-wrap">
-                    <span>Client : <strong>{{ $order->customer_name ?: 'Client invité' }}</strong> &bull; Total : <strong>{{ $order->formatted_total }}</strong></span>
+                    <span class="order-channel-pill is-compact {{ $isPosOrderEdit ? 'is-pos' : 'is-web' }}">
+                        <i class="fas {{ $isPosOrderEdit ? 'fa-cash-register' : 'fa-globe' }}"></i>
+                        <span>{{ $isPosOrderEdit ? 'POS' : 'Site Web' }}</span>
+                    </span>
+                    <span>Client : <strong>{{ $order->customer_name ?: 'Client invité' }}</strong> &bull; Total : <strong id="editHeaderOrderTotal">{{ $order->formatted_total }}</strong></span>
                     <span class="tax-mode-pill tax-mode-{{ $order->normalized_tax_mode }}">{{ $order->tax_mode_label }}</span>
                 </p>
             </div>
@@ -61,6 +243,7 @@
     <form action="{{ route('orders.update', $order) }}" method="POST" id="orderEditForm">
         @csrf
         @method('PUT')
+        <input type="hidden" name="items_sync" value="1">
 
         <div class="row g-4">
             <!-- Colonne Principale (Gauche) -->
@@ -148,12 +331,13 @@
                                             <span class="input-group-text fw-semibold">DH</span>
                                         </div>
                                         <div class="d-flex flex-wrap align-items-center justify-content-between gap-1.5 mt-1.5">
-                                            <div class="d-flex flex-wrap gap-1">
+                                            <div class="d-flex flex-wrap gap-1" id="editPartialPctBtns">
                                                 @foreach([25, 50, 75] as $pct)
                                                     @php $pctAmt = round($editOrderTotal * ($pct / 100), 2); @endphp
                                                     <button type="button"
                                                             class="btn btn-xs btn-outline-primary bg-white rounded-pill px-2 py-0 fw-semibold edit-partial-pct-btn"
                                                             style="font-size: 0.7rem;"
+                                                            data-pct="{{ $pct }}"
                                                             data-amount="{{ number_format($pctAmt, 2, '.', '') }}">
                                                         {{ $pct }}% ({{ number_format($pctAmt, 2, '.', '') }} DH)
                                                     </button>
@@ -350,86 +534,202 @@
                     </div>
                 </div>
 
-                <!-- Provenance Stock par Article (Magasins / Dépôts) -->
-                <div class="product-form-card mb-4">
+                <!-- 3. Articles & Produits de la commande (Ajout, Modification Prix/Qté, Changement & Suppression) -->
+                <div class="product-form-card mb-4" id="editOrderItemsCard">
                     <div class="product-form-card-header d-flex align-items-center justify-content-between flex-wrap gap-2">
                         <div>
-                            <h2 class="product-form-card-title mb-0">
-                                <i class="fas fa-warehouse text-primary"></i> 3. Magasin / Dépôt par Produit
+                            <h2 class="product-form-card-title mb-0 d-flex align-items-center gap-2 flex-wrap">
+                                <span><i class="fas fa-boxes-stacked text-primary"></i> 3. Articles &amp; Produits de la commande</span>
+                                <span class="badge rounded-pill bg-primary-subtle text-primary border border-primary-subtle px-2.5 py-1" style="font-size: 0.72rem;" id="editItemsCountBadge">
+                                    {{ count($initialEditItems) }} article{{ count($initialEditItems) > 1 ? 's' : '' }}
+                                </span>
                             </h2>
-                            <p class="product-form-card-subtitle mb-0">Choisissez d'où chaque produit de la commande est prélevé</p>
+                            <p class="product-form-card-subtitle mb-0">
+                                Ajoutez des produits, modifiez les prix unitaires ou quantités, remplacez ou supprimez des articles
+                            </p>
                         </div>
-                        @if(isset($stores) && $stores->isNotEmpty() && $order->items->isNotEmpty())
-                            <div class="d-flex align-items-center gap-1.5">
-                                <select id="bulkApplyEditStore" class="form-select form-select-sm" style="min-width: 175px;">
-                                    <option value="">— Non assigné —</option>
-                                    @foreach($stores as $st)
-                                        <option value="{{ $st->id }}">{{ $st->name }} ({{ $st->code }})</option>
-                                    @endforeach
-                                </select>
-                                <button type="button" class="btn btn-sm btn-outline-primary rounded-pill px-2.5 fw-semibold text-nowrap" onclick="applyBulkStoreEdit()">
-                                    <i class="fas fa-check-double me-1"></i>Appliquer à tous
-                                </button>
-                            </div>
-                        @endif
+
+                        <div class="d-flex align-items-center gap-2 flex-wrap">
+                            @if(isset($stores) && $stores->isNotEmpty())
+                                <div class="d-flex align-items-center gap-1.5">
+                                    <select id="bulkApplyEditStore" class="form-select form-select-sm" style="min-width: 165px;">
+                                        <option value="">— Non assigné —</option>
+                                        @foreach($stores as $st)
+                                            <option value="{{ $st->id }}">{{ $st->name }} ({{ $st->code }})</option>
+                                        @endforeach
+                                    </select>
+                                    <button type="button" class="btn btn-sm btn-outline-secondary rounded-pill px-2.5 fw-semibold text-nowrap" onclick="applyBulkStoreEdit()">
+                                        <i class="fas fa-check-double me-1"></i>Dépôt à tous
+                                    </button>
+                                </div>
+                            @endif
+
+                            <button type="button"
+                                    class="btn btn-sm btn-brand-primary rounded-pill px-3 py-1.5 fw-bold text-nowrap"
+                                    onclick="openEditProductModal('add')">
+                                <i class="fas fa-plus me-1"></i> Ajouter un produit
+                            </button>
+                        </div>
                     </div>
 
-                    <div class="table-responsive">
-                        <table class="table align-middle mb-0">
-                            <thead class="bg-light small text-muted text-uppercase">
-                                <tr>
-                                    <th class="border-0 ps-2">Produit</th>
-                                    <th class="border-0 text-center" style="width: 75px;">Qté</th>
-                                    <th class="border-0" style="min-width: 240px;">Magasin / Dépôt source</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                @foreach($order->items as $item)
-                                    @php
-                                        $itemStoreStocks = $item->product ? $item->product->storeStocks->keyBy('store_id') : collect();
-                                        $hasItemStoreAllocations = $itemStoreStocks->isNotEmpty();
-                                        $selectedItemStore = old('item_stores.' . $item->id, $item->store_id);
-                                    @endphp
-                                    <tr>
-                                        <td class="ps-2 py-2.5">
-                                            <div class="d-flex align-items-center gap-2.5">
-                                                <div style="width: 40px; height: 40px; border-radius: 8px; overflow: hidden; background: #fff; border: 1px solid #e2e8f0; flex-shrink: 0; padding: 2px; display: flex; align-items: center; justify-content: center;">
-                                                    <img src="{{ $item->product_image }}" alt="{{ $item->product_name }}" style="width: 100%; height: 100%; object-fit: contain;" onerror="this.onerror=null; this.src='{{ asset('images/camera/cat_cameras.jpg') }}';">
+                    <!-- Barre de recherche rapide pour ajout en 1 clic -->
+                    <div class="position-relative mb-3">
+                        <div class="input-group">
+                            <span class="input-group-text bg-light border-end-0 text-primary">
+                                <i class="fas fa-search"></i>
+                            </span>
+                            <input type="text"
+                                   id="editQuickAddSearch"
+                                   class="form-control bg-light border-start-0"
+                                   autocomplete="off"
+                                   placeholder="Rechercher un produit par nom, référence ou SKU pour l'ajouter rapidement...">
+                            <button type="button" class="btn btn-outline-primary fw-semibold" onclick="openEditProductModal('add')">
+                                <i class="fas fa-sliders-h me-1"></i> Catalogue
+                            </button>
+                        </div>
+                        <div id="editQuickSearchDropdown" class="edit-quick-search-dropdown d-none"></div>
+                    </div>
+
+                    <!-- Liste interactive des lignes articles -->
+                    <div id="editOrderItemsContainer" class="d-flex flex-column gap-2.5">
+                        @foreach($initialEditItems as $idx => $it)
+                            @php
+                                $rowKey = $it['row_key'];
+                                $rowSubtotal = round($it['price'] * $it['quantity'], 2);
+                                $ssMap = collect($it['store_stocks'])->keyBy('store_id');
+                                $hasAlloc = $ssMap->isNotEmpty();
+                            @endphp
+                            <div class="edit-order-item-row {{ !empty($it['is_new']) ? 'is-new-row' : '' }}" data-row-key="{{ $rowKey }}">
+                                <input type="hidden" name="items[{{ $idx }}][id]" class="edit-item-id-input" value="{{ $it['id'] ?? '' }}">
+                                <input type="hidden" name="items[{{ $idx }}][product_id]" class="edit-item-product-id-input" value="{{ $it['product_id'] }}">
+                                @if(empty($it['has_variants']))
+                                    <input type="hidden" name="items[{{ $idx }}][variant_id]" class="edit-item-variant-hidden" value="{{ $it['variant_id'] ?? '' }}">
+                                @endif
+
+                                <div class="row g-2.5 align-items-center">
+                                    <!-- Produit + Variante + Bouton Changer -->
+                                    <div class="col-12 col-md-4">
+                                        <div class="d-flex align-items-start gap-2.5">
+                                            <div style="width: 46px; height: 46px; border-radius: 10px; overflow: hidden; background: #fff; border: 1px solid #e2e8f0; flex-shrink: 0; padding: 2px; display: flex; align-items: center; justify-content: center;">
+                                                <img src="{{ $it['image'] ?: $fallbackThumb }}"
+                                                     alt="{{ $it['product_name'] }}"
+                                                     class="edit-item-thumb"
+                                                     style="width: 100%; height: 100%; object-fit: contain;"
+                                                     onerror="this.onerror=null; this.src='{{ $fallbackThumb }}';">
+                                            </div>
+                                            <div class="min-w-0 flex-grow-1">
+                                                <div class="fw-bold text-dark small text-truncate edit-item-name" title="{{ $it['product_name'] }}">
+                                                    {{ $it['product_name'] }}
                                                 </div>
-                                                <div class="min-w-0">
-                                                    <div class="fw-bold text-dark small text-truncate" style="max-width: 240px;">{{ $item->product_name }}</div>
-                                                    <div class="text-muted" style="font-size: 0.72rem;">
-                                                        <span class="font-monospace">SKU: {{ $item->product_sku ?: 'N/A' }}</span>
-                                                        @if($item->variant_name)
-                                                            &bull; <span class="text-primary fw-semibold">{{ $item->variant_name }}</span>
-                                                        @endif
-                                                    </div>
+                                                <div class="text-muted d-flex align-items-center gap-1.5 flex-wrap" style="font-size: 0.72rem;">
+                                                    <span class="font-monospace edit-item-sku">SKU: {{ $it['product_sku'] }}</span>
+                                                </div>
+
+                                                @if(!empty($it['has_variants']) && !empty($it['variants']))
+                                                    <select name="items[{{ $idx }}][variant_id]"
+                                                            class="form-select form-select-sm mt-1 edit-item-variant-select"
+                                                            style="font-size: 0.75rem; padding-top: 2px; padding-bottom: 2px;"
+                                                            onchange="onEditRowVariantChange('{{ $rowKey }}', this)">
+                                                        @foreach($it['variants'] as $v)
+                                                            <option value="{{ $v['id'] }}"
+                                                                    data-price="{{ $v['price'] }}"
+                                                                    data-sku="{{ $v['sku'] }}"
+                                                                    data-image="{{ $v['image'] }}"
+                                                                    {{ (int) ($it['variant_id'] ?? 0) === (int) $v['id'] ? 'selected' : '' }}>
+                                                                {{ $v['name'] }} — {{ number_format((float) $v['price'], 2, '.', ' ') }} DH (Stock: {{ $v['stock'] }})
+                                                            </option>
+                                                        @endforeach
+                                                    </select>
+                                                @elseif(!empty($it['variant_name']))
+                                                    <span class="badge bg-primary-subtle text-primary border border-primary-subtle mt-1" style="font-size: 0.68rem;">
+                                                        {{ $it['variant_name'] }}
+                                                    </span>
+                                                @endif
+
+                                                <div class="mt-1">
+                                                    <button type="button"
+                                                            class="btn btn-xs btn-outline-primary rounded-pill px-2 py-0 fw-semibold"
+                                                            style="font-size: 0.7rem;"
+                                                            onclick="openEditProductModal('replace', '{{ $rowKey }}')">
+                                                        <i class="fas fa-right-left me-1"></i>Changer produit
+                                                    </button>
                                                 </div>
                                             </div>
-                                        </td>
-                                        <td class="text-center py-2.5">
-                                            <span class="badge bg-light text-dark border fw-bold">x{{ $item->quantity }}</span>
-                                        </td>
-                                        <td class="py-2.5">
-                                            <select name="item_stores[{{ $item->id }}]" class="form-select form-select-sm edit-item-store-select">
-                                                <option value="">— Non assigné —</option>
-                                                @foreach($stores ?? [] as $st)
-                                                    @php
-                                                        $stStock = $itemStoreStocks->get($st->id);
-                                                        $stQty = $stStock ? (int) $stStock->quantity : 0;
-                                                        $stLoc = $stStock?->location_code ? ' [' . $stStock->location_code . ']' : '';
-                                                        $stLabel = $st->name . ($hasItemStoreAllocations ? " — Stock: {$stQty}{$stLoc}" : '');
-                                                    @endphp
-                                                    <option value="{{ $st->id }}" {{ (string) $selectedItemStore === (string) $st->id ? 'selected' : '' }}>
-                                                        {{ $stLabel }}
-                                                    </option>
-                                                @endforeach
-                                            </select>
-                                        </td>
-                                    </tr>
-                                @endforeach
-                            </tbody>
-                        </table>
+                                        </div>
+                                    </div>
+
+                                    <!-- Magasin / Dépôt -->
+                                    <div class="col-12 col-sm-5 col-md-3">
+                                        <label class="form-label small text-muted mb-0.5 d-md-none" style="font-size: 0.7rem;">Magasin / Dépôt</label>
+                                        <select name="items[{{ $idx }}][store_id]"
+                                                class="form-select form-select-sm edit-item-store-select"
+                                                onchange="onEditRowStoreChange('{{ $rowKey }}', this)">
+                                            <option value="">— Non assigné —</option>
+                                            @foreach($stores ?? [] as $st)
+                                                @php
+                                                    $stRow = $ssMap->get($st->id);
+                                                    $stQty = $stRow ? (int) $stRow['quantity'] : 0;
+                                                    $stLoc = !empty($stRow['location_code']) ? ' [' . $stRow['location_code'] . ']' : '';
+                                                    $stLabel = $st->name . ($hasAlloc ? " — Stock: {$stQty}{$stLoc}" : '');
+                                                @endphp
+                                                <option value="{{ $st->id }}" {{ (string) ($it['store_id'] ?? '') === (string) $st->id ? 'selected' : '' }}>
+                                                    {{ $stLabel }}
+                                                </option>
+                                            @endforeach
+                                        </select>
+                                    </div>
+
+                                    <!-- Prix Unitaire -->
+                                    <div class="col-6 col-sm-3 col-md-2">
+                                        <label class="form-label small text-muted mb-0.5" style="font-size: 0.68rem;">Prix U. (DH)</label>
+                                        <input type="number"
+                                               step="0.01"
+                                               min="0"
+                                               name="items[{{ $idx }}][price]"
+                                               value="{{ number_format((float) $it['price'], 2, '.', '') }}"
+                                               class="form-control form-control-sm fw-bold tabular-nums edit-item-price-input"
+                                               oninput="onEditRowPriceOrQtyInput('{{ $rowKey }}')">
+                                    </div>
+
+                                    <!-- Quantité -->
+                                    <div class="col-6 col-sm-4 col-md-3">
+                                        <div class="d-flex align-items-end justify-content-between gap-2">
+                                            <div>
+                                                <label class="form-label small text-muted mb-0.5 d-block" style="font-size: 0.68rem;">Qté</label>
+                                                <div class="edit-item-qty-stepper">
+                                                    <button type="button" onclick="stepEditRowQty('{{ $rowKey }}', -1)" title="Diminuer">
+                                                        <i class="fas fa-minus"></i>
+                                                    </button>
+                                                    <input type="number"
+                                                           step="1"
+                                                           min="1"
+                                                           max="9999"
+                                                           name="items[{{ $idx }}][quantity]"
+                                                           value="{{ (int) $it['quantity'] }}"
+                                                           class="tabular-nums edit-item-qty-input"
+                                                           oninput="onEditRowPriceOrQtyInput('{{ $rowKey }}')">
+                                                    <button type="button" onclick="stepEditRowQty('{{ $rowKey }}', 1)" title="Augmenter">
+                                                        <i class="fas fa-plus"></i>
+                                                    </button>
+                                                </div>
+                                            </div>
+
+                                            <div class="text-end ms-auto">
+                                                <div class="fw-extrabold text-dark small tabular-nums edit-item-subtotal-label">
+                                                    {{ currency($rowSubtotal) }}
+                                                </div>
+                                                <button type="button"
+                                                        class="btn btn-sm btn-outline-danger border-0 px-2 py-0.5 mt-0.5 edit-remove-item-btn"
+                                                        onclick="removeEditItemRow('{{ $rowKey }}')"
+                                                        title="Supprimer cet article de la commande">
+                                                    <i class="fas fa-trash-alt"></i>
+                                                </button>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        @endforeach
                     </div>
                 </div>
 
@@ -460,7 +760,7 @@
             <!-- Colonne Latérale (Droite) : Résumé et Actions -->
             <div class="col-12 col-lg-4">
                 <!-- Résumé Rapide -->
-                <div class="product-form-card mb-4">
+                <div class="product-form-card mb-4 position-sticky" style="top: 20px;">
                     <div class="product-form-card-header">
                         <h2 class="product-form-card-title">
                             <i class="fas fa-receipt text-primary"></i> Synthèse Commande
@@ -477,51 +777,938 @@
                         </div>
                     </div>
 
-                    <div class="d-flex flex-column gap-2 small">
+                    <div class="d-flex flex-column gap-2 small tabular-nums">
                         <div class="d-flex justify-content-between align-items-center text-secondary">
                             <span>Total articles :</span>
-                            <span class="fw-bold text-dark">{{ $order->items->count() }} ({{ $order->items->sum('quantity') }} unités)</span>
+                            <span class="fw-bold text-dark" id="editSummaryItemsCount">{{ $order->items->count() }} ({{ $order->items->sum('quantity') }} unités)</span>
                         </div>
                         <div class="d-flex justify-content-between align-items-center text-secondary">
                             <span>Sous-total HT :</span>
-                            <span class="fw-semibold text-dark">{{ currency($order->subtotal) }}</span>
+                            <span class="fw-semibold text-dark" id="editSummarySubtotalHt">{{ currency($order->subtotal) }}</span>
                         </div>
                         <div class="d-flex justify-content-between align-items-center text-secondary">
                             <span>TVA :</span>
-                            <span class="fw-semibold text-dark">{{ currency($order->tax) }}</span>
+                            <span class="fw-semibold text-dark" id="editSummaryTax">{{ currency($order->tax) }}</span>
                         </div>
+                        <div class="d-flex justify-content-between align-items-center text-secondary">
+                            <span>Livraison :</span>
+                            <span class="fw-semibold text-dark" id="editSummaryShipping">{{ (float) $order->shipping_cost > 0 ? currency($order->shipping_cost) : 'Gratuite' }}</span>
+                        </div>
+                        @if($unbakedOrderDiscount > 0)
+                            <div class="d-flex justify-content-between align-items-center text-success">
+                                <span>Remise commande :</span>
+                                <span class="fw-semibold" id="editSummaryDiscount">-{{ currency($unbakedOrderDiscount) }}</span>
+                            </div>
+                        @endif
                         <div class="pt-2 border-top d-flex justify-content-between align-items-center">
                             <span class="fw-bold text-dark fs-6">Montant Total :</span>
-                            <span class="fw-extrabold font-heading text-danger fs-5">{{ $order->formatted_total }}</span>
+                            <span class="fw-extrabold font-heading text-danger fs-5" id="editSummaryOrderTotal">{{ $order->formatted_total }}</span>
                         </div>
                         <div class="d-flex justify-content-between align-items-center text-muted" style="font-size: 0.75rem;">
                             <span>Enregistrée le :</span>
                             <span>{{ $order->created_at->format('d/m/Y H:i') }}</span>
                         </div>
                     </div>
-                </div>
 
-                <!-- Boutons d'Action -->
-                <div class="product-form-card">
-                    <button type="submit" class="btn-brand-primary w-100 py-2.5 justify-content-center shadow-sm fw-bold">
-                        <i class="fas fa-save me-2"></i> Enregistrer les modifications
-                    </button>
-                    <a href="{{ route('orders.show', $order) }}" class="btn btn-outline-secondary w-100 py-2 mt-2 rounded-pill text-center d-block text-decoration-none fw-semibold">
-                        Annuler
-                    </a>
+                    <div class="mt-4 pt-3 border-top">
+                        <button type="submit" class="btn-brand-primary w-100 py-2.5 justify-content-center shadow-sm fw-bold">
+                            <i class="fas fa-save me-2"></i> Enregistrer les modifications
+                        </button>
+                        <a href="{{ route('orders.show', $order) }}" class="btn btn-outline-secondary w-100 py-2 mt-2 rounded-pill text-center d-block text-decoration-none fw-semibold">
+                            Annuler
+                        </a>
+                    </div>
                 </div>
             </div>
         </div>
     </form>
 
+    <!-- Modal : Ajouter ou Remplacer un Produit -->
+    <div class="modal fade" id="editOrderProductModal" tabindex="-1" aria-labelledby="editOrderProductModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
+            <div class="modal-content border-0 rounded-4 shadow-lg">
+                <div class="modal-header border-bottom bg-light py-3 px-4">
+                    <div>
+                        <h5 class="modal-title fw-bold text-dark mb-0" id="editOrderProductModalLabel">
+                            <i class="fas fa-box-open text-primary me-1.5"></i>
+                            <span id="editModalTitleText">Ajouter un produit à la commande</span>
+                        </h5>
+                        <div class="small text-muted" id="editModalSubtitleText">Recherchez dans le catalogue et ajustez la variante, le dépôt, la quantité et le prix</div>
+                    </div>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fermer"></button>
+                </div>
+
+                <div class="modal-body p-3 p-md-4">
+                    <div class="mb-3">
+                        <div class="input-group">
+                            <span class="input-group-text bg-white border-end-0 text-muted"><i class="fas fa-search"></i></span>
+                            <input type="text"
+                                   id="editModalProductSearch"
+                                   class="form-control border-start-0"
+                                   autocomplete="off"
+                                   placeholder="Rechercher par nom de produit, SKU ou déclinaison...">
+                        </div>
+                    </div>
+
+                    <div id="editModalProductResults" class="border rounded-3 overflow-auto mb-3" style="max-height: 240px; background: #ffffff;">
+                        <div class="text-center text-muted small py-3">Chargement du catalogue...</div>
+                    </div>
+
+                    <!-- Configuration du produit sélectionné -->
+                    <div id="editModalSelectedConfig" class="d-none p-3 rounded-3 border bg-light">
+                        <div class="d-flex align-items-center gap-2.5 mb-3 pb-2.5 border-bottom">
+                            <img id="editModalSelImg" src="{{ $fallbackThumb }}" alt="" style="width: 48px; height: 48px; object-fit: contain; border-radius: 8px; background: #fff; border: 1px solid #e2e8f0; padding: 2px;">
+                            <div class="min-w-0 flex-grow-1">
+                                <div class="fw-bold text-dark small text-truncate" id="editModalSelName"></div>
+                                <div class="text-muted" style="font-size: 0.74rem;" id="editModalSelMeta"></div>
+                            </div>
+                        </div>
+
+                        <div class="row g-2.5">
+                            <div class="col-12 col-md-6 d-none" id="editModalVariantWrap">
+                                <label class="form-label small fw-semibold text-dark mb-1">Variante / Déclinaison</label>
+                                <select id="editModalVariantSelect" class="form-select form-select-sm"></select>
+                            </div>
+
+                            <div class="col-12 col-md-6">
+                                <label class="form-label small fw-semibold text-dark mb-1">Magasin / Dépôt source</label>
+                                <select id="editModalStoreSelect" class="form-select form-select-sm"></select>
+                            </div>
+
+                            <div class="col-6 col-md-4">
+                                <label class="form-label small fw-semibold text-dark mb-1">Prix unitaire (DH)</label>
+                                <input type="number" id="editModalPriceInput" class="form-control form-control-sm fw-bold" step="0.01" min="0">
+                            </div>
+
+                            <div class="col-6 col-md-4">
+                                <label class="form-label small fw-semibold text-dark mb-1">Quantité</label>
+                                <input type="number" id="editModalQtyInput" class="form-control form-control-sm fw-bold" step="1" min="1" max="9999" value="1">
+                            </div>
+
+                            <div class="col-12 col-md-4 d-flex flex-column justify-content-end">
+                                <div class="small text-muted">Sous-total ligne :</div>
+                                <div class="fw-extrabold text-danger fs-6 tabular-nums" id="editModalLineTotal">0.00 DH</div>
+                            </div>
+                        </div>
+                        <div id="editModalStockHint" class="small mt-2"></div>
+                    </div>
+                </div>
+
+                <div class="modal-footer bg-light border-top py-2.5 px-4">
+                    <button type="button" class="btn btn-sm btn-outline-secondary rounded-pill px-3" data-bs-dismiss="modal">Annuler</button>
+                    <button type="button"
+                            id="editModalConfirmBtn"
+                            class="btn btn-sm btn-brand-primary rounded-pill px-3.5 fw-bold"
+                            disabled
+                            onclick="confirmEditModalSelection()">
+                        <i class="fas fa-check me-1"></i> Confirmer
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
 @push('scripts')
 <script>
-function applyBulkStoreEdit() {
-    const bulkVal = document.getElementById('bulkApplyEditStore')?.value ?? '';
-    document.querySelectorAll('.edit-item-store-select').forEach(sel => {
-        sel.value = bulkVal;
+const EDIT_ORDER_CTX = {
+    searchUrl: @json(route('orders.products.search')),
+    fallbackImg: @json($fallbackThumb),
+    stores: @json($editStoresPayload),
+    initialItems: @json($initialEditItems),
+    posZeroTaxMode: @json($posZeroTaxMode),
+    taxRate: @json($editTaxRatePct / 100),
+    unbakedOrderDiscount: @json($unbakedOrderDiscount),
+    currencySymbol: @json(setting('currency_symbol', 'DH')),
+    currencyPosition: @json(setting('currency_position', 'after')),
+    currencyDecimals: @json((int) setting('currency_decimals', 2)),
+    decimalSep: @json(setting('decimal_separator', '.')),
+    thousandsSep: @json(setting('thousands_separator', ' ')),
+};
+
+const editOrderState = {
+    rows: new Map(),
+    nextCounter: EDIT_ORDER_CTX.initialItems.length + 1,
+    modalMode: 'add', // 'add' | 'replace'
+    targetRowKey: null,
+    modalProducts: [],
+    selectedModalProduct: null,
+    modalSearchTimer: null,
+    quickSearchTimer: null,
+    quickProducts: [],
+};
+
+EDIT_ORDER_CTX.initialItems.forEach(it => {
+    editOrderState.rows.set(String(it.row_key), Object.assign({}, it));
+});
+
+function fmtEditMoney(val) {
+    const num = Number(val || 0);
+    const dec = Number.isInteger(EDIT_ORDER_CTX.currencyDecimals) ? EDIT_ORDER_CTX.currencyDecimals : 2;
+    const fixed = num.toFixed(dec);
+    const parts = fixed.split('.');
+    parts[0] = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, EDIT_ORDER_CTX.thousandsSep);
+    const numStr = parts.length > 1 ? parts.join(EDIT_ORDER_CTX.decimalSep) : parts[0];
+    return EDIT_ORDER_CTX.currencyPosition === 'before'
+        ? EDIT_ORDER_CTX.currencySymbol + numStr
+        : numStr + ' ' + EDIT_ORDER_CTX.currencySymbol;
+}
+
+function escEditHtml(str) {
+    return String(str ?? '').replace(/[&<>"']/g, s => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#039;'
+    }[s]));
+}
+
+function buildEditStoreSelectOptions(storeStocks, selectedStoreId) {
+    const map = new Map();
+    (storeStocks || []).forEach(ss => map.set(Number(ss.store_id), ss));
+    const hasAlloc = map.size > 0;
+
+    let html = '<option value="">— Non assigné —</option>';
+    EDIT_ORDER_CTX.stores.forEach(st => {
+        const ss = map.get(Number(st.id));
+        const qty = ss ? Number(ss.quantity) : 0;
+        const loc = ss && ss.location_code ? ` [${ss.location_code}]` : '';
+        const label = st.name + (hasAlloc ? ` — Stock: ${qty}${loc}` : '');
+        const sel = String(selectedStoreId ?? '') === String(st.id) ? 'selected' : '';
+        html += `<option value="${st.id}" data-stock="${qty}" ${sel}>${escEditHtml(label)}</option>`;
+    });
+    return html;
+}
+
+function pickSmartStoreId(product, preferredStoreId, qty) {
+    const map = new Map();
+    (product.store_stocks || []).forEach(ss => map.set(Number(ss.store_id), Number(ss.quantity)));
+    const hasAlloc = map.size > 0;
+
+    if (preferredStoreId) {
+        if (!hasAlloc || (map.get(Number(preferredStoreId)) || 0) >= qty) {
+            return Number(preferredStoreId);
+        }
+    }
+
+    let bestId = null;
+    let bestQty = 0;
+    map.forEach((stQty, stId) => {
+        if (stQty > bestQty) {
+            bestQty = stQty;
+            bestId = stId;
+        }
+    });
+    if (bestId) return bestId;
+
+    const def = EDIT_ORDER_CTX.stores.find(s => s.is_default);
+    return def ? Number(def.id) : null;
+}
+
+function reindexEditItemInputNames() {
+    const rowEls = document.querySelectorAll('#editOrderItemsContainer .edit-order-item-row');
+    rowEls.forEach((rowEl, idx) => {
+        const idInp = rowEl.querySelector('.edit-item-id-input');
+        const pidInp = rowEl.querySelector('.edit-item-product-id-input');
+        const varHidden = rowEl.querySelector('.edit-item-variant-hidden');
+        const varSelect = rowEl.querySelector('.edit-item-variant-select');
+        const storeSel = rowEl.querySelector('.edit-item-store-select');
+        const priceInp = rowEl.querySelector('.edit-item-price-input');
+        const qtyInp = rowEl.querySelector('.edit-item-qty-input');
+
+        if (idInp) idInp.name = `items[${idx}][id]`;
+        if (pidInp) pidInp.name = `items[${idx}][product_id]`;
+        if (varHidden) varHidden.name = `items[${idx}][variant_id]`;
+        if (varSelect) varSelect.name = `items[${idx}][variant_id]`;
+        if (storeSel) storeSel.name = `items[${idx}][store_id]`;
+        if (priceInp) priceInp.name = `items[${idx}][price]`;
+        if (qtyInp) qtyInp.name = `items[${idx}][quantity]`;
     });
 }
+
+function renderEditRowHtml(rowData, idx) {
+    const rowKey = rowData.row_key;
+    const subtotal = Math.max(0, Number(rowData.price || 0) * Math.max(1, parseInt(rowData.quantity, 10) || 1));
+    const storeOpts = buildEditStoreSelectOptions(rowData.store_stocks, rowData.store_id);
+    const imgSrc = rowData.image || EDIT_ORDER_CTX.fallbackImg;
+
+    let variantControlHtml = '';
+    let hiddenVariantInput = '';
+    if (rowData.has_variants && Array.isArray(rowData.variants) && rowData.variants.length > 0) {
+        const vOpts = rowData.variants.map(v => {
+            const sel = Number(rowData.variant_id || 0) === Number(v.id) ? 'selected' : '';
+            return `<option value="${v.id}" data-price="${v.price}" data-sku="${escEditHtml(v.sku)}" data-image="${escEditHtml(v.image || imgSrc)}" ${sel}>${escEditHtml(v.name)} — ${Number(v.price).toFixed(2)} DH (Stock: ${v.stock})</option>`;
+        }).join('');
+        variantControlHtml = `
+            <select name="items[${idx}][variant_id]"
+                    class="form-select form-select-sm mt-1 edit-item-variant-select"
+                    style="font-size: 0.75rem; padding-top: 2px; padding-bottom: 2px;"
+                    onchange="onEditRowVariantChange('${escEditHtml(rowKey)}', this)">
+                ${vOpts}
+            </select>
+        `;
+    } else {
+        hiddenVariantInput = `<input type="hidden" name="items[${idx}][variant_id]" class="edit-item-variant-hidden" value="${rowData.variant_id || ''}">`;
+        if (rowData.variant_name) {
+            variantControlHtml = `<span class="badge bg-primary-subtle text-primary border border-primary-subtle mt-1" style="font-size: 0.68rem;">${escEditHtml(rowData.variant_name)}</span>`;
+        }
+    }
+
+    return `
+        <div class="edit-order-item-row ${rowData.is_new ? 'is-new-row' : ''}" data-row-key="${escEditHtml(rowKey)}">
+            <input type="hidden" name="items[${idx}][id]" class="edit-item-id-input" value="${rowData.id || ''}">
+            <input type="hidden" name="items[${idx}][product_id]" class="edit-item-product-id-input" value="${rowData.product_id}">
+            ${hiddenVariantInput}
+
+            <div class="row g-2.5 align-items-center">
+                <div class="col-12 col-md-4">
+                    <div class="d-flex align-items-start gap-2.5">
+                        <div style="width: 46px; height: 46px; border-radius: 10px; overflow: hidden; background: #fff; border: 1px solid #e2e8f0; flex-shrink: 0; padding: 2px; display: flex; align-items: center; justify-content: center;">
+                            <img src="${escEditHtml(imgSrc)}"
+                                 alt="${escEditHtml(rowData.product_name)}"
+                                 class="edit-item-thumb"
+                                 style="width: 100%; height: 100%; object-fit: contain;"
+                                 onerror="this.onerror=null; this.src='${escEditHtml(EDIT_ORDER_CTX.fallbackImg)}';">
+                        </div>
+                        <div class="min-w-0 flex-grow-1">
+                            <div class="fw-bold text-dark small text-truncate edit-item-name" title="${escEditHtml(rowData.product_name)}">
+                                ${escEditHtml(rowData.product_name)}
+                            </div>
+                            <div class="text-muted d-flex align-items-center gap-1.5 flex-wrap" style="font-size: 0.72rem;">
+                                <span class="font-monospace edit-item-sku">SKU: ${escEditHtml(rowData.product_sku || 'N/A')}</span>
+                            </div>
+                            ${variantControlHtml}
+                            <div class="mt-1">
+                                <button type="button"
+                                        class="btn btn-xs btn-outline-primary rounded-pill px-2 py-0 fw-semibold"
+                                        style="font-size: 0.7rem;"
+                                        onclick="openEditProductModal('replace', '${escEditHtml(rowKey)}')">
+                                    <i class="fas fa-right-left me-1"></i>Changer produit
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-12 col-sm-5 col-md-3">
+                    <label class="form-label small text-muted mb-0.5 d-md-none" style="font-size: 0.7rem;">Magasin / Dépôt</label>
+                    <select name="items[${idx}][store_id]"
+                            class="form-select form-select-sm edit-item-store-select"
+                            onchange="onEditRowStoreChange('${escEditHtml(rowKey)}', this)">
+                        ${storeOpts}
+                    </select>
+                </div>
+
+                <div class="col-6 col-sm-3 col-md-2">
+                    <label class="form-label small text-muted mb-0.5" style="font-size: 0.68rem;">Prix U. (DH)</label>
+                    <input type="number"
+                           step="0.01"
+                           min="0"
+                           name="items[${idx}][price]"
+                           value="${Number(rowData.price || 0).toFixed(2)}"
+                           class="form-control form-control-sm fw-bold tabular-nums edit-item-price-input"
+                           oninput="onEditRowPriceOrQtyInput('${escEditHtml(rowKey)}')">
+                </div>
+
+                <div class="col-6 col-sm-4 col-md-3">
+                    <div class="d-flex align-items-end justify-content-between gap-2">
+                        <div>
+                            <label class="form-label small text-muted mb-0.5 d-block" style="font-size: 0.68rem;">Qté</label>
+                            <div class="edit-item-qty-stepper">
+                                <button type="button" onclick="stepEditRowQty('${escEditHtml(rowKey)}', -1)" title="Diminuer">
+                                    <i class="fas fa-minus"></i>
+                                </button>
+                                <input type="number"
+                                       step="1"
+                                       min="1"
+                                       max="9999"
+                                       name="items[${idx}][quantity]"
+                                       value="${Math.max(1, parseInt(rowData.quantity, 10) || 1)}"
+                                       class="tabular-nums edit-item-qty-input"
+                                       oninput="onEditRowPriceOrQtyInput('${escEditHtml(rowKey)}')">
+                                <button type="button" onclick="stepEditRowQty('${escEditHtml(rowKey)}', 1)" title="Augmenter">
+                                    <i class="fas fa-plus"></i>
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="text-end ms-auto">
+                            <div class="fw-extrabold text-dark small tabular-nums edit-item-subtotal-label">
+                                ${fmtEditMoney(subtotal)}
+                            </div>
+                            <button type="button"
+                                    class="btn btn-sm btn-outline-danger border-0 px-2 py-0.5 mt-0.5 edit-remove-item-btn"
+                                    onclick="removeEditItemRow('${escEditHtml(rowKey)}')"
+                                    title="Supprimer cet article de la commande">
+                                <i class="fas fa-trash-alt"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    `;
+}
+
+window.onEditRowPriceOrQtyInput = function(rowKey) {
+    const rowEl = document.querySelector(`#editOrderItemsContainer .edit-order-item-row[data-row-key="${rowKey}"]`);
+    const state = editOrderState.rows.get(String(rowKey));
+    if (!rowEl || !state) return;
+
+    const priceInp = rowEl.querySelector('.edit-item-price-input');
+    const qtyInp = rowEl.querySelector('.edit-item-qty-input');
+    const subLbl = rowEl.querySelector('.edit-item-subtotal-label');
+
+    const price = Math.max(0, parseFloat(priceInp?.value || '0') || 0);
+    const qty = Math.max(1, parseInt(qtyInp?.value || '1', 10) || 1);
+
+    state.price = price;
+    state.quantity = qty;
+
+    if (subLbl) {
+        subLbl.textContent = fmtEditMoney(price * qty);
+    }
+
+    recalculateEditOrderTotals();
+};
+
+window.stepEditRowQty = function(rowKey, delta) {
+    const rowEl = document.querySelector(`#editOrderItemsContainer .edit-order-item-row[data-row-key="${rowKey}"]`);
+    if (!rowEl) return;
+    const qtyInp = rowEl.querySelector('.edit-item-qty-input');
+    if (!qtyInp) return;
+
+    const cur = Math.max(1, parseInt(qtyInp.value || '1', 10) || 1);
+    const next = Math.max(1, cur + delta);
+    qtyInp.value = String(next);
+    window.onEditRowPriceOrQtyInput(rowKey);
+};
+
+window.onEditRowStoreChange = function(rowKey, sel) {
+    const state = editOrderState.rows.get(String(rowKey));
+    if (state) {
+        state.store_id = sel.value ? parseInt(sel.value, 10) : null;
+    }
+};
+
+window.onEditRowVariantChange = function(rowKey, sel) {
+    const rowEl = document.querySelector(`#editOrderItemsContainer .edit-order-item-row[data-row-key="${rowKey}"]`);
+    const state = editOrderState.rows.get(String(rowKey));
+    if (!rowEl || !state || !sel) return;
+
+    const opt = sel.options[sel.selectedIndex];
+    if (!opt) return;
+
+    const newVarId = opt.value ? parseInt(opt.value, 10) : null;
+    const newPrice = opt.dataset.price !== undefined ? parseFloat(opt.dataset.price) : state.price;
+    const newSku = opt.dataset.sku || state.product_sku;
+    const newImg = opt.dataset.image || state.image;
+
+    state.variant_id = newVarId;
+    state.price = newPrice;
+    state.product_sku = newSku;
+    state.image = newImg;
+
+    const priceInp = rowEl.querySelector('.edit-item-price-input');
+    if (priceInp) priceInp.value = Number(newPrice).toFixed(2);
+    const skuEl = rowEl.querySelector('.edit-item-sku');
+    if (skuEl) skuEl.textContent = `SKU: ${newSku}`;
+    const thumbEl = rowEl.querySelector('.edit-item-thumb');
+    if (thumbEl && newImg) thumbEl.src = newImg;
+
+    window.onEditRowPriceOrQtyInput(rowKey);
+};
+
+window.removeEditItemRow = function(rowKey) {
+    if (editOrderState.rows.size <= 1) {
+        if (typeof Swal !== 'undefined') {
+            Swal.fire({
+                icon: 'warning',
+                title: 'Au moins un article requis',
+                text: 'Une commande doit contenir au moins un produit. Utilisez « Changer produit » pour remplacer cet article ou annulez la commande.',
+                confirmButtonColor: '#dc2626',
+            });
+        } else {
+            alert('Une commande doit contenir au moins un produit.');
+        }
+        return;
+    }
+
+    const rowEl = document.querySelector(`#editOrderItemsContainer .edit-order-item-row[data-row-key="${rowKey}"]`);
+    if (rowEl) rowEl.remove();
+    editOrderState.rows.delete(String(rowKey));
+
+    reindexEditItemInputNames();
+    recalculateEditOrderTotals();
+};
+
+window.applyBulkStoreEdit = function() {
+    const bulkVal = document.getElementById('bulkApplyEditStore')?.value ?? '';
+    document.querySelectorAll('#editOrderItemsContainer .edit-order-item-row').forEach(rowEl => {
+        const sel = rowEl.querySelector('.edit-item-store-select');
+        const rk = rowEl.getAttribute('data-row-key');
+        if (sel) {
+            sel.value = bulkVal;
+            if (rk && editOrderState.rows.has(rk)) {
+                editOrderState.rows.get(rk).store_id = bulkVal ? parseInt(bulkVal, 10) : null;
+            }
+        }
+    });
+};
+
+function recalculateEditOrderTotals() {
+    let itemsCount = 0;
+    let totalUnits = 0;
+    let itemsSum = 0;
+
+    editOrderState.rows.forEach(st => {
+        itemsCount += 1;
+        const q = Math.max(1, parseInt(st.quantity, 10) || 1);
+        const p = Math.max(0, parseFloat(st.price) || 0);
+        totalUnits += q;
+        itemsSum += (p * q);
+    });
+    itemsSum = Math.round(itemsSum * 100) / 100;
+
+    const shipInp = document.getElementById('shipping_cost');
+    const delivSel = document.getElementById('delivery_type');
+    const shippingCost = (delivSel && delivSel.value === 'store')
+        ? 0
+        : Math.max(0, parseFloat(shipInp?.value || '0') || 0);
+
+    const effDiscount = Math.min(EDIT_ORDER_CTX.unbakedOrderDiscount, itemsSum);
+    const newTotal = Math.max(0, Math.round((itemsSum + shippingCost - effDiscount) * 100) / 100);
+
+    let tax = 0;
+    let subtotalHt = newTotal;
+    if (!EDIT_ORDER_CTX.posZeroTaxMode) {
+        tax = EDIT_ORDER_CTX.taxRate > 0
+            ? Math.round((itemsSum - (itemsSum / (1 + EDIT_ORDER_CTX.taxRate))) * 100) / 100
+            : 0;
+        subtotalHt = Math.round((itemsSum - tax) * 100) / 100;
+    }
+
+    const badgeEl = document.getElementById('editItemsCountBadge');
+    if (badgeEl) badgeEl.textContent = `${itemsCount} article${itemsCount > 1 ? 's' : ''}`;
+
+    const cntEl = document.getElementById('editSummaryItemsCount');
+    if (cntEl) cntEl.textContent = `${itemsCount} (${totalUnits} unité${totalUnits > 1 ? 's' : ''})`;
+
+    const htEl = document.getElementById('editSummarySubtotalHt');
+    if (htEl) htEl.textContent = fmtEditMoney(subtotalHt);
+
+    const taxEl = document.getElementById('editSummaryTax');
+    if (taxEl) taxEl.textContent = fmtEditMoney(tax);
+
+    const shipEl = document.getElementById('editSummaryShipping');
+    if (shipEl) shipEl.textContent = shippingCost > 0 ? fmtEditMoney(shippingCost) : 'Gratuite';
+
+    const discEl = document.getElementById('editSummaryDiscount');
+    if (discEl) discEl.textContent = '-' + fmtEditMoney(effDiscount);
+
+    const totEl = document.getElementById('editSummaryOrderTotal');
+    if (totEl) totEl.textContent = fmtEditMoney(newTotal);
+
+    const hdrTotEl = document.getElementById('editHeaderOrderTotal');
+    if (hdrTotEl) hdrTotEl.textContent = fmtEditMoney(newTotal);
+
+    // Sync partial payment (Avance) max, presets, and remaining amount
+    const paidInp = document.getElementById('paid_amount');
+    const remLbl = document.getElementById('editPartialRemainingLabel');
+    if (paidInp) {
+        paidInp.max = newTotal.toFixed(2);
+        paidInp.dataset.orderTotal = newTotal.toFixed(2);
+        const paidNow = Math.max(0, parseFloat(paidInp.value || '0') || 0);
+        if (remLbl) {
+            remLbl.textContent = `Reste : ${Math.max(0, newTotal - paidNow).toFixed(2)} DH`;
+        }
+    }
+    document.querySelectorAll('.edit-partial-pct-btn').forEach(btn => {
+        const pct = parseInt(btn.dataset.pct || '0', 10);
+        if (pct > 0) {
+            const amt = (newTotal * (pct / 100)).toFixed(2);
+            btn.dataset.amount = amt;
+            btn.textContent = `${pct}% (${amt} DH)`;
+        }
+    });
+}
+
+// --- Modal Add / Replace Product ---
+window.openEditProductModal = function(mode, rowKey = null) {
+    editOrderState.modalMode = mode === 'replace' ? 'replace' : 'add';
+    editOrderState.targetRowKey = rowKey;
+    editOrderState.selectedModalProduct = null;
+
+    const titleEl = document.getElementById('editModalTitleText');
+    const subEl = document.getElementById('editModalSubtitleText');
+    const confirmBtn = document.getElementById('editModalConfirmBtn');
+
+    if (editOrderState.modalMode === 'replace' && rowKey && editOrderState.rows.has(String(rowKey))) {
+        const cur = editOrderState.rows.get(String(rowKey));
+        if (titleEl) titleEl.textContent = `Changer l'article : ${cur.product_name}`;
+        if (subEl) subEl.textContent = 'Choisissez le nouveau produit de remplacement, sa variante, son dépôt et son prix';
+    } else {
+        if (titleEl) titleEl.textContent = 'Ajouter un produit à la commande';
+        if (subEl) subEl.textContent = 'Recherchez dans le catalogue et ajustez la variante, le dépôt, la quantité et le prix';
+    }
+
+    document.getElementById('editModalSelectedConfig')?.classList.add('d-none');
+    if (confirmBtn) confirmBtn.disabled = true;
+
+    const searchInp = document.getElementById('editModalProductSearch');
+    if (searchInp) searchInp.value = '';
+
+    const modalEl = document.getElementById('editOrderProductModal');
+    if (modalEl && typeof bootstrap !== 'undefined' && bootstrap.Modal) {
+        bootstrap.Modal.getOrCreateInstance(modalEl).show();
+        setTimeout(() => searchInp?.focus(), 220);
+    }
+
+    fetchEditModalProducts('');
+};
+
+async function fetchEditModalProducts(q) {
+    const box = document.getElementById('editModalProductResults');
+    if (!box) return;
+    box.innerHTML = '<div class="text-center text-muted small py-3"><i class="fas fa-spinner fa-spin me-1"></i>Recherche...</div>';
+
+    try {
+        const res = await fetch(`${EDIT_ORDER_CTX.searchUrl}?q=${encodeURIComponent(q || '')}`, {
+            headers: { 'Accept': 'application/json' },
+        });
+        const data = await res.json();
+        editOrderState.modalProducts = Array.isArray(data.products) ? data.products : [];
+        renderEditModalProducts(editOrderState.modalProducts);
+    } catch (e) {
+        box.innerHTML = '<div class="text-center text-danger small py-3">Impossible de charger le catalogue.</div>';
+    }
+}
+
+function renderEditModalProducts(products) {
+    const box = document.getElementById('editModalProductResults');
+    if (!box) return;
+
+    if (!products.length) {
+        box.innerHTML = '<div class="text-center text-muted small py-3">Aucun produit trouvé.</div>';
+        return;
+    }
+
+    box.innerHTML = products.map((p, idx) => {
+        const isOut = p.track_inventory && !p.force_in_stock && p.stock <= 0;
+        const storeBadges = Array.isArray(p.store_stocks) && p.store_stocks.length
+            ? p.store_stocks.map(s => `<span class="badge ${s.quantity > 0 ? 'bg-primary-subtle text-primary border-primary-subtle' : 'bg-light text-muted'} border" style="font-size:0.64rem;">${escEditHtml(s.store_name)}: ${s.quantity}</span>`).join(' ')
+            : `<span class="badge bg-light text-secondary border" style="font-size:0.64rem;">Stock: ${p.stock}</span>`;
+
+        return `
+            <button type="button"
+                    class="w-100 text-start border-0 border-bottom bg-white p-2.5 d-flex align-items-center justify-content-between gap-2"
+                    style="cursor:pointer;"
+                    onclick="selectEditModalProduct(${idx})">
+                <div class="d-flex align-items-center gap-2.5 min-w-0 flex-grow-1">
+                    <img src="${escEditHtml(p.image || EDIT_ORDER_CTX.fallbackImg)}" alt="" style="width:40px;height:40px;object-fit:contain;border-radius:8px;background:#fff;border:1px solid #e2e8f0;padding:2px;flex-shrink:0;" onerror="this.onerror=null;this.src='${escEditHtml(EDIT_ORDER_CTX.fallbackImg)}';">
+                    <div class="min-w-0 flex-grow-1">
+                        <div class="fw-bold text-dark small text-truncate">${escEditHtml(p.name)}${p.has_variants ? ' <span class="badge bg-info-subtle text-info-emphasis border border-info-subtle" style="font-size:0.62rem;">Variantes</span>' : ''}</div>
+                        <div class="text-muted" style="font-size:0.7rem;">SKU: <span class="font-monospace">${escEditHtml(p.sku)}</span> &bull; Stock : <strong class="${isOut ? 'text-danger' : 'text-success'}">${p.force_in_stock ? 'En stock (forcé)' : p.stock}</strong></div>
+                        <div class="mt-0.5 d-flex flex-wrap gap-1">${storeBadges}</div>
+                    </div>
+                </div>
+                <div class="text-end flex-shrink-0">
+                    <div class="fw-bold text-danger small">${fmtEditMoney(p.price)}</div>
+                    <span class="badge bg-primary-subtle text-primary rounded-pill px-2 mt-1" style="font-size:0.65rem;">Sélectionner</span>
+                </div>
+            </button>
+        `;
+    }).join('');
+}
+
+window.selectEditModalProduct = function(idx) {
+    const product = editOrderState.modalProducts[idx];
+    if (!product) return;
+    populateEditModalSelection(product);
+};
+
+function populateEditModalSelection(product) {
+    editOrderState.selectedModalProduct = product;
+    document.getElementById('editModalSelectedConfig')?.classList.remove('d-none');
+    document.getElementById('editModalSelImg').src = product.image || EDIT_ORDER_CTX.fallbackImg;
+    document.getElementById('editModalSelName').textContent = product.name;
+    document.getElementById('editModalSelMeta').textContent = `SKU: ${product.sku} • Stock total : ${product.force_in_stock ? 'Forcé en stock' : product.stock}`;
+
+    const varWrap = document.getElementById('editModalVariantWrap');
+    const varSel = document.getElementById('editModalVariantSelect');
+    const storeSel = document.getElementById('editModalStoreSelect');
+    const priceInp = document.getElementById('editModalPriceInput');
+    const qtyInp = document.getElementById('editModalQtyInput');
+
+    const targetRow = (editOrderState.modalMode === 'replace' && editOrderState.targetRowKey)
+        ? editOrderState.rows.get(String(editOrderState.targetRowKey))
+        : null;
+    const defaultQty = targetRow ? Math.max(1, parseInt(targetRow.quantity, 10) || 1) : 1;
+    if (qtyInp) qtyInp.value = String(defaultQty);
+
+    if (product.has_variants && Array.isArray(product.variants) && product.variants.length > 0 && varWrap && varSel) {
+        varWrap.classList.remove('d-none');
+        varSel.innerHTML = product.variants.map(v =>
+            `<option value="${v.id}" data-price="${v.price}" data-stock="${v.stock}" data-sku="${escEditHtml(v.sku)}" data-name="${escEditHtml(v.name)}" data-image="${escEditHtml(v.image || product.image || EDIT_ORDER_CTX.fallbackImg)}">${escEditHtml(v.name)} — ${fmtEditMoney(v.price)} (Stock: ${v.stock})</option>`
+        ).join('');
+        const chosen = product.variants.find(v => v.stock > 0) || product.variants[0];
+        if (chosen) {
+            varSel.value = String(chosen.id);
+            if (priceInp) priceInp.value = Number(chosen.price).toFixed(2);
+        }
+    } else if (varWrap && varSel) {
+        varWrap.classList.add('d-none');
+        varSel.innerHTML = '';
+        if (priceInp) priceInp.value = Number(product.price).toFixed(2);
+    }
+
+    // Prefer existing row's store or first existing row's store
+    let preferredStoreId = targetRow?.store_id ?? null;
+    if (!preferredStoreId && editOrderState.rows.size > 0) {
+        const firstRow = editOrderState.rows.values().next().value;
+        preferredStoreId = firstRow?.store_id ?? null;
+    }
+    const smartStoreId = pickSmartStoreId(product, preferredStoreId, defaultQty);
+    if (storeSel) {
+        storeSel.innerHTML = buildEditStoreSelectOptions(product.store_stocks, smartStoreId);
+    }
+
+    updateEditModalPreview();
+    const confirmBtn = document.getElementById('editModalConfirmBtn');
+    if (confirmBtn) confirmBtn.disabled = false;
+}
+
+function updateEditModalPreview() {
+    const product = editOrderState.selectedModalProduct;
+    if (!product) return;
+
+    const qty = Math.max(1, parseInt(document.getElementById('editModalQtyInput')?.value || '1', 10) || 1);
+    const price = Math.max(0, parseFloat(document.getElementById('editModalPriceInput')?.value || '0') || 0);
+    const lineTotEl = document.getElementById('editModalLineTotal');
+    if (lineTotEl) lineTotEl.textContent = fmtEditMoney(price * qty);
+
+    const hintEl = document.getElementById('editModalStockHint');
+    if (!hintEl) return;
+
+    if (product.force_in_stock || !product.track_inventory) {
+        hintEl.className = 'small mt-2 text-success fw-semibold';
+        hintEl.innerHTML = '<i class="fas fa-check-circle me-1"></i>Produit disponible (sans blocage de stock).';
+        return;
+    }
+
+    const varWrap = document.getElementById('editModalVariantWrap');
+    const varSel = document.getElementById('editModalVariantSelect');
+    const varOpt = (varWrap && !varWrap.classList.contains('d-none') && varSel) ? varSel.options[varSel.selectedIndex] : null;
+    const globalOrVarStock = varOpt ? parseInt(varOpt.dataset.stock || '0', 10) : Number(product.stock || 0);
+
+    const storeSel = document.getElementById('editModalStoreSelect');
+    const storeId = storeSel?.value || '';
+    const hasAlloc = Array.isArray(product.store_stocks) && product.store_stocks.length > 0;
+    const storeOpt = (storeSel && storeSel.selectedIndex >= 0) ? storeSel.options[storeSel.selectedIndex] : null;
+    const storeStock = (storeOpt && storeOpt.dataset.stock !== undefined) ? parseInt(storeOpt.dataset.stock, 10) : null;
+
+    if (globalOrVarStock < qty) {
+        hintEl.className = 'small mt-2 text-danger fw-semibold';
+        hintEl.innerHTML = `<i class="fas fa-exclamation-triangle me-1"></i>Attention : stock insuffisant (${globalOrVarStock} dispo, ${qty} demandé).`;
+    } else if (storeId && hasAlloc && storeStock !== null && storeStock < qty) {
+        hintEl.className = 'small mt-2 text-danger fw-semibold';
+        hintEl.innerHTML = `<i class="fas fa-exclamation-triangle me-1"></i>Attention : stock insuffisant dans ce dépôt (${storeStock} dispo, ${qty} demandé).`;
+    } else {
+        const disp = (storeId && hasAlloc && storeStock !== null) ? storeStock : globalOrVarStock;
+        hintEl.className = 'small mt-2 text-success fw-semibold';
+        hintEl.innerHTML = `<i class="fas fa-check-circle me-1"></i>Stock disponible : ${disp} unité(s).`;
+    }
+}
+
+window.confirmEditModalSelection = function() {
+    const product = editOrderState.selectedModalProduct;
+    if (!product) return;
+
+    const varWrap = document.getElementById('editModalVariantWrap');
+    const varSel = document.getElementById('editModalVariantSelect');
+    const storeSel = document.getElementById('editModalStoreSelect');
+    const priceInp = document.getElementById('editModalPriceInput');
+    const qtyInp = document.getElementById('editModalQtyInput');
+
+    const hasVar = product.has_variants && Array.isArray(product.variants) && product.variants.length > 0 && varWrap && !varWrap.classList.contains('d-none');
+    const varOpt = (hasVar && varSel) ? varSel.options[varSel.selectedIndex] : null;
+    const variantId = varOpt ? parseInt(varOpt.value, 10) : null;
+    const variantName = varOpt ? (varOpt.dataset.name || '') : '';
+    const sku = varOpt ? (varOpt.dataset.sku || product.sku) : (product.sku || 'N/A');
+    const img = varOpt ? (varOpt.dataset.image || product.image) : (product.image || EDIT_ORDER_CTX.fallbackImg);
+    const storeId = storeSel?.value ? parseInt(storeSel.value, 10) : null;
+    const price = Math.max(0, parseFloat(priceInp?.value || '0') || 0);
+    const quantity = Math.max(1, parseInt(qtyInp?.value || '1', 10) || 1);
+
+    const container = document.getElementById('editOrderItemsContainer');
+    if (!container) return;
+
+    if (editOrderState.modalMode === 'replace' && editOrderState.targetRowKey && editOrderState.rows.has(String(editOrderState.targetRowKey))) {
+        const rk = String(editOrderState.targetRowKey);
+        const existing = editOrderState.rows.get(rk);
+        const updatedRow = {
+            row_key: rk,
+            id: existing.id, // keep existing OrderItem ID so backend replaces it atomically
+            product_id: product.id,
+            product_name: product.name,
+            product_sku: sku,
+            image: img,
+            has_variants: Boolean(product.has_variants && product.variants?.length),
+            variant_id: variantId,
+            variant_name: variantName,
+            variants: product.variants || [],
+            store_id: storeId,
+            store_stocks: product.store_stocks || [],
+            price: price,
+            quantity: quantity,
+            is_new: existing.is_new,
+        };
+        editOrderState.rows.set(rk, updatedRow);
+
+        const oldDom = container.querySelector(`.edit-order-item-row[data-row-key="${rk}"]`);
+        if (oldDom) {
+            oldDom.outerHTML = renderEditRowHtml(updatedRow, 0);
+        }
+    } else {
+        const rk = 'new_' + (editOrderState.nextCounter++);
+        const newRow = {
+            row_key: rk,
+            id: null,
+            product_id: product.id,
+            product_name: product.name,
+            product_sku: sku,
+            image: img,
+            has_variants: Boolean(product.has_variants && product.variants?.length),
+            variant_id: variantId,
+            variant_name: variantName,
+            variants: product.variants || [],
+            store_id: storeId,
+            store_stocks: product.store_stocks || [],
+            price: price,
+            quantity: quantity,
+            is_new: true,
+        };
+        editOrderState.rows.set(rk, newRow);
+        container.insertAdjacentHTML('beforeend', renderEditRowHtml(newRow, editOrderState.rows.size - 1));
+    }
+
+    reindexEditItemInputNames();
+    recalculateEditOrderTotals();
+
+    const modalEl = document.getElementById('editOrderProductModal');
+    if (modalEl && typeof bootstrap !== 'undefined' && bootstrap.Modal) {
+        bootstrap.Modal.getInstance(modalEl)?.hide();
+    }
+};
+
+// Quick inline search bar in Section 3
+function initEditQuickSearch() {
+    const inp = document.getElementById('editQuickAddSearch');
+    const dd = document.getElementById('editQuickSearchDropdown');
+    if (!inp || !dd) return;
+
+    inp.addEventListener('input', function() {
+        clearTimeout(editOrderState.quickSearchTimer);
+        const q = this.value.trim();
+        if (q.length < 1) {
+            dd.classList.add('d-none');
+            return;
+        }
+        editOrderState.quickSearchTimer = setTimeout(async () => {
+            dd.classList.remove('d-none');
+            dd.innerHTML = '<div class="p-2.5 text-center text-muted small"><i class="fas fa-spinner fa-spin me-1"></i>Recherche...</div>';
+            try {
+                const res = await fetch(`${EDIT_ORDER_CTX.searchUrl}?q=${encodeURIComponent(q)}`, {
+                    headers: { 'Accept': 'application/json' },
+                });
+                const data = await res.json();
+                editOrderState.quickProducts = Array.isArray(data.products) ? data.products : [];
+                if (!editOrderState.quickProducts.length) {
+                    dd.innerHTML = '<div class="p-2.5 text-center text-muted small">Aucun produit trouvé.</div>';
+                    return;
+                }
+                dd.innerHTML = editOrderState.quickProducts.map((p, idx) => `
+                    <button type="button"
+                            class="w-100 text-start border-0 border-bottom bg-white px-3 py-2 d-flex align-items-center justify-content-between gap-2"
+                            style="cursor:pointer;"
+                            onclick="quickAddEditProduct(${idx})">
+                        <div class="d-flex align-items-center gap-2 min-w-0">
+                            <img src="${escEditHtml(p.image || EDIT_ORDER_CTX.fallbackImg)}" alt="" style="width:34px;height:34px;object-fit:contain;border-radius:6px;border:1px solid #e2e8f0;padding:1px;background:#fff;">
+                            <div class="min-w-0">
+                                <div class="fw-bold text-dark small text-truncate">${escEditHtml(p.name)}</div>
+                                <div class="text-muted" style="font-size:0.7rem;">SKU: ${escEditHtml(p.sku)} &bull; Stock: ${p.force_in_stock ? 'En stock' : p.stock}</div>
+                            </div>
+                        </div>
+                        <div class="text-end flex-shrink-0">
+                            <div class="fw-bold text-danger small">${fmtEditMoney(p.price)}</div>
+                            <span class="badge bg-success-subtle text-success rounded-pill" style="font-size:0.65rem;"><i class="fas fa-plus me-0.5"></i>Ajouter</span>
+                        </div>
+                    </button>
+                `).join('');
+            } catch (e) {
+                dd.classList.add('d-none');
+            }
+        }, 220);
+    });
+
+    document.addEventListener('click', (e) => {
+        if (!inp.contains(e.target) && !dd.contains(e.target)) {
+            dd.classList.add('d-none');
+        }
+    });
+}
+
+window.quickAddEditProduct = function(idx) {
+    const product = editOrderState.quickProducts[idx];
+    const dd = document.getElementById('editQuickSearchDropdown');
+    const inp = document.getElementById('editQuickAddSearch');
+    if (dd) dd.classList.add('d-none');
+    if (inp) inp.value = '';
+    if (!product) return;
+
+    // If product has variants, open the configuration modal pre-selected on this product
+    if (product.has_variants && Array.isArray(product.variants) && product.variants.length > 0) {
+        editOrderState.modalMode = 'add';
+        editOrderState.targetRowKey = null;
+        editOrderState.modalProducts = editOrderState.quickProducts;
+        const modalEl = document.getElementById('editOrderProductModal');
+        if (modalEl && typeof bootstrap !== 'undefined' && bootstrap.Modal) {
+            bootstrap.Modal.getOrCreateInstance(modalEl).show();
+        }
+        renderEditModalProducts(editOrderState.modalProducts);
+        populateEditModalSelection(product);
+        return;
+    }
+
+    let preferredStoreId = null;
+    if (editOrderState.rows.size > 0) {
+        preferredStoreId = editOrderState.rows.values().next().value?.store_id ?? null;
+    }
+    const smartStoreId = pickSmartStoreId(product, preferredStoreId, 1);
+
+    const rk = 'new_' + (editOrderState.nextCounter++);
+    const newRow = {
+        row_key: rk,
+        id: null,
+        product_id: product.id,
+        product_name: product.name,
+        product_sku: product.sku || 'N/A',
+        image: product.image || EDIT_ORDER_CTX.fallbackImg,
+        has_variants: false,
+        variant_id: null,
+        variant_name: '',
+        variants: [],
+        store_id: smartStoreId,
+        store_stocks: product.store_stocks || [],
+        price: Number(product.price || 0),
+        quantity: 1,
+        is_new: true,
+    };
+
+    editOrderState.rows.set(rk, newRow);
+    const container = document.getElementById('editOrderItemsContainer');
+    if (container) {
+        container.insertAdjacentHTML('beforeend', renderEditRowHtml(newRow, editOrderState.rows.size - 1));
+    }
+    reindexEditItemInputNames();
+    recalculateEditOrderTotals();
+};
 
 function syncOrderEditStatusColor(sel) {
     if (!sel) return;
@@ -541,11 +1728,34 @@ function syncOrderEditStatusColor(sel) {
 }
 
 (function () {
-    function initOrderEditStatusSelect() {
+    function initOrderEditPage() {
         const statusSelect = document.getElementById('status');
         const paySelect = document.getElementById('payment_status');
         if (!statusSelect || statusSelect.dataset.statusBound === '1') return;
         statusSelect.dataset.statusBound = '1';
+
+        initEditQuickSearch();
+
+        document.getElementById('editModalProductSearch')?.addEventListener('input', function() {
+            clearTimeout(editOrderState.modalSearchTimer);
+            const q = this.value.trim();
+            editOrderState.modalSearchTimer = setTimeout(() => fetchEditModalProducts(q), 220);
+        });
+        document.getElementById('editModalVariantSelect')?.addEventListener('change', function() {
+            const opt = this.options[this.selectedIndex];
+            const priceInp = document.getElementById('editModalPriceInput');
+            const imgEl = document.getElementById('editModalSelImg');
+            if (opt && opt.dataset.price !== undefined && priceInp) {
+                priceInp.value = Number(opt.dataset.price).toFixed(2);
+            }
+            if (opt && opt.dataset.image && imgEl) {
+                imgEl.src = opt.dataset.image;
+            }
+            updateEditModalPreview();
+        });
+        document.getElementById('editModalStoreSelect')?.addEventListener('change', updateEditModalPreview);
+        document.getElementById('editModalPriceInput')?.addEventListener('input', updateEditModalPreview);
+        document.getElementById('editModalQtyInput')?.addEventListener('input', updateEditModalPreview);
 
         const cancelWrapper = document.getElementById('cancellationReasonWrapper');
         const cancelTextarea = document.getElementById('cancellation_reason');
@@ -620,6 +1830,7 @@ function syncOrderEditStatusColor(sel) {
         const shippingInput = document.getElementById('shipping_cost');
         const shippingHint = document.getElementById('edit-shipping-hint');
         if (deliverySelect && shippingInput) {
+            shippingInput.addEventListener('input', recalculateEditOrderTotals);
             deliverySelect.addEventListener('change', function () {
                 const val = this.value;
                 const suggested = parseFloat(this.dataset.suggestedShipping || '40') || 40;
@@ -637,22 +1848,26 @@ function syncOrderEditStatusColor(sel) {
                     shippingInput.focus();
                     shippingInput.select();
                 }
+                recalculateEditOrderTotals();
             });
             document.querySelectorAll('.edit-ship-preset-btn').forEach(btn => {
                 btn.addEventListener('click', () => {
                     if (deliverySelect.value === 'store') return;
                     const p = parseFloat(btn.dataset.price || '0') || 0;
                     shippingInput.value = p.toFixed(2);
+                    recalculateEditOrderTotals();
                     shippingInput.focus();
                 });
             });
         }
+
+        recalculateEditOrderTotals();
     }
 
     if (document.readyState === 'loading') {
-        document.addEventListener('DOMContentLoaded', initOrderEditStatusSelect);
+        document.addEventListener('DOMContentLoaded', initOrderEditPage);
     } else {
-        initOrderEditStatusSelect();
+        initOrderEditPage();
     }
 })();
 </script>

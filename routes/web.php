@@ -128,6 +128,10 @@ Route::middleware('auth')->group(function () {
         Route::put('orders/{order}', [\App\Http\Controllers\OrderController::class, 'update'])->name('orders.update');
         Route::patch('orders/{order}', [\App\Http\Controllers\OrderController::class, 'update']);
         Route::post('orders/{order}/quick-status', [\App\Http\Controllers\OrderController::class, 'quickUpdateStatus'])->name('orders.quick-status');
+        Route::post('orders/{order}/items', [\App\Http\Controllers\OrderController::class, 'addItem'])->name('orders.items.add');
+        Route::put('orders/{order}/items/{item}', [\App\Http\Controllers\OrderController::class, 'updateItem'])->name('orders.items.update');
+        Route::patch('orders/{order}/items/{item}', [\App\Http\Controllers\OrderController::class, 'updateItem']);
+        Route::delete('orders/{order}/items/{item}', [\App\Http\Controllers\OrderController::class, 'removeItem'])->name('orders.items.destroy');
         Route::post('orders/{order}/items/{item}/store', [\App\Http\Controllers\OrderController::class, 'updateItemStore'])->name('orders.items.update-store');
         Route::post('orders/{order}/items/{item}/replace', [\App\Http\Controllers\OrderController::class, 'replaceItem'])->name('orders.items.replace');
         Route::post('orders/{order}/stores', [\App\Http\Controllers\OrderController::class, 'updateItemStores'])->name('orders.update-stores');

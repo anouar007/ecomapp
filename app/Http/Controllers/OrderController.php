@@ -74,6 +74,7 @@ class OrderController extends Controller
             'createdByUser',
             'confirmedByUser',
             'cancelledByUser',
+            'editedByUser',
             'items.product.images',
             'items.product.primaryImage',
             'items.variant',
@@ -86,6 +87,12 @@ class OrderController extends Controller
             $query->pos();
         } elseif (!$isAll) {
             $query->website();
+        }
+
+        // Filter by edited orders
+        $onlyEdited = $request->boolean('edited');
+        if ($onlyEdited) {
+            $query->edited();
         }
 
         // Filter by delivery status
@@ -249,8 +256,14 @@ class OrderController extends Controller
             $applySearch($statsQuery);
         }
 
+        $editedTotalCount = (clone $statsQuery)->edited()->count();
+        if ($onlyEdited) {
+            $statsQuery->edited();
+        }
+
         $stats = [
             'total' => (clone $statsQuery)->count(),
+            'edited_count' => $editedTotalCount,
             'pending' => (clone $statsQuery)->where('status', 'pending')->count(),
             'en_demande' => (clone $statsQuery)->where('status', 'en_demande')->count(),
             'reserved' => (clone $statsQuery)->where('status', 'reserved')->count(),
@@ -461,6 +474,7 @@ class OrderController extends Controller
             'createdByUser',
             'confirmedByUser',
             'cancelledByUser',
+            'editedByUser',
         ]);
         $stores = $this->activeStores();
         $orderHistory = $this->buildOrderHistory($order);
@@ -762,9 +776,11 @@ class OrderController extends Controller
         $order->load([
             'items.product.images',
             'items.product.primaryImage',
+            'items.product.variants',
             'items.product.storeStocks.store',
             'items.variant',
             'items.store',
+            'editedByUser',
         ]);
         $stores = $this->activeStores();
 
@@ -772,10 +788,12 @@ class OrderController extends Controller
     }
 
     /**
-     * Update the specified order.
+     * Update the specified order (including full item additions, edits, replacements, and deletions).
      */
     public function update(Request $request, Order $order)
     {
+        $hasItemsSync = $request->boolean('items_sync') || $request->has('items');
+
         $validated = $request->validate([
             'status' => ['required', 'in:pending,en_demande,reserved,processing,shipped,delivered,cancelled'],
             'cancellation_reason' => [
@@ -793,10 +811,23 @@ class OrderController extends Controller
             'payment_method' => ['nullable', 'string', 'max:50'],
             'transaction_id' => ['nullable', 'string', 'max:255'],
             'notes' => ['nullable', 'string'],
+            'items_sync' => ['nullable', 'boolean'],
+            'items' => $hasItemsSync ? ['required', 'array', 'min:1'] : ['nullable', 'array'],
+            'items.*.id' => ['nullable', 'integer'],
+            'items.*.product_id' => ['required_with:items', 'exists:products,id'],
+            'items.*.variant_id' => ['nullable', 'integer', 'exists:product_variants,id'],
+            'items.*.store_id' => ['nullable', 'integer', 'exists:stores,id'],
+            'items.*.quantity' => ['required_with:items', 'integer', 'min:1', 'max:9999'],
+            'items.*.price' => ['required_with:items', 'numeric', 'min:0'],
             'item_stores' => ['nullable', 'array'],
             'item_stores.*' => ['nullable', 'exists:stores,id'],
         ], [
             'cancellation_reason.required_if' => "La raison d'annulation est obligatoire lorsque le statut est Annulée.",
+            'items.required' => 'La commande doit contenir au moins un produit.',
+            'items.min' => 'La commande doit contenir au moins un produit.',
+            'items.*.product_id.required_with' => 'Chaque ligne doit être associée à un produit valide.',
+            'items.*.quantity.min' => 'La quantité de chaque produit doit être au moins de 1.',
+            'items.*.price.min' => 'Le prix unitaire ne peut pas être négatif.',
         ]);
 
         $cleanCancelReasonInput = trim((string) ($validated['cancellation_reason'] ?? ''));
@@ -807,20 +838,29 @@ class OrderController extends Controller
         }
 
         try {
-            DB::transaction(function () use ($order, $validated) {
+            DB::transaction(function () use ($order, $validated, $hasItemsSync) {
                 $originalStatus = $order->status;
+                $prevShipping = round((float) ($order->shipping_cost ?? 0), 2);
+                $prevNotes = trim((string) ($order->notes ?? ''));
+                $prevPayMethod = trim((string) ($order->payment_method ?? ''));
+                $prevTxId = trim((string) ($order->transaction_id ?? ''));
+                $legacyStoreChanged = false;
+                $itemsSyncChanged = false;
 
-                // Apply any item store/dépôt assignments first so downstream deduct/restore uses updated stores
-                if (!empty($validated['item_stores']) && is_array($validated['item_stores'])) {
+                // Legacy store-only assignment path when full items array is not submitted
+                if (!$hasItemsSync && !empty($validated['item_stores']) && is_array($validated['item_stores'])) {
                     $order->loadMissing('items.product');
                     foreach ($validated['item_stores'] as $itemId => $storeId) {
                         $item = $order->items->firstWhere('id', (int) $itemId);
                         if ($item) {
-                            $order->reassignItemStore(
+                            $res = $order->reassignItemStore(
                                 $item,
                                 !empty($storeId) ? (int) $storeId : null,
                                 Auth::id()
                             );
+                            if (!empty($res['changed'])) {
+                                $legacyStoreChanged = true;
+                            }
                         }
                     }
                     $order->refresh();
@@ -837,9 +877,9 @@ class OrderController extends Controller
                     'payment_status' => $validated['payment_status'],
                     'tax_mode' => $validated['tax_mode'] ?? $order->normalized_tax_mode,
                     'delivery_type' => $newDeliveryType,
-                    'payment_method' => $validated['payment_method'] ?? null,
-                    'transaction_id' => $validated['transaction_id'] ?? null,
-                    'notes' => $validated['notes'] ?? null,
+                    'payment_method' => array_key_exists('payment_method', $validated) ? ($validated['payment_method'] ?? null) : $order->payment_method,
+                    'transaction_id' => array_key_exists('transaction_id', $validated) ? ($validated['transaction_id'] ?? null) : $order->transaction_id,
+                    'notes' => array_key_exists('notes', $validated) ? ($validated['notes'] ?? null) : $order->notes,
                 ];
 
                 if ($validated['status'] === 'cancelled') {
@@ -856,7 +896,7 @@ class OrderController extends Controller
                     $orderUpdateData['cancelled_by'] = null;
                 }
 
-                // Restore stock BEFORE saving status='cancelled' so InventoryMovement records the full reason & staff user before OrderObserver runs
+                // Restore stock BEFORE saving status='cancelled' (or reverting from delivered) using original items
                 $shouldRestore = ($originalStatus === 'delivered' && $validated['status'] !== 'delivered')
                     || ($validated['status'] === 'cancelled' && $originalStatus !== 'cancelled');
                 if ($shouldRestore && $order->stock_deducted) {
@@ -867,6 +907,13 @@ class OrderController extends Controller
                 }
 
                 $order->update($orderUpdateData);
+
+                // Synchronize added, edited, replaced, and deleted items when submitted from the edit form
+                if ($hasItemsSync && $validated['status'] !== 'cancelled') {
+                    $syncRes = $order->syncItemsFromPayload($validated['items'] ?? [], Auth::id());
+                    $itemsSyncChanged = !empty($syncRes['items_changed']);
+                    $order->refresh();
+                }
 
                 if ($newDeliveryType === 'store') {
                     $order->applyShippingCost(0.0);
@@ -892,6 +939,26 @@ class OrderController extends Controller
                 // Deduct stock on delivery if not yet deducted
                 if ($validated['status'] === 'delivered' && !$order->stock_deducted) {
                     $order->deductStock(Auth::id(), "Livraison commande #{$order->order_number}");
+                }
+
+                // Mark order as edited if non-status details were modified on the edit form
+                if (!$itemsSyncChanged) {
+                    $detailDiffs = [];
+                    if (abs(round((float) ($order->shipping_cost ?? 0), 2) - $prevShipping) >= 0.01) {
+                        $detailDiffs[] = 'Frais de livraison modifiés';
+                    }
+                    if (trim((string) ($order->notes ?? '')) !== $prevNotes) {
+                        $detailDiffs[] = 'Notes modifiées';
+                    }
+                    if (trim((string) ($order->payment_method ?? '')) !== $prevPayMethod || trim((string) ($order->transaction_id ?? '')) !== $prevTxId) {
+                        $detailDiffs[] = 'Règlement modifié';
+                    }
+                    if ($legacyStoreChanged) {
+                        $detailDiffs[] = 'Dépôt modifié';
+                    }
+                    if (!empty($detailDiffs)) {
+                        $order->markAsEdited(Auth::id(), implode(' • ', $detailDiffs));
+                    }
                 }
             });
         } catch (\InvalidArgumentException $e) {
@@ -1063,6 +1130,7 @@ class OrderController extends Controller
                     'sku' => $v->sku ?: ($product->sku ?: 'N/A'),
                     'price' => round((float) $v->price, 2),
                     'stock' => (int) ($v->stock ?? 0),
+                    'image' => $v->image_url ?: $product->thumbnail,
                 ])->values()->all(),
                 'store_stocks' => $product->storeStocks
                     ->filter(fn ($ss) => $ss->store && $ss->store->is_active)
@@ -1143,6 +1211,183 @@ class OrderController extends Controller
                     'price' => (float) $updatedItem->price,
                     'quantity' => (int) $updatedItem->quantity,
                     'subtotal' => (float) $updatedItem->subtotal,
+                ],
+            ]);
+        }
+
+        return redirect()->route('orders.show', $order)->with('success', $message);
+    }
+
+    /**
+     * Add a new product/variant line item to an existing Website or POS order.
+     */
+    public function addItem(Request $request, Order $order)
+    {
+        $validated = $request->validate([
+            'product_id' => ['required', 'exists:products,id'],
+            'variant_id' => ['nullable', 'integer', 'exists:product_variants,id'],
+            'store_id' => ['nullable', 'integer', 'exists:stores,id'],
+            'quantity' => ['required', 'integer', 'min:1', 'max:9999'],
+            'price' => ['nullable', 'numeric', 'min:0'],
+        ], [
+            'product_id.required' => 'Veuillez sélectionner un produit à ajouter.',
+            'product_id.exists' => 'Le produit sélectionné est introuvable.',
+            'quantity.min' => 'La quantité doit être d\'au moins 1.',
+            'price.min' => 'Le prix unitaire ne peut pas être négatif.',
+        ]);
+
+        try {
+            $result = $order->addItem($validated, Auth::id());
+        } catch (\InvalidArgumentException $e) {
+            if ($request->expectsJson()) {
+                return response()->json([
+                    'success' => false,
+                    'message' => $e->getMessage(),
+                ], 422);
+            }
+            return back()->with('error', $e->getMessage());
+        }
+
+        $updatedOrder = $result['order'];
+        $addedItem = $result['item'];
+        $message = "Produit ajouté à la commande : {$result['label']}.";
+
+        if ($request->expectsJson()) {
+            return response()->json([
+                'success' => true,
+                'message' => $message,
+                'order' => [
+                    'id' => $updatedOrder->id,
+                    'subtotal' => (float) $updatedOrder->subtotal,
+                    'tax' => (float) $updatedOrder->tax,
+                    'total' => (float) $updatedOrder->total,
+                    'formatted_total' => $updatedOrder->formatted_total,
+                    'paid_amount' => (float) ($updatedOrder->paid_amount ?? 0),
+                    'remaining_amount' => (float) ($updatedOrder->remaining_amount ?? 0),
+                ],
+                'item' => [
+                    'id' => $addedItem->id,
+                    'product_id' => $addedItem->product_id,
+                    'variant_id' => $addedItem->variant_id,
+                    'store_id' => $addedItem->store_id,
+                    'product_name' => $addedItem->product_name,
+                    'variant_name' => $addedItem->variant_name,
+                    'product_sku' => $addedItem->product_sku,
+                    'price' => (float) $addedItem->price,
+                    'quantity' => (int) $addedItem->quantity,
+                    'subtotal' => (float) $addedItem->subtotal,
+                ],
+            ]);
+        }
+
+        return redirect()->route('orders.show', $order)->with('success', $message);
+    }
+
+    /**
+     * Update an existing order item's price, quantity, variant, store, or product.
+     */
+    public function updateItem(Request $request, Order $order, OrderItem $item)
+    {
+        $validated = $request->validate([
+            'product_id' => ['nullable', 'exists:products,id'],
+            'variant_id' => ['nullable', 'integer', 'exists:product_variants,id'],
+            'store_id' => ['nullable', 'integer', 'exists:stores,id'],
+            'quantity' => ['required', 'integer', 'min:1', 'max:9999'],
+            'price' => ['required', 'numeric', 'min:0'],
+        ], [
+            'quantity.min' => 'La quantité doit être d\'au moins 1.',
+            'price.min' => 'Le prix unitaire ne peut pas être négatif.',
+        ]);
+
+        if (empty($validated['product_id'])) {
+            $validated['product_id'] = $item->product_id;
+        }
+        if (!$request->has('variant_id')) {
+            $validated['variant_id'] = $item->variant_id;
+        }
+        if (!$request->has('store_id')) {
+            $validated['store_id'] = $item->store_id;
+        }
+
+        try {
+            $result = $order->replaceItem($item, $validated, Auth::id());
+        } catch (\InvalidArgumentException $e) {
+            if ($request->expectsJson()) {
+                return response()->json([
+                    'success' => false,
+                    'message' => $e->getMessage(),
+                ], 422);
+            }
+            return back()->with('error', $e->getMessage());
+        }
+
+        $updatedOrder = $result['order'];
+        $updatedItem = $result['item'];
+        $message = "Article mis à jour : {$result['new_label']}.";
+
+        if ($request->expectsJson()) {
+            return response()->json([
+                'success' => true,
+                'message' => $message,
+                'order' => [
+                    'id' => $updatedOrder->id,
+                    'subtotal' => (float) $updatedOrder->subtotal,
+                    'tax' => (float) $updatedOrder->tax,
+                    'total' => (float) $updatedOrder->total,
+                    'formatted_total' => $updatedOrder->formatted_total,
+                    'paid_amount' => (float) ($updatedOrder->paid_amount ?? 0),
+                    'remaining_amount' => (float) ($updatedOrder->remaining_amount ?? 0),
+                ],
+                'item' => [
+                    'id' => $updatedItem->id,
+                    'product_id' => $updatedItem->product_id,
+                    'variant_id' => $updatedItem->variant_id,
+                    'store_id' => $updatedItem->store_id,
+                    'product_name' => $updatedItem->product_name,
+                    'variant_name' => $updatedItem->variant_name,
+                    'product_sku' => $updatedItem->product_sku,
+                    'price' => (float) $updatedItem->price,
+                    'quantity' => (int) $updatedItem->quantity,
+                    'subtotal' => (float) $updatedItem->subtotal,
+                ],
+            ]);
+        }
+
+        return redirect()->route('orders.show', $order)->with('success', $message);
+    }
+
+    /**
+     * Remove an item from an existing Website or POS order.
+     */
+    public function removeItem(Request $request, Order $order, OrderItem $item)
+    {
+        try {
+            $result = $order->removeItem($item, Auth::id());
+        } catch (\InvalidArgumentException $e) {
+            if ($request->expectsJson()) {
+                return response()->json([
+                    'success' => false,
+                    'message' => $e->getMessage(),
+                ], 422);
+            }
+            return back()->with('error', $e->getMessage());
+        }
+
+        $updatedOrder = $result['order'];
+        $message = "Produit retiré de la commande : {$result['label']}.";
+
+        if ($request->expectsJson()) {
+            return response()->json([
+                'success' => true,
+                'message' => $message,
+                'order' => [
+                    'id' => $updatedOrder->id,
+                    'subtotal' => (float) $updatedOrder->subtotal,
+                    'tax' => (float) $updatedOrder->tax,
+                    'total' => (float) $updatedOrder->total,
+                    'formatted_total' => $updatedOrder->formatted_total,
+                    'paid_amount' => (float) ($updatedOrder->paid_amount ?? 0),
+                    'remaining_amount' => (float) ($updatedOrder->remaining_amount ?? 0),
                 ],
             ]);
         }
@@ -1320,6 +1565,9 @@ class OrderController extends Controller
             $statsQuery->pos();
         } elseif ($channel === 'website') {
             $statsQuery->website();
+        }
+        if ($request->boolean('filter_edited')) {
+            $statsQuery->edited();
         }
         $filterTaxMode = strtolower((string) $request->input('filter_tax_mode', ''));
         if (in_array($filterTaxMode, ['ttc', 'ht'], true)) {

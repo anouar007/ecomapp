@@ -42,6 +42,12 @@
                         <span>{{ $cardIsPos ? 'POS' : 'Site Web' }}</span>
                     </span>
                 @endif
+                @if($order->is_edited)
+                    <span class="order-edited-pill" title="{{ $order->edited_tooltip }}">
+                        <i class="fas fa-pen-to-square"></i>
+                        <span>Modifiée</span>
+                    </span>
+                @endif
                 @php $forcedOosItems = $order->forcedOutOfStockItems(); @endphp
                 @if($forcedOosItems->isNotEmpty())
                     <span class="badge bg-warning-subtle text-warning-emphasis border border-warning-subtle rounded-pill px-2 py-0.5"

@@ -351,7 +351,7 @@
             </div>
 
             <div class="d-flex align-items-center gap-2 flex-shrink-0 ms-auto">
-                @if(request('status') || request('payment_status') || request('tax_mode') || request('delivery_type') || request('staff_id') || request('store_id') || request('search'))
+                @if(request('status') || request('payment_status') || request('tax_mode') || request('delivery_type') || request('staff_id') || request('store_id') || request('edited') || request('search'))
                     <a href="{{ route($indexRoute) }}" class="btn btn-sm btn-outline-danger rounded-pill px-3 py-1.5 d-none d-md-inline-flex align-items-center gap-1.5 fw-semibold">
                         <i class="fas fa-rotate-left"></i> <span>Toutes ({{ number_format($stats['total'] ?? 0, 0, ',', ' ') }})</span>
                     </a>
@@ -597,8 +597,8 @@
 
                 @php
                     $hasDateFilter = request('date_preset') || request('date_from') || request('date_to') || request('date');
-                    $hasActiveFilters = request('status') || request('payment_status') || request('tax_mode') || request('delivery_type') || request('staff_id') || request('store_id') || $hasDateFilter;
-                    $activeFilterCount = collect(['status', 'payment_status', 'tax_mode', 'delivery_type', 'staff_id', 'store_id', 'date_preset', 'date_from', 'date_to', 'date'])->filter(fn($k) => request()->filled($k))->count();
+                    $hasActiveFilters = request('status') || request('payment_status') || request('tax_mode') || request('delivery_type') || request('staff_id') || request('store_id') || request()->boolean('edited') || $hasDateFilter;
+                    $activeFilterCount = collect(['status', 'payment_status', 'tax_mode', 'delivery_type', 'staff_id', 'store_id', 'edited', 'date_preset', 'date_from', 'date_to', 'date'])->filter(fn($k) => request()->filled($k))->count();
                 @endphp
 
                 <!-- Bouton Drawer Filtres Mobile (d-md-none) -->
@@ -631,6 +631,7 @@
             @php
                 $isTodayPreset = request('date_preset') === 'today';
                 $isUnconfirmedQuick = request('staff_id') === 'unconfirmed';
+                $isEditedQuick = request()->boolean('edited');
                 $quickTax = strtolower((string) request('tax_mode'));
                 $quickDeliv = strtolower((string) request('delivery_type'));
             @endphp
@@ -645,6 +646,13 @@
                         <i class="fas fa-clock"></i><span>Non confirmées</span>
                     </a>
                 @endif
+                <a href="{{ $isEditedQuick ? request()->fullUrlWithQuery(['edited' => null, 'page' => null]) : request()->fullUrlWithQuery(['edited' => 1, 'page' => null]) }}"
+                   class="orders-quick-chip is-edited {{ $isEditedQuick ? 'active' : '' }}">
+                    <i class="fas fa-pen-to-square"></i><span>Modifiées</span>
+                    @if(($stats['edited_count'] ?? 0) > 0)
+                        <span class="badge rounded-pill {{ $isEditedQuick ? 'bg-white text-dark' : 'bg-light text-secondary border' }} px-1.5 py-0" style="font-size: 0.65rem;">{{ $stats['edited_count'] }}</span>
+                    @endif
+                </a>
                 <a href="{{ $quickTax === 'ht' ? request()->fullUrlWithQuery(['tax_mode' => null, 'page' => null]) : request()->fullUrlWithQuery(['tax_mode' => 'ht', 'page' => null]) }}"
                    class="orders-quick-chip is-ht {{ $quickTax === 'ht' ? 'active' : '' }}">
                     <span class="status-dot tax-dot-ht"></span><span>HT</span>
@@ -858,6 +866,12 @@
                 </a>
             @endif
 
+            @if(request()->boolean('edited'))
+                <a href="{{ request()->fullUrlWithQuery(['edited' => null]) }}" class="badge bg-white text-dark border rounded-pill px-2.5 py-1.5 text-decoration-none d-inline-flex align-items-center gap-1 shadow-2xs" title="Supprimer ce filtre">
+                    <i class="fas fa-pen-to-square me-0.5" style="color: #6d28d9;"></i> Modifiées uniquement <i class="fas fa-times text-muted ms-0.5"></i>
+                </a>
+            @endif
+
             @if(request('status'))
                 @php
                     $statusBadgeLabels = [
@@ -984,7 +998,7 @@
                     {{ $orders->total() }}
                 </span>
             </div>
-            @if(request('status') || request('payment_status') || request('tax_mode') || request('delivery_type') || request('staff_id') || request('store_id') || request('search'))
+            @if(request('status') || request('payment_status') || request('tax_mode') || request('delivery_type') || request('staff_id') || request('store_id') || request('edited') || request('search'))
                 <a href="{{ route($indexRoute) }}" class="small text-danger fw-semibold text-decoration-none" style="font-size: 0.75rem;">
                     <i class="fas fa-times me-0.5"></i>Effacer filtres
                 </a>
@@ -1052,13 +1066,21 @@
                                     <i class="far fa-copy"></i>
                                 </button>
                             </div>
-                            @if($isAllChannel)
-                                @php $rowIsPos = $order->isPosOrder(); @endphp
-                                <div class="mt-1">
-                                    <span class="order-channel-pill is-compact {{ $rowIsPos ? 'is-pos' : 'is-web' }}">
-                                        <i class="fas {{ $rowIsPos ? 'fa-cash-register' : 'fa-globe' }}"></i>
-                                        <span>{{ $rowIsPos ? 'POS' : 'Site Web' }}</span>
-                                    </span>
+                            @if($isAllChannel || $order->is_edited)
+                                <div class="d-flex align-items-center gap-1 flex-wrap mt-1">
+                                    @if($isAllChannel)
+                                        @php $rowIsPos = $order->isPosOrder(); @endphp
+                                        <span class="order-channel-pill is-compact {{ $rowIsPos ? 'is-pos' : 'is-web' }}">
+                                            <i class="fas {{ $rowIsPos ? 'fa-cash-register' : 'fa-globe' }}"></i>
+                                            <span>{{ $rowIsPos ? 'POS' : 'Site Web' }}</span>
+                                        </span>
+                                    @endif
+                                    @if($order->is_edited)
+                                        <span class="order-edited-pill" title="{{ $order->edited_tooltip }}">
+                                            <i class="fas fa-pen-to-square"></i>
+                                            <span>Modifiée</span>
+                                        </span>
+                                    @endif
                                 </div>
                             @endif
                             @php $forcedOosItems = $order->forcedOutOfStockItems(); @endphp
@@ -1922,6 +1944,7 @@
             const bodyPayload = {
                 [field]: value,
                 channel: '{{ $channel ?? 'website' }}',
+                filter_edited: urlParams.get('edited') || '',
                 filter_tax_mode: urlParams.get('tax_mode') || '',
                 filter_delivery_type: urlParams.get('delivery_type') || '',
                 filter_staff_id: urlParams.get('staff_id') || '',

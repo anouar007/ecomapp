@@ -60,6 +60,10 @@ class Order extends Model
         'cancelled_at',
         'cancelled_by',
         'stock_deducted',
+        'is_edited',
+        'edited_at',
+        'edited_by',
+        'edit_summary',
         'payment_status',
         'payment_method',
         'payment_due_date',
@@ -80,7 +84,9 @@ class Order extends Model
         'payment_attachments' => 'array',
         'confirmed_at' => 'datetime',
         'cancelled_at' => 'datetime',
+        'edited_at' => 'datetime',
         'stock_deducted' => 'boolean',
+        'is_edited' => 'boolean',
     ];
 
     /**
@@ -230,6 +236,57 @@ class Order extends Model
     public function cancelledByUser()
     {
         return $this->belongsTo(User::class, 'cancelled_by');
+    }
+
+    /**
+     * Get the admin/staff user who last edited the order.
+     */
+    public function editedByUser()
+    {
+        return $this->belongsTo(User::class, 'edited_by');
+    }
+
+    /**
+     * Mark this order as having been edited after creation.
+     */
+    public function markAsEdited(?int $userId = null, ?string $summary = null): void
+    {
+        $uid = $userId ?? Auth::id();
+        $cleanSummary = $summary !== null ? mb_substr(trim($summary), 0, 250) : $this->edit_summary;
+
+        $this->forceFill([
+            'is_edited' => true,
+            'edited_at' => now(),
+            'edited_by' => $uid ?: $this->edited_by,
+            'edit_summary' => $cleanSummary !== '' ? $cleanSummary : 'Commande modifiée',
+        ])->saveQuietly();
+    }
+
+    /**
+     * Scope a query to only include orders that have been edited.
+     */
+    public function scopeEdited($query)
+    {
+        return $query->where('is_edited', true);
+    }
+
+    /**
+     * Rich French tooltip explaining who edited the order, when, and what changed.
+     */
+    public function getEditedTooltipAttribute(): string
+    {
+        $parts = ['Commande modifiée'];
+        if ($this->relationLoaded('editedByUser') ? $this->editedByUser : ($this->edited_by ? $this->editedByUser : null)) {
+            $parts[0] .= ' par ' . $this->editedByUser->name;
+        }
+        if ($this->edited_at) {
+            $parts[0] .= ' le ' . $this->edited_at->format('d/m/Y à H:i');
+        }
+        if (!empty($this->edit_summary)) {
+            $parts[] = $this->edit_summary;
+        }
+
+        return implode(' — ', $parts);
     }
 
     /**
@@ -780,11 +837,355 @@ class Order extends Model
     }
 
     /**
-     * Atomically replace an order item with another product/variant/store/qty/price,
-     * restoring/deducting stock when stock_deducted is true and recalculating order,
+     * Detect whether order->discount is already baked into item subtotals (e.g. POS orders)
+     * rather than subtracted separately from sum(items.subtotal).
+     */
+    public function detectDiscountBakedInItems(): bool
+    {
+        $this->loadMissing('items');
+        $itemsSum = round((float) $this->items->sum(
+            fn (OrderItem $it) => $it->subtotal !== null
+                ? (float) $it->subtotal
+                : ((float) $it->price * (int) $it->quantity)
+        ), 2);
+        $shippingCost = round((float) ($this->shipping_cost ?? 0), 2);
+        $orderDiscount = round((float) ($this->discount ?? 0), 2);
+        $orderTotal = round((float) $this->total, 2);
+
+        return $orderDiscount > 0 && abs(($itemsSum + $shippingCost) - $orderTotal) < 0.05;
+    }
+
+    /**
+     * Restore a given quantity of stock for an order item (used when stock_deducted is true).
+     */
+    protected function restoreItemStockUnits(OrderItem $item, int $qty, ?int $uid, string $reason): void
+    {
+        if (!$this->stock_deducted || $qty <= 0 || !$item->product_id) {
+            return;
+        }
+
+        $oldProduct = Product::whereKey((int) $item->product_id)->lockForUpdate()->first();
+        if (!$oldProduct) {
+            return;
+        }
+
+        $oldVariantId = $item->variant_id ? (int) $item->variant_id : null;
+        $oldStoreId = $item->store_id ? (int) $item->store_id : null;
+
+        if ($oldVariantId) {
+            $oldVariant = ProductVariant::whereKey($oldVariantId)->lockForUpdate()->first();
+            $varBefore = (int) ($oldVariant?->stock ?? 0);
+            if ($oldVariant) {
+                $oldVariant->increment('stock', $qty);
+                $oldVariant->syncParentProductStock();
+            }
+
+            $storeRes = $oldStoreId ? $this->adjustStoreStockDelta($oldProduct->id, $oldStoreId, $qty, $oldVariantId) : null;
+            InventoryMovement::create([
+                'product_id' => $oldProduct->id,
+                'variant_id' => $oldVariantId,
+                'type' => 'return',
+                'quantity' => $qty,
+                'stock_before' => $storeRes ? $storeRes['before'] : $varBefore,
+                'stock_after' => $storeRes ? $storeRes['after'] : ($varBefore + $qty),
+                'reference_type' => 'order',
+                'reference_id' => $this->id,
+                'to_location_id' => $oldStoreId,
+                'reason' => $reason,
+                'created_by' => $uid,
+            ]);
+        } elseif ((bool) ($oldProduct->track_inventory ?? true)) {
+            $globalBefore = (int) ($oldProduct->stock ?? 0);
+            $newGlobal = $globalBefore + $qty;
+            $oldProduct->update([
+                'stock' => $newGlobal,
+                'stock_quantity' => $newGlobal,
+            ]);
+
+            $storeRes = $oldStoreId ? $this->adjustStoreStockDelta($oldProduct->id, $oldStoreId, $qty) : null;
+            InventoryMovement::create([
+                'product_id' => $oldProduct->id,
+                'variant_id' => null,
+                'type' => 'return',
+                'quantity' => $qty,
+                'stock_before' => $storeRes ? $storeRes['before'] : $globalBefore,
+                'stock_after' => $storeRes ? $storeRes['after'] : $newGlobal,
+                'reference_type' => 'order',
+                'reference_id' => $this->id,
+                'to_location_id' => $oldStoreId,
+                'reason' => $reason,
+                'created_by' => $uid,
+            ]);
+
+            $oldProduct->checkStockLevel();
+        }
+    }
+
+    /**
+     * Validate global/variant and store stock availability when inventory is strictly tracked.
+     */
+    protected function validateTargetStockAvailability(
+        Product $product,
+        ?ProductVariant $variant,
+        ?int $storeId,
+        int $requiredQty,
+        ?Store $store = null
+    ): void {
+        if ($requiredQty <= 0) {
+            return;
+        }
+
+        $trackInventory = (bool) ($product->track_inventory ?? true);
+        $forceInStock = (bool) ($product->force_in_stock ?? true);
+
+        if (!$trackInventory || $forceInStock) {
+            return;
+        }
+
+        if ($variant) {
+            $avail = (int) ($variant->stock ?? 0);
+            if ($avail < $requiredQty) {
+                throw new \InvalidArgumentException(
+                    "Stock insuffisant pour {$product->name} ({$variant->name}) : {$avail} disponible(s), {$requiredQty} requis."
+                );
+            }
+        } else {
+            $avail = (int) ($product->stock ?? 0);
+            if ($avail < $requiredQty) {
+                throw new \InvalidArgumentException(
+                    "Stock insuffisant pour {$product->name} : {$avail} disponible(s), {$requiredQty} requis."
+                );
+            }
+        }
+
+        if ($storeId) {
+            $hasStoreAllocations = ProductStock::where('product_id', $product->id)->exists();
+            if ($hasStoreAllocations) {
+                $targetStock = ProductStock::where('product_id', $product->id)
+                    ->where('store_id', $storeId)
+                    ->lockForUpdate()
+                    ->first();
+                $storeAvail = (int) ($targetStock?->quantity ?? 0);
+                if ($storeAvail < $requiredQty) {
+                    $storeName = $store?->name ?? Store::whereKey($storeId)->value('name') ?? "#{$storeId}";
+                    throw new \InvalidArgumentException(
+                        "Stock insuffisant dans « {$storeName} » pour {$product->name} ({$storeAvail} disponible(s), {$requiredQty} requis)."
+                    );
+                }
+            }
+        }
+    }
+
+    /**
+     * Deduct a given quantity of stock for a product/variant/store (used when stock_deducted is true).
+     */
+    protected function deductTargetStockUnits(
+        Product $product,
+        ?ProductVariant $variant,
+        ?int $storeId,
+        int $qty,
+        ?int $uid,
+        string $reason
+    ): void {
+        if (!$this->stock_deducted || $qty <= 0) {
+            return;
+        }
+
+        $trackInventory = (bool) ($product->track_inventory ?? true);
+
+        if ($variant) {
+            $varBefore = (int) ($variant->stock ?? 0);
+            $deductVar = min($varBefore, $qty);
+            if ($deductVar > 0) {
+                $variant->decrement('stock', $deductVar);
+            }
+            $variant->syncParentProductStock();
+
+            $storeRes = $storeId ? $this->adjustStoreStockDelta($product->id, $storeId, -$qty, (int) $variant->id) : null;
+            InventoryMovement::create([
+                'product_id' => $product->id,
+                'variant_id' => $variant->id,
+                'type' => 'out',
+                'quantity' => $qty,
+                'stock_before' => $storeRes ? $storeRes['before'] : $varBefore,
+                'stock_after' => $storeRes ? $storeRes['after'] : max(0, $varBefore - $qty),
+                'reference_type' => 'order',
+                'reference_id' => $this->id,
+                'from_location_id' => $storeId,
+                'reason' => $reason,
+                'created_by' => $uid,
+            ]);
+        } elseif ($trackInventory) {
+            $globalBefore = (int) ($product->stock ?? 0);
+            $newGlobal = max(0, $globalBefore - $qty);
+            $product->update([
+                'stock' => $newGlobal,
+                'stock_quantity' => $newGlobal,
+            ]);
+
+            $storeRes = $storeId ? $this->adjustStoreStockDelta($product->id, $storeId, -$qty) : null;
+            InventoryMovement::create([
+                'product_id' => $product->id,
+                'variant_id' => null,
+                'type' => 'out',
+                'quantity' => $qty,
+                'stock_before' => $storeRes ? $storeRes['before'] : $globalBefore,
+                'stock_after' => $storeRes ? $storeRes['after'] : $newGlobal,
+                'reference_type' => 'order',
+                'reference_id' => $this->id,
+                'from_location_id' => $storeId,
+                'reason' => $reason,
+                'created_by' => $uid,
+            ]);
+
+            $product->checkStockLevel();
+        }
+    }
+
+    /**
+     * Recalculate order subtotal, tax, discount, total, payment balances,
+     * linked Invoices/Quotes (items + totals), credit ledger, and customer metrics.
+     */
+    public function recalculateFinancialsAndSync(bool $discountBakedInItems = false): float
+    {
+        $this->load('items');
+        $newItemsSum = round((float) $this->items->sum(
+            fn (OrderItem $it) => $it->subtotal !== null
+                ? (float) $it->subtotal
+                : ((float) $it->price * (int) $it->quantity)
+        ), 2);
+
+        $shippingCost = round((float) ($this->shipping_cost ?? 0), 2);
+        $oldOrderDiscount = round((float) ($this->discount ?? 0), 2);
+
+        if ($discountBakedInItems) {
+            $newOrderDiscount = round((float) $this->items->sum('discount_amount'), 2);
+            $newTotal = max(0.0, round($newItemsSum + $shippingCost, 2));
+        } else {
+            $newOrderDiscount = min($oldOrderDiscount, $newItemsSum);
+            $newTotal = max(0.0, round($newItemsSum + $shippingCost - $newOrderDiscount, 2));
+        }
+
+        if ($this->isPosOrder() && (float) $this->tax == 0.0) {
+            $newTax = 0.0;
+            $newSubtotalNet = $newTotal;
+        } else {
+            $taxRate = floatval(setting('tax_rate', 20)) / 100;
+            $newTax = $taxRate > 0 ? round($newItemsSum - ($newItemsSum / (1 + $taxRate)), 2) : 0.0;
+            $newSubtotalNet = round($newItemsSum - $newTax, 2);
+        }
+
+        $oldRemaining = round((float) ($this->remaining_amount ?? 0), 2);
+
+        $orderUpdates = [
+            'subtotal' => $newSubtotalNet,
+            'tax' => $newTax,
+            'discount' => $newOrderDiscount,
+            'total' => $newTotal,
+        ];
+
+        if ($this->payment_status === 'paid') {
+            $orderUpdates['paid_amount'] = $newTotal;
+            $orderUpdates['remaining_amount'] = 0;
+        } elseif ($this->payment_status === 'partial' || (float) ($this->paid_amount ?? 0) > 0) {
+            $paidNow = round((float) ($this->paid_amount ?? 0), 2);
+            if ($paidNow >= $newTotal && $newTotal > 0) {
+                $orderUpdates['payment_status'] = 'paid';
+                $orderUpdates['paid_amount'] = $newTotal;
+                $orderUpdates['remaining_amount'] = 0;
+            } else {
+                $clampedPaid = min($newTotal, max(0.0, $paidNow));
+                $orderUpdates['paid_amount'] = $clampedPaid;
+                $orderUpdates['remaining_amount'] = max(0.0, round($newTotal - $clampedPaid, 2));
+            }
+        } elseif ($this->payment_method === 'credit' || $oldRemaining > 0) {
+            $orderUpdates['remaining_amount'] = $newTotal;
+        }
+
+        $this->update($orderUpdates);
+
+        // Sync customer credit ledger transaction if a credit_given row exists for this order
+        $newRemaining = round((float) ($this->remaining_amount ?? 0), 2);
+        $remDelta = round($newRemaining - $oldRemaining, 2);
+        if (abs($remDelta) >= 0.01 && $this->customer_id) {
+            $creditTx = CustomerTransaction::where('order_id', $this->id)
+                ->where('type', 'credit_given')
+                ->latest('id')
+                ->first();
+            if ($creditTx && ($customer = Customer::find($this->customer_id))) {
+                $creditTx->update([
+                    'amount' => $newRemaining,
+                    'balance_after' => round((float) $creditTx->balance_after + $remDelta, 2),
+                ]);
+                $customer->applyBalanceDelta($remDelta);
+            }
+        }
+
+        // Synchronize linked Invoices / Quotes (items + financial totals)
+        $linkedDocs = Invoice::where('order_id', $this->id)->with('items')->get();
+        foreach ($linkedDocs as $doc) {
+            $existingDocItems = $doc->items->values();
+            foreach ($this->items->values() as $idx => $orderItem) {
+                $invPayload = [
+                    'product_id' => $orderItem->product_id,
+                    'variant_id' => $orderItem->variant_id,
+                    'product_name' => $orderItem->product_name,
+                    'variant_name' => $orderItem->variant_name,
+                    'product_sku' => $orderItem->product_sku,
+                    'quantity' => (int) $orderItem->quantity,
+                    'unit_price' => round((float) $orderItem->price, 2),
+                    'total_price' => round((float) ($orderItem->subtotal ?? ($orderItem->price * $orderItem->quantity)), 2),
+                ];
+
+                if ($existingDocItems->has($idx)) {
+                    $existingDocItems->get($idx)->update($invPayload);
+                } else {
+                    $doc->items()->create($invPayload);
+                }
+            }
+
+            if ($existingDocItems->count() > $this->items->count()) {
+                foreach ($existingDocItems->slice($this->items->count()) as $extraInvItem) {
+                    $extraInvItem->delete();
+                }
+            }
+
+            $docShipping = round((float) ($this->shipping_cost ?? 0), 2);
+            $docTaxableProducts = max(0.0, round($newTotal - $docShipping, 2));
+            $docRate = floatval($doc->getRawOriginal('tax_rate') ?? $doc->tax_rate ?? 20);
+            $docSubtotalNet = $docRate > 0 ? round($docTaxableProducts / (1 + ($docRate / 100)), 2) : $docTaxableProducts;
+            $docTax = round($docTaxableProducts - $docSubtotalNet, 2);
+
+            $docPaymentStatus = match ($this->payment_status) {
+                'paid' => 'paid',
+                'partial' => 'partial',
+                'pending', 'failed' => 'unpaid',
+                default => $doc->payment_status,
+            };
+
+            $doc->update([
+                'subtotal' => $docSubtotalNet,
+                'tax_amount' => $docTax,
+                'discount_amount' => $newOrderDiscount,
+                'shipping_cost' => $docShipping,
+                'total_amount' => $newTotal,
+                'payment_status' => $docPaymentStatus,
+            ]);
+        }
+
+        if ($this->customer_id && ($customer = Customer::find($this->customer_id))) {
+            $customer->recalculateMetrics();
+        }
+
+        return $newTotal;
+    }
+
+    /**
+     * Atomically update or replace an order item (product, variant, store, quantity, or unit price),
+     * adjusting stock only by the required delta when stock_deducted is true and recalculating order,
      * payment balances, linked invoices/quotes, and customer metrics.
      */
-    public function replaceItem(OrderItem $item, array $data, ?int $userId = null): array
+    public function replaceItem(OrderItem $item, array $data, ?int $userId = null, ?bool $discountBakedOverride = null, bool $deferRecalculate = false): array
     {
         if ((int) $item->order_id !== (int) $this->id) {
             throw new \InvalidArgumentException("Cet article n'appartient pas à cette commande.");
@@ -794,10 +1195,10 @@ class Order extends Model
             throw new \InvalidArgumentException("Impossible de modifier les produits d'une commande annulée.");
         }
 
-        return DB::transaction(function () use ($item, $data, $userId) {
+        return DB::transaction(function () use ($item, $data, $userId, $discountBakedOverride, $deferRecalculate) {
             $uid = $userId ?? Auth::id();
+            $discountBakedInItems = $discountBakedOverride ?? $this->detectDiscountBakedInItems();
 
-            // 1. Capture old item & financial snapshot before mutating anything
             $oldProductId = $item->product_id ? (int) $item->product_id : null;
             $oldVariantId = $item->variant_id ? (int) $item->variant_id : null;
             $oldStoreId = $item->store_id ? (int) $item->store_id : null;
@@ -805,191 +1206,105 @@ class Order extends Model
             $oldProductName = (string) $item->product_name;
             $oldVariantName = $item->variant_name;
             $oldPrice = round((float) $item->price, 2);
+            $oldOrderTotal = round((float) $this->total, 2);
             $oldStore = $oldStoreId ? Store::find($oldStoreId) : null;
 
-            $this->load('items');
-            $oldItemsSum = round((float) $this->items->sum(
-                fn (OrderItem $it) => $it->subtotal !== null
-                    ? (float) $it->subtotal
-                    : ((float) $it->price * (int) $it->quantity)
-            ), 2);
-            $oldOrderTotal = round((float) $this->total, 2);
-            $shippingCost = round((float) ($this->shipping_cost ?? 0), 2);
-            $orderDiscount = round((float) ($this->discount ?? 0), 2);
-            $discountBakedInItems = $orderDiscount > 0 && abs(($oldItemsSum + $shippingCost) - $oldOrderTotal) < 0.05;
-
-            $newProductId = (int) $data['product_id'];
-            $newVariantId = !empty($data['variant_id']) ? (int) $data['variant_id'] : null;
-            $newStoreId = !empty($data['store_id']) ? (int) $data['store_id'] : null;
+            $newProductId = isset($data['product_id']) ? (int) $data['product_id'] : (int) $oldProductId;
+            $newVariantId = array_key_exists('variant_id', $data)
+                ? (!empty($data['variant_id']) ? (int) $data['variant_id'] : null)
+                : $oldVariantId;
+            $newStoreId = array_key_exists('store_id', $data)
+                ? (!empty($data['store_id']) ? (int) $data['store_id'] : null)
+                : $oldStoreId;
             $newQuantity = max(1, (int) ($data['quantity'] ?? ($oldQty ?: 1)));
             $newStore = $newStoreId ? Store::findOrFail($newStoreId) : null;
 
-            // 2. Restore old item stock FIRST if stock was already deducted
-            if ($this->stock_deducted && $oldQty > 0 && $oldProductId) {
-                $oldProduct = Product::whereKey($oldProductId)->lockForUpdate()->first();
-                if ($oldProduct) {
-                    if ($oldVariantId) {
-                        $oldVariant = ProductVariant::whereKey($oldVariantId)->lockForUpdate()->first();
-                        $varBefore = (int) ($oldVariant?->stock ?? 0);
-                        if ($oldVariant) {
-                            $oldVariant->increment('stock', $oldQty);
-                            $oldVariant->syncParentProductStock();
-                        }
+            $sameTarget = ($oldProductId === $newProductId)
+                && ((int) ($oldVariantId ?? 0) === (int) ($newVariantId ?? 0))
+                && ((int) ($oldStoreId ?? 0) === (int) ($newStoreId ?? 0));
 
-                        $storeRes = $oldStoreId ? $this->adjustStoreStockDelta($oldProduct->id, $oldStoreId, $oldQty, (int) $oldVariantId) : null;
-                        InventoryMovement::create([
-                            'product_id' => $oldProduct->id,
-                            'variant_id' => $oldVariantId,
-                            'type' => 'return',
-                            'quantity' => $oldQty,
-                            'stock_before' => $storeRes ? $storeRes['before'] : $varBefore,
-                            'stock_after' => $storeRes ? $storeRes['after'] : ($varBefore + $oldQty),
-                            'reference_type' => 'order',
-                            'reference_id' => $this->id,
-                            'to_location_id' => $oldStoreId,
-                            'reason' => "Remplacement produit commande #{$this->order_number} (retour {$oldProductName})",
-                            'created_by' => $uid,
-                        ]);
-                    } elseif ((bool) ($oldProduct->track_inventory ?? true)) {
-                        $globalBefore = (int) ($oldProduct->stock ?? 0);
-                        $newGlobal = $globalBefore + $oldQty;
-                        $oldProduct->update([
-                            'stock' => $newGlobal,
-                            'stock_quantity' => $newGlobal,
-                        ]);
+            if ($sameTarget) {
+                $newProduct = Product::with('variants')->whereKey($newProductId)->lockForUpdate()->firstOrFail();
+                $newVariant = $newVariantId
+                    ? ProductVariant::where('product_id', $newProduct->id)->whereKey($newVariantId)->lockForUpdate()->first()
+                    : null;
 
-                        $storeRes = $oldStoreId ? $this->adjustStoreStockDelta($oldProduct->id, $oldStoreId, $oldQty) : null;
-                        InventoryMovement::create([
-                            'product_id' => $oldProduct->id,
-                            'variant_id' => null,
-                            'type' => 'return',
-                            'quantity' => $oldQty,
-                            'stock_before' => $storeRes ? $storeRes['before'] : $globalBefore,
-                            'stock_after' => $storeRes ? $storeRes['after'] : $newGlobal,
-                            'reference_type' => 'order',
-                            'reference_id' => $this->id,
-                            'to_location_id' => $oldStoreId,
-                            'reason' => "Remplacement produit commande #{$this->order_number} (retour {$oldProductName})",
-                            'created_by' => $uid,
-                        ]);
-
-                        $oldProduct->checkStockLevel();
-                    }
-                }
-
-                app(\App\Services\FifoBatchService::class)->reverseAllocationsForOrderItem($item);
-            }
-
-            // 3. Lock & validate new product, variant & store stock
-            $newProduct = Product::with('variants')->whereKey($newProductId)->lockForUpdate()->firstOrFail();
-            $newVariant = null;
-            if ($newVariantId) {
-                $newVariant = ProductVariant::where('product_id', $newProduct->id)
-                    ->whereKey($newVariantId)
-                    ->lockForUpdate()
-                    ->first();
-                if (!$newVariant) {
-                    throw new \InvalidArgumentException('La variante sélectionnée est introuvable pour ce produit.');
-                }
-            } elseif ($newProduct->has_variants && $newProduct->variants->isNotEmpty()) {
-                throw new \InvalidArgumentException('Veuillez sélectionner une variante pour ce produit.');
-            }
-
-            $newTrackInventory = (bool) ($newProduct->track_inventory ?? true);
-            $newForceInStock = (bool) ($newProduct->force_in_stock ?? true);
-
-            if ($newTrackInventory && !$newForceInStock) {
-                if ($newVariant) {
-                    if ((int) ($newVariant->stock ?? 0) < $newQuantity) {
-                        throw new \InvalidArgumentException(
-                            "Stock insuffisant pour {$newProduct->name} ({$newVariant->name}) : " . (int) ($newVariant->stock ?? 0) . " disponible(s), {$newQuantity} requis."
-                        );
-                    }
-                } elseif ((int) ($newProduct->stock ?? 0) < $newQuantity) {
-                    throw new \InvalidArgumentException(
-                        "Stock insuffisant pour {$newProduct->name} : " . (int) ($newProduct->stock ?? 0) . " disponible(s), {$newQuantity} requis."
+                $qtyDelta = $newQuantity - $oldQty;
+                if ($qtyDelta > 0) {
+                    $requiredAvailable = $this->stock_deducted ? $qtyDelta : $newQuantity;
+                    $this->validateTargetStockAvailability($newProduct, $newVariant, $newStoreId, $requiredAvailable, $newStore);
+                    $this->deductTargetStockUnits(
+                        $newProduct,
+                        $newVariant,
+                        $newStoreId,
+                        $qtyDelta,
+                        $uid,
+                        "Ajout quantité commande #{$this->order_number} (+{$qtyDelta} {$newProduct->name})"
+                    );
+                } elseif ($qtyDelta < 0) {
+                    $this->restoreItemStockUnits(
+                        $item,
+                        abs($qtyDelta),
+                        $uid,
+                        "Réduction quantité commande #{$this->order_number} ({$qtyDelta} {$oldProductName})"
                     );
                 }
-
-                if ($newStoreId) {
-                    $hasStoreAllocations = ProductStock::where('product_id', $newProduct->id)->exists();
-                    if ($hasStoreAllocations) {
-                        $targetStock = ProductStock::where('product_id', $newProduct->id)
-                            ->where('store_id', $newStoreId)
-                            ->lockForUpdate()
-                            ->first();
-                        $available = (int) ($targetStock?->quantity ?? 0);
-                        if ($available < $newQuantity) {
-                            throw new \InvalidArgumentException(
-                                "Stock insuffisant dans « {$newStore->name} » pour {$newProduct->name} ({$available} disponible(s), {$newQuantity} requis)."
-                            );
-                        }
-                    }
+            } else {
+                // Restore old item stock FIRST if stock was already deducted
+                if ($this->stock_deducted && $oldQty > 0 && $oldProductId) {
+                    $this->restoreItemStockUnits(
+                        $item,
+                        $oldQty,
+                        $uid,
+                        "Modification produit commande #{$this->order_number} (retour {$oldProductName})"
+                    );
+                    app(\App\Services\FifoBatchService::class)->reverseAllocationsForOrderItem($item);
                 }
+
+                // Lock & validate new product, variant & store stock
+                $newProduct = Product::with('variants')->whereKey($newProductId)->lockForUpdate()->firstOrFail();
+                $newVariant = null;
+                if ($newVariantId) {
+                    $newVariant = ProductVariant::where('product_id', $newProduct->id)
+                        ->whereKey($newVariantId)
+                        ->lockForUpdate()
+                        ->first();
+                    if (!$newVariant) {
+                        throw new \InvalidArgumentException('La variante sélectionnée est introuvable pour ce produit.');
+                    }
+                } elseif ($newProduct->has_variants && $newProduct->variants->isNotEmpty()) {
+                    throw new \InvalidArgumentException('Veuillez sélectionner une variante pour ce produit.');
+                }
+
+                $this->validateTargetStockAvailability($newProduct, $newVariant, $newStoreId, $newQuantity, $newStore);
+
+                $this->deductTargetStockUnits(
+                    $newProduct,
+                    $newVariant,
+                    $newStoreId,
+                    $newQuantity,
+                    $uid,
+                    "Modification produit commande #{$this->order_number} (sortie {$newProduct->name})"
+                );
             }
 
-            // 4. Deduct new item stock when order already deducted stock
-            if ($this->stock_deducted) {
-                if ($newVariant) {
-                    $varBefore = (int) ($newVariant->stock ?? 0);
-                    $deductVar = min($varBefore, $newQuantity);
-                    if ($deductVar > 0) {
-                        $newVariant->decrement('stock', $deductVar);
-                    }
-                    $newVariant->syncParentProductStock();
-
-                    $storeRes = $newStoreId ? $this->adjustStoreStockDelta($newProduct->id, $newStoreId, -$newQuantity, (int) $newVariant->id) : null;
-                    InventoryMovement::create([
-                        'product_id' => $newProduct->id,
-                        'variant_id' => $newVariant->id,
-                        'type' => 'out',
-                        'quantity' => $newQuantity,
-                        'stock_before' => $storeRes ? $storeRes['before'] : $varBefore,
-                        'stock_after' => $storeRes ? $storeRes['after'] : max(0, $varBefore - $newQuantity),
-                        'reference_type' => 'order',
-                        'reference_id' => $this->id,
-                        'from_location_id' => $newStoreId,
-                        'reason' => "Remplacement produit commande #{$this->order_number} (sortie {$newProduct->name})",
-                        'created_by' => $uid,
-                    ]);
-                } elseif ($newTrackInventory) {
-                    $globalBefore = (int) ($newProduct->stock ?? 0);
-                    $newGlobal = max(0, $globalBefore - $newQuantity);
-                    $newProduct->update([
-                        'stock' => $newGlobal,
-                        'stock_quantity' => $newGlobal,
-                    ]);
-
-                    $storeRes = $newStoreId ? $this->adjustStoreStockDelta($newProduct->id, $newStoreId, -$newQuantity) : null;
-                    InventoryMovement::create([
-                        'product_id' => $newProduct->id,
-                        'variant_id' => null,
-                        'type' => 'out',
-                        'quantity' => $newQuantity,
-                        'stock_before' => $storeRes ? $storeRes['before'] : $globalBefore,
-                        'stock_after' => $storeRes ? $storeRes['after'] : $newGlobal,
-                        'reference_type' => 'order',
-                        'reference_id' => $this->id,
-                        'from_location_id' => $newStoreId,
-                        'reason' => "Remplacement produit commande #{$this->order_number} (sortie {$newProduct->name})",
-                        'created_by' => $uid,
-                    ]);
-
-                    $newProduct->checkStockLevel();
-                }
-            }
-
-            // 5. Update the OrderItem record (product, variant, store, SKU, price, discount, qty, subtotal)
             $catalogPrice = round($newVariant ? (float) $newVariant->price : (float) $newProduct->active_price, 2);
             $newUnitPrice = (isset($data['price']) && $data['price'] !== '' && $data['price'] !== null)
-                ? round((float) $data['price'], 2)
-                : $catalogPrice;
+                ? round(max(0.0, (float) $data['price']), 2)
+                : ($sameTarget ? $oldPrice : $catalogPrice);
             $newSubtotal = round($newUnitPrice * $newQuantity, 2);
             $newSku = ($newVariant && !empty($newVariant->sku))
                 ? $newVariant->sku
                 : ($newProduct->sku ?: 'N/A');
 
-            $perUnitDiscount = max(0.0, round($catalogPrice - $newUnitPrice, 2));
+            $referencePrice = ($sameTarget && $item->original_price && (float) $item->original_price > $catalogPrice)
+                ? round((float) $item->original_price, 2)
+                : $catalogPrice;
+            $perUnitDiscount = max(0.0, round($referencePrice - $newUnitPrice, 2));
+
+            $priceChanged = abs($newUnitPrice - $oldPrice) >= 0.005;
+            $qtyChanged = $newQuantity !== $oldQty;
+            $anythingChanged = !$sameTarget || $priceChanged || $qtyChanged;
 
             $item->update([
                 'product_id' => $newProduct->id,
@@ -999,7 +1314,7 @@ class Order extends Model
                 'variant_name' => $newVariant?->name,
                 'product_sku' => $newSku,
                 'price' => $newUnitPrice,
-                'original_price' => $perUnitDiscount > 0 ? $catalogPrice : null,
+                'original_price' => $perUnitDiscount > 0 ? $referencePrice : null,
                 'discount_amount' => $perUnitDiscount > 0 ? round($perUnitDiscount * $newQuantity, 2) : 0,
                 'discount_type' => $perUnitDiscount > 0 ? 'fixed' : null,
                 'discount_value' => $perUnitDiscount > 0 ? $perUnitDiscount : 0,
@@ -1007,139 +1322,333 @@ class Order extends Model
                 'subtotal' => $newSubtotal,
             ]);
 
-            if ($this->stock_deducted) {
+            if ($this->stock_deducted && $anythingChanged) {
+                if ($sameTarget) {
+                    app(\App\Services\FifoBatchService::class)->reverseAllocationsForOrderItem($item);
+                }
                 app(\App\Services\FifoBatchService::class)->allocateForOrderItem($item->fresh());
             }
 
-            // 6. Recalculate Order subtotal, tax, total & payment amounts
-            $this->load('items');
-            $newItemsSum = round((float) $this->items->sum(
-                fn (OrderItem $it) => $it->subtotal !== null
-                    ? (float) $it->subtotal
-                    : ((float) $it->price * (int) $it->quantity)
-            ), 2);
-            $newTotal = $discountBakedInItems
-                ? max(0.0, round($newItemsSum + $shippingCost, 2))
-                : max(0.0, round($newItemsSum + $shippingCost - $orderDiscount, 2));
+            $newTotal = $deferRecalculate
+                ? $oldOrderTotal
+                : $this->recalculateFinancialsAndSync($discountBakedInItems);
 
-            if ($this->isPosOrder() && (float) $this->tax == 0.0) {
-                $newTax = 0.0;
-                $newSubtotalNet = $newTotal;
-            } else {
-                $taxRate = floatval(setting('tax_rate', 20)) / 100;
-                $newTax = $taxRate > 0 ? round($newItemsSum - ($newItemsSum / (1 + $taxRate)), 2) : 0.0;
-                $newSubtotalNet = round($newItemsSum - $newTax, 2);
-            }
-
-            $orderUpdates = [
-                'subtotal' => $newSubtotalNet,
-                'tax' => $newTax,
-                'total' => $newTotal,
-            ];
-
-            if ($this->payment_status === 'paid') {
-                $orderUpdates['paid_amount'] = $newTotal;
-                $orderUpdates['remaining_amount'] = 0;
-            } elseif ($this->payment_status === 'partial' || (float) ($this->paid_amount ?? 0) > 0) {
-                $paidNow = round((float) ($this->paid_amount ?? 0), 2);
-                if ($paidNow >= $newTotal) {
-                    $orderUpdates['payment_status'] = 'paid';
-                    $orderUpdates['paid_amount'] = $newTotal;
-                    $orderUpdates['remaining_amount'] = 0;
-                } else {
-                    $orderUpdates['remaining_amount'] = round($newTotal - $paidNow, 2);
-                }
-            } elseif ((float) ($this->remaining_amount ?? 0) > 0) {
-                $orderUpdates['remaining_amount'] = $newTotal;
-            }
-
-            $this->update($orderUpdates);
-
-            // 7. Synchronize linked Invoices / Quotes (if any exist for this order)
-            $linkedDocs = Invoice::where('order_id', $this->id)->with('items')->get();
-            foreach ($linkedDocs as $doc) {
-                $matchedInvItem = $doc->items->first(function (InvoiceItem $invItem) use ($oldProductId, $oldVariantId, $oldProductName) {
-                    if ($oldProductId && (int) $invItem->product_id === $oldProductId) {
-                        return (int) ($invItem->variant_id ?? 0) === (int) ($oldVariantId ?? 0);
-                    }
-                    return $invItem->product_name === $oldProductName;
-                });
-
-                if (!$matchedInvItem) {
-                    $matchedInvItem = $doc->items->first(fn (InvoiceItem $invItem) => $invItem->product_name === $oldProductName);
-                }
-
-                if ($matchedInvItem) {
-                    $matchedInvItem->update([
-                        'product_id' => $newProduct->id,
-                        'variant_id' => $newVariant?->id,
-                        'product_name' => $newProduct->name,
-                        'variant_name' => $newVariant?->name,
-                        'product_sku' => $newSku,
-                        'quantity' => $newQuantity,
-                        'unit_price' => $newUnitPrice,
-                        'total_price' => $newSubtotal,
-                    ]);
-
-                    $doc->load('items');
-                    $invItemsSum = round((float) $doc->items->sum(
-                        fn (InvoiceItem $it) => $it->total_price !== null
-                            ? (float) $it->total_price
-                            : ((float) $it->unit_price * (int) $it->quantity)
-                    ), 2);
-                    $docShipping = round((float) ($doc->getRawOriginal('shipping_cost') ?? $doc->shipping_cost ?? 0), 2);
-                    $docDiscount = round((float) ($doc->discount_amount ?? 0), 2);
-                    $docRate = floatval($doc->getRawOriginal('tax_rate') ?? $doc->tax_rate ?? 20);
-                    $docTotal = max(0.0, round($invItemsSum + $docShipping - $docDiscount, 2));
-                    $docSubtotalNet = $docRate > 0 ? round($invItemsSum / (1 + ($docRate / 100)), 2) : $invItemsSum;
-                    $docTax = round($invItemsSum - $docSubtotalNet, 2);
-
-                    $doc->update([
-                        'subtotal' => $docSubtotalNet,
-                        'tax_amount' => $docTax,
-                        'total_amount' => $docTotal,
-                    ]);
-                }
-            }
-
-            // 8. Refresh linked customer lifetime totals
-            if ($this->customer_id && ($customer = Customer::find($this->customer_id))) {
-                $customer->recalculateMetrics();
-            }
-
-            // 9. Record explicit replacement entry in ActivityLog
             $oldLabel = $oldProductName . ($oldVariantName ? " ({$oldVariantName})" : '');
             $newLabel = $newProduct->name . ($newVariant ? " ({$newVariant->name})" : '');
-            if (class_exists(ActivityLog::class)) {
-                ActivityLog::log(
-                    'updated',
-                    $this,
-                    [
-                        'old' => [
-                            'product_name' => $oldLabel,
-                            'quantity' => $oldQty,
-                            'price' => $oldPrice,
-                            'store_id' => $oldStoreId,
-                            'total' => $oldOrderTotal,
+
+            if ($anythingChanged) {
+                $shortSummary = ($oldProductId === $newProductId && (int) ($oldVariantId ?? 0) === (int) ($newVariantId ?? 0))
+                    ? "Article modifié : {$newLabel} (x{$newQuantity} à {$newUnitPrice} DH)"
+                    : "Produit remplacé : {$oldLabel} → {$newLabel}";
+
+                if (!$deferRecalculate) {
+                    $this->markAsEdited($uid, $shortSummary);
+                }
+
+                if (class_exists(ActivityLog::class)) {
+                    $desc = ($oldProductId === $newProductId && (int) ($oldVariantId ?? 0) === (int) ($newVariantId ?? 0))
+                        ? "Modification article « {$newLabel} » (Commande #{$this->order_number}) : x{$oldQty} à {$oldPrice} DH → x{$newQuantity} à {$newUnitPrice} DH"
+                        : "Remplacement produit (Commande #{$this->order_number}) : « {$oldLabel} » (x{$oldQty}, " . ($oldStore?->name ?? 'Non assigné') . ") → « {$newLabel} » (x{$newQuantity}, " . ($newStore?->name ?? 'Non assigné') . ')';
+
+                    ActivityLog::log(
+                        'updated',
+                        $this,
+                        [
+                            'old' => [
+                                'product_name' => $oldLabel,
+                                'quantity' => $oldQty,
+                                'price' => $oldPrice,
+                                'store_id' => $oldStoreId,
+                                'total' => $oldOrderTotal,
+                            ],
+                            'new' => [
+                                'product_name' => $newLabel,
+                                'quantity' => $newQuantity,
+                                'price' => $newUnitPrice,
+                                'store_id' => $newStoreId,
+                                'total' => $newTotal,
+                            ],
                         ],
-                        'new' => [
-                            'product_name' => $newLabel,
-                            'quantity' => $newQuantity,
-                            'price' => $newUnitPrice,
-                            'store_id' => $newStoreId,
-                            'total' => $newTotal,
-                        ],
-                    ],
-                    "Remplacement produit (Commande #{$this->order_number}) : « {$oldLabel} » (x{$oldQty}, " . ($oldStore?->name ?? 'Non assigné') . ") → « {$newLabel} » (x{$newQuantity}, " . ($newStore?->name ?? 'Non assigné') . ')'
-                );
+                        $desc
+                    );
+                }
             }
 
             return [
+                'changed' => $anythingChanged,
                 'old_label' => $oldLabel,
                 'new_label' => $newLabel,
                 'old_total' => $oldOrderTotal,
                 'new_total' => $newTotal,
                 'item' => $item->fresh(['product', 'variant', 'store']),
+                'order' => $this->fresh(['items.product', 'items.variant', 'items.store']),
+            ];
+        });
+    }
+
+    /**
+     * Add a new product/variant line item to this order, deducting stock when stock_deducted is true
+     * and synchronizing order totals, payment balances, invoices/quotes, and customer metrics.
+     */
+    public function addItem(array $data, ?int $userId = null, ?bool $discountBakedOverride = null, bool $deferRecalculate = false): array
+    {
+        if (strtolower((string) $this->status) === 'cancelled') {
+            throw new \InvalidArgumentException("Impossible d'ajouter un produit à une commande annulée.");
+        }
+
+        return DB::transaction(function () use ($data, $userId, $discountBakedOverride, $deferRecalculate) {
+            $uid = $userId ?? Auth::id();
+            $discountBakedInItems = $discountBakedOverride ?? $this->detectDiscountBakedInItems();
+            $oldOrderTotal = round((float) $this->total, 2);
+
+            $productId = (int) $data['product_id'];
+            $variantId = !empty($data['variant_id']) ? (int) $data['variant_id'] : null;
+            $storeId = !empty($data['store_id']) ? (int) $data['store_id'] : null;
+            $quantity = max(1, (int) ($data['quantity'] ?? 1));
+            $store = $storeId ? Store::findOrFail($storeId) : null;
+
+            $product = Product::with('variants')->whereKey($productId)->lockForUpdate()->firstOrFail();
+            $variant = null;
+            if ($variantId) {
+                $variant = ProductVariant::where('product_id', $product->id)
+                    ->whereKey($variantId)
+                    ->lockForUpdate()
+                    ->first();
+                if (!$variant) {
+                    throw new \InvalidArgumentException('La variante sélectionnée est introuvable pour ce produit.');
+                }
+            } elseif ($product->has_variants && $product->variants->isNotEmpty()) {
+                throw new \InvalidArgumentException('Veuillez sélectionner une variante pour ce produit.');
+            }
+
+            $this->validateTargetStockAvailability($product, $variant, $storeId, $quantity, $store);
+
+            $this->deductTargetStockUnits(
+                $product,
+                $variant,
+                $storeId,
+                $quantity,
+                $uid,
+                "Ajout article commande #{$this->order_number} (sortie {$product->name})"
+            );
+
+            $catalogPrice = round($variant ? (float) $variant->price : (float) $product->active_price, 2);
+            $unitPrice = (isset($data['price']) && $data['price'] !== '' && $data['price'] !== null)
+                ? round(max(0.0, (float) $data['price']), 2)
+                : $catalogPrice;
+            $subtotal = round($unitPrice * $quantity, 2);
+            $sku = ($variant && !empty($variant->sku))
+                ? $variant->sku
+                : ($product->sku ?: 'N/A');
+            $perUnitDiscount = max(0.0, round($catalogPrice - $unitPrice, 2));
+
+            $item = OrderItem::create([
+                'order_id' => $this->id,
+                'product_id' => $product->id,
+                'variant_id' => $variant?->id,
+                'store_id' => $storeId,
+                'product_name' => $product->name,
+                'variant_name' => $variant?->name,
+                'product_sku' => $sku,
+                'price' => $unitPrice,
+                'original_price' => $perUnitDiscount > 0 ? $catalogPrice : null,
+                'discount_amount' => $perUnitDiscount > 0 ? round($perUnitDiscount * $quantity, 2) : 0,
+                'discount_type' => $perUnitDiscount > 0 ? 'fixed' : null,
+                'discount_value' => $perUnitDiscount > 0 ? $perUnitDiscount : 0,
+                'quantity' => $quantity,
+                'subtotal' => $subtotal,
+            ]);
+
+            if ($this->stock_deducted) {
+                app(\App\Services\FifoBatchService::class)->allocateForOrderItem($item);
+            }
+
+            $newTotal = $deferRecalculate
+                ? $oldOrderTotal
+                : $this->recalculateFinancialsAndSync($discountBakedInItems);
+
+            $label = $product->name . ($variant ? " ({$variant->name})" : '');
+            if (!$deferRecalculate) {
+                $this->markAsEdited($uid, "Produit ajouté : {$label} (x{$quantity} à {$unitPrice} DH)");
+            }
+            if (class_exists(ActivityLog::class)) {
+                ActivityLog::log(
+                    'created',
+                    $item,
+                    [
+                        'new' => [
+                            'product_name' => $label,
+                            'quantity' => $quantity,
+                            'price' => $unitPrice,
+                            'store_id' => $storeId,
+                        ],
+                    ],
+                    "Ajout article « {$label} » (x{$quantity} à {$unitPrice} DH) sur la commande #{$this->order_number}"
+                );
+            }
+
+            return [
+                'label' => $label,
+                'old_total' => $oldOrderTotal,
+                'new_total' => $newTotal,
+                'item' => $item->fresh(['product', 'variant', 'store']),
+                'order' => $this->fresh(['items.product', 'items.variant', 'items.store']),
+            ];
+        });
+    }
+
+    /**
+     * Remove an order item, restoring stock & reversing FIFO allocations when stock_deducted is true,
+     * and synchronizing order totals, payment balances, invoices/quotes, and customer metrics.
+     */
+    public function removeItem(OrderItem $item, ?int $userId = null, ?bool $discountBakedOverride = null, bool $deferRecalculate = false, bool $allowTemporaryEmpty = false): array
+    {
+        if ((int) $item->order_id !== (int) $this->id) {
+            throw new \InvalidArgumentException("Cet article n'appartient pas à cette commande.");
+        }
+
+        if (strtolower((string) $this->status) === 'cancelled' && !$allowTemporaryEmpty) {
+            throw new \InvalidArgumentException("Impossible de supprimer un article d'une commande annulée.");
+        }
+
+        if (!$allowTemporaryEmpty && $this->items()->count() <= 1) {
+            throw new \InvalidArgumentException("Une commande doit contenir au moins un article. Annulez ou supprimez la commande si nécessaire.");
+        }
+
+        return DB::transaction(function () use ($item, $userId, $discountBakedOverride, $deferRecalculate) {
+            $uid = $userId ?? Auth::id();
+            $discountBakedInItems = $discountBakedOverride ?? $this->detectDiscountBakedInItems();
+            $oldOrderTotal = round((float) $this->total, 2);
+            $oldQty = max(0, (int) $item->quantity);
+            $oldPrice = round((float) $item->price, 2);
+            $oldStoreId = $item->store_id ? (int) $item->store_id : null;
+            $label = $item->product_name . ($item->variant_name ? " ({$item->variant_name})" : '');
+
+            if ($this->stock_deducted && $oldQty > 0 && $item->product_id) {
+                $this->restoreItemStockUnits(
+                    $item,
+                    $oldQty,
+                    $uid,
+                    "Suppression article commande #{$this->order_number} (retour {$item->product_name})"
+                );
+                app(\App\Services\FifoBatchService::class)->reverseAllocationsForOrderItem($item);
+            }
+
+            if (class_exists(ActivityLog::class)) {
+                ActivityLog::log(
+                    'deleted',
+                    $this,
+                    [
+                        'old' => [
+                            'product_name' => $label,
+                            'quantity' => $oldQty,
+                            'price' => $oldPrice,
+                            'store_id' => $oldStoreId,
+                        ],
+                    ],
+                    "Retrait article « {$label} » (x{$oldQty}) de la commande #{$this->order_number}"
+                );
+            }
+
+            $item->delete();
+
+            $newTotal = $deferRecalculate
+                ? $oldOrderTotal
+                : $this->recalculateFinancialsAndSync($discountBakedInItems);
+
+            if (!$deferRecalculate) {
+                $this->markAsEdited($uid, "Produit retiré : {$label} (x{$oldQty})");
+            }
+
+            return [
+                'label' => $label,
+                'old_total' => $oldOrderTotal,
+                'new_total' => $newTotal,
+                'order' => $this->fresh(['items.product', 'items.variant', 'items.store']),
+            ];
+        });
+    }
+
+    /**
+     * Synchronize the full order items list from the edit order form:
+     * removes omitted items, updates/replaces kept items, adds new items,
+     * and recalculates totals, payments, invoices/quotes, and customer metrics atomically.
+     */
+    public function syncItemsFromPayload(array $submittedItems, ?int $userId = null): array
+    {
+        $normalizedRows = array_values(array_filter($submittedItems, fn ($r) => is_array($r) && !empty($r['product_id'])));
+        if (empty($normalizedRows)) {
+            throw new \InvalidArgumentException('La commande doit contenir au moins un produit.');
+        }
+
+        return DB::transaction(function () use ($normalizedRows, $userId) {
+            $uid = $userId ?? Auth::id();
+            $this->load('items');
+            $discountBakedInItems = $this->detectDiscountBakedInItems();
+            $existingById = $this->items->keyBy('id');
+
+            $keptIds = collect($normalizedRows)
+                ->pluck('id')
+                ->filter(fn ($id) => !empty($id) && is_numeric($id))
+                ->map(fn ($id) => (int) $id)
+                ->unique()
+                ->all();
+
+            $summaryParts = [];
+
+            // 1. Remove deleted items first so their stock is freed before validating additions/replacements
+            $removedLabels = [];
+            foreach ($existingById as $existingId => $existingItem) {
+                if (!in_array((int) $existingId, $keptIds, true)) {
+                    $remRes = $this->removeItem($existingItem, $uid, $discountBakedInItems, true, true);
+                    $removedLabels[] = $remRes['label'];
+                }
+            }
+            if (!empty($removedLabels)) {
+                $summaryParts[] = count($removedLabels) === 1
+                    ? "Retiré : {$removedLabels[0]}"
+                    : count($removedLabels) . ' articles retirés';
+            }
+
+            // 2. Update/replace existing items & add newly added items
+            $seenIds = [];
+            $updatedLabels = [];
+            $addedLabels = [];
+            foreach ($normalizedRows as $row) {
+                $rowId = (!empty($row['id']) && is_numeric($row['id'])) ? (int) $row['id'] : null;
+                if ($rowId && $existingById->has($rowId) && !in_array($rowId, $seenIds, true)) {
+                    $seenIds[] = $rowId;
+                    $updRes = $this->replaceItem($existingById->get($rowId), $row, $uid, $discountBakedInItems, true);
+                    if (!empty($updRes['changed'])) {
+                        $updatedLabels[] = $updRes['new_label'];
+                    }
+                } else {
+                    $addRes = $this->addItem($row, $uid, $discountBakedInItems, true);
+                    $addedLabels[] = $addRes['label'];
+                }
+            }
+            if (!empty($updatedLabels)) {
+                $summaryParts[] = count($updatedLabels) === 1
+                    ? "Modifié : {$updatedLabels[0]}"
+                    : count($updatedLabels) . ' articles modifiés';
+            }
+            if (!empty($addedLabels)) {
+                $summaryParts[] = count($addedLabels) === 1
+                    ? "Ajouté : {$addedLabels[0]}"
+                    : count($addedLabels) . ' articles ajoutés';
+            }
+
+            $newTotal = $this->recalculateFinancialsAndSync($discountBakedInItems);
+            $itemsChanged = !empty($summaryParts);
+
+            if ($itemsChanged) {
+                $this->markAsEdited($uid, implode(' • ', $summaryParts));
+            }
+
+            return [
+                'items_changed' => $itemsChanged,
+                'summary' => implode(' • ', $summaryParts),
+                'new_total' => $newTotal,
                 'order' => $this->fresh(['items.product', 'items.variant', 'items.store']),
             ];
         });

@@ -248,6 +248,13 @@
                                 <span>{{ $order->isPosOrder() ? 'Caisse POS' : 'Site Web' }}</span>
                             </span>
 
+                            @if($order->is_edited)
+                                <span class="order-edited-pill" title="{{ $order->edited_tooltip }}">
+                                    <i class="fas fa-pen-to-square"></i>
+                                    <span>Modifiée</span>
+                                </span>
+                            @endif
+
                             @if($canEditOrderShow)
                                 <div class="dropdown d-inline-block">
                                     <button type="button"
@@ -792,21 +799,32 @@
                         @endif
                     </div>
 
-                    @if(isset($stores) && $stores->isNotEmpty() && $order->items->count() > 1)
-                        <form action="{{ route('orders.update-stores', $order) }}" method="POST" class="d-flex align-items-center gap-1.5 m-0 w-100 w-sm-auto justify-content-end">
-                            @csrf
-                            <input type="hidden" name="apply_all" value="1">
-                            <select name="bulk_store_id" class="form-select form-select-sm flex-grow-1 flex-sm-grow-0" style="min-width: 155px; max-width: 220px;" title="Affecter tous les articles à un magasin ou dépôt">
-                                <option value="">— Tout désaffecter —</option>
-                                @foreach($stores as $st)
-                                    <option value="{{ $st->id }}">{{ $st->name }} ({{ $st->code }})</option>
-                                @endforeach
-                            </select>
-                            <button type="submit" class="btn btn-sm btn-outline-primary rounded-pill px-2.5 fw-semibold text-nowrap flex-shrink-0" title="Appliquer ce dépôt à tous les articles">
-                                <i class="fas fa-warehouse me-1"></i>Tout affecter
+                    <div class="d-flex align-items-center gap-2 flex-wrap w-100 w-sm-auto justify-content-end">
+                        @if(strtolower((string) $order->status) !== 'cancelled' && $canEditOrderShow)
+                            <button type="button"
+                                    class="btn btn-sm btn-danger rounded-pill px-3 py-1 fw-semibold text-white d-inline-flex align-items-center gap-1.5"
+                                    style="background: #dc2626; border-color: #dc2626;"
+                                    onclick="openAddOrderItemModal()">
+                                <i class="fas fa-plus"></i><span>Ajouter un produit</span>
                             </button>
-                        </form>
-                    @endif
+                        @endif
+
+                        @if(isset($stores) && $stores->isNotEmpty() && $order->items->count() > 1)
+                            <form action="{{ route('orders.update-stores', $order) }}" method="POST" class="d-flex align-items-center gap-1.5 m-0 flex-grow-1 flex-sm-grow-0 justify-content-end">
+                                @csrf
+                                <input type="hidden" name="apply_all" value="1">
+                                <select name="bulk_store_id" class="form-select form-select-sm flex-grow-1 flex-sm-grow-0" style="min-width: 155px; max-width: 220px;" title="Affecter tous les articles à un magasin ou dépôt">
+                                    <option value="">— Tout désaffecter —</option>
+                                    @foreach($stores as $st)
+                                        <option value="{{ $st->id }}">{{ $st->name }} ({{ $st->code }})</option>
+                                    @endforeach
+                                </select>
+                                <button type="submit" class="btn btn-sm btn-outline-primary rounded-pill px-2.5 fw-semibold text-nowrap flex-shrink-0" title="Appliquer ce dépôt à tous les articles">
+                                    <i class="fas fa-warehouse me-1"></i>Tout affecter
+                                </button>
+                            </form>
+                        @endif
+                    </div>
                 </div>
 
                 @if(session('success'))
@@ -871,7 +889,17 @@
                                                     @endif
                                                 </div>
                                                 @if(strtolower((string) $order->status) !== 'cancelled' && (auth()->user()?->can('manage_orders') || auth()->user()?->can('edit_orders')))
-                                                    <div class="mt-1.5">
+                                                    <div class="mt-1.5 d-flex align-items-center gap-1.5 flex-wrap">
+                                                        <button type="button"
+                                                                class="btn btn-sm btn-outline-secondary rounded-pill px-2.5 py-0.5 fw-semibold"
+                                                                style="font-size: 0.72rem;"
+                                                                onclick="openQuickEditItemPriceQty(this)"
+                                                                data-update-url="{{ route('orders.items.update', [$order, $item]) }}"
+                                                                data-product-name="{{ $item->display_name }}"
+                                                                data-price="{{ (float) $item->price }}"
+                                                                data-quantity="{{ (int) $item->quantity }}">
+                                                            <i class="fas fa-pen me-1"></i>Prix / Qté
+                                                        </button>
                                                         <button type="button"
                                                                 class="btn btn-sm btn-outline-primary rounded-pill px-2.5 py-0.5 fw-semibold replace-item-trigger"
                                                                 style="font-size: 0.72rem;"
@@ -890,6 +918,16 @@
                                                                 data-subtotal="{{ (float) ($item->subtotal ?? ($item->price * $item->quantity)) }}">
                                                             <i class="fas fa-right-left me-1"></i>Changer produit
                                                         </button>
+                                                        @if($order->items->count() > 1)
+                                                            <button type="button"
+                                                                    class="btn btn-sm btn-outline-danger rounded-pill px-2.5 py-0.5 fw-semibold"
+                                                                    style="font-size: 0.72rem;"
+                                                                    onclick="deleteOrderItemPrompt(this)"
+                                                                    data-delete-url="{{ route('orders.items.destroy', [$order, $item]) }}"
+                                                                    data-product-name="{{ $item->display_name }}">
+                                                                <i class="fas fa-trash-alt me-1"></i>Supprimer
+                                                            </button>
+                                                        @endif
                                                     </div>
                                                 @endif
                                             </div>
@@ -1064,9 +1102,19 @@
                             </form>
 
                             @if(strtolower((string) $order->status) !== 'cancelled' && (auth()->user()?->can('manage_orders') || auth()->user()?->can('edit_orders')))
-                                <div class="mt-2">
+                                <div class="mt-2 d-flex gap-1.5 flex-wrap">
                                     <button type="button"
-                                            class="btn btn-sm btn-outline-primary w-100 fw-semibold replace-item-trigger"
+                                            class="btn btn-sm btn-outline-secondary flex-fill fw-semibold"
+                                            style="font-size: 0.78rem; min-height: 36px; border-radius: 9px;"
+                                            onclick="openQuickEditItemPriceQty(this)"
+                                            data-update-url="{{ route('orders.items.update', [$order, $item]) }}"
+                                            data-product-name="{{ $item->display_name }}"
+                                            data-price="{{ (float) $item->price }}"
+                                            data-quantity="{{ (int) $item->quantity }}">
+                                        <i class="fas fa-pen me-1"></i>Prix / Qté
+                                    </button>
+                                    <button type="button"
+                                            class="btn btn-sm btn-outline-primary flex-fill fw-semibold replace-item-trigger"
                                             style="font-size: 0.78rem; min-height: 36px; border-radius: 9px;"
                                             onclick="openReplaceItemModal(this)"
                                             data-item-id="{{ $item->id }}"
@@ -1081,8 +1129,19 @@
                                             data-price="{{ (float) $item->price }}"
                                             data-quantity="{{ (int) $item->quantity }}"
                                             data-subtotal="{{ (float) ($item->subtotal ?? ($item->price * $item->quantity)) }}">
-                                        <i class="fas fa-right-left me-1.5"></i>Changer produit / Stock
+                                        <i class="fas fa-right-left me-1"></i>Changer
                                     </button>
+                                    @if($order->items->count() > 1)
+                                        <button type="button"
+                                                class="btn btn-sm btn-outline-danger fw-semibold px-2.5"
+                                                style="font-size: 0.78rem; min-height: 36px; border-radius: 9px;"
+                                                onclick="deleteOrderItemPrompt(this)"
+                                                data-delete-url="{{ route('orders.items.destroy', [$order, $item]) }}"
+                                                data-product-name="{{ $item->display_name }}"
+                                                title="Supprimer cet article">
+                                            <i class="fas fa-trash-alt"></i>
+                                        </button>
+                                    @endif
                                 </div>
                             @endif
                         </div>
@@ -1690,7 +1749,7 @@
 
                 <div class="modal-body p-4">
                     <!-- Article actuel -->
-                    <div class="p-3 rounded-3 mb-3 border" style="background: #f8fafc;">
+                    <div class="p-3 rounded-3 mb-3 border" style="background: #f8fafc;" id="replaceOldItemCard">
                         <div class="text-uppercase text-muted fw-bold mb-2" style="font-size: 0.68rem; letter-spacing: 0.05em;">Article actuel</div>
                         <div class="d-flex align-items-center gap-3" id="replaceOldItemBanner">
                             <img id="replaceOldImg" src="{{ asset('images/camera/cat_cameras.jpg') }}" alt="" style="width: 44px; height: 44px; object-fit: contain; border-radius: 8px; background: #fff; border: 1px solid #e2e8f0; padding: 2px;">
@@ -2510,6 +2569,7 @@ window.quickUpdateShowDeliveryType = async function(orderId, value) {
 
 const ORDER_REPLACE_CTX = {
     searchUrl: @json(route('orders.products.search')),
+    addUrl: @json(route('orders.items.add', $order)),
     orderTotal: @json((float) $order->total),
     stockDeducted: @json((bool) $order->stock_deducted),
     fallbackImg: @json(asset('images/camera/cat_cameras.jpg')),
@@ -2522,6 +2582,7 @@ const ORDER_REPLACE_CTX = {
 };
 
 const replaceState = {
+    mode: 'replace',
     replaceUrl: '',
     oldStoreId: null,
     oldSubtotal: 0,
@@ -2549,15 +2610,51 @@ function escapeReplaceHtml(str) {
     }[s]));
 }
 
+window.openAddOrderItemModal = function() {
+    const modalEl = document.getElementById('replaceOrderItemModal');
+    if (!modalEl) return;
+
+    replaceState.mode = 'add';
+    replaceState.replaceUrl = ORDER_REPLACE_CTX.addUrl;
+    replaceState.oldStoreId = null;
+    replaceState.oldSubtotal = 0;
+    replaceState.oldQty = 1;
+    replaceState.selectedProduct = null;
+
+    const titleEl = document.getElementById('replaceOrderItemModalLabel');
+    if (titleEl) titleEl.textContent = 'Ajouter un produit à la commande';
+    document.getElementById('replaceOldItemCard')?.classList.add('d-none');
+
+    const searchInput = document.getElementById('replaceProductSearch');
+    if (searchInput) searchInput.value = '';
+    document.getElementById('replaceSelectedConfig')?.classList.add('d-none');
+    const confirmBtn = document.getElementById('confirmReplaceItemBtn');
+    if (confirmBtn) {
+        confirmBtn.disabled = true;
+        confirmBtn.innerHTML = '<i class="fas fa-plus me-1.5"></i> Ajouter à la commande';
+    }
+
+    if (typeof bootstrap !== 'undefined' && bootstrap.Modal) {
+        bootstrap.Modal.getOrCreateInstance(modalEl).show();
+    }
+
+    fetchReplacementProducts('');
+};
+
 window.openReplaceItemModal = function(btn) {
     const modalEl = document.getElementById('replaceOrderItemModal');
     if (!modalEl) return;
 
+    replaceState.mode = 'replace';
     replaceState.replaceUrl = btn.getAttribute('data-replace-url') || '';
     replaceState.oldStoreId = btn.getAttribute('data-store-id') ? parseInt(btn.getAttribute('data-store-id'), 10) : null;
     replaceState.oldSubtotal = parseFloat(btn.getAttribute('data-subtotal')) || 0;
     replaceState.oldQty = Math.max(1, parseInt(btn.getAttribute('data-quantity'), 10) || 1);
     replaceState.selectedProduct = null;
+
+    const titleEl = document.getElementById('replaceOrderItemModalLabel');
+    if (titleEl) titleEl.textContent = 'Remplacer le produit';
+    document.getElementById('replaceOldItemCard')?.classList.remove('d-none');
 
     const oldName = btn.getAttribute('data-product-name') || 'Produit';
     const oldVariant = btn.getAttribute('data-variant-name') || '';
@@ -2576,13 +2673,148 @@ window.openReplaceItemModal = function(btn) {
     if (searchInput) searchInput.value = '';
     document.getElementById('replaceSelectedConfig')?.classList.add('d-none');
     const confirmBtn = document.getElementById('confirmReplaceItemBtn');
-    if (confirmBtn) confirmBtn.disabled = true;
+    if (confirmBtn) {
+        confirmBtn.disabled = true;
+        confirmBtn.innerHTML = '<i class="fas fa-check me-1.5"></i> Confirmer le remplacement';
+    }
 
     if (typeof bootstrap !== 'undefined' && bootstrap.Modal) {
         bootstrap.Modal.getOrCreateInstance(modalEl).show();
     }
 
     fetchReplacementProducts('');
+};
+
+window.openQuickEditItemPriceQty = async function(btn) {
+    const updateUrl = btn.getAttribute('data-update-url');
+    const name = btn.getAttribute('data-product-name') || 'Article';
+    const curPrice = parseFloat(btn.getAttribute('data-price') || '0') || 0;
+    const curQty = Math.max(1, parseInt(btn.getAttribute('data-quantity') || '1', 10) || 1);
+    if (!updateUrl) return;
+
+    let newPrice = curPrice;
+    let newQty = curQty;
+
+    if (typeof Swal !== 'undefined') {
+        const res = await Swal.fire({
+            title: 'Modifier Prix & Quantité',
+            html: `
+                <div class="text-muted small mb-3">${escapeReplaceHtml(name)}</div>
+                <div class="row g-2.5 text-start">
+                    <div class="col-7">
+                        <label class="form-label small fw-semibold mb-1">Prix unitaire (${escapeReplaceHtml(ORDER_REPLACE_CTX.currencySymbol)})</label>
+                        <input type="number" id="swal-edit-item-price" class="form-control fw-bold" step="0.01" min="0" value="${curPrice.toFixed(2)}">
+                    </div>
+                    <div class="col-5">
+                        <label class="form-label small fw-semibold mb-1">Quantité</label>
+                        <input type="number" id="swal-edit-item-qty" class="form-control fw-bold" step="1" min="1" max="9999" value="${curQty}">
+                    </div>
+                </div>
+            `,
+            showCancelButton: true,
+            confirmButtonText: '<i class="fas fa-save me-1"></i> Enregistrer',
+            cancelButtonText: 'Annuler',
+            confirmButtonColor: '#dc2626',
+            focusConfirm: false,
+            preConfirm: () => {
+                const pVal = parseFloat(String(document.getElementById('swal-edit-item-price')?.value || '').replace(',', '.'));
+                const qVal = parseInt(String(document.getElementById('swal-edit-item-qty')?.value || ''), 10);
+                if (Number.isNaN(pVal) || pVal < 0) {
+                    Swal.showValidationMessage('Veuillez saisir un prix unitaire valide (≥ 0).');
+                    return false;
+                }
+                if (Number.isNaN(qVal) || qVal < 1) {
+                    Swal.showValidationMessage('La quantité doit être au moins de 1.');
+                    return false;
+                }
+                return { price: Math.round(pVal * 100) / 100, quantity: qVal };
+            }
+        });
+        if (!res.isConfirmed || !res.value) return;
+        newPrice = res.value.price;
+        newQty = res.value.quantity;
+    } else {
+        const pRaw = window.prompt(`Nouveau prix unitaire pour ${name} :`, curPrice.toFixed(2));
+        if (pRaw === null) return;
+        const qRaw = window.prompt(`Nouvelle quantité pour ${name} :`, String(curQty));
+        if (qRaw === null) return;
+        newPrice = parseFloat(pRaw.replace(',', '.'));
+        newQty = parseInt(qRaw, 10);
+        if (Number.isNaN(newPrice) || newPrice < 0 || Number.isNaN(newQty) || newQty < 1) return;
+    }
+
+    const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '{{ csrf_token() }}';
+    try {
+        const res = await fetch(updateUrl, {
+            method: 'PATCH',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRF-TOKEN': csrfToken,
+                'Accept': 'application/json',
+            },
+            body: JSON.stringify({ price: newPrice, quantity: newQty }),
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok || !data.success) {
+            throw new Error(data.message || 'Impossible de mettre à jour cet article.');
+        }
+        if (typeof Swal !== 'undefined') {
+            await Swal.fire({ icon: 'success', title: 'Mis à jour', text: data.message, timer: 1200, showConfirmButton: false });
+        }
+        window.location.reload();
+    } catch (err) {
+        if (typeof Swal !== 'undefined') {
+            Swal.fire({ icon: 'error', title: 'Erreur', text: err.message, confirmButtonColor: '#dc2626' });
+        } else {
+            alert(err.message);
+        }
+    }
+};
+
+window.deleteOrderItemPrompt = async function(btn) {
+    const deleteUrl = btn.getAttribute('data-delete-url');
+    const name = btn.getAttribute('data-product-name') || 'cet article';
+    if (!deleteUrl) return;
+
+    if (typeof Swal !== 'undefined') {
+        const res = await Swal.fire({
+            icon: 'warning',
+            title: 'Supprimer cet article ?',
+            html: `Voulez-vous retirer <strong>${escapeReplaceHtml(name)}</strong> de cette commande ?`,
+            showCancelButton: true,
+            confirmButtonText: '<i class="fas fa-trash-alt me-1"></i> Supprimer',
+            cancelButtonText: 'Annuler',
+            confirmButtonColor: '#dc2626',
+        });
+        if (!res.isConfirmed) return;
+    } else if (!window.confirm(`Retirer ${name} de la commande ?`)) {
+        return;
+    }
+
+    const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '{{ csrf_token() }}';
+    try {
+        const res = await fetch(deleteUrl, {
+            method: 'DELETE',
+            headers: {
+                'X-CSRF-TOKEN': csrfToken,
+                'Accept': 'application/json',
+            },
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok || !data.success) {
+            throw new Error(data.message || 'Impossible de supprimer cet article.');
+        }
+        if (typeof Swal !== 'undefined') {
+            await Swal.fire({ icon: 'success', title: 'Article retiré', text: data.message, timer: 1200, showConfirmButton: false });
+        }
+        window.location.reload();
+    } catch (err) {
+        if (typeof Swal !== 'undefined') {
+            Swal.fire({ icon: 'error', title: 'Erreur', text: err.message, confirmButtonColor: '#dc2626' });
+        } else {
+            alert(err.message);
+        }
+    }
 };
 
 window.clearReplacementSelection = function() {
@@ -2856,7 +3088,7 @@ window.submitReplaceOrderItem = async function() {
         if (typeof Swal !== 'undefined') {
             await Swal.fire({
                 icon: 'success',
-                title: 'Produit remplacé',
+                title: replaceState.mode === 'add' ? 'Produit ajouté' : 'Produit remplacé',
                 text: data.message,
                 timer: 1400,
                 showConfirmButton: false,
@@ -2871,7 +3103,9 @@ window.submitReplaceOrderItem = async function() {
         }
         if (btn) {
             btn.disabled = false;
-            btn.innerHTML = '<i class="fas fa-check me-1.5"></i> Confirmer le remplacement';
+            btn.innerHTML = replaceState.mode === 'add'
+                ? '<i class="fas fa-plus me-1.5"></i> Ajouter à la commande'
+                : '<i class="fas fa-check me-1.5"></i> Confirmer le remplacement';
         }
     }
 };
