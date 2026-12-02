@@ -4286,9 +4286,9 @@ i.fa-sparkles:before {
 .mobile-order-items-pill.is-multi-items,
 .mobile-order-card[class*="mobile-order-status-"] .mobile-order-items-pill.is-multi-items,
 .order-multi-items-gold-badge {
-    background: linear-gradient(135deg, #fef08a 0%, #facc15 55%, #eab308 100%) !important;
-    border: 1px solid #ca8a04 !important;
-    color: #713f12 !important;
+    background: linear-gradient(135deg, #ffea53 0%, #ffc800 100%) !important;
+    border: 1px solid #e5ac00 !important;
+    color: #000000 !important;
     font-weight: 700 !important;
     box-shadow: 0 1px 3px rgba(202, 138, 4, 0.28);
 }
