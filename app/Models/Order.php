@@ -481,6 +481,7 @@ class Order extends Model
             'en_demande' => 'badge-primary',
             'reserved' => 'badge-primary',
             'processing' => 'badge-info',
+            'ready' => 'badge-lime',
             'shipped' => 'badge-primary',
             'delivered' => 'badge-success',
             'cancelled' => 'badge-danger',
@@ -524,7 +525,9 @@ class Order extends Model
         }
 
         // Keep the per-store variant (déclinaison) quantity in sync with the store movement
+        $varBefore = $variantId ? ProductVariantStock::quantityFor($variantId, $storeId) : null;
         ProductVariantStock::applyDelta($variantId, $storeId, $delta);
+        $varAfter = $variantId ? ProductVariantStock::quantityFor($variantId, $storeId) : null;
 
         $storeStock = ProductStock::where('product_id', $productId)
             ->where('store_id', $storeId)
@@ -533,13 +536,16 @@ class Order extends Model
 
         if ($delta < 0) {
             if (!$storeStock) {
-                return null;
+                return $variantId ? ['before' => $varBefore ?? 0, 'after' => $varAfter ?? 0] : null;
             }
             $before = (int) $storeStock->quantity;
             $after = max(0, $before + $delta);
             $storeStock->update(['quantity' => $after]);
 
-            return ['before' => $before, 'after' => $after];
+            return [
+                'before' => $variantId ? ($varBefore ?? $before) : $before,
+                'after' => $variantId ? ($varAfter ?? $after) : $after,
+            ];
         }
 
         if (!$storeStock) {
@@ -555,7 +561,10 @@ class Order extends Model
         $after = $before + $delta;
         $storeStock->update(['quantity' => $after]);
 
-        return ['before' => $before, 'after' => $after];
+        return [
+            'before' => $variantId ? ($varBefore ?? $before) : $before,
+            'after' => $variantId ? ($varAfter ?? $after) : $after,
+        ];
     }
 
     /**
@@ -755,17 +764,34 @@ class Order extends Model
             $trackInventory = $product ? (bool) ($product->track_inventory ?? true) : false;
 
             if ($newStoreId && $qty > 0 && $item->product_id && $trackInventory) {
-                $hasStoreAllocations = ProductStock::where('product_id', $item->product_id)->exists();
-                if ($hasStoreAllocations) {
-                    $targetStock = ProductStock::where('product_id', $item->product_id)
-                        ->where('store_id', $newStoreId)
-                        ->lockForUpdate()
-                        ->first();
-                    $available = (int) ($targetStock?->quantity ?? 0);
-                    if ($available < $qty) {
-                        throw new \InvalidArgumentException(
-                            "Stock insuffisant dans « {$newStore->name} » pour {$item->product_name} ({$available} disponible(s), {$qty} requis)."
-                        );
+                if ($item->variant_id) {
+                    $hasVarAllocations = ProductVariantStock::where('product_variant_id', $item->variant_id)->exists();
+                    if ($hasVarAllocations) {
+                        $targetStock = ProductVariantStock::where('product_variant_id', $item->variant_id)
+                            ->where('store_id', $newStoreId)
+                            ->lockForUpdate()
+                            ->first();
+                        $available = (int) ($targetStock?->quantity ?? 0);
+                        if ($available < $qty) {
+                            $varLabel = $item->variant_name ? " ({$item->variant_name})" : '';
+                            throw new \InvalidArgumentException(
+                                "Stock insuffisant dans « {$newStore->name} » pour {$item->product_name}{$varLabel} ({$available} disponible(s), {$qty} requis)."
+                            );
+                        }
+                    }
+                } else {
+                    $hasStoreAllocations = ProductStock::where('product_id', $item->product_id)->exists();
+                    if ($hasStoreAllocations) {
+                        $targetStock = ProductStock::where('product_id', $item->product_id)
+                            ->where('store_id', $newStoreId)
+                            ->lockForUpdate()
+                            ->first();
+                        $available = (int) ($targetStock?->quantity ?? 0);
+                        if ($available < $qty) {
+                            throw new \InvalidArgumentException(
+                                "Stock insuffisant dans « {$newStore->name} » pour {$item->product_name} ({$available} disponible(s), {$qty} requis)."
+                            );
+                        }
                     }
                 }
             }
@@ -959,18 +985,35 @@ class Order extends Model
         }
 
         if ($storeId) {
-            $hasStoreAllocations = ProductStock::where('product_id', $product->id)->exists();
-            if ($hasStoreAllocations) {
-                $targetStock = ProductStock::where('product_id', $product->id)
-                    ->where('store_id', $storeId)
-                    ->lockForUpdate()
-                    ->first();
-                $storeAvail = (int) ($targetStock?->quantity ?? 0);
-                if ($storeAvail < $requiredQty) {
-                    $storeName = $store?->name ?? Store::whereKey($storeId)->value('name') ?? "#{$storeId}";
-                    throw new \InvalidArgumentException(
-                        "Stock insuffisant dans « {$storeName} » pour {$product->name} ({$storeAvail} disponible(s), {$requiredQty} requis)."
-                    );
+            if ($variant) {
+                $hasVarAllocations = ProductVariantStock::where('product_variant_id', $variant->id)->exists();
+                if ($hasVarAllocations) {
+                    $targetVarStock = ProductVariantStock::where('product_variant_id', $variant->id)
+                        ->where('store_id', $storeId)
+                        ->lockForUpdate()
+                        ->first();
+                    $storeAvail = (int) ($targetVarStock?->quantity ?? 0);
+                    if ($storeAvail < $requiredQty) {
+                        $storeName = $store?->name ?? Store::whereKey($storeId)->value('name') ?? "#{$storeId}";
+                        throw new \InvalidArgumentException(
+                            "Stock insuffisant dans « {$storeName} » pour {$product->name} ({$variant->name}) : {$storeAvail} disponible(s), {$requiredQty} requis."
+                        );
+                    }
+                }
+            } else {
+                $hasStoreAllocations = ProductStock::where('product_id', $product->id)->exists();
+                if ($hasStoreAllocations) {
+                    $targetStock = ProductStock::where('product_id', $product->id)
+                        ->where('store_id', $storeId)
+                        ->lockForUpdate()
+                        ->first();
+                    $storeAvail = (int) ($targetStock?->quantity ?? 0);
+                    if ($storeAvail < $requiredQty) {
+                        $storeName = $store?->name ?? Store::whereKey($storeId)->value('name') ?? "#{$storeId}";
+                        throw new \InvalidArgumentException(
+                            "Stock insuffisant dans « {$storeName} » pour {$product->name} ({$storeAvail} disponible(s), {$requiredQty} requis)."
+                        );
+                    }
                 }
             }
         }
@@ -1327,6 +1370,8 @@ class Order extends Model
                     app(\App\Services\FifoBatchService::class)->reverseAllocationsForOrderItem($item);
                 }
                 app(\App\Services\FifoBatchService::class)->allocateForOrderItem($item->fresh());
+            } elseif (!$this->stock_deducted && \App\Models\StockBatchAllocation::where('order_item_id', $item->id)->exists()) {
+                app(\App\Services\FifoBatchService::class)->reverseAllocationsForOrderItem($item);
             }
 
             $newTotal = $deferRecalculate
@@ -1531,8 +1576,8 @@ class Order extends Model
                     $uid,
                     "Suppression article commande #{$this->order_number} (retour {$item->product_name})"
                 );
-                app(\App\Services\FifoBatchService::class)->reverseAllocationsForOrderItem($item);
             }
+            app(\App\Services\FifoBatchService::class)->reverseAllocationsForOrderItem($item);
 
             if (class_exists(ActivityLog::class)) {
                 ActivityLog::log(

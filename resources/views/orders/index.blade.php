@@ -210,6 +210,23 @@
         color: #1d4ed8;
     }
 
+    .kpi-theme-ready {
+        --kpi-accent: #65a30d;
+        --kpi-active-border: #4d7c0f;
+        --kpi-bg: rgba(101, 163, 13, 0.12);
+        --kpi-border: #a3e635;
+        --kpi-text: #4d7c0f;
+        --kpi-ring: rgba(101, 163, 13, 0.28);
+    }
+    .kpi-theme-ready .order-kpi-icon {
+        background: rgba(255, 255, 255, 0.78);
+        color: #65a30d;
+    }
+    .kpi-theme-ready .order-kpi-badge {
+        background: rgba(255, 255, 255, 0.78);
+        color: #4d7c0f;
+    }
+
     .kpi-theme-shipped {
         --kpi-accent: #0093ac;
         --kpi-active-border: #0e7490;
@@ -434,13 +451,14 @@
         $enDemandePct = $totalOrdersCount > 0 ? round((($stats['en_demande'] ?? 0) / $totalOrdersCount) * 100, 1) : 0;
         $reservedPct = $totalOrdersCount > 0 ? round((($stats['reserved'] ?? 0) / $totalOrdersCount) * 100, 1) : 0;
         $processingPct = $totalOrdersCount > 0 ? round(($stats['processing'] / $totalOrdersCount) * 100, 1) : 0;
+        $readyPct = $totalOrdersCount > 0 ? round((($stats['ready'] ?? 0) / $totalOrdersCount) * 100, 1) : 0;
         $shippedPct = $totalOrdersCount > 0 ? round(($stats['shipped'] / $totalOrdersCount) * 100, 1) : 0;
         $deliveredPct = $totalOrdersCount > 0 ? round(($stats['delivered'] / $totalOrdersCount) * 100, 1) : 0;
         $cancelledPct = $totalOrdersCount > 0 ? round(($stats['cancelled'] / $totalOrdersCount) * 100, 1) : 0;
     @endphp
 
-    <!-- 8 Delivery Status Cards (4 per row on Mobile & Desktop) -->
-    <div class="row row-cols-2 row-cols-sm-3 row-cols-md-4 g-2.5 g-md-3 mb-3 mb-md-4 orders-kpi-grid">
+    <!-- 9 Delivery Status Cards (3 per row on Mobile & Desktop) -->
+    <div class="row row-cols-3 g-2.5 g-md-3 mb-3 mb-md-4 orders-kpi-grid">
         <!-- 0. Toutes les commandes (All orders) -->
         <div class="col mb-2">
             <a href="{{ route($indexRoute, request()->except(['status', 'page'])) }}" 
@@ -521,6 +539,23 @@
                     <div class="order-kpi-body">
                         <div class="order-kpi-value" id="kpi-processing-orders">{{ number_format($stats['processing'] ?? 0, 0, ',', ' ') }}</div>
                         <span class="order-kpi-badge" id="kpi-processing-pct">{{ $processingPct }}%</span>
+                    </div>
+                </div>
+            </a>
+        </div>
+
+        <!-- 2b. Prête (ready) -->
+        <div class="col mb-2">
+            <a href="{{ request('status') === 'ready' ? route($indexRoute, request()->except(['status', 'page'])) : route($indexRoute, array_merge(request()->except('page'), ['status' => 'ready'])) }}"
+               class="order-kpi-card kpi-theme-ready h-100 {{ request('status') === 'ready' ? 'active-filter' : '' }}"
+               title="Filtrer : Commandes prêtes">
+                <div>
+                    <div class="order-kpi-top">
+                        <span class="order-kpi-label">Prête</span>
+                    </div>
+                    <div class="order-kpi-body">
+                        <div class="order-kpi-value" id="kpi-ready-orders">{{ number_format($stats['ready'] ?? 0, 0, ',', ' ') }}</div>
+                        <span class="order-kpi-badge" id="kpi-ready-pct">{{ $readyPct }}%</span>
                     </div>
                 </div>
             </a>
@@ -694,6 +729,7 @@
                                         'en_demande' => '📋 Sur Commande',
                                         'reserved' => '🔖 Réservé',
                                         'processing' => '⚙️ En cours',
+                                        'ready' => '📦 Prête',
                                         'shipped' => '🚚 Expédiée',
                                         'delivered' => '✅ Livrée',
                                         'cancelled' => '❌ Annulée'
@@ -879,6 +915,7 @@
                         'en_demande' => 'Sur Commande',
                         'reserved' => 'Réservé',
                         'processing' => 'En cours',
+                        'ready' => 'Prête',
                         'shipped' => 'Expédiée',
                         'delivered' => 'Livrée',
                         'cancelled' => 'Annulée'
@@ -1241,6 +1278,7 @@
                                 $normalizedStatus = match($stLower) {
                                     'delivered', 'livrée' => 'delivered',
                                     'shipped', 'expédiée' => 'shipped',
+                                    'ready', 'prête', 'prete' => 'ready',
                                     'processing', 'en cours' => 'processing',
                                     'en_demande' => 'en_demande',
                                     'reserved', 'réservé' => 'reserved',
@@ -1250,6 +1288,7 @@
                                 $statusDot = match($normalizedStatus) {
                                     'delivered' => 'green',
                                     'shipped' => 'teal',
+                                    'ready' => 'lime',
                                     'processing' => 'blue',
                                     'en_demande' => 'indigo',
                                     'reserved' => 'purple',
@@ -1260,6 +1299,7 @@
                                     'delivered' => 'success',
                                     'cancelled' => 'danger',
                                     'shipped' => 'info',
+                                    'ready' => 'lime',
                                     'processing' => 'primary',
                                     'en_demande' => 'indigo',
                                     'reserved' => 'purple',
@@ -1268,6 +1308,7 @@
                                 $statusText = match($normalizedStatus) {
                                     'delivered' => 'Livrée',
                                     'shipped' => 'Expédiée',
+                                    'ready' => 'Prête',
                                     'processing' => 'En cours',
                                     'en_demande' => 'Sur Commande',
                                     'reserved' => 'Réservé',
@@ -1314,6 +1355,12 @@
                                         <button type="button" data-status="processing" class="dropdown-item rounded-2 py-1.5 px-2 d-flex align-items-center justify-content-between {{ $normalizedStatus === 'processing' ? 'active' : '' }}" onclick="quickUpdateOrder({{ $order->id }}, 'status', 'processing')">
                                             <span><span class="status-dot dot-blue me-1.5"></span> En cours</span>
                                             @if($normalizedStatus === 'processing') <i class="fas fa-check text-primary small"></i> @endif
+                                        </button>
+                                    </li>
+                                    <li>
+                                        <button type="button" data-status="ready" class="dropdown-item rounded-2 py-1.5 px-2 d-flex align-items-center justify-content-between {{ $normalizedStatus === 'ready' ? 'active' : '' }}" onclick="quickUpdateOrder({{ $order->id }}, 'status', 'ready')">
+                                            <span><span class="status-dot dot-lime me-1.5"></span> Prête</span>
+                                            @if($normalizedStatus === 'ready') <i class="fas fa-check text-lime small"></i> @endif
                                         </button>
                                     </li>
                                     <li>
@@ -2047,6 +2094,7 @@
             'en_demande': { label: 'Sur Commande', dot: 'indigo', badgeClass: 'indigo status-pill-en_demande', textClass: 'text-primary', mobBg: '#c61aff', mobColor: '#ffffff', mobBorder: '#a800e0' },
             'reserved': { label: 'Réservé', dot: 'purple', badgeClass: 'purple status-pill-reserved', textClass: 'text-purple', mobBg: '#7c3aed', mobColor: '#ffffff', mobBorder: '#6d28d9' },
             'processing': { label: 'En cours', dot: 'blue', badgeClass: 'primary status-pill-processing', textClass: 'text-primary', mobBg: '#2563eb', mobColor: '#ffffff', mobBorder: '#1d4ed8' },
+            'ready': { label: 'Prête', dot: 'lime', badgeClass: 'lime status-pill-ready', textClass: 'text-lime', mobBg: '#65a30d', mobColor: '#ffffff', mobBorder: '#4d7c0f' },
             'shipped': { label: 'Expédiée', dot: 'teal', badgeClass: 'info status-pill-shipped', textClass: 'text-info', mobBg: '#0093ac', mobColor: '#ffffff', mobBorder: '#0e7490' },
             'delivered': { label: 'Livrée', dot: 'green', badgeClass: 'success status-pill-delivered', textClass: 'text-success', mobBg: '#059669', mobColor: '#ffffff', mobBorder: '#047857' },
             'cancelled': { label: 'Annulée', dot: 'red', badgeClass: 'danger status-pill-cancelled', textClass: 'text-danger', mobBg: '#dc2626', mobColor: '#ffffff', mobBorder: '#b91c1c' }
@@ -2088,6 +2136,9 @@
                 'réservé': 'reserved',
                 'processing': 'processing',
                 'en cours': 'processing',
+                'ready': 'ready',
+                'prête': 'ready',
+                'prete': 'ready',
                 'shipped': 'shipped',
                 'expédiée': 'shipped',
                 'delivered': 'delivered',
@@ -2101,6 +2152,7 @@
                 'mobile-order-status-en_demande',
                 'mobile-order-status-reserved',
                 'mobile-order-status-processing',
+                'mobile-order-status-ready',
                 'mobile-order-status-shipped',
                 'mobile-order-status-delivered',
                 'mobile-order-status-cancelled'
@@ -2413,6 +2465,12 @@
             const pctEl = document.getElementById('kpi-processing-pct');
             if (pctEl) pctEl.textContent = calcPct(stats.processing);
         }
+        if (stats.ready !== undefined) {
+            const el = document.getElementById('kpi-ready-orders');
+            if (el) el.textContent = new Intl.NumberFormat('fr-FR').format(stats.ready);
+            const pctEl = document.getElementById('kpi-ready-pct');
+            if (pctEl) pctEl.textContent = calcPct(stats.ready);
+        }
         if (stats.shipped !== undefined) {
             const el = document.getElementById('kpi-shipped-orders');
             if (el) el.textContent = new Intl.NumberFormat('fr-FR').format(stats.shipped);
@@ -2500,6 +2558,7 @@
             'en_demande': { bg: '#c61aff', border: '#a800e0', color: '#ffffff' },
             'reserved':   { bg: '#7c3aed', border: '#6d28d9', color: '#ffffff' },
             'processing': { bg: '#2563eb', border: '#1d4ed8', color: '#ffffff' },
+            'ready':      { bg: '#65a30d', border: '#4d7c0f', color: '#ffffff' },
             'shipped':    { bg: '#0093ac', border: '#0e7490', color: '#ffffff' },
             'delivered':  { bg: '#059669', border: '#047857', color: '#ffffff' },
             'cancelled':  { bg: '#dc2626', border: '#b91c1c', color: '#ffffff' }

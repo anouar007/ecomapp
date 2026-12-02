@@ -268,6 +268,7 @@ class OrderController extends Controller
             'en_demande' => (clone $statsQuery)->where('status', 'en_demande')->count(),
             'reserved' => (clone $statsQuery)->where('status', 'reserved')->count(),
             'processing' => (clone $statsQuery)->where('status', 'processing')->count(),
+            'ready' => (clone $statsQuery)->where('status', 'ready')->count(),
             'shipped' => (clone $statsQuery)->where('status', 'shipped')->count(),
             'delivered' => (clone $statsQuery)->where('status', 'delivered')->count(),
             'cancelled' => (clone $statsQuery)->where('status', 'cancelled')->count(),
@@ -528,6 +529,7 @@ class OrderController extends Controller
             'en_demande' => 'Sur Commande',
             'reserved' => 'Réservé',
             'processing' => 'En cours',
+            'ready' => 'Prête',
             'shipped' => 'Expédiée',
             'delivered' => 'Livrée',
             'cancelled' => 'Annulée',
@@ -795,7 +797,7 @@ class OrderController extends Controller
         $hasItemsSync = $request->boolean('items_sync') || $request->has('items');
 
         $validated = $request->validate([
-            'status' => ['required', 'in:pending,en_demande,reserved,processing,shipped,delivered,cancelled'],
+            'status' => ['required', 'in:pending,en_demande,reserved,processing,ready,shipped,delivered,cancelled'],
             'cancellation_reason' => [
                 'required_if:status,cancelled',
                 'nullable',
@@ -1445,7 +1447,7 @@ class OrderController extends Controller
     public function quickUpdateStatus(Request $request, Order $order)
     {
         $validated = $request->validate([
-            'status' => ['nullable', 'in:pending,en_demande,reserved,processing,shipped,delivered,cancelled'],
+            'status' => ['nullable', 'in:pending,en_demande,reserved,processing,ready,shipped,delivered,cancelled'],
             'cancellation_reason' => ['nullable', 'string', 'max:1000'],
             'payment_status' => ['nullable', 'in:pending,partial,paid,failed,refunded'],
             'paid_amount' => ['nullable', 'numeric', 'min:0'],
@@ -1610,6 +1612,7 @@ class OrderController extends Controller
             'en_demande' => (clone $statsQuery)->where('status', 'en_demande')->count(),
             'reserved' => (clone $statsQuery)->where('status', 'reserved')->count(),
             'processing' => (clone $statsQuery)->where('status', 'processing')->count(),
+            'ready' => (clone $statsQuery)->where('status', 'ready')->count(),
             'shipped' => (clone $statsQuery)->where('status', 'shipped')->count(),
             'delivered' => (clone $statsQuery)->where('status', 'delivered')->count(),
             'cancelled' => (clone $statsQuery)->where('status', 'cancelled')->count(),
@@ -1625,6 +1628,7 @@ class OrderController extends Controller
                 'status_label' => match ($order->status) {
                     'delivered' => 'Livrée',
                     'shipped' => 'Expédiée',
+                    'ready' => 'Prête',
                     'processing' => 'En cours',
                     'en_demande' => 'Sur Commande',
                     'reserved' => 'Réservé',
@@ -1670,6 +1674,7 @@ class OrderController extends Controller
                 'en_demande' => $stats['en_demande'],
                 'reserved' => $stats['reserved'],
                 'processing' => $stats['processing'],
+                'ready' => $stats['ready'],
                 'shipped' => $stats['shipped'],
                 'delivered' => $stats['delivered'],
                 'cancelled' => $stats['cancelled'],

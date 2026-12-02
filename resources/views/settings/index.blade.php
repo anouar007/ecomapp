@@ -1229,6 +1229,7 @@
                                         <option value="pending" {{ setting('default_order_status') == 'pending' ? 'selected' : '' }}>En attente (Pending)</option>
                                         <option value="reserved" {{ setting('default_order_status') == 'reserved' ? 'selected' : '' }}>Réservé (Reserved)</option>
                                         <option value="processing" {{ setting('default_order_status') == 'processing' ? 'selected' : '' }}>En traitement (Processing)</option>
+                                        <option value="ready" {{ setting('default_order_status') == 'ready' ? 'selected' : '' }}>Prête (Ready)</option>
                                         <option value="shipped" {{ setting('default_order_status') == 'shipped' ? 'selected' : '' }}>Expédiée (Shipped)</option>
                                     </select>
                                 </div>

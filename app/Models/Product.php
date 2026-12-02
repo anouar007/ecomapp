@@ -1141,19 +1141,41 @@ class Product extends Model
         // Variant + store "Inventaire" (exact count): the counted value is the variant's quantity
         // in THIS store, so convert it to an in/out delta against that store-level quantity.
         if (!empty($options['variant_id']) && $storeId && $type === 'adjustment') {
-            $variantStoreQty = ProductVariantStock::quantityFor((int) $options['variant_id'], $storeId);
+            $hasAnyVarStoreStocks = ProductVariantStock::where('product_variant_id', (int) $options['variant_id'])->exists();
+            if (!$hasAnyVarStoreStocks) {
+                $variantModel = $this->variants()->find((int) $options['variant_id']);
+                $variantStoreQty = $variantModel ? (int) ($variantModel->stock ?? 0) : 0;
+            } else {
+                $variantStoreQty = ProductVariantStock::quantityFor((int) $options['variant_id'], $storeId);
+            }
+
             $diff = $quantity - $variantStoreQty;
             if ($diff === 0) {
-                $existingStore = ProductStock::where('product_id', $this->id)->where('store_id', $storeId)->first();
-                if ($existingStore) {
-                    if (!empty($options['location_code'])) {
-                        $existingStore->location_code = $options['location_code'];
-                    }
-                    if (isset($options['min_quantity']) && $options['min_quantity'] !== '' && $options['min_quantity'] !== null) {
-                        $existingStore->min_quantity = (int) $options['min_quantity'];
-                    }
-                    $existingStore->save();
+                ProductVariantStock::updateOrCreate([
+                    'product_variant_id' => (int) $options['variant_id'],
+                    'store_id' => $storeId,
+                ], [
+                    'quantity' => $quantity,
+                ]);
+
+                $existingStore = ProductStock::firstOrNew([
+                    'product_id' => $this->id,
+                    'store_id' => $storeId,
+                ]);
+                if (!$existingStore->exists) {
+                    $existingStore->quantity = (int) ProductVariantStock::whereIn('product_variant_id', $this->variants()->pluck('id'))
+                        ->where('store_id', $storeId)
+                        ->sum('quantity');
+                    $existingStore->min_quantity = isset($options['min_quantity']) && $options['min_quantity'] !== '' ? (int) $options['min_quantity'] : 2;
                 }
+                if (!empty($options['location_code'])) {
+                    $existingStore->location_code = $options['location_code'];
+                }
+                if (isset($options['min_quantity']) && $options['min_quantity'] !== '' && $options['min_quantity'] !== null) {
+                    $existingStore->min_quantity = (int) $options['min_quantity'];
+                }
+                $existingStore->save();
+
                 return true;
             }
             $type = $diff > 0 ? 'in' : 'out';
@@ -1207,7 +1229,7 @@ class Product extends Model
                         }
                         $storeStock->save();
 
-                        ProductVariantStock::applyDelta((int) $variant->id, $storeId, (int) $delta);
+                        ProductVariantStock::applyDelta((int) $variant->id, $storeId, (int) $delta, (int) $variantBefore);
                     }
 
                     if ($batchCost !== null) {
@@ -1231,6 +1253,8 @@ class Product extends Model
 
                         $this->update(['cost_price' => $newParentCost]);
                     }
+
+                    $this->syncStockFromVariants();
 
                     return true;
                 });
@@ -1599,6 +1623,18 @@ class Product extends Model
                         ->update(['store_id' => $firstStore->id]);
                 }
 
+                foreach ($product->variants as $var) {
+                    $vQty = (int) ($var->stock ?? 0);
+                    if ($vQty > 0) {
+                        ProductVariantStock::updateOrCreate([
+                            'product_variant_id' => $var->id,
+                            'store_id' => $firstStore->id,
+                        ], [
+                            'quantity' => $vQty,
+                        ]);
+                    }
+                }
+
                 InventoryMovement::create([
                     'product_id' => $product->id,
                     'variant_id' => null,
@@ -1691,6 +1727,17 @@ class Product extends Model
         }
 
         return $normalized;
+    }
+
+    /**
+     * Recalculate parent product total stock from sum of its variants.
+     */
+    public function syncStockFromVariants(): int
+    {
+        $totalStock = (int) $this->variants()->sum('stock');
+        $this->syncStockFields($totalStock);
+
+        return $totalStock;
     }
 
     /**

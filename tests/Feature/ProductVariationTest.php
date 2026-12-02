@@ -149,7 +149,7 @@ class ProductVariationTest extends TestCase
             ],
         ]);
 
-        $response->assertRedirect(route('products.index'));
+        $response->assertRedirect(route('products.index') . '#product-row-' . $product->id);
 
         $product->refresh();
         $this->assertCount(2, $product->variants);
@@ -270,6 +270,7 @@ class ProductVariationTest extends TestCase
             'customer_name' => 'Amine El Alami',
             'customer_email' => 'amine@example.com',
             'customer_phone' => '0600000000',
+            'customer_phone_confirmation' => '0600000000',
             'shipping_address' => 'Boulevard d Anfa',
             'shipping_city' => 'Casablanca',
             'payment_method' => 'cod',

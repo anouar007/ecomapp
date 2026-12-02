@@ -3,6 +3,7 @@
     $normalizedStatus = match($stLower) {
         'delivered', 'livrée' => 'delivered',
         'shipped', 'expédiée' => 'shipped',
+        'ready', 'prête', 'prete' => 'ready',
         'processing', 'en cours' => 'processing',
         'en_demande' => 'en_demande',
         'reserved', 'réservé' => 'reserved',
@@ -12,6 +13,7 @@
     $statusStyle = match($normalizedStatus) {
         'delivered' => ['bg' => '#059669', 'color' => '#ffffff', 'border' => '#047857', 'dot' => 'dot-green', 'text' => 'Livrée'],
         'shipped' => ['bg' => '#0093ac', 'color' => '#ffffff', 'border' => '#0e7490', 'dot' => 'dot-teal', 'text' => 'Expédiée'],
+        'ready' => ['bg' => '#65a30d', 'color' => '#ffffff', 'border' => '#4d7c0f', 'dot' => 'dot-lime', 'text' => 'Prête'],
         'processing' => ['bg' => '#2563eb', 'color' => '#ffffff', 'border' => '#1d4ed8', 'dot' => 'dot-blue', 'text' => 'En cours'],
         'en_demande' => ['bg' => '#c61aff', 'color' => '#ffffff', 'border' => '#a800e0', 'dot' => 'dot-indigo', 'text' => 'Sur Commande'],
         'reserved' => ['bg' => '#7c3aed', 'color' => '#ffffff', 'border' => '#6d28d9', 'dot' => 'dot-purple', 'text' => 'Réservé'],
@@ -353,6 +355,12 @@
                     <button type="button" data-status="processing" class="dropdown-item rounded-2 py-1.5 px-2 d-flex align-items-center justify-content-between {{ $normalizedStatus === 'processing' ? 'active' : '' }}" onclick="quickUpdateOrder({{ $order->id }}, 'status', 'processing')">
                         <span><span class="status-dot dot-blue me-1.5"></span> En cours</span>
                         @if($normalizedStatus === 'processing') <i class="fas fa-check text-primary small"></i> @endif
+                    </button>
+                </li>
+                <li>
+                    <button type="button" data-status="ready" class="dropdown-item rounded-2 py-1.5 px-2 d-flex align-items-center justify-content-between {{ $normalizedStatus === 'ready' ? 'active' : '' }}" onclick="quickUpdateOrder({{ $order->id }}, 'status', 'ready')">
+                        <span><span class="status-dot dot-lime me-1.5"></span> Prête</span>
+                        @if($normalizedStatus === 'ready') <i class="fas fa-check text-lime small"></i> @endif
                     </button>
                 </li>
                 <li>

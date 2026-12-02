@@ -14,6 +14,8 @@ use App\Models\Payment;
 use App\Models\Product;
 use App\Models\ProductStock;
 use App\Models\ProductTag;
+use App\Models\ProductVariant;
+use App\Models\ProductVariantStock;
 use App\Models\StockAlert;
 use App\Models\Store;
 use Illuminate\Http\Request;
@@ -167,7 +169,7 @@ class POSController extends Controller
      */
     protected function formatPosProduct(Product $product, ?int $storeId = null): array
     {
-        $product->loadMissing(['images', 'primaryImage', 'productCategory', 'storeStocks.store', 'activeTags']);
+        $product->loadMissing(['images', 'primaryImage', 'productCategory', 'storeStocks.store', 'activeTags', 'variants.storeStocks']);
 
         $tagsList = $product->activeTags
             ->map(fn (ProductTag $tag) => [
@@ -213,15 +215,41 @@ class POSController extends Controller
                 ->all();
         }
 
+        $hasVariants = (bool) ($product->has_variants && $product->variants->isNotEmpty());
+        $variantsList = [];
+        if ($hasVariants) {
+            $variantsList = $product->variants->map(function ($v) use ($storeId, $product) {
+                $vStoreRec = $storeId ? $v->storeStocks->firstWhere('store_id', $storeId) : null;
+                $vStock = $storeId && $v->storeStocks->isNotEmpty()
+                    ? (int) ($vStoreRec->quantity ?? 0)
+                    : (int) ($v->stock ?? 0);
+
+                return [
+                    'id' => (int) $v->id,
+                    'name' => $v->name,
+                    'sku' => $v->sku ?: ($product->sku ?: 'N/A'),
+                    'price' => (float) ($v->price ?? $product->active_price),
+                    'cost_price' => $v->cost_price !== null ? (float) $v->cost_price : ($product->cost_price !== null ? (float) $product->cost_price : null),
+                    'stock' => $vStock,
+                    'global_stock' => (int) ($v->stock ?? 0),
+                    'image' => $v->image_url ?: $product->thumbnail,
+                    'store_stocks' => (object) $v->storeQuantityMap(),
+                ];
+            })->values()->all();
+        }
+
         return [
             'id' => $product->id,
             'name' => $product->name,
             'sku' => $product->sku,
             'price' => (float) $product->active_price,
+            'cost_price' => $product->cost_price !== null ? (float) $product->cost_price : null,
             'regular_price' => (float) $product->price,
             'sale_price' => $product->sale_price !== null ? (float) $product->sale_price : null,
             'stock' => $availableStock,
             'global_stock' => $globalStock,
+            'has_variants' => $hasVariants,
+            'variants' => $variantsList,
             'stores' => $storesList,
             'tags' => $tagsList,
             'category' => $categoryName,
@@ -236,11 +264,17 @@ class POSController extends Controller
     {
         $validated = $request->validate([
             'product_id' => ['required', 'integer', 'exists:products,id'],
+            'variant_id' => ['nullable', 'integer', 'exists:product_variants,id'],
             'quantity' => ['required', 'integer', 'min:1', 'max:99999'],
             'store_id' => ['nullable', 'integer', 'exists:stores,id'],
             'active_store_id' => ['nullable', 'integer', 'exists:stores,id'],
+            'unit_cost' => ['nullable', 'numeric', 'min:0', 'max:99999999.99'],
+            'total_cost' => ['nullable', 'numeric', 'min:0', 'max:99999999.99'],
+            'cost_input_mode' => ['nullable', 'in:unit,total'],
         ], [
             'quantity.min' => 'La quantité ajoutée doit être d\'au moins 1.',
+            'unit_cost.min' => 'Le prix d\'achat unitaire ne peut pas être négatif.',
+            'total_cost.min' => 'Le coût total ne peut pas être négatif.',
         ]);
 
         $product = Product::findOrFail((int) $validated['product_id']);
@@ -252,11 +286,32 @@ class POSController extends Controller
             ? (int) $validated['active_store_id']
             : null;
 
-        $adjusted = $product->adjustStock($qty, 'in', Auth::id(), [
+        $options = [
             'store_id' => $targetStoreId,
             'reference_type' => 'pos_restock',
             'reason' => 'Approvisionnement rapide depuis la caisse POS',
-        ]);
+        ];
+        if (!empty($validated['variant_id'])) {
+            $options['variant_id'] = (int) $validated['variant_id'];
+        }
+
+        if ($request->filled('unit_cost')) {
+            $rawCost = (float) $validated['unit_cost'];
+            $mode = $validated['cost_input_mode'] ?? 'unit';
+            if ($mode === 'total' && $qty > 0) {
+                $options['total_cost'] = round($rawCost, 2);
+                $options['unit_cost'] = round($rawCost / $qty, 2);
+            } else {
+                $options['unit_cost'] = round($rawCost, 2);
+                $options['total_cost'] = round($rawCost * $qty, 2);
+            }
+        } elseif ($request->filled('total_cost')) {
+            $rawCost = (float) $validated['total_cost'];
+            $options['total_cost'] = round($rawCost, 2);
+            $options['unit_cost'] = $qty > 0 ? round($rawCost / $qty, 2) : round($rawCost, 2);
+        }
+
+        $adjusted = $product->adjustStock($qty, 'in', Auth::id(), $options);
 
         if (!$adjusted) {
             return response()->json([
@@ -292,12 +347,17 @@ class POSController extends Controller
 
         $formatted = $this->formatPosProduct($product->fresh(), $activeStoreId);
         $storeName = $targetStoreId ? (Store::whereKey($targetStoreId)->value('name') ?: null) : null;
+        $variantName = !empty($validated['variant_id']) ? ProductVariant::whereKey((int) $validated['variant_id'])->value('name') : null;
+        $restockMsg = "+{$qty} unité(s) ajoutée(s)" . ($variantName ? " pour {$variantName}" : '') . ($storeName ? " dans {$storeName}" : '') . '.';
 
         return response()->json([
             'success' => true,
-            'message' => "+{$qty} unité(s) ajoutée(s)" . ($storeName ? " dans {$storeName}" : '') . '.',
+            'message' => $restockMsg,
             'store_id' => $targetStoreId,
+            'variant_id' => !empty($validated['variant_id']) ? (int) $validated['variant_id'] : null,
             'added_quantity' => $qty,
+            'unit_cost' => $options['unit_cost'] ?? null,
+            'total_cost' => $options['total_cost'] ?? null,
             'product' => $formatted,
         ]);
     }
@@ -349,7 +409,7 @@ class POSController extends Controller
             'is_partial_payment' => ['nullable', 'boolean'],
             'paid_amount' => ['nullable', 'numeric', 'min:0'],
             'payment_due_date' => ['nullable', 'date'],
-            'status' => ['required', 'string', 'in:delivered,pending,en_demande,reserved,processing,shipped'],
+            'status' => ['required', 'string', 'in:delivered,pending,en_demande,reserved,processing,ready,shipped'],
             'delivery_type' => ['required', 'string', 'in:store,our_team,livreur,ozon,autre'],
             'tax_mode' => ['nullable', 'string', 'in:ttc,ht'],
             'notes' => ['nullable', 'string', 'max:500'],
@@ -359,6 +419,7 @@ class POSController extends Controller
             'payment_attachments.*' => ['file', 'mimes:jpg,jpeg,png,webp,gif,pdf', 'max:10240'],
             'items' => ['required', 'array', 'min:1'],
             'items.*.product_id' => ['required', 'exists:products,id'],
+            'items.*.variant_id' => ['nullable', 'integer', 'exists:product_variants,id'],
             'items.*.quantity' => ['required', 'integer', 'min:1'],
             'items.*.price' => ['required', 'numeric', 'min:0'],
             'items.*.discount_amount' => ['nullable', 'numeric', 'min:0'],
@@ -389,51 +450,87 @@ class POSController extends Controller
             // Validate stock and calculate per-item discounts + totals
             foreach ($validated['items'] as $item) {
                 $product = Product::lockForUpdate()->findOrFail($item['product_id']);
+                $variantId = !empty($item['variant_id']) ? (int) $item['variant_id'] : null;
+                $variant = $variantId ? ProductVariant::where('product_id', $product->id)->lockForUpdate()->find($variantId) : null;
                 $qty = (int) $item['quantity'];
 
-                if ($product->stock < $qty) {
+                $availableStock = $variant ? (int) ($variant->stock ?? 0) : (int) ($product->stock ?? 0);
+                if ($availableStock < $qty) {
                     DB::rollBack();
+                    $nameLabel = $product->name . ($variant ? " ({$variant->name})" : '');
                     return response()->json([
                         'success' => false,
-                        'message' => "Stock insuffisant pour {$product->name}. Disponible : {$product->stock}",
+                        'message' => "Stock insuffisant pour {$nameLabel}. Disponible : {$availableStock}",
                     ], 400);
                 }
 
                 $itemExplicitStoreId = !empty($item['store_id']) ? (int) $item['store_id'] : $explicitStoreId;
                 $itemStoreId = $itemExplicitStoreId ?? $storeId;
-                $hasPositiveStoreAllocations = ProductStock::where('product_id', $product->id)
-                    ->where('quantity', '>', 0)
-                    ->exists();
-                if ($hasPositiveStoreAllocations) {
-                    if ($itemExplicitStoreId) {
-                        $storeStock = ProductStock::where('product_id', $product->id)
-                            ->where('store_id', $itemExplicitStoreId)
-                            ->lockForUpdate()
-                            ->first();
-                        $storeQty = (int) ($storeStock?->quantity ?? 0);
-                        if ($storeQty < $qty) {
-                            $storeName = Store::where('id', $itemExplicitStoreId)->value('name') ?? 'ce dépôt';
-                            DB::rollBack();
-                            return response()->json([
-                                'success' => false,
-                                'message' => "Stock insuffisant dans {$storeName} pour {$product->name} ({$storeQty} disponible(s)).",
-                            ], 400);
-                        }
-                        $itemStoreId = $itemExplicitStoreId;
-                    } else {
-                        $defaultStock = $fallbackStoreId
-                            ? ProductStock::where('product_id', $product->id)->where('store_id', $fallbackStoreId)->lockForUpdate()->first()
-                            : null;
-                        if ($defaultStock && (int) $defaultStock->quantity >= $qty) {
-                            $itemStoreId = $fallbackStoreId;
+
+                if ($variant) {
+                    $hasVarAllocations = ProductVariantStock::where('product_variant_id', $variant->id)->where('quantity', '>', 0)->exists();
+                    if ($hasVarAllocations) {
+                        if ($itemExplicitStoreId) {
+                            $varStoreQty = ProductVariantStock::quantityFor($variant->id, $itemExplicitStoreId);
+                            if ($varStoreQty < $qty) {
+                                $storeName = Store::where('id', $itemExplicitStoreId)->value('name') ?? 'ce dépôt';
+                                DB::rollBack();
+                                return response()->json([
+                                    'success' => false,
+                                    'message' => "Stock insuffisant dans {$storeName} pour {$product->name} ({$variant->name}) ({$varStoreQty} disponible(s)).",
+                                ], 400);
+                            }
+                            $itemStoreId = $itemExplicitStoreId;
                         } else {
-                            $bestStock = ProductStock::where('product_id', $product->id)
-                                ->where('quantity', '>=', $qty)
-                                ->orderByDesc('quantity')
+                            $defaultVarQty = $fallbackStoreId ? ProductVariantStock::quantityFor($variant->id, $fallbackStoreId) : 0;
+                            if ($defaultVarQty >= $qty) {
+                                $itemStoreId = $fallbackStoreId;
+                            } else {
+                                $bestStoreId = ProductVariantStock::where('product_variant_id', $variant->id)
+                                    ->where('quantity', '>=', $qty)
+                                    ->orderByDesc('quantity')
+                                    ->value('store_id');
+                                if ($bestStoreId) {
+                                    $itemStoreId = (int) $bestStoreId;
+                                }
+                            }
+                        }
+                    }
+                } else {
+                    $hasPositiveStoreAllocations = ProductStock::where('product_id', $product->id)
+                        ->where('quantity', '>', 0)
+                        ->exists();
+                    if ($hasPositiveStoreAllocations) {
+                        if ($itemExplicitStoreId) {
+                            $storeStock = ProductStock::where('product_id', $product->id)
+                                ->where('store_id', $itemExplicitStoreId)
                                 ->lockForUpdate()
                                 ->first();
-                            if ($bestStock) {
-                                $itemStoreId = (int) $bestStock->store_id;
+                            $storeQty = (int) ($storeStock?->quantity ?? 0);
+                            if ($storeQty < $qty) {
+                                $storeName = Store::where('id', $itemExplicitStoreId)->value('name') ?? 'ce dépôt';
+                                DB::rollBack();
+                                return response()->json([
+                                    'success' => false,
+                                    'message' => "Stock insuffisant dans {$storeName} pour {$product->name} ({$storeQty} disponible(s)).",
+                                ], 400);
+                            }
+                            $itemStoreId = $itemExplicitStoreId;
+                        } else {
+                            $defaultStock = $fallbackStoreId
+                                ? ProductStock::where('product_id', $product->id)->where('store_id', $fallbackStoreId)->lockForUpdate()->first()
+                                : null;
+                            if ($defaultStock && (int) $defaultStock->quantity >= $qty) {
+                                $itemStoreId = $fallbackStoreId;
+                            } else {
+                                $bestStock = ProductStock::where('product_id', $product->id)
+                                    ->where('quantity', '>=', $qty)
+                                    ->orderByDesc('quantity')
+                                    ->lockForUpdate()
+                                    ->first();
+                                if ($bestStock) {
+                                    $itemStoreId = (int) $bestStock->store_id;
+                                }
                             }
                         }
                     }
@@ -460,10 +557,14 @@ class POSController extends Controller
                 $itemsNetSubtotal += $lineNet;
                 $totalItemDiscounts += $lineDiscount;
 
+                $sku = $variant && !empty($variant->sku) ? $variant->sku : ($product->sku ?? 'N/A');
+
                 $orderItems[] = [
                     'product_id' => $product->id,
+                    'variant_id' => $variant?->id,
+                    'variant_name' => $variant?->name,
                     'product_name' => $product->name,
-                    'product_sku' => $product->sku ?? 'N/A',
+                    'product_sku' => $sku,
                     'price' => $effectiveUnitPrice,
                     'original_price' => $unitPrice,
                     'discount_amount' => $lineDiscount,
@@ -651,7 +752,7 @@ class POSController extends Controller
                 'paid_amount' => $paidNow,
                 'remaining_amount' => $remainingAmount,
                 'status' => $orderStatus,
-                'stock_deducted' => $shouldDeductStock,
+                'stock_deducted' => false,
                 'payment_status' => $orderPaymentStatus,
                 'payment_method' => $validated['payment_method'],
                 'payment_due_date' => $dueDate,
@@ -663,54 +764,14 @@ class POSController extends Controller
                 $targetStoreId = $itemData['item_store_id'] ?? $storeId;
                 unset($itemData['item_store_id']);
 
-                $createdItem = OrderItem::create(array_merge($itemData, [
+                OrderItem::create(array_merge($itemData, [
                     'order_id' => $order->id,
                     'store_id' => $targetStoreId,
                 ]));
+            }
 
-                if ($shouldDeductStock) {
-                    $product = Product::find($itemData['product_id']);
-                    $stockBefore = (int) ($product?->stock ?? 0);
-                    $storeSumBefore = $product ? (int) $product->storeStocks()->sum('quantity') : 0;
-
-                    $storeBefore = null;
-                    $storeAfter = null;
-                    if ($targetStoreId && $product) {
-                        $storeStock = ProductStock::where('product_id', $itemData['product_id'])
-                            ->where('store_id', $targetStoreId)
-                            ->lockForUpdate()
-                            ->first();
-                        if ($storeStock && $storeStock->quantity > 0) {
-                            $storeBefore = (int) $storeStock->quantity;
-                            $deductQty = min($storeBefore, (int) $itemData['quantity']);
-                            $storeAfter = max(0, $storeBefore - $deductQty);
-                            $storeStock->update(['quantity' => $storeAfter]);
-                        }
-                    }
-
-                    if ($product) {
-                        if ($product->storeStocks()->exists() && $stockBefore <= $storeSumBefore) {
-                            $product->syncStockFromStores();
-                        } else {
-                            $product->syncStockFields(max(0, $stockBefore - (int) $itemData['quantity']));
-                        }
-                    }
-
-                    InventoryMovement::create([
-                        'product_id' => $itemData['product_id'],
-                        'type' => 'out',
-                        'quantity' => (int) $itemData['quantity'],
-                        'stock_before' => $storeBefore ?? $stockBefore,
-                        'stock_after' => $storeAfter ?? max(0, $stockBefore - (int) $itemData['quantity']),
-                        'reference_type' => 'order',
-                        'reference_id' => $order->id,
-                        'from_location_id' => $targetStoreId,
-                        'reason' => "Vente POS #{$order->order_number}",
-                        'created_by' => Auth::id(),
-                    ]);
-
-                    app(\App\Services\FifoBatchService::class)->allocateForOrderItem($createdItem);
-                }
+            if ($shouldDeductStock) {
+                $order->deductStock(Auth::id(), "Vente POS #{$order->order_number}");
             }
 
             if ($customer && $validated['payment_method'] === 'credit') {

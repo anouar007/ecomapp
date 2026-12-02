@@ -29,7 +29,15 @@ class ProfitabilityService
      */
     private function itemCostSqlExpression(): string
     {
-        return 'COALESCE(fifo_alloc.fifo_cost, 0) + (GREATEST(0, order_items.quantity - COALESCE(fifo_alloc.fifo_qty, 0)) * COALESCE(products.cost_price, 0))';
+        return 'COALESCE(fifo_alloc.fifo_cost, 0) + (GREATEST(0, order_items.quantity - COALESCE(fifo_alloc.fifo_qty, 0)) * COALESCE(product_variants.cost_price, products.cost_price, 0))';
+    }
+
+    /**
+     * SQL expression representing actual item revenue factoring in custom prices and item discounts.
+     */
+    private function itemRevenueSqlExpression(): string
+    {
+        return 'COALESCE(order_items.subtotal, order_items.price * order_items.quantity)';
     }
 
     /**
@@ -41,10 +49,12 @@ class ProfitabilityService
         $to = $endDate->copy()->endOfDay();
         $fifoAlloc = $this->fifoAllocationsSubquery();
         $costExpr = $this->itemCostSqlExpression();
+        $revExpr = $this->itemRevenueSqlExpression();
 
         $data = DB::table('order_items')
             ->join('orders', 'order_items.order_id', '=', 'orders.id')
             ->join('products', 'order_items.product_id', '=', 'products.id')
+            ->leftJoin('product_variants', 'order_items.variant_id', '=', 'product_variants.id')
             ->leftJoinSub($fifoAlloc, 'fifo_alloc', fn ($join) => $join->on('order_items.id', '=', 'fifo_alloc.order_item_id'))
             ->whereBetween('orders.created_at', [$from, $to])
             ->whereNotIn('orders.status', ['cancelled'])
@@ -52,10 +62,10 @@ class ProfitabilityService
             ->selectRaw("
                 COUNT(DISTINCT orders.id) as orders_count,
                 SUM(order_items.quantity) as items_sold,
-                SUM(order_items.price * order_items.quantity) as total_revenue,
+                SUM({$revExpr}) as total_revenue,
                 SUM({$costExpr}) as total_cost,
-                SUM(CASE WHEN COALESCE(fifo_alloc.fifo_cost, 0) <= 0 AND (products.cost_price IS NULL OR products.cost_price <= 0) THEN order_items.price * order_items.quantity ELSE 0 END) as uncosted_revenue,
-                COUNT(DISTINCT CASE WHEN COALESCE(fifo_alloc.fifo_cost, 0) <= 0 AND (products.cost_price IS NULL OR products.cost_price <= 0) THEN products.id END) as uncosted_products_sold
+                SUM(CASE WHEN COALESCE(fifo_alloc.fifo_cost, 0) <= 0 AND (COALESCE(product_variants.cost_price, products.cost_price, 0) <= 0) THEN {$revExpr} ELSE 0 END) as uncosted_revenue,
+                COUNT(DISTINCT CASE WHEN COALESCE(fifo_alloc.fifo_cost, 0) <= 0 AND (COALESCE(product_variants.cost_price, products.cost_price, 0) <= 0) THEN products.id END) as uncosted_products_sold
             ")
             ->first();
 
@@ -141,10 +151,12 @@ class ProfitabilityService
         $to = $endDate->copy()->endOfDay();
         $fifoAlloc = $this->fifoAllocationsSubquery();
         $costExpr = $this->itemCostSqlExpression();
+        $revExpr = $this->itemRevenueSqlExpression();
 
         $salesSub = DB::table('order_items')
             ->join('orders', 'order_items.order_id', '=', 'orders.id')
             ->join('products', 'order_items.product_id', '=', 'products.id')
+            ->leftJoin('product_variants', 'order_items.variant_id', '=', 'product_variants.id')
             ->leftJoinSub($fifoAlloc, 'fifo_alloc', fn ($join) => $join->on('order_items.id', '=', 'fifo_alloc.order_item_id'))
             ->whereBetween('orders.created_at', [$from, $to])
             ->whereNotIn('orders.status', ['cancelled'])
@@ -153,8 +165,8 @@ class ProfitabilityService
             ->selectRaw("
                 order_items.product_id,
                 SUM(order_items.quantity) as quantity_sold,
-                AVG(order_items.price) as avg_selling_price,
-                SUM(order_items.price * order_items.quantity) as total_revenue,
+                (SUM({$revExpr}) / NULLIF(SUM(order_items.quantity), 0)) as avg_selling_price,
+                SUM({$revExpr}) as total_revenue,
                 SUM({$costExpr}) as total_cost
             ");
 
@@ -268,10 +280,12 @@ class ProfitabilityService
     {
         $fifoAlloc = $this->fifoAllocationsSubquery();
         $costExpr = $this->itemCostSqlExpression();
+        $revExpr = $this->itemRevenueSqlExpression();
 
         $brands = DB::table('order_items')
             ->join('orders', 'order_items.order_id', '=', 'orders.id')
             ->join('products', 'order_items.product_id', '=', 'products.id')
+            ->leftJoin('product_variants', 'order_items.variant_id', '=', 'product_variants.id')
             ->leftJoinSub($fifoAlloc, 'fifo_alloc', fn ($join) => $join->on('order_items.id', '=', 'fifo_alloc.order_item_id'))
             ->leftJoin('brands', 'products.brand_id', '=', 'brands.id')
             ->whereBetween('orders.created_at', [$startDate->copy()->startOfDay(), $endDate->copy()->endOfDay()])
@@ -283,9 +297,9 @@ class ProfitabilityService
                 brands.logo as brand_logo,
                 COUNT(DISTINCT products.id) as products_count,
                 SUM(order_items.quantity) as items_sold,
-                SUM(order_items.price * order_items.quantity) as total_revenue,
+                SUM({$revExpr}) as total_revenue,
                 SUM({$costExpr}) as total_cost,
-                (SUM(order_items.price * order_items.quantity) - SUM({$costExpr})) as net_profit
+                (SUM({$revExpr}) - SUM({$costExpr})) as net_profit
             ")
             ->groupBy('brands.id', 'brands.name', 'brands.logo')
             ->orderBy('net_profit', 'desc')
@@ -310,10 +324,12 @@ class ProfitabilityService
     {
         $fifoAlloc = $this->fifoAllocationsSubquery();
         $costExpr = $this->itemCostSqlExpression();
+        $revExpr = $this->itemRevenueSqlExpression();
 
         $categories = DB::table('order_items')
             ->join('orders', 'order_items.order_id', '=', 'orders.id')
             ->join('products', 'order_items.product_id', '=', 'products.id')
+            ->leftJoin('product_variants', 'order_items.variant_id', '=', 'product_variants.id')
             ->leftJoinSub($fifoAlloc, 'fifo_alloc', fn ($join) => $join->on('order_items.id', '=', 'fifo_alloc.order_item_id'))
             ->leftJoin('categories', 'products.category_id', '=', 'categories.id')
             ->whereBetween('orders.created_at', [$startDate->copy()->startOfDay(), $endDate->copy()->endOfDay()])
@@ -324,9 +340,9 @@ class ProfitabilityService
                 COALESCE(categories.name, 'Non Catégorisé') as category_name,
                 COUNT(DISTINCT products.id) as products_count,
                 SUM(order_items.quantity) as items_sold,
-                SUM(order_items.price * order_items.quantity) as total_revenue,
+                SUM({$revExpr}) as total_revenue,
                 SUM({$costExpr}) as total_cost,
-                (SUM(order_items.price * order_items.quantity) - SUM({$costExpr})) as net_profit
+                (SUM({$revExpr}) - SUM({$costExpr})) as net_profit
             ")
             ->groupBy('categories.id', 'categories.name')
             ->orderBy('net_profit', 'desc')
@@ -354,17 +370,19 @@ class ProfitabilityService
         $displayFormat = $diffDays > 62 ? 'M Y' : 'd/m';
         $fifoAlloc = $this->fifoAllocationsSubquery();
         $costExpr = $this->itemCostSqlExpression();
+        $revExpr = $this->itemRevenueSqlExpression();
 
         $rawTrends = DB::table('order_items')
             ->join('orders', 'order_items.order_id', '=', 'orders.id')
             ->join('products', 'order_items.product_id', '=', 'products.id')
+            ->leftJoin('product_variants', 'order_items.variant_id', '=', 'product_variants.id')
             ->leftJoinSub($fifoAlloc, 'fifo_alloc', fn ($join) => $join->on('order_items.id', '=', 'fifo_alloc.order_item_id'))
             ->whereBetween('orders.created_at', [$startDate->copy()->startOfDay(), $endDate->copy()->endOfDay()])
             ->whereNotIn('orders.status', ['cancelled'])
             ->when($storeId, fn($q) => $q->where('order_items.store_id', $storeId))
             ->selectRaw("
                 DATE_FORMAT(orders.created_at, '{$groupByFormat}') as period_key,
-                SUM(order_items.price * order_items.quantity) as revenue,
+                SUM({$revExpr}) as revenue,
                 SUM({$costExpr}) as cost
             ")
             ->groupBy('period_key')
@@ -525,10 +543,12 @@ class ProfitabilityService
 
         $fifoAlloc = $this->fifoAllocationsSubquery();
         $costExpr = $this->itemCostSqlExpression();
+        $revExpr = $this->itemRevenueSqlExpression();
 
         $salesByStore = DB::table('order_items')
             ->join('orders', 'order_items.order_id', '=', 'orders.id')
             ->join('products', 'order_items.product_id', '=', 'products.id')
+            ->leftJoin('product_variants', 'order_items.variant_id', '=', 'product_variants.id')
             ->leftJoinSub($fifoAlloc, 'fifo_alloc', fn ($join) => $join->on('order_items.id', '=', 'fifo_alloc.order_item_id'))
             ->whereNotNull('order_items.store_id')
             ->whereBetween('orders.created_at', [$startDate->copy()->startOfDay(), $endDate->copy()->endOfDay()])
@@ -537,7 +557,7 @@ class ProfitabilityService
                 order_items.store_id,
                 COUNT(DISTINCT orders.id) as orders_count,
                 SUM(order_items.quantity) as items_sold,
-                SUM(order_items.price * order_items.quantity) as total_revenue,
+                SUM({$revExpr}) as total_revenue,
                 SUM({$costExpr}) as total_cost
             ")
             ->groupBy('order_items.store_id')

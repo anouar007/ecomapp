@@ -10,6 +10,8 @@ use App\Models\Order;
 use App\Models\Payment;
 use App\Models\Product;
 use App\Models\ProductStock;
+use App\Models\ProductVariant;
+use App\Models\ProductVariantStock;
 use App\Models\StockAlert;
 use App\Models\Store;
 use App\Models\User;
@@ -636,6 +638,146 @@ class PosTerminalTest extends TestCase
         $filteredIds = collect($filteredRes->json())->pluck('id')->all();
         $this->assertContains($taggedProduct->id, $filteredIds);
         $this->assertNotContains($untaggedProduct->id, $filteredIds);
+    }
+
+    public function test_pos_quick_restocks_out_of_stock_variant_and_allows_instant_checkout(): void
+    {
+        $admin = $this->makeAdmin();
+
+        $store = Store::firstOrCreate(
+            ['code' => 'POS-VAR-RESTOCK-STORE'],
+            ['name' => 'Store POS Variant Restock', 'is_active' => true, 'is_default' => true]
+        );
+
+        $uniq = uniqid();
+        $product = Product::create([
+            'name' => "Sony Alpha 7 IV Test {$uniq}",
+            'slug' => "sony-alpha-7-iv-test-{$uniq}",
+            'sku' => "SKU-SONY-{$uniq}",
+            'price' => 23000.00,
+            'stock' => 0,
+            'stock_quantity' => 0,
+            'status' => 'active',
+            'has_variants' => true,
+        ]);
+
+        $vSony = ProductVariant::create([
+            'product_id' => $product->id,
+            'name' => 'SONY',
+            'sku' => "SKU-SONY-{$uniq}-1",
+            'price' => 23000.00,
+            'stock' => 10,
+            'min_stock' => 1,
+            'status' => 'active',
+        ]);
+        ProductVariantStock::create([
+            'product_variant_id' => $vSony->id,
+            'store_id' => $store->id,
+            'quantity' => 10,
+        ]);
+
+        $vNikon = ProductVariant::create([
+            'product_id' => $product->id,
+            'name' => 'NIKON',
+            'sku' => "SKU-SONY-{$uniq}-2",
+            'price' => 23000.00,
+            'stock' => 0,
+            'min_stock' => 1,
+            'status' => 'active',
+        ]);
+        ProductVariantStock::create([
+            'product_variant_id' => $vNikon->id,
+            'store_id' => $store->id,
+            'quantity' => 0,
+        ]);
+
+        $product->syncStockFromVariants();
+
+        ProductStock::create([
+            'product_id' => $product->id,
+            'store_id' => $store->id,
+            'quantity' => 10,
+        ]);
+
+        // 1. In POS search, NIKON variant is returned with stock 0 (Rupture)
+        $searchRes = $this->actingAs($admin)
+            ->getJson(route('pos.search', ['query' => $uniq]))
+            ->assertOk();
+
+        $found = collect($searchRes->json())->firstWhere('id', $product->id);
+        $this->assertNotNull($found);
+        $this->assertTrue($found['has_variants']);
+        $this->assertCount(2, $found['variants']);
+        $foundNikon = collect($found['variants'])->firstWhere('id', $vNikon->id);
+        $this->assertEquals(0, $foundNikon['stock']);
+
+        // 2. Restock NIKON directly from POS quick-restock modal WITH cost price
+        $restockRes = $this->actingAs($admin)
+            ->postJson(route('pos.quick-restock'), [
+                'product_id' => $product->id,
+                'variant_id' => $vNikon->id,
+                'quantity' => 6,
+                'unit_cost' => 18000.00,
+                'cost_input_mode' => 'unit',
+                'store_id' => $store->id,
+                'active_store_id' => $store->id,
+            ])
+            ->assertOk()
+            ->assertJsonPath('success', true)
+            ->assertJsonPath('variant_id', $vNikon->id)
+            ->assertJsonPath('store_id', $store->id)
+            ->assertJsonPath('added_quantity', 6)
+            ->assertJsonPath('unit_cost', 18000)
+            ->assertJsonPath('total_cost', 108000);
+
+        $this->assertStringContainsString('NIKON', $restockRes->json('message'));
+
+        // Check variant stock updated in DB and parent stock synced
+        $this->assertEquals(6, (int) $vNikon->fresh()->stock);
+        $this->assertEquals(16, (int) $product->fresh()->stock);
+        $this->assertEquals(18000.00, (float) $vNikon->fresh()->cost_price);
+        $this->assertEquals(6, ProductVariantStock::quantityFor($vNikon->id, $store->id));
+        $this->assertEquals(16, (int) ProductStock::where('product_id', $product->id)->where('store_id', $store->id)->value('quantity'));
+
+        // Check inventory movement logged with variant_id and cost metrics
+        $this->assertDatabaseHas('inventory_movements', [
+            'product_id' => $product->id,
+            'variant_id' => $vNikon->id,
+            'type' => 'in',
+            'quantity' => 6,
+            'unit_cost' => 18000.00,
+            'total_cost' => 108000.00,
+            'reference_type' => 'pos_restock',
+            'to_location_id' => $store->id,
+        ]);
+
+        // 3. Immediately sell restocked NIKON variant in POS order
+        $orderRes = $this->actingAs($admin)
+            ->postJson(route('pos.order'), [
+                'customer_name' => 'Acheteur Nikon Restock',
+                'store_id' => $store->id,
+                'payment_method' => 'cash',
+                'payment_status' => 'paid',
+                'status' => 'delivered',
+                'delivery_type' => 'store',
+                'items' => [
+                    [
+                        'product_id' => $product->id,
+                        'variant_id' => $vNikon->id,
+                        'price' => 23000.00,
+                        'quantity' => 2,
+                        'store_id' => $store->id,
+                    ],
+                ],
+            ])
+            ->assertOk()
+            ->assertJsonPath('success', true);
+
+        // Verify variant stock decremented to 4 (6 - 2 = 4)
+        $this->assertEquals(4, (int) $vNikon->fresh()->stock);
+        $this->assertEquals(14, (int) $product->fresh()->stock);
+        $this->assertEquals(4, ProductVariantStock::quantityFor($vNikon->id, $store->id));
+        $this->assertEquals(14, (int) ProductStock::where('product_id', $product->id)->where('store_id', $store->id)->value('quantity'));
     }
 }
 

@@ -719,6 +719,33 @@
     color: #b91c1c;
 }
 
+.pos-variant-card-item {
+    transition: all 0.15s ease-in-out;
+    border: 1px solid #e2e8f0;
+}
+.pos-variant-card-item:hover {
+    border-color: #3b82f6 !important;
+    background-color: #f8fafc;
+    transform: translateY(-1px);
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.05);
+}
+.pos-variant-card-item.is-out {
+    background: #fff8f8;
+    border-color: #fecaca !important;
+}
+.pos-variant-card-item.is-out:hover {
+    border-color: #ef4444 !important;
+    background-color: #fef2f2 !important;
+    box-shadow: 0 2px 6px rgba(239, 68, 68, 0.12);
+}
+.pos-variant-restock-btn {
+    font-size: 11px !important;
+    padding: 3px 8px !important;
+    font-weight: 700 !important;
+    white-space: nowrap;
+    box-shadow: 0 1px 2px rgba(220, 38, 38, 0.2);
+}
+
 .pos-product-card:hover .overlay-add {
     opacity: 1;
 }
@@ -2022,6 +2049,11 @@
                                 </button>
                             </li>
                             <li>
+                                <button type="button" class="dropdown-item rounded-2 py-1.5 px-2 d-flex align-items-center justify-content-between" data-status="ready" onclick="setPosOrderStatus('ready')">
+                                    <span><span class="status-dot dot-lime me-1.5"></span> Prête</span>
+                                </button>
+                            </li>
+                            <li>
                                 <button type="button" class="dropdown-item rounded-2 py-1.5 px-2 d-flex align-items-center justify-content-between" data-status="shipped" onclick="setPosOrderStatus('shipped')">
                                     <span><span class="status-dot dot-teal me-1.5"></span> Expédiée</span>
                                 </button>
@@ -2845,6 +2877,8 @@ function computeCartPricing() {
     const totalDiscount = +(itemDiscountsTotal + globalDiscount).toFixed(2);
     const linesById = {};
     lines.forEach(line => {
+        const k = line.item.cart_item_id || String(line.item.product_id);
+        linesById[k] = line;
         linesById[line.item.product_id] = line;
     });
 
@@ -2991,7 +3025,7 @@ function renderProducts() {
         }
 
         const restockBtnHtml = isOut
-            ? `<button type="button" class="pos-restock-card-btn" onclick="event.stopPropagation(); openPosQuickRestock(${product.id})">
+            ? `<button type="button" class="pos-restock-card-btn" onclick="event.stopPropagation(); ${product.has_variants ? `openPosVariantModal(window.posState.products.find(p => p.id === ${product.id}))` : `openPosQuickRestock(${product.id})`}">
                     <i class="fas fa-plus-circle"></i> + Stock &amp; Panier
                </button>`
             : '';
@@ -3007,8 +3041,8 @@ function renderProducts() {
 
         return `
             <div class="pos-product-card ${isOut ? 'out-of-stock-card' : ''}"
-                 onclick="${isOut ? `openPosQuickRestock(${product.id})` : `addToCart(${product.id})`}"
-                 title="${escapeHtml(product.name)}${isOut ? ' — Cliquez pour ajouter au stock & panier' : ''}">
+                 onclick="${isOut ? (product.has_variants ? `openPosVariantModal(window.posState.products.find(p => p.id === ${product.id}))` : `openPosQuickRestock(${product.id})`) : `addToCart(${product.id})`}"
+                 title="${escapeHtml(product.name)}${isOut ? (product.has_variants ? ' — Cliquez pour choisir une variante ou réapprovisionner' : ' — Cliquez pour ajouter au stock & panier') : ''}">
                 ${qtyBadge}
                 ${saleBadge}
                 <div class="card-img-wrapper">
@@ -3031,17 +3065,103 @@ function renderProducts() {
     }).join('');
 }
 
-window.addToCart = function(productId) {
-    const product = window.posState.products.find(p => p.id === productId);
-    if (!product || product.stock <= 0) return;
+window.openPosVariantModal = function(product) {
+    if (!product) return;
+    const variants = product.variants || [];
+    if (!variants.length) {
+        addToCart(product.id, null);
+        return;
+    }
 
-    const existing = window.posState.cart.find(i => i.product_id === productId);
+    const itemsHtml = variants.map(v => {
+        const isOut = (v.stock || 0) <= 0;
+        const badgeClass = isOut ? 'bg-danger-subtle text-danger border border-danger-subtle' : (v.stock <= 5 ? 'bg-warning-subtle text-warning border border-warning-subtle' : 'bg-success-subtle text-success border border-success-subtle');
+        const badgeLabel = isOut ? 'Rupture' : `${v.stock} en stock`;
+
+        if (isOut) {
+            return `
+                <div class="pos-variant-card-item is-out d-flex align-items-center justify-content-between p-2.5 mb-2 w-100 border rounded-3"
+                     onclick="Swal.close(); openPosQuickRestock(${product.id}, ${v.id});"
+                     style="cursor: pointer;"
+                     title="Variante en rupture — Cliquez pour réapprovisionner &amp; ajouter au panier">
+                    <div style="min-width: 0;" class="text-start me-2">
+                        <div class="fw-bold text-dark text-truncate" style="font-size:13.5px;">${escapeHtml(v.name)}</div>
+                        <div class="text-muted font-monospace" style="font-size:11px;">${escapeHtml(v.sku || '')}</div>
+                    </div>
+                    <div class="text-end flex-shrink-0 d-flex flex-column align-items-end gap-1">
+                        <div class="fw-bold text-dark" style="font-size:13px;">${formatCurrency(v.price)}</div>
+                        <div class="d-flex align-items-center gap-1.5">
+                            <span class="badge ${badgeClass}" style="font-size:10px;">${badgeLabel}</span>
+                            <button type="button" class="btn btn-sm btn-danger pos-variant-restock-btn d-inline-flex align-items-center gap-1"
+                                    onclick="event.stopPropagation(); Swal.close(); openPosQuickRestock(${product.id}, ${v.id});">
+                                <i class="fas fa-plus-circle"></i> + Stock &amp; Panier
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        return `
+            <div class="pos-variant-card-item d-flex align-items-center justify-content-between p-2.5 mb-2 w-100 border rounded-3 bg-white"
+                 onclick="Swal.close(); addToCart(${product.id}, ${v.id});"
+                 style="cursor: pointer;"
+                 title="Ajouter au panier">
+                <div style="min-width: 0;" class="text-start me-2">
+                    <div class="fw-bold text-dark text-truncate" style="font-size:13.5px;">${escapeHtml(v.name)}</div>
+                    <div class="text-muted font-monospace" style="font-size:11px;">${escapeHtml(v.sku || '')}</div>
+                </div>
+                <div class="text-end flex-shrink-0 d-flex flex-column align-items-end gap-1">
+                    <div class="fw-bold text-dark" style="font-size:13px;">${formatCurrency(v.price)}</div>
+                    <div class="d-flex align-items-center gap-1.5">
+                        <span class="badge ${badgeClass}" style="font-size:10.5px;">${badgeLabel}</span>
+                        <button type="button" class="btn btn-outline-secondary d-inline-flex align-items-center gap-1 py-0 px-1.5 border"
+                                style="font-size: 10px; height: 21px; border-radius: 5px;"
+                                title="Réapprovisionner cette variante"
+                                onclick="event.stopPropagation(); Swal.close(); openPosQuickRestock(${product.id}, ${v.id});">
+                            <i class="fas fa-plus text-primary"></i> Stock
+                        </button>
+                    </div>
+                </div>
+            </div>
+        `;
+    }).join('');
+
+    Swal.fire({
+        title: `<div style="font-size:16px;font-weight:700;">${escapeHtml(product.name)}</div>`,
+        html: `
+            <div class="text-muted small mb-2.5">Sélectionnez une variante pour l'ajouter ou réapprovisionner :</div>
+            <div style="max-height:340px;overflow-y:auto;padding-right:4px;">
+                ${itemsHtml}
+            </div>
+        `,
+        showConfirmButton: false,
+        showCloseButton: true,
+        width: 480
+    });
+};
+
+window.addToCart = function(productId, variantId = null) {
+    const product = window.posState.products.find(p => p.id === productId);
+    if (!product) return;
+
+    if (product.has_variants && Array.isArray(product.variants) && product.variants.length > 0 && !variantId) {
+        openPosVariantModal(product);
+        return;
+    }
+
+    if (product.stock <= 0 && !variantId) return;
+
+    const selectedVariant = variantId ? (product.variants || []).find(v => Number(v.id) === Number(variantId)) : null;
+    const cartItemId = selectedVariant ? `${product.id}_${selectedVariant.id}` : String(product.id);
+
+    const existing = window.posState.cart.find(i => (i.cart_item_id || String(i.product_id)) === cartItemId);
     if (existing) {
         if (product.image) {
-            existing.image = product.image;
+            existing.image = (selectedVariant && selectedVariant.image) ? selectedVariant.image : product.image;
         }
         existing.stores = Array.isArray(product.stores) ? product.stores.map(s => ({ ...s })) : (existing.stores || []);
-        existing.global_stock = parseInt(product.global_stock ?? product.stock, 10) || existing.global_stock || 0;
+        existing.global_stock = selectedVariant ? (parseInt(selectedVariant.global_stock ?? selectedVariant.stock, 10) || 0) : (parseInt(product.global_stock ?? product.stock, 10) || existing.global_stock || 0);
         const maxStock = getItemMaxStock(existing);
         existing.stock = maxStock;
         if (existing.quantity >= maxStock) {
@@ -3051,15 +3171,23 @@ window.addToCart = function(productId) {
         }
         existing.quantity++;
     } else {
+        const itemPrice = selectedVariant ? parseFloat(selectedVariant.price) : parseFloat(product.price);
+        const itemName = selectedVariant ? `${product.name} (${selectedVariant.name})` : product.name;
+        const itemImg = (selectedVariant && selectedVariant.image) ? selectedVariant.image : (product.image || '');
+        const itemGlobalStock = selectedVariant ? (parseInt(selectedVariant.global_stock ?? selectedVariant.stock, 10) || 0) : (parseInt(product.global_stock ?? product.stock, 10) || 0);
+
         const newItem = {
+            cart_item_id: cartItemId,
             product_id: product.id,
-            name: product.name,
-            image: product.image || '',
-            price: parseFloat(product.price),
+            variant_id: selectedVariant ? selectedVariant.id : null,
+            variant_name: selectedVariant ? selectedVariant.name : null,
+            name: itemName,
+            image: itemImg,
+            price: itemPrice,
             custom_price: null,
             quantity: 1,
-            stock: 0,
-            global_stock: parseInt(product.global_stock ?? product.stock, 10) || 0,
+            stock: selectedVariant ? (parseInt(selectedVariant.stock, 10) || 0) : 0,
+            global_stock: itemGlobalStock,
             stores: Array.isArray(product.stores) ? product.stores.map(s => ({ ...s })) : [],
             store_id: resolveDefaultItemStoreId(product),
             discount_amount: 0,
@@ -3077,12 +3205,31 @@ window.setQuickRestockPreset = function(qty) {
     const qtyInput = document.getElementById('posQuickRestockQty');
     if (qtyInput) {
         qtyInput.value = String(Math.max(1, parseInt(qty, 10) || 1));
+        if (typeof window.updatePosRestockBenefit === 'function') {
+            window.updatePosRestockBenefit();
+        }
     }
 };
 
-window.openPosQuickRestock = function(productId) {
+window.openPosQuickRestock = function(productId, variantId = null) {
     const product = window.posState.products.find(p => p.id === productId);
     if (!product) return;
+
+    const hasVariants = Boolean(product.has_variants && Array.isArray(product.variants) && product.variants.length > 0);
+    let selectedVariant = null;
+    if (hasVariants) {
+        if (variantId) {
+            selectedVariant = product.variants.find(v => Number(v.id) === Number(variantId)) || null;
+        }
+        if (!selectedVariant) {
+            selectedVariant = product.variants.find(v => (v.stock || 0) <= 0) || product.variants[0] || null;
+        }
+    }
+
+    let activeSellingPrice = selectedVariant ? parseFloat(selectedVariant.price) : parseFloat(product.price);
+    let activeCostPrice = selectedVariant
+        ? (selectedVariant.cost_price !== null && selectedVariant.cost_price !== undefined ? parseFloat(selectedVariant.cost_price) : null)
+        : (product.cost_price !== null && product.cost_price !== undefined ? parseFloat(product.cost_price) : null);
 
     const allStores = window.posStores || [];
     const activeFilterStoreId = document.getElementById('posStoreSelect')?.value || '';
@@ -3095,19 +3242,47 @@ window.openPosQuickRestock = function(productId) {
         ? allStores.map(st => `<option value="${st.id}" ${Number(st.id) === Number(preselectedStoreId) ? 'selected' : ''}>${escapeHtml(st.name)}${st.code ? ' (' + escapeHtml(st.code) + ')' : ''}</option>`).join('')
         : '<option value="">Stock global (aucun dépôt)</option>';
 
+    const initialItemName = selectedVariant
+        ? `${escapeHtml(product.name)} &mdash; <span class="text-primary">${escapeHtml(selectedVariant.name)}</span>`
+        : escapeHtml(product.name);
+    const initialSku = selectedVariant ? (selectedVariant.sku || product.sku) : product.sku;
+    const initialPrice = selectedVariant ? selectedVariant.price : product.price;
+    const initialStock = selectedVariant ? (parseInt(selectedVariant.stock, 10) || 0) : (parseInt(product.stock, 10) || 0);
+    const initialBadgeLabel = initialStock <= 0 ? 'Rupture (0)' : `${initialStock} en stock`;
+    const initialBadgeClass = initialStock <= 0 ? 'bg-danger-subtle text-danger border border-danger-subtle' : 'bg-success-subtle text-success border border-success-subtle';
+
+    const variantSelectHtml = hasVariants ? `
+        <div class="mb-2.5 text-start">
+            <label for="posQuickRestockVariant" class="form-label fw-bold text-dark mb-1" style="font-size: 12px;">
+                <i class="fas fa-tags text-primary me-1"></i> Variante / Déclinaison
+            </label>
+            <select id="posQuickRestockVariant" class="form-select form-select-sm fw-semibold">
+                ${product.variants.map(v => {
+                    const isSel = selectedVariant && Number(v.id) === Number(selectedVariant.id);
+                    const vStock = parseInt(v.stock, 10) || 0;
+                    const vStatus = vStock <= 0 ? 'Rupture' : `${vStock} en stock`;
+                    return `<option value="${v.id}" ${isSel ? 'selected' : ''}>${escapeHtml(v.name)} — ${formatCurrency(v.price)} (${vStatus})</option>`;
+                }).join('')}
+            </select>
+        </div>
+    ` : '';
+
     Swal.fire({
         title: 'Réapprovisionner & Ajouter au panier',
+        width: 480,
         html: `
             <div class="text-start" style="font-size: 13px;">
-                <div class="p-2.5 mb-3 rounded-3 border bg-light d-flex align-items-center justify-content-between gap-2">
+                <div class="p-2.5 mb-2.5 rounded-3 border bg-light d-flex align-items-center justify-content-between gap-2">
                     <div style="min-width: 0;">
-                        <div class="fw-bold text-dark text-truncate">${escapeHtml(product.name)}</div>
-                        <div class="text-muted" style="font-size: 11px;">
-                            ${product.sku ? 'SKU : ' + escapeHtml(product.sku) + ' • ' : ''}Prix : <strong class="text-danger">${formatCurrency(product.price)}</strong>
+                        <div id="posQuickRestockTitle" class="fw-bold text-dark text-truncate">${initialItemName}</div>
+                        <div id="posQuickRestockMeta" class="text-muted" style="font-size: 11px;">
+                            ${initialSku ? 'SKU : ' + escapeHtml(initialSku) + ' • ' : ''}Prix de vente : <strong class="text-danger">${formatCurrency(initialPrice)}</strong>
                         </div>
                     </div>
-                    <span class="badge bg-danger-subtle text-danger border border-danger-subtle flex-shrink-0">Rupture (0)</span>
+                    <span id="posQuickRestockBadge" class="badge ${initialBadgeClass} flex-shrink-0">${initialBadgeLabel}</span>
                 </div>
+
+                ${variantSelectHtml}
 
                 <div class="mb-2.5">
                     <label for="posQuickRestockStore" class="form-label fw-bold text-dark mb-1" style="font-size: 12px;">
@@ -3118,27 +3293,86 @@ window.openPosQuickRestock = function(productId) {
                     </select>
                 </div>
 
-                <div class="row g-2">
+                <div class="row g-2 mb-2">
                     <div class="col-6">
                         <label for="posQuickRestockQty" class="form-label fw-bold text-dark mb-1" style="font-size: 12px;">
-                            <i class="fas fa-boxes-stacked text-success me-1"></i> Quantité à ajouter au stock
+                            <i class="fas fa-boxes-stacked text-success me-1"></i> Quantité au stock
                         </label>
                         <input type="number" id="posQuickRestockQty" class="form-control form-control-sm fw-bold" value="1" min="1" max="99999">
                     </div>
                     <div class="col-6">
                         <label for="posQuickRestockCartQty" class="form-label fw-bold text-dark mb-1" style="font-size: 12px;">
-                            <i class="fas fa-cart-plus text-primary me-1"></i> Quantité dans le panier
+                            <i class="fas fa-cart-plus text-primary me-1"></i> Quantité au panier
                         </label>
                         <input type="number" id="posQuickRestockCartQty" class="form-control form-control-sm fw-bold" value="1" min="0" max="99999">
                     </div>
                 </div>
 
-                <div class="pos-quick-restock-presets">
+                <div class="pos-quick-restock-presets mb-3">
                     <button type="button" class="pos-quick-restock-preset" onclick="setQuickRestockPreset(1)">+1</button>
                     <button type="button" class="pos-quick-restock-preset" onclick="setQuickRestockPreset(2)">+2</button>
                     <button type="button" class="pos-quick-restock-preset" onclick="setQuickRestockPreset(5)">+5</button>
                     <button type="button" class="pos-quick-restock-preset" onclick="setQuickRestockPreset(10)">+10</button>
                     <button type="button" class="pos-quick-restock-preset" onclick="setQuickRestockPreset(20)">+20</button>
+                </div>
+
+                <!-- Coût d'achat & Calcul du bénéfice / marge -->
+                <div class="p-2.5 rounded-3 border" style="background: #f8fafc; border-color: #d1fae5 !important;">
+                    <div class="d-flex align-items-center justify-content-between mb-1.5">
+                        <label for="posQuickRestockCost" class="form-label fw-bold text-dark mb-0 d-flex align-items-center gap-1.5" style="font-size: 12px;">
+                            <i class="fas fa-coins text-warning"></i>
+                            <span>Prix d'achat (Coût de cette quantité)</span>
+                        </label>
+                        <span class="badge bg-white text-muted border px-1.5 py-0.5" style="font-size: 9.5px;">Optionnel · Calcul marge</span>
+                    </div>
+
+                    <div class="d-flex align-items-center gap-1 mb-1.5">
+                        <div class="btn-group btn-group-sm w-100" role="group">
+                            <input type="radio" class="btn-check" name="posCostMode" id="posCostModeUnit" value="unit" checked>
+                            <label class="btn btn-outline-secondary py-0.5 px-2 fw-semibold" for="posCostModeUnit" style="font-size: 11px;">
+                                <i class="fas fa-tag me-1"></i>Unitaire (DH/u.)
+                            </label>
+                            <input type="radio" class="btn-check" name="posCostMode" id="posCostModeTotal" value="total">
+                            <label class="btn btn-outline-secondary py-0.5 px-2 fw-semibold" for="posCostModeTotal" style="font-size: 11px;">
+                                <i class="fas fa-layer-group me-1"></i>Total lot (DH)
+                            </label>
+                        </div>
+                    </div>
+
+                    <div class="input-group input-group-sm mb-1.5">
+                        <span class="input-group-text bg-white border-end-0 text-muted"><i class="fas fa-calculator" style="font-size: 11px;"></i></span>
+                        <input type="number" step="0.01" min="0" id="posQuickRestockCost" class="form-control form-control-sm border-start-0 fw-bold"
+                               placeholder="Prix d'achat (ex: 180.00)">
+                        <span class="input-group-text bg-light fw-bold text-muted" id="posCostCurrencySuffix" style="font-size: 11px;">DH/u.</span>
+                    </div>
+
+                    <div id="posCostPrefillWrap" class="d-flex align-items-center justify-content-between gap-1 mb-1.5" style="display: none !important;">
+                        <button type="button" id="posCostPrefillBtn" class="btn btn-link btn-sm p-0 text-decoration-none text-primary fw-semibold" style="font-size: 11px;" onclick="prefillPosCost()">
+                            <i class="fas fa-magic me-1"></i>Utiliser coût actuel (<span id="posCurrentCostLabel">0,00 DH</span>)
+                        </button>
+                        <button type="button" class="btn btn-link btn-sm p-0 text-decoration-none text-muted" style="font-size: 11px;" onclick="clearPosCost()">
+                            <i class="fas fa-times me-0.5"></i>Effacer
+                        </button>
+                    </div>
+
+                    <!-- Live Profit & Benefit Preview Card -->
+                    <div id="posBenefitPreviewCard" class="p-2 rounded-2 border" style="background: #ffffff; border-color: #a7f3d0; display: none;">
+                        <div class="d-flex align-items-center justify-content-between text-muted mb-1" style="font-size: 11px;">
+                            <span>Prix vente : <strong id="posPreviewSellingPrice" class="text-dark">0,00 DH</strong></span>
+                            <span>Coût unitaire : <strong id="posPreviewCostApplied" class="text-dark">0,00 DH</strong></span>
+                        </div>
+                        <div class="d-flex align-items-center justify-content-between pt-1 border-top" style="border-color: #f1f5f9 !important;">
+                            <div style="font-size: 11px;">
+                                <span class="text-muted">Bénéfice :</span>
+                                <strong id="posPreviewUnitProfit" class="fw-bold text-success">+0,00 DH</strong>
+                                <span id="posPreviewMargin" class="badge bg-success-subtle text-success ms-1" style="font-size: 9.5px;">+0% marge</span>
+                            </div>
+                            <div style="font-size: 11px;">
+                                <span class="text-muted">Total lot :</span>
+                                <strong id="posPreviewTotalProfit" class="fw-bold text-success">+0,00 DH</strong>
+                            </div>
+                        </div>
+                    </div>
                 </div>
             </div>
         `,
@@ -3148,10 +3382,135 @@ window.openPosQuickRestock = function(productId) {
         cancelButtonText: 'Annuler',
         focusConfirm: false,
         showLoaderOnConfirm: true,
+        didOpen: () => {
+            const qtyEl = document.getElementById('posQuickRestockQty');
+            const costInputEl = document.getElementById('posQuickRestockCost');
+            const costModeUnitRadio = document.getElementById('posCostModeUnit');
+            const costModeTotalRadio = document.getElementById('posCostModeTotal');
+            const costCurrencySuffix = document.getElementById('posCostCurrencySuffix');
+
+            function updateBenefitCalc() {
+                const qty = Math.max(1, parseInt(qtyEl?.value || '1', 10));
+                const costMode = (costModeTotalRadio && costModeTotalRadio.checked) ? 'total' : 'unit';
+                if (costCurrencySuffix) {
+                    costCurrencySuffix.textContent = costMode === 'total' ? 'DH' : 'DH/u.';
+                }
+
+                const rawCost = parseFloat(costInputEl?.value || '0');
+                const previewCard = document.getElementById('posBenefitPreviewCard');
+
+                if (isNaN(rawCost) || rawCost <= 0) {
+                    if (previewCard) previewCard.style.display = 'none';
+                    return;
+                }
+
+                const unitCost = costMode === 'total' ? (rawCost / qty) : rawCost;
+                const totalCost = costMode === 'total' ? rawCost : (rawCost * qty);
+                const unitProfit = activeSellingPrice - unitCost;
+                const marginPercent = activeSellingPrice > 0 ? ((unitProfit / activeSellingPrice) * 100).toFixed(1) : '0.0';
+                const totalProfit = unitProfit * qty;
+
+                if (previewCard) {
+                    previewCard.style.display = 'block';
+                    const isProfit = unitProfit >= 0;
+                    const sign = isProfit ? '+' : '';
+
+                    const sellEl = document.getElementById('posPreviewSellingPrice');
+                    const costAppEl = document.getElementById('posPreviewCostApplied');
+                    const unitProfEl = document.getElementById('posPreviewUnitProfit');
+                    const marginEl = document.getElementById('posPreviewMargin');
+                    const totProfEl = document.getElementById('posPreviewTotalProfit');
+
+                    if (sellEl) sellEl.textContent = formatCurrency(activeSellingPrice);
+                    if (costAppEl) costAppEl.textContent = `${formatCurrency(unitCost)}/u. (Lot: ${formatCurrency(totalCost)})`;
+                    if (unitProfEl) {
+                        unitProfEl.textContent = `${sign}${formatCurrency(unitProfit)}`;
+                        unitProfEl.className = isProfit ? 'fw-bold text-success' : 'fw-bold text-danger';
+                    }
+                    if (marginEl) {
+                        marginEl.textContent = `${sign}${marginPercent}% marge`;
+                        marginEl.className = isProfit ? 'badge bg-success-subtle text-success ms-1' : 'badge bg-danger-subtle text-danger ms-1';
+                    }
+                    if (totProfEl) {
+                        totProfEl.textContent = `${sign}${formatCurrency(totalProfit)}`;
+                        totProfEl.className = isProfit ? 'fw-bold text-success' : 'fw-bold text-danger';
+                    }
+
+                    previewCard.style.background = isProfit ? '#f0fdf4' : '#fef2f2';
+                    previewCard.style.borderColor = isProfit ? '#86efac' : '#fecaca';
+                }
+            }
+
+            window.updatePosRestockBenefit = updateBenefitCalc;
+            window.prefillPosCost = function() {
+                if (activeCostPrice && activeCostPrice > 0 && costInputEl) {
+                    if (costModeUnitRadio) costModeUnitRadio.checked = true;
+                    costInputEl.value = activeCostPrice;
+                    updateBenefitCalc();
+                }
+            };
+            window.clearPosCost = function() {
+                if (costInputEl) {
+                    costInputEl.value = '';
+                    updateBenefitCalc();
+                }
+            };
+
+            qtyEl?.addEventListener('input', updateBenefitCalc);
+            costInputEl?.addEventListener('input', updateBenefitCalc);
+            costModeUnitRadio?.addEventListener('change', updateBenefitCalc);
+            costModeTotalRadio?.addEventListener('change', updateBenefitCalc);
+
+            function refreshCostPrefillState() {
+                const prefillWrap = document.getElementById('posCostPrefillWrap');
+                const costLabel = document.getElementById('posCurrentCostLabel');
+                if (activeCostPrice && activeCostPrice > 0) {
+                    if (prefillWrap) prefillWrap.style.setProperty('display', 'flex', 'important');
+                    if (costLabel) costLabel.textContent = formatCurrency(activeCostPrice);
+                } else {
+                    if (prefillWrap) prefillWrap.style.setProperty('display', 'none', 'important');
+                }
+            }
+            refreshCostPrefillState();
+
+            if (hasVariants) {
+                const varSelect = document.getElementById('posQuickRestockVariant');
+                if (varSelect) {
+                    varSelect.addEventListener('change', function() {
+                        const vId = Number(this.value);
+                        const v = (product.variants || []).find(item => Number(item.id) === vId);
+                        if (!v) return;
+                        selectedVariant = v;
+                        activeSellingPrice = parseFloat(v.price);
+                        activeCostPrice = (v.cost_price !== null && v.cost_price !== undefined) ? parseFloat(v.cost_price) : (product.cost_price !== null ? parseFloat(product.cost_price) : null);
+
+                        const titleEl = document.getElementById('posQuickRestockTitle');
+                        const metaEl = document.getElementById('posQuickRestockMeta');
+                        const badgeEl = document.getElementById('posQuickRestockBadge');
+                        if (titleEl) titleEl.innerHTML = `${escapeHtml(product.name)} &mdash; <span class="text-primary">${escapeHtml(v.name)}</span>`;
+                        if (metaEl) metaEl.innerHTML = `${v.sku ? 'SKU : ' + escapeHtml(v.sku) + ' • ' : ''}Prix de vente : <strong class="text-danger">${formatCurrency(v.price)}</strong>`;
+                        if (badgeEl) {
+                            const vStock = parseInt(v.stock, 10) || 0;
+                            badgeEl.className = `badge ${vStock <= 0 ? 'bg-danger-subtle text-danger border border-danger-subtle' : 'bg-success-subtle text-success border border-success-subtle'} flex-shrink-0`;
+                            badgeEl.textContent = vStock <= 0 ? 'Rupture (0)' : `${vStock} en stock`;
+                        }
+
+                        refreshCostPrefillState();
+                        updateBenefitCalc();
+                    });
+                }
+            }
+        },
         preConfirm: () => {
             const storeVal = document.getElementById('posQuickRestockStore')?.value || '';
+            const varVal = document.getElementById('posQuickRestockVariant')?.value || (selectedVariant ? String(selectedVariant.id) : '');
             const addQty = parseInt(document.getElementById('posQuickRestockQty')?.value || '0', 10);
             const cartQty = parseInt(document.getElementById('posQuickRestockCartQty')?.value || '0', 10);
+            const rawCostVal = document.getElementById('posQuickRestockCost')?.value;
+            const costMode = document.querySelector('input[name="posCostMode"]:checked')?.value || 'unit';
+            const parsedCost = (rawCostVal !== '' && rawCostVal !== null && !isNaN(parseFloat(rawCostVal)))
+                ? parseFloat(rawCostVal)
+                : null;
 
             if (!addQty || addQty < 1) {
                 Swal.showValidationMessage('Veuillez saisir une quantité valide à ajouter au stock (minimum 1).');
@@ -3159,6 +3518,10 @@ window.openPosQuickRestock = function(productId) {
             }
             if (isNaN(cartQty) || cartQty < 0) {
                 Swal.showValidationMessage('La quantité pour le panier doit être positive ou nulle.');
+                return false;
+            }
+            if (parsedCost !== null && parsedCost < 0) {
+                Swal.showValidationMessage('Le prix d\'achat ne peut pas être négatif.');
                 return false;
             }
 
@@ -3172,9 +3535,13 @@ window.openPosQuickRestock = function(productId) {
                 },
                 body: JSON.stringify({
                     product_id: product.id,
+                    variant_id: varVal ? Number(varVal) : null,
                     quantity: addQty,
                     store_id: storeVal ? Number(storeVal) : null,
-                    active_store_id: activeFilterStoreId ? Number(activeFilterStoreId) : null
+                    active_store_id: activeFilterStoreId ? Number(activeFilterStoreId) : null,
+                    unit_cost: (parsedCost !== null && costMode === 'unit') ? parsedCost : null,
+                    total_cost: (parsedCost !== null && costMode === 'total') ? parsedCost : null,
+                    cost_input_mode: costMode
                 })
             })
             .then(async res => {
@@ -3203,24 +3570,46 @@ window.openPosQuickRestock = function(productId) {
 
         if (cartQty > 0) {
             const targetStoreId = payload.store_id ? Number(payload.store_id) : resolveDefaultItemStoreId(updatedProduct);
-            const existing = window.posState.cart.find(i => i.product_id === updatedProduct.id);
+            const updatedVariant = payload.variant_id
+                ? (updatedProduct.variants || []).find(v => Number(v.id) === Number(payload.variant_id))
+                : null;
+            const cartItemId = updatedVariant ? `${updatedProduct.id}_${updatedVariant.id}` : String(updatedProduct.id);
+            const existing = window.posState.cart.find(i => (i.cart_item_id || String(i.product_id)) === cartItemId);
+
             if (existing) {
+                if (updatedVariant && updatedVariant.image) {
+                    existing.image = updatedVariant.image;
+                } else if (updatedProduct.image) {
+                    existing.image = updatedProduct.image;
+                }
                 existing.stores = Array.isArray(updatedProduct.stores) ? updatedProduct.stores.map(s => ({ ...s })) : (existing.stores || []);
-                existing.global_stock = parseInt(updatedProduct.global_stock ?? updatedProduct.stock, 10) || existing.global_stock || 0;
+                existing.global_stock = updatedVariant
+                    ? (parseInt(updatedVariant.global_stock ?? updatedVariant.stock, 10) || 0)
+                    : (parseInt(updatedProduct.global_stock ?? updatedProduct.stock, 10) || existing.global_stock || 0);
                 if (targetStoreId) existing.store_id = targetStoreId;
                 const maxStock = getItemMaxStock(existing);
                 existing.stock = maxStock;
                 existing.quantity = maxStock > 0 ? Math.min(maxStock, (existing.quantity || 0) + cartQty) : (existing.quantity || 0) + cartQty;
             } else {
+                const itemPrice = updatedVariant ? parseFloat(updatedVariant.price) : parseFloat(updatedProduct.price);
+                const itemName = updatedVariant ? `${updatedProduct.name} (${updatedVariant.name})` : updatedProduct.name;
+                const itemImg = (updatedVariant && updatedVariant.image) ? updatedVariant.image : (updatedProduct.image || '');
+                const itemGlobalStock = updatedVariant
+                    ? (parseInt(updatedVariant.global_stock ?? updatedVariant.stock, 10) || 0)
+                    : (parseInt(updatedProduct.global_stock ?? updatedProduct.stock, 10) || 0);
+
                 const newItem = {
+                    cart_item_id: cartItemId,
                     product_id: updatedProduct.id,
-                    name: updatedProduct.name,
-                    image: updatedProduct.image || '',
-                    price: parseFloat(updatedProduct.price),
+                    variant_id: updatedVariant ? updatedVariant.id : null,
+                    variant_name: updatedVariant ? updatedVariant.name : null,
+                    name: itemName,
+                    image: itemImg,
+                    price: itemPrice,
                     custom_price: null,
                     quantity: 1,
-                    stock: 0,
-                    global_stock: parseInt(updatedProduct.global_stock ?? updatedProduct.stock, 10) || 0,
+                    stock: updatedVariant ? (parseInt(updatedVariant.stock, 10) || 0) : 0,
+                    global_stock: itemGlobalStock,
                     stores: Array.isArray(updatedProduct.stores) ? updatedProduct.stores.map(s => ({ ...s })) : [],
                     store_id: targetStoreId,
                     discount_amount: 0,
@@ -3236,23 +3625,32 @@ window.openPosQuickRestock = function(productId) {
 
         renderProducts();
 
+        const costSuccessMsg = (payload.unit_cost !== null && payload.unit_cost !== undefined)
+            ? ` (Coût : ${formatCurrency(payload.unit_cost)}/u.)`
+            : '';
+
         Swal.fire({
             icon: 'success',
             title: 'Stock mis à jour',
-            text: payload.message + (cartQty > 0 ? ' Article ajouté au panier.' : ''),
-            timer: 1500,
+            text: payload.message + costSuccessMsg + (cartQty > 0 ? ' Article ajouté au panier.' : ''),
+            timer: 1800,
             showConfirmButton: false
         });
     });
 };
 
+function findCartItem(key) {
+    const s = String(key);
+    return (window.posState?.cart || []).find(i => (i.cart_item_id && String(i.cart_item_id) === s) || String(i.product_id) === s);
+}
+
 window.updateQuantity = function(productId, delta) {
-    const item = window.posState.cart.find(i => i.product_id === productId);
+    const item = findCartItem(productId);
     if (!item) return;
 
     const next = item.quantity + delta;
     if (next <= 0) {
-        removeFromCart(productId);
+        removeFromCart(item.cart_item_id || productId);
         return;
     }
     const maxStock = getItemMaxStock(item);
@@ -3268,11 +3666,11 @@ window.updateQuantity = function(productId, delta) {
 };
 
 window.setItemQuantity = function(productId, rawVal) {
-    const item = window.posState.cart.find(i => i.product_id === productId);
+    const item = findCartItem(productId);
     if (!item) return;
     let qty = parseInt(rawVal, 10);
     if (isNaN(qty) || qty <= 0) {
-        removeFromCart(productId);
+        removeFromCart(item.cart_item_id || productId);
         return;
     }
     const maxStock = getItemMaxStock(item);
@@ -3288,13 +3686,14 @@ window.setItemQuantity = function(productId, rawVal) {
 };
 
 window.removeFromCart = function(productId) {
-    window.posState.cart = window.posState.cart.filter(i => i.product_id !== productId);
+    const s = String(productId);
+    window.posState.cart = window.posState.cart.filter(i => (i.cart_item_id ? String(i.cart_item_id) !== s : String(i.product_id) !== s));
     renderCart();
     renderProducts();
 };
 
 window.updateItemStore = function(productId, rawStoreId) {
-    const item = window.posState.cart.find(i => i.product_id === productId);
+    const item = findCartItem(productId);
     if (!item) return;
 
     item.store_id = rawStoreId ? parseInt(rawStoreId, 10) : null;
@@ -3318,7 +3717,7 @@ window.updateItemStore = function(productId, rawStoreId) {
 };
 
 window.updateItemCustomPrice = function(productId, rawVal, inputEl) {
-    const item = window.posState.cart.find(i => i.product_id === productId);
+    const item = findCartItem(productId);
     if (!item) return;
 
     if (inputEl && inputEl.validity && inputEl.validity.badInput) {
@@ -3348,7 +3747,7 @@ window.updateItemCustomPrice = function(productId, rawVal, inputEl) {
 };
 
 window.updateItemDiscount = function(productId, value, type) {
-    const item = window.posState.cart.find(i => i.product_id === productId);
+    const item = findCartItem(productId);
     if (!item) return;
 
     if (value !== undefined) item.discount_amount = Math.max(0, parseFloat(value) || 0);
@@ -3569,6 +3968,7 @@ window.POS_ORDER_STATUS_META = {
     en_demande: { label: 'Sur Commande', dot: 'indigo', badgeClass: 'indigo status-pill-en_demande',  textClass: 'text-primary' },
     reserved:   { label: 'Réservé',      dot: 'purple', badgeClass: 'purple status-pill-reserved',   textClass: 'text-purple' },
     processing: { label: 'En cours',     dot: 'blue',   badgeClass: 'primary status-pill-processing', textClass: 'text-primary' },
+    ready:      { label: 'Prête',        dot: 'lime',   badgeClass: 'lime status-pill-ready',         textClass: 'text-lime' },
     shipped:    { label: 'Expédiée',     dot: 'teal',   badgeClass: 'info status-pill-shipped',      textClass: 'text-info' },
     delivered:  { label: 'Livrée',       dot: 'green',  badgeClass: 'success status-pill-delivered', textClass: 'text-success' }
 };
@@ -4446,6 +4846,7 @@ window.checkout = function() {
         discount_type: document.getElementById('discountType')?.value || 'fixed',
         items: cart.map(item => ({
             product_id: item.product_id,
+            variant_id: item.variant_id || null,
             quantity: item.quantity,
             price: getItemBasePrice(item),
             discount_amount: item.discount_amount || 0,
@@ -4624,14 +5025,47 @@ function initPosTerminal() {
         if (e.key === 'Enter') {
             e.preventDefault();
             const q = (searchInput.value || '').trim().toLowerCase();
-            const exactSkuMatch = q ? window.posState.products.find(p => (p.sku || '').toLowerCase() === q) : null;
-            const targetProduct = exactSkuMatch || (window.posState.products.length === 1 ? window.posState.products[0] : null);
-            if (targetProduct && targetProduct.stock > 0) {
-                addToCart(targetProduct.id);
-                searchInput.value = '';
-                loadProducts();
-            } else if (targetProduct && targetProduct.stock <= 0) {
-                openPosQuickRestock(targetProduct.id);
+            let matchedVariantId = null;
+            let targetProduct = null;
+            if (q) {
+                for (const p of window.posState.products) {
+                    if ((p.sku || '').toLowerCase() === q) {
+                        targetProduct = p;
+                        break;
+                    }
+                    if (p.has_variants && Array.isArray(p.variants)) {
+                        const vMatch = p.variants.find(v => (v.sku || '').toLowerCase() === q);
+                        if (vMatch) {
+                            targetProduct = p;
+                            matchedVariantId = vMatch.id;
+                            break;
+                        }
+                    }
+                }
+            }
+            if (!targetProduct && window.posState.products.length === 1) {
+                targetProduct = window.posState.products[0];
+            }
+
+            if (targetProduct) {
+                if (matchedVariantId) {
+                    const vObj = (targetProduct.variants || []).find(v => v.id === matchedVariantId);
+                    if (vObj && (vObj.stock || 0) > 0) {
+                        addToCart(targetProduct.id, matchedVariantId);
+                        searchInput.value = '';
+                        loadProducts();
+                    } else {
+                        openPosQuickRestock(targetProduct.id, matchedVariantId);
+                    }
+                } else if (targetProduct.has_variants) {
+                    openPosVariantModal(targetProduct);
+                } else if (targetProduct.stock > 0) {
+                    addToCart(targetProduct.id);
+                    searchInput.value = '';
+                    loadProducts();
+                } else {
+                    openPosQuickRestock(targetProduct.id);
+                }
             } else {
                 loadProducts();
             }

@@ -113,12 +113,18 @@
                     <i class="fas fa-layer-group me-1"></i>{{ $product->variants->count() }} var.
                 </span>
                 @foreach($product->variants as $variant)
+                    @php
+                        $vStoreRec = $selectedStoreId ? $variant->storeStocks->firstWhere('store_id', $selectedStoreId) : null;
+                        $vDisplayStock = $selectedStoreId ? (int) ($vStoreRec->quantity ?? 0) : (int) ($variant->stock ?? 0);
+                        $vTooltip = $selectedStoreId ? "{$vDisplayStock} dans ce dépôt · {$variant->stock} au total" : "{$vDisplayStock} au total";
+                    @endphp
                     <button type="button"
-                            class="badge {{ $variant->stock <= 0 ? 'bg-danger-subtle text-danger' : 'bg-light text-secondary border' }} px-1.5 py-0.5"
+                            class="badge {{ $vDisplayStock <= 0 ? 'bg-danger-subtle text-danger' : 'bg-light text-secondary border' }} px-1.5 py-0.5"
                             style="font-size: 0.63rem;"
                             data-mob-variant-btn="{{ $product->id }}-{{ $variant->id }}"
-                            onclick="openAdjustModal({{ $product->id }}, {{ $selectedStoreId ? $selectedStoreId : 'null' }}, {{ $variant->id }})">
-                        {{ $variant->name }}: <strong class="text-dark" data-inv-variant-badge="{{ $product->id }}-{{ $variant->id }}">{{ $variant->stock }}</strong>
+                            onclick="openAdjustModal({{ $product->id }}, {{ $selectedStoreId ? $selectedStoreId : 'null' }}, {{ $variant->id }})"
+                            title="{{ $variant->name }} : {{ $vTooltip }}">
+                        {{ $variant->name }}: <strong class="text-dark" data-inv-variant-badge="{{ $product->id }}-{{ $variant->id }}">{{ $vDisplayStock }}</strong>
                     </button>
                 @endforeach
             </div>

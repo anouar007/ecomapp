@@ -42,7 +42,7 @@ class ProductVariantStock extends Model
     /**
      * Apply a +/- delta to a variant's stock in a store (never below zero).
      */
-    public static function applyDelta(?int $variantId, ?int $storeId, int $delta): void
+    public static function applyDelta(?int $variantId, ?int $storeId, int $delta, ?int $fallbackBaseQty = null): void
     {
         if (!$variantId || !$storeId || $delta === 0) {
             return;
@@ -54,13 +54,12 @@ class ProductVariantStock extends Model
             ->first();
 
         if (!$row) {
-            if ($delta < 0) {
-                return;
-            }
+            $base = $fallbackBaseQty !== null ? max(0, $fallbackBaseQty) : 0;
+            $newQty = max(0, $base + $delta);
             static::create([
                 'product_variant_id' => $variantId,
                 'store_id' => $storeId,
-                'quantity' => $delta,
+                'quantity' => $newQty,
             ]);
             return;
         }

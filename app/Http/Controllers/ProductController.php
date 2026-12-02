@@ -350,6 +350,18 @@ class ProductController extends Controller
                     'quantity' => (int) $product->stock,
                     'min_quantity' => max(1, (int) ($product->min_stock ?? 2)),
                 ]);
+
+                foreach ($product->variants as $var) {
+                    $vStock = (int) ($var->stock ?? 0);
+                    if ($vStock > 0) {
+                        \App\Models\ProductVariantStock::create([
+                            'product_variant_id' => $var->id,
+                            'store_id' => $defaultStoreId,
+                            'quantity' => $vStock,
+                        ]);
+                    }
+                }
+
                 \App\Models\InventoryMovement::create([
                     'product_id' => $product->id,
                     'type' => 'in',
@@ -598,6 +610,14 @@ class ProductController extends Controller
                     } else {
                         $newV = $product->variants()->create($vPayload);
                         $keptIds[] = $newV->id;
+                        $initVarStock = intval($vData['stock'] ?? 0);
+                        if ($initVarStock > 0 && ($defaultStoreId = Product::defaultStoreId())) {
+                            \App\Models\ProductVariantStock::create([
+                                'product_variant_id' => $newV->id,
+                                'store_id' => $defaultStoreId,
+                                'quantity' => $initVarStock,
+                            ]);
+                        }
                     }
                 }
 

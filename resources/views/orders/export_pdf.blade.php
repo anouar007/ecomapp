@@ -230,13 +230,14 @@
         @php
             $statusBadge = match($order->status) {
                 'delivered', 'completed' => 'badge-success',
-                'processing', 'shipped', 'en_demande', 'reserved' => 'badge-info',
+                'processing', 'ready', 'shipped', 'en_demande', 'reserved' => 'badge-info',
                 'cancelled', 'refunded' => 'badge-danger',
                 default => 'badge-warning',
             };
             $statusLabel = match($order->status) {
                 'delivered', 'completed' => 'Livrée',
                 'shipped' => 'Expédiée',
+                'ready' => 'Prête',
                 'processing' => 'En cours',
                 'en_demande' => 'Sur Commande',
                 'reserved' => 'Réservé',

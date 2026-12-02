@@ -270,6 +270,7 @@
                                 <option value="en_demande" {{ old('status', $order->status) == 'en_demande' ? 'selected' : '' }}>📋 Sur Commande</option>
                                 <option value="reserved" {{ old('status', $order->status) == 'reserved' ? 'selected' : '' }}>🔖 Réservé</option>
                                 <option value="processing" {{ old('status', $order->status) == 'processing' ? 'selected' : '' }}>⚙️ En préparation (En cours)</option>
+                                <option value="ready" {{ old('status', $order->status) == 'ready' ? 'selected' : '' }}>📦 Prête</option>
                                 <option value="shipped" {{ old('status', $order->status) == 'shipped' ? 'selected' : '' }}>🚚 Expédiée</option>
                                 <option value="delivered" {{ old('status', $order->status) == 'delivered' ? 'selected' : '' }}>✅ Livrée (Déduire le stock)</option>
                                 <option value="cancelled" {{ old('status', $order->status) == 'cancelled' ? 'selected' : '' }}>❌ Annulée</option>
@@ -1717,6 +1718,7 @@ function syncOrderEditStatusColor(sel) {
         'en_demande': { bg: '#c61aff', border: '#a800e0', color: '#ffffff' },
         'reserved':   { bg: '#7c3aed', border: '#6d28d9', color: '#ffffff' },
         'processing': { bg: '#2563eb', border: '#1d4ed8', color: '#ffffff' },
+        'ready':      { bg: '#65a30d', border: '#4d7c0f', color: '#ffffff' },
         'shipped':    { bg: '#0093ac', border: '#0e7490', color: '#ffffff' },
         'delivered':  { bg: '#059669', border: '#047857', color: '#ffffff' },
         'cancelled':  { bg: '#dc2626', border: '#b91c1c', color: '#ffffff' }

@@ -2419,6 +2419,13 @@ body {
     border-color: #ddd6fe;
 }
 
+.brand-badge.lime,
+.brand-badge.delivery-ready {
+    background: #f7fee7;
+    color: #4d7c0f;
+    border-color: #bef264;
+}
+
 /* Payment Status Badges & Pills */
 .brand-badge.paid,
 .brand-badge.pay-badge-paid {
@@ -4013,6 +4020,13 @@ i.fa-sparkles:before {
         background-color: rgba(37, 99, 235, 0.3) !important;
     }
 
+    .mobile-order-card.mobile-order-status-ready,
+    .mobile-order-card.mobile-order-status-ready:hover,
+    .mobile-order-card.mobile-order-status-ready:active {
+        border: 2px solid #65a30d !important;
+        background-color: rgba(101, 163, 13, 0.25) !important;
+    }
+
     .mobile-order-card.mobile-order-status-shipped,
     .mobile-order-card.mobile-order-status-shipped:hover,
     .mobile-order-card.mobile-order-status-shipped:active {
@@ -4977,6 +4991,12 @@ i.fa-sparkles:before {
     border-color: #1d4ed8 !important;
 }
 
+.brand-badge-btn.status-pill-ready {
+    background: #65a30d !important;
+    color: #ffffff !important;
+    border-color: #4d7c0f !important;
+}
+
 .brand-badge-btn.status-pill-shipped {
     background: #0093ac !important;
     color: #ffffff !important;
@@ -5266,6 +5286,10 @@ i.fa-sparkles:before {
 
 .order-show-hero.order-hero-accent-processing {
     border-top-color: #2563eb;
+}
+
+.order-show-hero.order-hero-accent-ready {
+    border-top-color: #65a30d;
 }
 
 .order-show-hero.order-hero-accent-shipped {
@@ -5592,6 +5616,15 @@ i.fa-sparkles:before {
 
 .text-purple {
     color: #7c3aed !important;
+}
+
+.dot-lime {
+    background: #65a30d;
+    box-shadow: 0 0 0 2.5px rgba(101, 163, 13, 0.24);
+}
+
+.text-lime {
+    color: #4d7c0f !important;
 }
 
 .dot-amber {
@@ -6923,6 +6956,10 @@ dt,
     background: #2563eb;
 }
 
+.order-show-page .order-mobile-progress-fill.fill-ready {
+    background: #65a30d;
+}
+
 .order-show-page .order-mobile-progress-fill.fill-shipped {
     background: #0093ac;
 }
@@ -7285,10 +7322,10 @@ dt,
         border-radius: 10px;
     }
 
-    /* 4-per-row compact status KPI grid (2 rows x 4 cards, all visible at once) on /orders mobile */
+    /* 3-per-row compact status KPI grid (3 rows x 3 cards, all visible at once) on /orders mobile */
     .orders-kpi-grid {
         display: grid !important;
-        grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+        grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
         gap: 6px !important;
         overflow: visible !important;
         margin-left: 0 !important;

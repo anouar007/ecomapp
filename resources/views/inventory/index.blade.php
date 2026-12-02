@@ -1378,14 +1378,20 @@
                                     @if($product->variants && $product->variants->isNotEmpty())
                                     <div class="mt-1 d-flex flex-wrap gap-1 align-items-center">
                                         @foreach($product->variants as $variant)
+                                            @php
+                                                $vStoreRec = $selectedStoreId ? $variant->storeStocks->firstWhere('store_id', $selectedStoreId) : null;
+                                                $vDisplayStock = $selectedStoreId ? (int) ($vStoreRec->quantity ?? 0) : (int) ($variant->stock ?? 0);
+                                                $vThreshold = (int) ($variant->min_stock ?: 5);
+                                                $vTooltip = $selectedStoreId ? "{$vDisplayStock} dans ce dépôt · {$variant->stock} au total" : "{$vDisplayStock} au total";
+                                            @endphp
                                             <button type="button"
                                                     class="btn btn-xs btn-outline-secondary py-0 px-1.5 d-inline-flex align-items-center gap-1 rounded"
                                                     style="font-size: 0.65rem; line-height: 1.4;"
                                                     data-inv-variant-btn="{{ $product->id }}-{{ $variant->id }}"
                                                     onclick="openAdjustModal({{ $product->id }}, {{ $selectedStoreId ? $selectedStoreId : 'null' }}, {{ $variant->id }})"
-                                                    title="Ajuster la variante {{ $variant->name }}">
+                                                    title="{{ $variant->name }} : {{ $vTooltip }}">
                                                 <span class="fw-semibold">{{ $variant->name }}:</span>
-                                                <span class="badge {{ $variant->stock <= 0 ? 'bg-danger text-white' : ($variant->stock <= ($variant->min_stock ?: 5) ? 'bg-warning text-dark' : 'bg-light text-dark border') }} px-1 py-0" data-inv-variant-badge="{{ $product->id }}-{{ $variant->id }}" style="font-size: 0.6rem;">{{ $variant->stock }}</span>
+                                                <span class="badge {{ $vDisplayStock <= 0 ? 'bg-danger text-white' : ($vDisplayStock <= $vThreshold ? 'bg-warning text-dark' : 'bg-light text-dark border') }} px-1 py-0" data-inv-variant-badge="{{ $product->id }}-{{ $variant->id }}" style="font-size: 0.6rem;">{{ $vDisplayStock }}</span>
                                             </button>
                                         @endforeach
                                     </div>
@@ -3254,10 +3260,13 @@
 
         // Update variants (desktop + mobile)
         (meta.variants || []).forEach(v => {
-            const vStock = parseInt(v.stock ?? 0, 10) || 0;
+            const vStoreMap = v.store_stocks || {};
+            const vStock = selectedStoreId ? (parseInt(vStoreMap[selectedStoreId] ?? 0, 10) || 0) : (parseInt(v.stock ?? 0, 10) || 0);
+            const vGlobal = parseInt(v.stock ?? 0, 10) || 0;
             const vMin = parseInt(v.min_stock ?? 5, 10) || 5;
             document.querySelectorAll(`[data-inv-variant-badge="${productId}-${v.id}"]`).forEach(el => {
                 el.textContent = vStock;
+                el.title = selectedStoreId ? `${vStock} dans ce dépôt · ${vGlobal} au total` : `${vStock} au total`;
                 if (el.tagName === 'SPAN') {
                     const cls = vStock <= 0
                         ? 'bg-danger text-white'
@@ -3267,6 +3276,7 @@
             });
             document.querySelectorAll(`[data-mob-variant-btn="${productId}-${v.id}"]`).forEach(btn => {
                 btn.className = `badge ${vStock <= 0 ? 'bg-danger-subtle text-danger' : 'bg-light text-secondary border'} px-1.5 py-0.5`;
+                btn.title = selectedStoreId ? `${vStock} dans ce dépôt · ${vGlobal} au total` : `${vStock} au total`;
             });
         });
 

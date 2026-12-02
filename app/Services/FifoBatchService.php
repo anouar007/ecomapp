@@ -346,6 +346,31 @@ class FifoBatchService
                 ->get();
 
             if ($openBatches->isEmpty()) {
+                $stockBefore = $variantId
+                    ? (int) (ProductVariant::whereKey($variantId)->value('stock') ?? 0)
+                    : (int) ($product->stock ?? 0);
+                $costBefore = $variantId
+                    ? ProductVariant::whereKey($variantId)->value('cost_price')
+                    : $product->cost_price;
+
+                if ($stockBefore > 0) {
+                    $this->ensureOpeningBatchIfNeeded(
+                        $product,
+                        $stockBefore,
+                        $costBefore ? (float) $costBefore : null,
+                        $allocatedAt,
+                        $variantId,
+                        $storeId
+                    );
+
+                    $openBatches = (clone $query)->orderBy('arrived_at', 'asc')
+                        ->orderBy('id', 'asc')
+                        ->lockForUpdate()
+                        ->get();
+                }
+            }
+
+            if ($openBatches->isEmpty()) {
                 return [];
             }
 

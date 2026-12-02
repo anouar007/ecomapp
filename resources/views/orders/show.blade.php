@@ -91,6 +91,7 @@
         $normalizedShowStatus = match ($showStLower) {
             'delivered', 'livrée' => 'delivered',
             'shipped', 'expédiée' => 'shipped',
+            'ready', 'prête', 'prete' => 'ready',
             'processing', 'en cours' => 'processing',
             'en_demande' => 'en_demande',
             'reserved', 'réservé' => 'reserved',
@@ -100,6 +101,7 @@
         $showStatusText = match ($normalizedShowStatus) {
             'delivered' => 'Livrée',
             'shipped' => 'Expédiée',
+            'ready' => 'Prête',
             'processing' => 'En cours',
             'en_demande' => 'Sur Commande',
             'reserved' => 'Réservé',
@@ -109,6 +111,7 @@
         $showStatusDot = match ($normalizedShowStatus) {
             'delivered' => 'green',
             'shipped' => 'teal',
+            'ready' => 'lime',
             'processing' => 'blue',
             'en_demande' => 'indigo',
             'reserved' => 'purple',
@@ -119,6 +122,7 @@
             'delivered' => 'success',
             'cancelled' => 'danger',
             'shipped' => 'info',
+            'ready' => 'lime',
             'processing' => 'primary',
             'en_demande' => 'indigo',
             'reserved' => 'purple',
@@ -293,6 +297,12 @@
                                             <button type="button" class="dropdown-item rounded-2 py-1.5 px-2 d-flex align-items-center justify-content-between {{ $normalizedShowStatus === 'processing' ? 'active' : '' }}" onclick="quickUpdateShowStatus({{ $order->id }}, 'processing')">
                                                 <span><span class="status-dot dot-blue me-1.5"></span> En cours</span>
                                                 @if($normalizedShowStatus === 'processing') <i class="fas fa-check text-primary small"></i> @endif
+                                            </button>
+                                        </li>
+                                        <li>
+                                            <button type="button" class="dropdown-item rounded-2 py-1.5 px-2 d-flex align-items-center justify-content-between {{ $normalizedShowStatus === 'ready' ? 'active' : '' }}" onclick="quickUpdateShowStatus({{ $order->id }}, 'ready')">
+                                                <span><span class="status-dot dot-lime me-1.5"></span> Prête</span>
+                                                @if($normalizedShowStatus === 'ready') <i class="fas fa-check text-lime small"></i> @endif
                                             </button>
                                         </li>
                                         <li>
@@ -634,7 +644,7 @@
 
     <!-- Stepper de progression de la commande (Compact App Card sur Mobile, Horizontal Stepper sur Desktop) -->
     @php
-        $steps = ['pending', 'en_demande', 'reserved', 'processing', 'shipped', 'delivered'];
+        $steps = ['pending', 'en_demande', 'reserved', 'processing', 'ready', 'shipped', 'delivered'];
         $currentStatusIndex = array_search(strtolower($order->status), $steps);
         if (strtolower($order->status) === 'cancelled') $currentStatusIndex = -1;
         $stepLabels = [
@@ -642,6 +652,7 @@
             'en_demande' => ['name' => 'Sur Commande', 'short' => 'Cmd.', 'icon' => 'fa-clipboard-list'],
             'reserved' => ['name' => 'Réservé', 'short' => 'Réservé', 'icon' => 'fa-bookmark'],
             'processing' => ['name' => 'En préparation', 'short' => 'Prépa.', 'icon' => 'fa-cog'],
+            'ready' => ['name' => 'Prête', 'short' => 'Prête', 'icon' => 'fa-box-open'],
             'shipped' => ['name' => 'Expédiée', 'short' => 'Expédiée', 'icon' => 'fa-truck-fast'],
             'delivered' => ['name' => 'Livrée', 'short' => 'Livrée', 'icon' => 'fa-circle-check'],
         ];

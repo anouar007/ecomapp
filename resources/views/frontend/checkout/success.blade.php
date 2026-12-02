@@ -34,6 +34,14 @@
             'subtitle' => __('Votre commande est actuellement en cours de préparation et de vérification par notre équipe logistique.'),
             'icon' => 'fas fa-box-open',
         ],
+        'ready' => [
+            'badge' => __('Commande prête'),
+            'badge_class' => 'bg-success-subtle text-success border border-success-subtle',
+            'badge_icon' => 'fas fa-box-open',
+            'title' => __('Votre commande est prête !'),
+            'subtitle' => __('Votre commande est prête pour le retrait en boutique ou la remise au transporteur.'),
+            'icon' => 'fas fa-box-open',
+        ],
         'shipped' => [
             'badge' => __('Commande expédiée — En route'),
             'badge_class' => 'bg-primary-subtle text-primary border border-primary-subtle',
@@ -72,7 +80,7 @@
 
     $isStep1Complete = true;
     $isStep2Complete = in_array($status, ['shipped', 'delivered']);
-    $isStep2Active = in_array($status, ['pending', 'en_demande', 'reserved', 'processing']);
+    $isStep2Active = in_array($status, ['pending', 'en_demande', 'reserved', 'processing', 'ready']);
     $isStep3Complete = ($status === 'delivered');
     $isStep3Active = ($status === 'shipped');
     $isStep4Complete = ($status === 'delivered');
@@ -86,6 +94,7 @@
         'pending' => 20,
         'reserved' => 35,
         'processing' => 45,
+        'ready' => 60,
         'shipped' => 75,
         'delivered' => 100,
         'cancelled' => 0,
@@ -96,6 +105,7 @@
         'pending' => __('Validée'),
         'reserved' => __('Réservé'),
         'processing' => __('En préparation'),
+        'ready' => __('Prête'),
         'shipped' => __('Expédiée'),
         'delivered' => __('Livrée'),
         'cancelled' => __('Annulée'),
@@ -106,6 +116,7 @@
         'pending' => 'bg-warning-subtle text-warning-emphasis border border-warning-subtle',
         'reserved' => 'bg-primary-subtle text-primary border border-primary-subtle',
         'processing' => 'bg-info-subtle text-info border border-info-subtle',
+        'ready' => 'bg-success-subtle text-success border border-success-subtle',
         'shipped' => 'bg-primary-subtle text-primary border border-primary-subtle',
         'delivered' => 'bg-success-subtle text-success border border-success-subtle',
         'cancelled' => 'bg-danger-subtle text-danger border border-danger-subtle',
@@ -116,6 +127,7 @@
         'pending' => 'fas fa-clock text-warning',
         'reserved' => 'fas fa-bookmark text-primary',
         'processing' => 'fas fa-box-open text-info',
+        'ready' => 'fas fa-box-open text-success',
         'shipped' => 'fas fa-truck-fast text-primary',
         'delivered' => 'fas fa-circle-check text-success',
         'cancelled' => 'fas fa-circle-xmark text-danger',
@@ -846,6 +858,10 @@ function updateStepperClasses(status) {
         s1.classList.add('is-complete');
         s2.classList.add('is-active');
         if (lineFill) lineFill.style.width = '45%';
+    } else if (status === 'ready') {
+        s1.classList.add('is-complete');
+        s2.classList.add('is-active');
+        if (lineFill) lineFill.style.width = '60%';
     } else if (status === 'shipped') {
         s1.classList.add('is-complete');
         s2.classList.add('is-complete');
