@@ -526,6 +526,55 @@ body {
     border-color: rgba(255, 255, 255, 0.35) !important;
 }
 
+/* Custom colors for specific sales sidebar links (keep .active style untouched) */
+.sidebar-menu-link.sidebar-link-orders-all:not(.active),
+.sidebar-menu-link.sidebar-link-orders-all:not(.active) i {
+    color: #0047ba;
+}
+.sidebar-menu-link.sidebar-link-orders-all:not(.active):hover {
+    background: rgba(0, 71, 186, 0.08);
+    color: #0047ba;
+}
+.sidebar-menu-link.sidebar-link-orders-all:not(.active):hover i {
+    color: #0047ba;
+}
+
+.sidebar-menu-link.sidebar-link-orders-web:not(.active),
+.sidebar-menu-link.sidebar-link-orders-web:not(.active) i {
+    color: #008daf;
+}
+.sidebar-menu-link.sidebar-link-orders-web:not(.active):hover {
+    background: rgba(0, 141, 175, 0.08);
+    color: #008daf;
+}
+.sidebar-menu-link.sidebar-link-orders-web:not(.active):hover i {
+    color: #008daf;
+}
+
+.sidebar-menu-link.sidebar-link-orders-pos:not(.active),
+.sidebar-menu-link.sidebar-link-orders-pos:not(.active) i {
+    color: #028547;
+}
+.sidebar-menu-link.sidebar-link-orders-pos:not(.active):hover {
+    background: rgba(2, 133, 71, 0.08);
+    color: #028547;
+}
+.sidebar-menu-link.sidebar-link-orders-pos:not(.active):hover i {
+    color: #028547;
+}
+
+.sidebar-menu-link.sidebar-link-pos-cashier:not(.active),
+.sidebar-menu-link.sidebar-link-pos-cashier:not(.active) i {
+    color: #db6f00;
+}
+.sidebar-menu-link.sidebar-link-pos-cashier:not(.active):hover {
+    background: rgba(219, 111, 0, 0.08);
+    color: #db6f00;
+}
+.sidebar-menu-link.sidebar-link-pos-cashier:not(.active):hover i {
+    color: #db6f00;
+}
+
 .sidebar-search-empty {
     display: none;
     padding: 20px 14px;

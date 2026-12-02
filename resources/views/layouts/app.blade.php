@@ -1105,7 +1105,7 @@
             </li>
             @if(auth()->check() && (auth()->user()->hasAnyRole(['Admin', 'Super Admin']) || auth()->user()->canAny(['access_pos', 'manage_orders', 'view_orders'])))
             <li class="sidebar-menu-item" data-section="sales">
-                <a href="{{ route('orders.all') }}" class="sidebar-menu-link {{ request()->routeIs('orders.all') ? 'active' : '' }}" data-tooltip="Toutes les commandes">
+                <a href="{{ route('orders.all') }}" class="sidebar-menu-link sidebar-link-orders-all {{ request()->routeIs('orders.all') ? 'active' : '' }}" data-tooltip="Toutes les commandes">
                     <i class="fas fa-layer-group"></i>
                     <span>Toutes commandes</span>
                 </a>
@@ -1113,7 +1113,7 @@
             @endif
             @if(auth()->check() && (auth()->user()->hasAnyRole(['Admin', 'Super Admin']) || auth()->user()->canAny(['manage_orders', 'view_orders', 'create_orders', 'edit_orders'])))
             <li class="sidebar-menu-item" data-section="sales">
-                <a href="{{ route('orders.index') }}" class="sidebar-menu-link {{ request()->routeIs('orders.*') && !request()->routeIs('orders.pos', 'orders.all', 'orders.staff-stats') ? 'active' : '' }}" data-tooltip="Commandes Site Web">
+                <a href="{{ route('orders.index') }}" class="sidebar-menu-link sidebar-link-orders-web {{ request()->routeIs('orders.*') && !request()->routeIs('orders.pos', 'orders.all', 'orders.staff-stats') ? 'active' : '' }}" data-tooltip="Commandes Site Web">
                     <i class="fas fa-shopping-cart"></i>
                     <span>Commandes</span>
                 </a>
@@ -1121,9 +1121,17 @@
             @endif
             @if(auth()->check() && (auth()->user()->hasAnyRole(['Admin', 'Super Admin']) || auth()->user()->canAny(['access_pos', 'manage_orders', 'view_orders'])))
             <li class="sidebar-menu-item" data-section="sales">
-                <a href="{{ route('orders.pos') }}" class="sidebar-menu-link {{ request()->routeIs('orders.pos') ? 'active' : '' }}" data-tooltip="Commandes POS">
+                <a href="{{ route('orders.pos') }}" class="sidebar-menu-link sidebar-link-orders-pos {{ request()->routeIs('orders.pos') ? 'active' : '' }}" data-tooltip="Commandes POS">
                     <i class="fas fa-receipt"></i>
                     <span>Commandes POS</span>
+                </a>
+            </li>
+            @endif
+            @if(auth()->check() && (auth()->user()->hasAnyRole(['Admin', 'Super Admin']) || auth()->user()->can('access_pos') || auth()->user()->can('manage_orders')))
+            <li class="sidebar-menu-item" data-section="sales">
+                <a href="{{ route('pos.index') }}" class="sidebar-menu-link sidebar-link-pos-cashier {{ request()->routeIs('pos.*') ? 'active' : '' }}" data-tooltip="Caisse POS">
+                    <i class="fas fa-cash-register"></i>
+                    <span>Caisse POS</span>
                 </a>
             </li>
             @endif
@@ -1132,14 +1140,6 @@
                 <a href="{{ route('orders.staff-stats') }}" class="sidebar-menu-link {{ request()->routeIs('orders.staff-stats') ? 'active' : '' }}" data-tooltip="Stats Équipe">
                     <i class="fas fa-user-check"></i>
                     <span>Stats Équipe</span>
-                </a>
-            </li>
-            @endif
-            @if(auth()->check() && (auth()->user()->hasAnyRole(['Admin', 'Super Admin']) || auth()->user()->can('access_pos') || auth()->user()->can('manage_orders')))
-            <li class="sidebar-menu-item" data-section="sales">
-                <a href="{{ route('pos.index') }}" class="sidebar-menu-link {{ request()->routeIs('pos.*') ? 'active' : '' }}" data-tooltip="Caisse POS">
-                    <i class="fas fa-cash-register"></i>
-                    <span>Caisse POS</span>
                 </a>
             </li>
             @endif
