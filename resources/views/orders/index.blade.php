@@ -211,20 +211,20 @@
     }
 
     .kpi-theme-ready {
-        --kpi-accent: #65a30d;
-        --kpi-active-border: #4d7c0f;
-        --kpi-bg: rgba(101, 163, 13, 0.12);
-        --kpi-border: #a3e635;
-        --kpi-text: #4d7c0f;
-        --kpi-ring: rgba(101, 163, 13, 0.28);
+        --kpi-accent: rgb(133 144 0);
+        --kpi-active-border: rgb(107 116 0);
+        --kpi-bg: rgba(133, 144, 0, 0.12);
+        --kpi-border: rgba(133, 144, 0, 0.55);
+        --kpi-text: rgb(107 116 0);
+        --kpi-ring: rgba(133, 144, 0, 0.28);
     }
     .kpi-theme-ready .order-kpi-icon {
         background: rgba(255, 255, 255, 0.78);
-        color: #65a30d;
+        color: rgb(133 144 0);
     }
     .kpi-theme-ready .order-kpi-badge {
         background: rgba(255, 255, 255, 0.78);
-        color: #4d7c0f;
+        color: rgb(107 116 0);
     }
 
     .kpi-theme-shipped {
@@ -245,20 +245,20 @@
     }
 
     .kpi-theme-delivered {
-        --kpi-accent: #059669;
-        --kpi-active-border: #047857;
-        --kpi-bg: rgba(5, 150, 105, 0.12);
-        --kpi-border: #34d399;
-        --kpi-text: #047857;
-        --kpi-ring: rgba(5, 150, 105, 0.28);
+        --kpi-accent: rgb(70 163 0);
+        --kpi-active-border: rgb(56 130 0);
+        --kpi-bg: rgba(70, 163, 0, 0.12);
+        --kpi-border: rgba(70, 163, 0, 0.55);
+        --kpi-text: rgb(56 130 0);
+        --kpi-ring: rgba(70, 163, 0, 0.28);
     }
     .kpi-theme-delivered .order-kpi-icon {
         background: rgba(255, 255, 255, 0.78);
-        color: #059669;
+        color: rgb(70 163 0);
     }
     .kpi-theme-delivered .order-kpi-badge {
         background: rgba(255, 255, 255, 0.78);
-        color: #047857;
+        color: rgb(56 130 0);
     }
 
     .kpi-theme-cancelled {
@@ -1341,8 +1341,8 @@
                                     </li>
                                     <li>
                                         <button type="button" data-status="en_demande" class="dropdown-item rounded-2 py-1.5 px-2 d-flex align-items-center justify-content-between {{ $normalizedStatus === 'en_demande' ? 'active' : '' }}" onclick="quickUpdateOrder({{ $order->id }}, 'status', 'en_demande')">
-                                            <span><span class="status-dot dot-blue me-1.5"></span> Sur Commande</span>
-                                            @if($normalizedStatus === 'en_demande') <i class="fas fa-check text-primary small"></i> @endif
+                                            <span><span class="status-dot dot-indigo me-1.5"></span> Sur Commande</span>
+                                            @if($normalizedStatus === 'en_demande') <i class="fas fa-check text-indigo small"></i> @endif
                                         </button>
                                     </li>
                                     <li>
@@ -1366,13 +1366,13 @@
                                     <li>
                                         <button type="button" data-status="shipped" class="dropdown-item rounded-2 py-1.5 px-2 d-flex align-items-center justify-content-between {{ $normalizedStatus === 'shipped' ? 'active' : '' }}" onclick="quickUpdateOrder({{ $order->id }}, 'status', 'shipped')">
                                             <span><span class="status-dot dot-teal me-1.5"></span> Expédiée</span>
-                                            @if($normalizedStatus === 'shipped') <i class="fas fa-check text-info small"></i> @endif
+                                            @if($normalizedStatus === 'shipped') <i class="fas fa-check text-teal small"></i> @endif
                                         </button>
                                     </li>
                                     <li>
                                         <button type="button" data-status="delivered" class="dropdown-item rounded-2 py-1.5 px-2 d-flex align-items-center justify-content-between {{ $normalizedStatus === 'delivered' ? 'active' : '' }}" onclick="quickUpdateOrder({{ $order->id }}, 'status', 'delivered')">
                                             <span><span class="status-dot dot-green me-1.5"></span> Livrée</span>
-                                            @if($normalizedStatus === 'delivered') <i class="fas fa-check text-success small"></i> @endif
+                                            @if($normalizedStatus === 'delivered') <i class="fas fa-check text-delivered small"></i> @endif
                                         </button>
                                     </li>
                                     <li>
@@ -2091,12 +2091,12 @@
         const st = (order.status || '').toLowerCase();
         const stMap = {
             'pending': { label: 'En attente', dot: 'amber', badgeClass: 'warning status-pill-pending', textClass: 'text-warning', mobBg: '#d97706', mobColor: '#ffffff', mobBorder: '#b45309' },
-            'en_demande': { label: 'Sur Commande', dot: 'indigo', badgeClass: 'indigo status-pill-en_demande', textClass: 'text-primary', mobBg: '#c61aff', mobColor: '#ffffff', mobBorder: '#a800e0' },
+            'en_demande': { label: 'Sur Commande', dot: 'indigo', badgeClass: 'indigo status-pill-en_demande', textClass: 'text-indigo', mobBg: '#c61aff', mobColor: '#ffffff', mobBorder: '#a800e0' },
             'reserved': { label: 'Réservé', dot: 'purple', badgeClass: 'purple status-pill-reserved', textClass: 'text-purple', mobBg: '#7c3aed', mobColor: '#ffffff', mobBorder: '#6d28d9' },
             'processing': { label: 'En cours', dot: 'blue', badgeClass: 'primary status-pill-processing', textClass: 'text-primary', mobBg: '#2563eb', mobColor: '#ffffff', mobBorder: '#1d4ed8' },
-            'ready': { label: 'Prête', dot: 'lime', badgeClass: 'lime status-pill-ready', textClass: 'text-lime', mobBg: '#65a30d', mobColor: '#ffffff', mobBorder: '#4d7c0f' },
-            'shipped': { label: 'Expédiée', dot: 'teal', badgeClass: 'info status-pill-shipped', textClass: 'text-info', mobBg: '#0093ac', mobColor: '#ffffff', mobBorder: '#0e7490' },
-            'delivered': { label: 'Livrée', dot: 'green', badgeClass: 'success status-pill-delivered', textClass: 'text-success', mobBg: '#059669', mobColor: '#ffffff', mobBorder: '#047857' },
+            'ready': { label: 'Prête', dot: 'lime', badgeClass: 'lime status-pill-ready', textClass: 'text-lime', mobBg: 'rgb(133 144 0)', mobColor: '#ffffff', mobBorder: 'rgb(107 116 0)' },
+            'shipped': { label: 'Expédiée', dot: 'teal', badgeClass: 'info status-pill-shipped', textClass: 'text-teal', mobBg: '#0093ac', mobColor: '#ffffff', mobBorder: '#0e7490' },
+            'delivered': { label: 'Livrée', dot: 'green', badgeClass: 'success status-pill-delivered', textClass: 'text-delivered', mobBg: 'rgb(70 163 0)', mobColor: '#ffffff', mobBorder: 'rgb(56 130 0)' },
             'cancelled': { label: 'Annulée', dot: 'red', badgeClass: 'danger status-pill-cancelled', textClass: 'text-danger', mobBg: '#dc2626', mobColor: '#ffffff', mobBorder: '#b91c1c' }
         };
         const sInfo = stMap[st] || { label: order.status_label || st, dot: 'amber', badgeClass: 'warning status-pill-pending', textClass: 'text-warning', mobBg: '#d97706', mobColor: '#ffffff', mobBorder: '#b45309' };
@@ -2558,9 +2558,9 @@
             'en_demande': { bg: '#c61aff', border: '#a800e0', color: '#ffffff' },
             'reserved':   { bg: '#7c3aed', border: '#6d28d9', color: '#ffffff' },
             'processing': { bg: '#2563eb', border: '#1d4ed8', color: '#ffffff' },
-            'ready':      { bg: '#65a30d', border: '#4d7c0f', color: '#ffffff' },
+            'ready':      { bg: 'rgb(133 144 0)', border: 'rgb(107 116 0)', color: '#ffffff' },
             'shipped':    { bg: '#0093ac', border: '#0e7490', color: '#ffffff' },
-            'delivered':  { bg: '#059669', border: '#047857', color: '#ffffff' },
+            'delivered':  { bg: 'rgb(70 163 0)', border: 'rgb(56 130 0)', color: '#ffffff' },
             'cancelled':  { bg: '#dc2626', border: '#b91c1c', color: '#ffffff' }
         };
         const theme = themeMap[sel.value] || null;

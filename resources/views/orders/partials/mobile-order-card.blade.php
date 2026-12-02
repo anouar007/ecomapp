@@ -11,9 +11,9 @@
         default => 'pending'
     };
     $statusStyle = match($normalizedStatus) {
-        'delivered' => ['bg' => '#059669', 'color' => '#ffffff', 'border' => '#047857', 'dot' => 'dot-green', 'text' => 'Livrée'],
+        'delivered' => ['bg' => 'rgb(70 163 0)', 'color' => '#ffffff', 'border' => 'rgb(56 130 0)', 'dot' => 'dot-green', 'text' => 'Livrée'],
         'shipped' => ['bg' => '#0093ac', 'color' => '#ffffff', 'border' => '#0e7490', 'dot' => 'dot-teal', 'text' => 'Expédiée'],
-        'ready' => ['bg' => '#65a30d', 'color' => '#ffffff', 'border' => '#4d7c0f', 'dot' => 'dot-lime', 'text' => 'Prête'],
+        'ready' => ['bg' => 'rgb(133 144 0)', 'color' => '#ffffff', 'border' => 'rgb(107 116 0)', 'dot' => 'dot-lime', 'text' => 'Prête'],
         'processing' => ['bg' => '#2563eb', 'color' => '#ffffff', 'border' => '#1d4ed8', 'dot' => 'dot-blue', 'text' => 'En cours'],
         'en_demande' => ['bg' => '#c61aff', 'color' => '#ffffff', 'border' => '#a800e0', 'dot' => 'dot-indigo', 'text' => 'Sur Commande'],
         'reserved' => ['bg' => '#7c3aed', 'color' => '#ffffff', 'border' => '#6d28d9', 'dot' => 'dot-purple', 'text' => 'Réservé'],
@@ -341,8 +341,8 @@
                 </li>
                 <li>
                     <button type="button" data-status="en_demande" class="dropdown-item rounded-2 py-1.5 px-2 d-flex align-items-center justify-content-between {{ $normalizedStatus === 'en_demande' ? 'active' : '' }}" onclick="quickUpdateOrder({{ $order->id }}, 'status', 'en_demande')">
-                        <span><span class="status-dot dot-blue me-1.5"></span> Sur Commande</span>
-                        @if($normalizedStatus === 'en_demande') <i class="fas fa-check text-primary small"></i> @endif
+                        <span><span class="status-dot dot-indigo me-1.5"></span> Sur Commande</span>
+                        @if($normalizedStatus === 'en_demande') <i class="fas fa-check text-indigo small"></i> @endif
                     </button>
                 </li>
                 <li>
@@ -366,13 +366,13 @@
                 <li>
                     <button type="button" data-status="shipped" class="dropdown-item rounded-2 py-1.5 px-2 d-flex align-items-center justify-content-between {{ $normalizedStatus === 'shipped' ? 'active' : '' }}" onclick="quickUpdateOrder({{ $order->id }}, 'status', 'shipped')">
                         <span><span class="status-dot dot-teal me-1.5"></span> Expédiée</span>
-                        @if($normalizedStatus === 'shipped') <i class="fas fa-check text-info small"></i> @endif
+                        @if($normalizedStatus === 'shipped') <i class="fas fa-check text-teal small"></i> @endif
                     </button>
                 </li>
                 <li>
                     <button type="button" data-status="delivered" class="dropdown-item rounded-2 py-1.5 px-2 d-flex align-items-center justify-content-between {{ $normalizedStatus === 'delivered' ? 'active' : '' }}" onclick="quickUpdateOrder({{ $order->id }}, 'status', 'delivered')">
                         <span><span class="status-dot dot-green me-1.5"></span> Livrée</span>
-                        @if($normalizedStatus === 'delivered') <i class="fas fa-check text-success small"></i> @endif
+                        @if($normalizedStatus === 'delivered') <i class="fas fa-check text-delivered small"></i> @endif
                     </button>
                 </li>
                 <li>

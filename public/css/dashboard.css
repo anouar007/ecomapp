@@ -2421,9 +2421,9 @@ body {
 
 .brand-badge.lime,
 .brand-badge.delivery-ready {
-    background: #f7fee7;
-    color: #4d7c0f;
-    border-color: #bef264;
+    background: rgba(133, 144, 0, 0.12);
+    color: rgb(107, 116, 0);
+    border-color: rgba(133, 144, 0, 0.4);
 }
 
 /* Payment Status Badges & Pills */
@@ -4023,8 +4023,8 @@ i.fa-sparkles:before {
     .mobile-order-card.mobile-order-status-ready,
     .mobile-order-card.mobile-order-status-ready:hover,
     .mobile-order-card.mobile-order-status-ready:active {
-        border: 2px solid #65a30d !important;
-        background-color: rgba(101, 163, 13, 0.25) !important;
+        border: 2px solid rgb(133 144 0) !important;
+        background-color: rgba(133, 144, 0, 0.22) !important;
     }
 
     .mobile-order-card.mobile-order-status-shipped,
@@ -4037,8 +4037,8 @@ i.fa-sparkles:before {
     .mobile-order-card.mobile-order-status-delivered,
     .mobile-order-card.mobile-order-status-delivered:hover,
     .mobile-order-card.mobile-order-status-delivered:active {
-        border: 2px solid #059669 !important;
-        background-color: rgba(5, 150, 105, 0.3) !important;
+        border: 2px solid rgb(70 163 0) !important;
+        background-color: rgba(70, 163, 0, 0.22) !important;
     }
 
     .mobile-order-card.mobile-order-status-cancelled,
@@ -4992,9 +4992,9 @@ i.fa-sparkles:before {
 }
 
 .brand-badge-btn.status-pill-ready {
-    background: #65a30d !important;
+    background: rgb(133 144 0) !important;
     color: #ffffff !important;
-    border-color: #4d7c0f !important;
+    border-color: rgb(107 116 0) !important;
 }
 
 .brand-badge-btn.status-pill-shipped {
@@ -5004,9 +5004,9 @@ i.fa-sparkles:before {
 }
 
 .brand-badge-btn.status-pill-delivered {
-    background: #059669 !important;
+    background: rgb(70 163 0) !important;
     color: #ffffff !important;
-    border-color: #047857 !important;
+    border-color: rgb(56 130 0) !important;
 }
 
 .brand-badge-btn.status-pill-cancelled {
@@ -5289,7 +5289,7 @@ i.fa-sparkles:before {
 }
 
 .order-show-hero.order-hero-accent-ready {
-    border-top-color: #65a30d;
+    border-top-color: rgb(133 144 0);
 }
 
 .order-show-hero.order-hero-accent-shipped {
@@ -5297,7 +5297,7 @@ i.fa-sparkles:before {
 }
 
 .order-show-hero.order-hero-accent-delivered {
-    border-top-color: #059669;
+    border-top-color: rgb(70 163 0);
 }
 
 .order-show-hero.order-hero-accent-cancelled {
@@ -5595,18 +5595,35 @@ i.fa-sparkles:before {
 }
 
 .dot-green {
-    background: #10b981;
-    box-shadow: 0 0 0 2.5px rgba(16, 185, 129, 0.22);
+    background: rgb(70 163 0);
+    box-shadow: 0 0 0 2.5px rgba(70, 163, 0, 0.24);
+}
+
+.text-delivered {
+    color: rgb(70 163 0) !important;
 }
 
 .dot-teal {
     background: #0093ac;
-    box-shadow: 0 0 0 2.5px rgba(13, 202, 240, 0.25);
+    box-shadow: 0 0 0 2.5px rgba(0, 147, 172, 0.24);
+}
+
+.text-teal {
+    color: #0093ac !important;
 }
 
 .dot-blue {
     background: #2563eb;
     box-shadow: 0 0 0 2.5px rgba(37, 99, 235, 0.22);
+}
+
+.dot-indigo {
+    background: #c61aff;
+    box-shadow: 0 0 0 2.5px rgba(198, 26, 255, 0.24);
+}
+
+.text-indigo {
+    color: #c61aff !important;
 }
 
 .dot-purple {
@@ -5619,22 +5636,22 @@ i.fa-sparkles:before {
 }
 
 .dot-lime {
-    background: #65a30d;
-    box-shadow: 0 0 0 2.5px rgba(101, 163, 13, 0.24);
+    background: rgb(133 144 0);
+    box-shadow: 0 0 0 2.5px rgba(133, 144, 0, 0.24);
 }
 
 .text-lime {
-    color: #4d7c0f !important;
+    color: rgb(107 116 0) !important;
 }
 
 .dot-amber {
-    background: #f59e0b;
-    box-shadow: 0 0 0 2.5px rgba(245, 158, 11, 0.22);
+    background: #d97706;
+    box-shadow: 0 0 0 2.5px rgba(217, 119, 6, 0.24);
 }
 
 .dot-red {
-    background: #ef4444;
-    box-shadow: 0 0 0 2.5px rgba(239, 68, 68, 0.22);
+    background: #dc2626;
+    box-shadow: 0 0 0 2.5px rgba(220, 38, 38, 0.24);
 }
 
 .dot-gray {
@@ -6957,7 +6974,7 @@ dt,
 }
 
 .order-show-page .order-mobile-progress-fill.fill-ready {
-    background: #65a30d;
+    background: rgb(133 144 0);
 }
 
 .order-show-page .order-mobile-progress-fill.fill-shipped {
@@ -6965,7 +6982,7 @@ dt,
 }
 
 .order-show-page .order-mobile-progress-fill.fill-delivered {
-    background: #059669;
+    background: rgb(70 163 0);
 }
 
 .order-show-page .order-mobile-steps-dots {

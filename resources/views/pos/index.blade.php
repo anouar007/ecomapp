@@ -2035,7 +2035,7 @@
                             </li>
                             <li>
                                 <button type="button" class="dropdown-item rounded-2 py-1.5 px-2 d-flex align-items-center justify-content-between" data-status="en_demande" onclick="setPosOrderStatus('en_demande')">
-                                    <span><span class="status-dot dot-blue me-1.5"></span> Sur Commande</span>
+                                    <span><span class="status-dot dot-indigo me-1.5"></span> Sur Commande</span>
                                 </button>
                             </li>
                             <li>
@@ -3965,12 +3965,12 @@ function updateTotals() {
 
 window.POS_ORDER_STATUS_META = {
     pending:    { label: 'En attente',   dot: 'amber',  badgeClass: 'warning status-pill-pending',    textClass: 'text-warning' },
-    en_demande: { label: 'Sur Commande', dot: 'indigo', badgeClass: 'indigo status-pill-en_demande',  textClass: 'text-primary' },
+    en_demande: { label: 'Sur Commande', dot: 'indigo', badgeClass: 'indigo status-pill-en_demande',  textClass: 'text-indigo' },
     reserved:   { label: 'Réservé',      dot: 'purple', badgeClass: 'purple status-pill-reserved',   textClass: 'text-purple' },
     processing: { label: 'En cours',     dot: 'blue',   badgeClass: 'primary status-pill-processing', textClass: 'text-primary' },
     ready:      { label: 'Prête',        dot: 'lime',   badgeClass: 'lime status-pill-ready',         textClass: 'text-lime' },
-    shipped:    { label: 'Expédiée',     dot: 'teal',   badgeClass: 'info status-pill-shipped',      textClass: 'text-info' },
-    delivered:  { label: 'Livrée',       dot: 'green',  badgeClass: 'success status-pill-delivered', textClass: 'text-success' }
+    shipped:    { label: 'Expédiée',     dot: 'teal',   badgeClass: 'info status-pill-shipped',      textClass: 'text-teal' },
+    delivered:  { label: 'Livrée',       dot: 'green',  badgeClass: 'success status-pill-delivered', textClass: 'text-delivered' }
 };
 
 window.formatPosStatusBadgeHtml = function(statusVal) {

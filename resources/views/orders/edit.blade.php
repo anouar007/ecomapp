@@ -1718,9 +1718,9 @@ function syncOrderEditStatusColor(sel) {
         'en_demande': { bg: '#c61aff', border: '#a800e0', color: '#ffffff' },
         'reserved':   { bg: '#7c3aed', border: '#6d28d9', color: '#ffffff' },
         'processing': { bg: '#2563eb', border: '#1d4ed8', color: '#ffffff' },
-        'ready':      { bg: '#65a30d', border: '#4d7c0f', color: '#ffffff' },
+        'ready':      { bg: 'rgb(133 144 0)', border: 'rgb(107 116 0)', color: '#ffffff' },
         'shipped':    { bg: '#0093ac', border: '#0e7490', color: '#ffffff' },
-        'delivered':  { bg: '#059669', border: '#047857', color: '#ffffff' },
+        'delivered':  { bg: 'rgb(70 163 0)', border: 'rgb(56 130 0)', color: '#ffffff' },
         'cancelled':  { bg: '#dc2626', border: '#b91c1c', color: '#ffffff' }
     };
     const theme = themeMap[(sel.value || '').toLowerCase()] || themeMap.pending;

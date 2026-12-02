@@ -284,7 +284,7 @@
                                         <li>
                                             <button type="button" class="dropdown-item rounded-2 py-1.5 px-2 d-flex align-items-center justify-content-between {{ $normalizedShowStatus === 'en_demande' ? 'active' : '' }}" onclick="quickUpdateShowStatus({{ $order->id }}, 'en_demande')">
                                                 <span><span class="status-dot dot-indigo me-1.5"></span> Sur Commande</span>
-                                                @if($normalizedShowStatus === 'en_demande') <i class="fas fa-check text-primary small"></i> @endif
+                                                @if($normalizedShowStatus === 'en_demande') <i class="fas fa-check text-indigo small"></i> @endif
                                             </button>
                                         </li>
                                         <li>
@@ -308,13 +308,13 @@
                                         <li>
                                             <button type="button" class="dropdown-item rounded-2 py-1.5 px-2 d-flex align-items-center justify-content-between {{ $normalizedShowStatus === 'shipped' ? 'active' : '' }}" onclick="quickUpdateShowStatus({{ $order->id }}, 'shipped')">
                                                 <span><span class="status-dot dot-teal me-1.5"></span> Expédiée</span>
-                                                @if($normalizedShowStatus === 'shipped') <i class="fas fa-check text-info small"></i> @endif
+                                                @if($normalizedShowStatus === 'shipped') <i class="fas fa-check text-teal small"></i> @endif
                                             </button>
                                         </li>
                                         <li>
                                             <button type="button" class="dropdown-item rounded-2 py-1.5 px-2 d-flex align-items-center justify-content-between {{ $normalizedShowStatus === 'delivered' ? 'active' : '' }}" onclick="quickUpdateShowStatus({{ $order->id }}, 'delivered')">
                                                 <span><span class="status-dot dot-green me-1.5"></span> Livrée</span>
-                                                @if($normalizedShowStatus === 'delivered') <i class="fas fa-check text-success small"></i> @endif
+                                                @if($normalizedShowStatus === 'delivered') <i class="fas fa-check text-delivered small"></i> @endif
                                             </button>
                                         </li>
                                         <li>

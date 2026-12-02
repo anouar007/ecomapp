@@ -727,9 +727,9 @@ class CheckoutController extends Controller
                 'title' => __('Votre commande est prête !'),
                 'subtitle' => __('Votre commande est prête pour le retrait en boutique ou la remise au transporteur.'),
                 'icon' => 'fas fa-box-check',
-                'accent' => 'linear-gradient(90deg, #65a30d 0%, #4d7c0f 50%, #10b981 100%)',
-                'icon_bg' => 'linear-gradient(135deg, #65a30d 0%, #4d7c0f 100%)',
-                'icon_glow' => 'rgba(101, 163, 13, 0.35)',
+                'accent' => 'linear-gradient(90deg, rgb(133 144 0) 0%, rgb(107 116 0) 50%, rgb(70 163 0) 100%)',
+                'icon_bg' => 'linear-gradient(135deg, rgb(133 144 0) 0%, rgb(107 116 0) 100%)',
+                'icon_glow' => 'rgba(133, 144, 0, 0.35)',
             ],
             'shipped' => [
                 'badge_text' => __('Commande expédiée — En cours de livraison'),
