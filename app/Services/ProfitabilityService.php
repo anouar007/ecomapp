@@ -41,6 +41,77 @@ class ProfitabilityService
     }
 
     /**
+     * Batch-compute exact FIFO-aware benefit, cost, and margin for a set of order IDs.
+     *
+     * @param  array<int>  $orderIds
+     * @return array<int, array{revenue: float, cost: float, profit: float, margin: float, has_cost: bool, has_missing_cost: bool, is_fifo: bool, is_cancelled: bool}>
+     */
+    public function getOrderBenefitsMap(array $orderIds): array
+    {
+        $ids = array_values(array_unique(array_filter(array_map('intval', $orderIds), fn ($id) => $id > 0)));
+        if (empty($ids)) {
+            return [];
+        }
+
+        $fifoAlloc = $this->fifoAllocationsSubquery();
+        $costExpr = $this->itemCostSqlExpression();
+        $revExpr = $this->itemRevenueSqlExpression();
+
+        $rows = DB::table('order_items')
+            ->join('orders', 'order_items.order_id', '=', 'orders.id')
+            ->leftJoin('products', 'order_items.product_id', '=', 'products.id')
+            ->leftJoin('product_variants', 'order_items.variant_id', '=', 'product_variants.id')
+            ->leftJoinSub($fifoAlloc, 'fifo_alloc', fn ($join) => $join->on('order_items.id', '=', 'fifo_alloc.order_item_id'))
+            ->whereIn('order_items.order_id', $ids)
+            ->groupBy('order_items.order_id', 'orders.status', 'orders.discount')
+            ->selectRaw("
+                order_items.order_id,
+                orders.status as order_status,
+                COALESCE(orders.discount, 0) as order_discount,
+                SUM(COALESCE(order_items.discount_amount, 0)) as item_discounts,
+                SUM({$revExpr}) as items_revenue,
+                SUM({$costExpr}) as total_cost,
+                SUM(COALESCE(fifo_alloc.fifo_qty, 0)) as fifo_qty,
+                SUM(CASE WHEN COALESCE(fifo_alloc.fifo_cost, 0) <= 0 AND COALESCE(product_variants.cost_price, products.cost_price, 0) <= 0 THEN 1 ELSE 0 END) as uncosted_items,
+                COUNT(*) as items_count
+            ")
+            ->get();
+
+        $map = [];
+        foreach ($rows as $row) {
+            $orderId = (int) $row->order_id;
+            $isCancelled = strtolower((string) $row->order_status) === 'cancelled';
+
+            $itemsRevenue = (float) ($row->items_revenue ?? 0);
+            $orderDiscount = (float) ($row->order_discount ?? 0);
+            $itemDiscounts = (float) ($row->item_discounts ?? 0);
+            $unbakedDiscount = max(0.0, $orderDiscount - $itemDiscounts);
+
+            $revenue = max(0.0, round($itemsRevenue - $unbakedDiscount, 2));
+            $cost = round((float) ($row->total_cost ?? 0), 2);
+            $profit = $isCancelled ? 0.0 : round($revenue - $cost, 2);
+            $margin = (!$isCancelled && $revenue > 0) ? round(($profit / $revenue) * 100, 1) : 0.0;
+
+            $itemsCount = (int) ($row->items_count ?? 0);
+            $uncostedItems = (int) ($row->uncosted_items ?? 0);
+            $hasCost = $cost > 0 || ($itemsCount > 0 && $uncostedItems < $itemsCount);
+
+            $map[$orderId] = [
+                'revenue' => $revenue,
+                'cost' => $cost,
+                'profit' => $profit,
+                'margin' => $margin,
+                'has_cost' => $hasCost,
+                'has_missing_cost' => $uncostedItems > 0,
+                'is_fifo' => (int) ($row->fifo_qty ?? 0) > 0,
+                'is_cancelled' => $isCancelled,
+            ];
+        }
+
+        return $map;
+    }
+
+    /**
      * Compute overall financial benefits and margins over a period, factoring in Operating Expenses.
      */
     public function getOverallBenefits(Carbon $startDate, Carbon $endDate, ?int $storeId = null): array

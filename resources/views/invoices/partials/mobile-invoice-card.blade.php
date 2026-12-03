@@ -152,7 +152,7 @@
                      style="width: 20px; height: 20px; object-fit: contain; background: #ffffff; padding: 1px;"
                      onerror="this.style.display='none';">
             @else
-                <i class="fas fa-box text-muted me-1"></i>
+                <i class="fas fa-box me-1"></i>
             @endif
             <span>{{ $invoice->items->count() }} article{{ $invoice->items->count() > 1 ? 's' : '' }}</span>
         </span>

@@ -531,10 +531,12 @@ body {
 .sidebar-menu-link.sidebar-link-orders-all:not(.active) i {
     color: #0047ba;
 }
+
 .sidebar-menu-link.sidebar-link-orders-all:not(.active):hover {
     background: rgba(0, 71, 186, 0.08);
     color: #0047ba;
 }
+
 .sidebar-menu-link.sidebar-link-orders-all:not(.active):hover i {
     color: #0047ba;
 }
@@ -543,10 +545,12 @@ body {
 .sidebar-menu-link.sidebar-link-orders-web:not(.active) i {
     color: #008daf;
 }
+
 .sidebar-menu-link.sidebar-link-orders-web:not(.active):hover {
     background: rgba(0, 141, 175, 0.08);
     color: #008daf;
 }
+
 .sidebar-menu-link.sidebar-link-orders-web:not(.active):hover i {
     color: #008daf;
 }
@@ -555,10 +559,12 @@ body {
 .sidebar-menu-link.sidebar-link-orders-pos:not(.active) i {
     color: #028547;
 }
+
 .sidebar-menu-link.sidebar-link-orders-pos:not(.active):hover {
     background: rgba(2, 133, 71, 0.08);
     color: #028547;
 }
+
 .sidebar-menu-link.sidebar-link-orders-pos:not(.active):hover i {
     color: #028547;
 }
@@ -567,10 +573,12 @@ body {
 .sidebar-menu-link.sidebar-link-pos-cashier:not(.active) i {
     color: #db6f00;
 }
+
 .sidebar-menu-link.sidebar-link-pos-cashier:not(.active):hover {
     background: rgba(219, 111, 0, 0.08);
     color: #db6f00;
 }
+
 .sidebar-menu-link.sidebar-link-pos-cashier:not(.active):hover i {
     color: #db6f00;
 }
@@ -4325,7 +4333,7 @@ i.fa-sparkles:before {
 .mobile-order-items-pill {
     font-size: 0.68rem;
     font-weight: 600;
-    color: #475569;
+    color: black;
     background: #f8fafc;
     border: 1px solid #e2e8f0;
     padding: 2px 7px;
@@ -5425,6 +5433,42 @@ i.fa-sparkles:before {
     border: 1px solid #c4b5fd !important;
     white-space: nowrap;
     line-height: 1.25;
+}
+
+.order-benefit-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 0.66rem;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 999px;
+    white-space: nowrap;
+    line-height: 1.25;
+    font-variant-numeric: tabular-nums;
+}
+
+.order-benefit-pill.is-positive {
+    background: rgb(0 0 0);
+    color: rgb(255 255 255);
+    border: 1px solid rgb(0 0 0 / 38%);
+}
+
+.order-benefit-pill.is-negative {
+    background: #fef2f2;
+    color: #dc2626;
+    border: 1px solid #fecaca;
+}
+
+.order-benefit-pill.is-muted {
+    background: #f8fafc;
+    color: #64748b;
+    border: 1px solid #cbd5e1;
+}
+
+.order-benefit-pill .order-benefit-margin {
+    font-weight: 600;
+    opacity: 0.85;
 }
 
 .orders-index-page .orders-quick-chip.is-edited.active {
@@ -7475,7 +7519,7 @@ dt,
 
     .mobile-order-card[class*="mobile-order-status-"] .mobile-order-items-pill {
         background: rgba(255, 255, 255, 0.88);
-        border-color: #cbd5e1;
+        border-color: black;
         font-weight: 600;
     }
 

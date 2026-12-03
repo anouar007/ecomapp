@@ -1043,7 +1043,12 @@
         </div>
 
         @forelse($orders as $order)
-            @include('orders.partials.mobile-order-card', ['order' => $order, 'showChannelBadge' => $isAllChannel])
+            @include('orders.partials.mobile-order-card', [
+                'order' => $order,
+                'showChannelBadge' => $isAllChannel,
+                'canViewBenefit' => $canViewBenefit ?? false,
+                'orderBenefit' => ($orderBenefits ?? [])[$order->id] ?? null,
+            ])
         @empty
             <div class="text-center py-5 bg-white rounded-4 border p-4 shadow-sm">
                 <div class="brand-avatar mx-auto mb-3" style="width: 56px; height: 56px; font-size: 20px;">
@@ -1271,6 +1276,42 @@
                                     {{ $order->payment_due_date ? 'Éch. ' . $order->payment_due_date->format('d/m/Y') : '' }}
                                 </div>
                             </div>
+                            @if(!empty($canViewBenefit) && isset($orderBenefits[$order->id]))
+                                @php
+                                    $ordBenefit = $orderBenefits[$order->id];
+                                    $bCancelled = !empty($ordBenefit['is_cancelled']);
+                                    $bHasCost = !empty($ordBenefit['has_cost']);
+                                    $bProfit = (float) ($ordBenefit['profit'] ?? 0);
+                                    $bMargin = (float) ($ordBenefit['margin'] ?? 0);
+                                    $bCost = (float) ($ordBenefit['cost'] ?? 0);
+                                    $bRev = (float) ($ordBenefit['revenue'] ?? 0);
+                                    $bPillClass = $bCancelled || !$bHasCost ? 'is-muted' : ($bProfit >= 0 ? 'is-positive' : 'is-negative');
+                                    $bPrefix = $bProfit > 0 ? '+' : '';
+                                    $bTitle = $bCancelled
+                                        ? 'Commande annulée — Bénéfice non comptabilisé'
+                                        : ($bHasCost
+                                            ? 'Bénéfice ' . (!empty($ordBenefit['is_fifo']) ? 'FIFO' : 'catalogue') . ' • Coût : ' . currency($bCost) . ' • CA articles : ' . currency($bRev) . (!empty($ordBenefit['has_missing_cost']) ? ' (coût manquant sur certains articles)' : '')
+                                            : 'Prix d\'achat non défini pour les articles de cette commande');
+                                @endphp
+                                <div class="mt-1" id="dt-order-benefit-{{ $order->id }}">
+                                    <span class="order-benefit-pill {{ $bPillClass }}" title="{{ $bTitle }}">
+                                        @if($bCancelled)
+                                            <i class="fas fa-ban"></i>
+                                            <span>Bén. : —</span>
+                                        @elseif(!$bHasCost)
+                                            <i class="fas fa-circle-question"></i>
+                                            <span>Coût N/D</span>
+                                        @else
+                                            <i class="fas {{ $bProfit >= 0 ? 'fa-arrow-trend-up' : 'fa-arrow-trend-down' }}"></i>
+                                            <span>{{ $bPrefix }}{{ currency($bProfit) }}</span>
+                                            <span class="order-benefit-margin">({{ number_format($bMargin, 1, ',', '') }}%)</span>
+                                            @if(!empty($ordBenefit['has_missing_cost']))
+                                                <i class="fas fa-triangle-exclamation text-warning" style="font-size: 0.62rem;"></i>
+                                            @endif
+                                        @endif
+                                    </span>
+                                </div>
+                            @endif
                         </td>
                         <td class="text-center">
                             @php

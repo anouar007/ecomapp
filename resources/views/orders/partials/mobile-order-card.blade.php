@@ -194,6 +194,41 @@
                     Reste : {{ currency($order->remaining_amount ?? 0) }}
                 </span>
             </div>
+            @if(!empty($canViewBenefit) && !empty($orderBenefit))
+                @php
+                    $mbCancelled = !empty($orderBenefit['is_cancelled']);
+                    $mbHasCost = !empty($orderBenefit['has_cost']);
+                    $mbProfit = (float) ($orderBenefit['profit'] ?? 0);
+                    $mbMargin = (float) ($orderBenefit['margin'] ?? 0);
+                    $mbCost = (float) ($orderBenefit['cost'] ?? 0);
+                    $mbRev = (float) ($orderBenefit['revenue'] ?? 0);
+                    $mbPillClass = $mbCancelled || !$mbHasCost ? 'is-muted' : ($mbProfit >= 0 ? 'is-positive' : 'is-negative');
+                    $mbPrefix = $mbProfit > 0 ? '+' : '';
+                    $mbTitle = $mbCancelled
+                        ? 'Commande annulée — Bénéfice non comptabilisé'
+                        : ($mbHasCost
+                            ? 'Bénéfice ' . (!empty($orderBenefit['is_fifo']) ? 'FIFO' : 'catalogue') . ' • Coût : ' . currency($mbCost) . ' • CA articles : ' . currency($mbRev) . (!empty($orderBenefit['has_missing_cost']) ? ' (coût manquant sur certains articles)' : '')
+                            : 'Prix d\'achat non défini pour les articles de cette commande');
+                @endphp
+                <div class="mt-1 d-flex justify-content-end" id="mob-order-benefit-{{ $order->id }}">
+                    <span class="order-benefit-pill {{ $mbPillClass }}" style="font-size: 0.63rem; padding: 2px 7px;" title="{{ $mbTitle }}">
+                        @if($mbCancelled)
+                            <i class="fas fa-ban"></i>
+                            <span>Bén. : —</span>
+                        @elseif(!$mbHasCost)
+                            <i class="fas fa-circle-question"></i>
+                            <span>Coût N/D</span>
+                        @else
+                            <i class="fas {{ $mbProfit >= 0 ? 'fa-arrow-trend-up' : 'fa-arrow-trend-down' }}"></i>
+                            <span>Bén. {{ $mbPrefix }}{{ currency($mbProfit) }}</span>
+                            <span class="order-benefit-margin">({{ number_format($mbMargin, 1, ',', '') }}%)</span>
+                            @if(!empty($orderBenefit['has_missing_cost']))
+                                <i class="fas fa-triangle-exclamation text-warning" style="font-size: 0.6rem;"></i>
+                            @endif
+                        @endif
+                    </span>
+                </div>
+            @endif
         </div>
     </div>
 
@@ -500,7 +535,7 @@
                 </a>
             @endif
             <span class="mobile-order-items-pill{{ $totalItemsCount > 1 ? ' is-multi-items' : '' }}">
-                <i class="fas fa-box {{ $totalItemsCount > 1 ? '' : 'text-muted' }} me-1"></i>{{ $totalItemsCount }} article{{ $totalItemsCount > 1 ? 's' : '' }}
+                <i class="fas fa-box {{ $totalItemsCount > 1 ? '' : '' }} me-1"></i>{{ $totalItemsCount }} article{{ $totalItemsCount > 1 ? 's' : '' }}
             </span>
         </div>
 

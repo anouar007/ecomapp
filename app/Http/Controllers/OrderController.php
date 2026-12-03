@@ -304,7 +304,12 @@ class OrderController extends Controller
 
         $orders = $query->latest()->paginate(15)->withQueryString();
 
-        return view('orders.index', compact('orders', 'stats', 'stores', 'staffUsers', 'channel', 'indexRoute'));
+        $canViewBenefit = Auth::check() && Auth::user()->hasAnyRole(['Admin', 'Super Admin']);
+        $orderBenefits = $canViewBenefit
+            ? app(\App\Services\ProfitabilityService::class)->getOrderBenefitsMap($orders->pluck('id')->all())
+            : [];
+
+        return view('orders.index', compact('orders', 'stats', 'stores', 'staffUsers', 'channel', 'indexRoute', 'canViewBenefit', 'orderBenefits'));
     }
 
     /**

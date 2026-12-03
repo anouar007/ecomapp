@@ -413,7 +413,7 @@
                                     <div class="flex-grow-1 min-w-0">
                                         <div class="fw-semibold text-dark text-truncate category-name-label" style="font-size: 0.88rem;">{{ $cat->name }}</div>
                                         <div class="text-muted small mt-0.5" style="font-size: 0.72rem;">
-                                            <i class="fas fa-box text-muted me-1"></i> {{ $cat->products_count ?? 0 }} {{ __('produits rattachés') }}
+                                            <i class="fas fa-box me-1"></i> {{ $cat->products_count ?? 0 }} {{ __('produits rattachés') }}
                                         </div>
                                     </div>
                                 </div>
