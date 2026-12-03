@@ -1115,7 +1115,7 @@
             <li class="sidebar-menu-item" data-section="sales">
                 <a href="{{ route('orders.index') }}" class="sidebar-menu-link sidebar-link-orders-web {{ request()->routeIs('orders.*') && !request()->routeIs('orders.pos', 'orders.all', 'orders.staff-stats') ? 'active' : '' }}" data-tooltip="Commandes Site Web">
                     <i class="fas fa-shopping-cart"></i>
-                    <span>Commandes</span>
+                    <span>Commandes Site Web</span>
                 </a>
             </li>
             @endif
@@ -1123,7 +1123,7 @@
             <li class="sidebar-menu-item" data-section="sales">
                 <a href="{{ route('orders.pos') }}" class="sidebar-menu-link sidebar-link-orders-pos {{ request()->routeIs('orders.pos') ? 'active' : '' }}" data-tooltip="Commandes POS">
                     <i class="fas fa-receipt"></i>
-                    <span>Commandes POS</span>
+                    <span>Commandes Caisse</span>
                 </a>
             </li>
             @endif
