@@ -143,20 +143,37 @@
     }
 
     .kpi-theme-pending {
-        --kpi-accent: #d97706;
-        --kpi-active-border: #b45309;
-        --kpi-bg: rgba(217, 119, 6, 0.12);
-        --kpi-border: #f59e0b;
-        --kpi-text: #b45309;
-        --kpi-ring: rgba(217, 119, 6, 0.28);
+        --kpi-accent: #c06700;
+        --kpi-active-border: #9e5400;
+        --kpi-bg: rgba(192, 103, 0, 0.12);
+        --kpi-border: #e07b00;
+        --kpi-text: #9e5400;
+        --kpi-ring: rgba(192, 103, 0, 0.28);
     }
     .kpi-theme-pending .order-kpi-icon {
         background: rgba(255, 255, 255, 0.78);
-        color: #d97706;
+        color: #c06700;
     }
     .kpi-theme-pending .order-kpi-badge {
         background: rgba(255, 255, 255, 0.78);
-        color: #b45309;
+        color: #9e5400;
+    }
+
+    .kpi-theme-en-traitement {
+        --kpi-accent: #ffc708;
+        --kpi-active-border: #d9a400;
+        --kpi-bg: rgba(255, 199, 8, 0.16);
+        --kpi-border: #ffd644;
+        --kpi-text: #856404;
+        --kpi-ring: rgba(255, 199, 8, 0.32);
+    }
+    .kpi-theme-en-traitement .order-kpi-icon {
+        background: rgba(255, 255, 255, 0.85);
+        color: #ca9a00;
+    }
+    .kpi-theme-en-traitement .order-kpi-badge {
+        background: rgba(255, 255, 255, 0.85);
+        color: #856404;
     }
 
     .kpi-theme-en-demande {
@@ -448,6 +465,7 @@
     @php
         $totalOrdersCount = $stats['total'] ?? 0;
         $pendingPct = $totalOrdersCount > 0 ? round(($stats['pending'] / $totalOrdersCount) * 100, 1) : 0;
+        $enTraitementPct = $totalOrdersCount > 0 ? round((($stats['en_traitement'] ?? 0) / $totalOrdersCount) * 100, 1) : 0;
         $enDemandePct = $totalOrdersCount > 0 ? round((($stats['en_demande'] ?? 0) / $totalOrdersCount) * 100, 1) : 0;
         $reservedPct = $totalOrdersCount > 0 ? round((($stats['reserved'] ?? 0) / $totalOrdersCount) * 100, 1) : 0;
         $processingPct = $totalOrdersCount > 0 ? round(($stats['processing'] / $totalOrdersCount) * 100, 1) : 0;
@@ -488,6 +506,23 @@
                     <div class="order-kpi-body">
                         <div class="order-kpi-value" id="kpi-pending-orders">{{ number_format($stats['pending'] ?? 0, 0, ',', ' ') }}</div>
                         <span class="order-kpi-badge" id="kpi-pending-pct">{{ $pendingPct }}%</span>
+                    </div>
+                </div>
+            </a>
+        </div>
+
+        <!-- 1a. En Traitement (en_traitement) -->
+        <div class="col mb-2">
+            <a href="{{ request('status') === 'en_traitement' ? route($indexRoute, request()->except(['status', 'page'])) : route($indexRoute, array_merge(request()->except('page'), ['status' => 'en_traitement'])) }}"
+               class="order-kpi-card kpi-theme-en-traitement h-100 {{ request('status') === 'en_traitement' ? 'active-filter' : '' }}"
+               title="Filtrer : Commandes en traitement">
+                <div>
+                    <div class="order-kpi-top">
+                        <span class="order-kpi-label">En Traitement</span>
+                    </div>
+                    <div class="order-kpi-body">
+                        <div class="order-kpi-value" id="kpi-en-traitement-orders">{{ number_format($stats['en_traitement'] ?? 0, 0, ',', ' ') }}</div>
+                        <span class="order-kpi-badge" id="kpi-en-traitement-pct">{{ $enTraitementPct }}%</span>
                     </div>
                 </div>
             </a>
@@ -726,6 +761,7 @@
                                 @php
                                     $statusNames = [
                                         'pending' => '⏳ En attente',
+                                        'en_traitement' => '🔄 En Traitement',
                                         'en_demande' => '📋 Sur Commande',
                                         'reserved' => '🔖 Réservé',
                                         'processing' => '⚙️ En cours',
@@ -912,6 +948,7 @@
                 @php
                     $statusBadgeLabels = [
                         'pending' => 'En attente',
+                        'en_traitement' => 'En Traitement',
                         'en_demande' => 'Sur Commande',
                         'reserved' => 'Réservé',
                         'processing' => 'En cours',
@@ -1321,6 +1358,7 @@
                                     'shipped', 'expédiée' => 'shipped',
                                     'ready', 'prête', 'prete' => 'ready',
                                     'processing', 'en cours' => 'processing',
+                                    'en_traitement', 'en traitement' => 'en_traitement',
                                     'en_demande' => 'en_demande',
                                     'reserved', 'réservé' => 'reserved',
                                     'cancelled', 'annulée' => 'cancelled',
@@ -1331,6 +1369,7 @@
                                     'shipped' => 'teal',
                                     'ready' => 'lime',
                                     'processing' => 'blue',
+                                    'en_traitement' => 'gold',
                                     'en_demande' => 'indigo',
                                     'reserved' => 'purple',
                                     'cancelled' => 'red',
@@ -1342,6 +1381,7 @@
                                     'shipped' => 'info',
                                     'ready' => 'lime',
                                     'processing' => 'primary',
+                                    'en_traitement' => 'gold',
                                     'en_demande' => 'indigo',
                                     'reserved' => 'purple',
                                     default => 'warning'
@@ -1351,6 +1391,7 @@
                                     'shipped' => 'Expédiée',
                                     'ready' => 'Prête',
                                     'processing' => 'En cours',
+                                    'en_traitement' => 'En Traitement',
                                     'en_demande' => 'Sur Commande',
                                     'reserved' => 'Réservé',
                                     'cancelled' => 'Annulée',
@@ -1377,7 +1418,13 @@
                                     <li>
                                         <button type="button" data-status="pending" class="dropdown-item rounded-2 py-1.5 px-2 d-flex align-items-center justify-content-between {{ $normalizedStatus === 'pending' ? 'active' : '' }}" onclick="quickUpdateOrder({{ $order->id }}, 'status', 'pending')">
                                             <span><span class="status-dot dot-amber me-1.5"></span> En attente</span>
-                                            @if($normalizedStatus === 'pending') <i class="fas fa-check text-warning small"></i> @endif
+                                            @if($normalizedStatus === 'pending') <i class="fas fa-check text-amber small"></i> @endif
+                                        </button>
+                                    </li>
+                                    <li>
+                                        <button type="button" data-status="en_traitement" class="dropdown-item rounded-2 py-1.5 px-2 d-flex align-items-center justify-content-between {{ $normalizedStatus === 'en_traitement' ? 'active' : '' }}" onclick="quickUpdateOrder({{ $order->id }}, 'status', 'en_traitement')">
+                                            <span><span class="status-dot dot-gold me-1.5"></span> En Traitement</span>
+                                            @if($normalizedStatus === 'en_traitement') <i class="fas fa-check text-gold small"></i> @endif
                                         </button>
                                     </li>
                                     <li>
@@ -2131,7 +2178,8 @@
         // --- Delivery Status ---
         const st = (order.status || '').toLowerCase();
         const stMap = {
-            'pending': { label: 'En attente', dot: 'amber', badgeClass: 'warning status-pill-pending', textClass: 'text-warning', mobBg: '#d97706', mobColor: '#ffffff', mobBorder: '#b45309' },
+            'pending': { label: 'En attente', dot: 'amber', badgeClass: 'warning status-pill-pending', textClass: 'text-amber', mobBg: '#c06700', mobColor: '#ffffff', mobBorder: '#9e5400' },
+            'en_traitement': { label: 'En Traitement', dot: 'gold', badgeClass: 'gold status-pill-en_traitement', textClass: 'text-gold', mobBg: '#ffc708', mobColor: '#1e293b', mobBorder: '#d9a400' },
             'en_demande': { label: 'Sur Commande', dot: 'indigo', badgeClass: 'indigo status-pill-en_demande', textClass: 'text-indigo', mobBg: '#c61aff', mobColor: '#ffffff', mobBorder: '#a800e0' },
             'reserved': { label: 'Réservé', dot: 'purple', badgeClass: 'purple status-pill-reserved', textClass: 'text-purple', mobBg: '#7c3aed', mobColor: '#ffffff', mobBorder: '#6d28d9' },
             'processing': { label: 'En cours', dot: 'blue', badgeClass: 'primary status-pill-processing', textClass: 'text-primary', mobBg: '#2563eb', mobColor: '#ffffff', mobBorder: '#1d4ed8' },
@@ -2140,7 +2188,7 @@
             'delivered': { label: 'Livrée', dot: 'green', badgeClass: 'success status-pill-delivered', textClass: 'text-delivered', mobBg: 'rgb(70 163 0)', mobColor: '#ffffff', mobBorder: 'rgb(56 130 0)' },
             'cancelled': { label: 'Annulée', dot: 'red', badgeClass: 'danger status-pill-cancelled', textClass: 'text-danger', mobBg: '#dc2626', mobColor: '#ffffff', mobBorder: '#b91c1c' }
         };
-        const sInfo = stMap[st] || { label: order.status_label || st, dot: 'amber', badgeClass: 'warning status-pill-pending', textClass: 'text-warning', mobBg: '#d97706', mobColor: '#ffffff', mobBorder: '#b45309' };
+        const sInfo = stMap[st] || { label: order.status_label || st, dot: 'amber', badgeClass: 'warning status-pill-pending', textClass: 'text-amber', mobBg: '#c06700', mobColor: '#ffffff', mobBorder: '#9e5400' };
 
         // Desktop Delivery Badge
         const dtStatusPill = document.getElementById(`dt-status-pill-${orderId}`);
@@ -2172,6 +2220,8 @@
         if (mobCard) {
             const normalizedStMap = {
                 'pending': 'pending',
+                'en_traitement': 'en_traitement',
+                'en traitement': 'en_traitement',
                 'en_demande': 'en_demande',
                 'reserved': 'reserved',
                 'réservé': 'reserved',
@@ -2190,6 +2240,7 @@
             const normalizedSt = normalizedStMap[st] || 'pending';
             mobCard.classList.remove(
                 'mobile-order-status-pending',
+                'mobile-order-status-en_traitement',
                 'mobile-order-status-en_demande',
                 'mobile-order-status-reserved',
                 'mobile-order-status-processing',
@@ -2208,6 +2259,7 @@
             mobStatusPill.style.background = sInfo.mobBg;
             mobStatusPill.style.color = sInfo.mobColor;
             mobStatusPill.style.setProperty('border', `1px solid ${sInfo.mobBorder}`, 'important');
+            mobStatusPill.classList.toggle('status-pill-en_traitement', st === 'en_traitement');
             const mobLabel = document.getElementById(`mob-status-label-${orderId}`);
             if (mobLabel) mobLabel.textContent = sInfo.label;
             const mobDot = document.getElementById(`mob-status-dot-${orderId}`);
@@ -2488,6 +2540,12 @@
             const pctEl = document.getElementById('kpi-pending-pct');
             if (pctEl) pctEl.textContent = calcPct(stats.pending);
         }
+        if (stats.en_traitement !== undefined) {
+            const el = document.getElementById('kpi-en-traitement-orders');
+            if (el) el.textContent = new Intl.NumberFormat('fr-FR').format(stats.en_traitement);
+            const pctEl = document.getElementById('kpi-en-traitement-pct');
+            if (pctEl) pctEl.textContent = calcPct(stats.en_traitement);
+        }
         if (stats.en_demande !== undefined) {
             const el = document.getElementById('kpi-en-demande-orders');
             if (el) el.textContent = new Intl.NumberFormat('fr-FR').format(stats.en_demande);
@@ -2595,8 +2653,9 @@
         const sel = document.getElementById('orderStatusFilterSelect');
         if (!sel) return;
         const themeMap = {
-            'pending':    { bg: '#d97706', border: '#b45309', color: '#ffffff' },
-            'en_demande': { bg: '#c61aff', border: '#a800e0', color: '#ffffff' },
+            'pending':       { bg: '#c06700', border: '#9e5400', color: '#ffffff' },
+            'en_traitement': { bg: '#ffc708', border: '#d9a400', color: '#1e293b' },
+            'en_demande':    { bg: '#c61aff', border: '#a800e0', color: '#ffffff' },
             'reserved':   { bg: '#7c3aed', border: '#6d28d9', color: '#ffffff' },
             'processing': { bg: '#2563eb', border: '#1d4ed8', color: '#ffffff' },
             'ready':      { bg: 'rgb(133 144 0)', border: 'rgb(107 116 0)', color: '#ffffff' },

@@ -118,7 +118,7 @@ class AnalyticsController extends Controller
             ->whereIn('status', ['completed', 'delivered'])
             ->count();
         $pendingOrders = (int) Order::whereBetween('created_at', [$start, $end])
-            ->whereIn('status', ['pending', 'processing', 'ready'])
+            ->whereIn('status', ['pending', 'en_traitement', 'processing', 'ready'])
             ->count();
         $cancelledOrders = (int) Order::whereBetween('created_at', [$start, $end])
             ->where('status', 'cancelled')

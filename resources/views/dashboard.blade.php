@@ -695,6 +695,7 @@
                                             $statusClass = match($st) {
                                                 'completed', 'livrée', 'payée', 'delivered' => 'success',
                                                 'pending', 'en attente' => 'warning',
+                                                'en_traitement', 'en traitement' => 'gold',
                                                 'en_demande', 'processing', 'en cours' => 'primary',
                                                 'ready', 'prête', 'prete' => 'lime',
                                                 'reserved', 'réservé' => 'purple',
@@ -705,6 +706,7 @@
                                             $statusLabel = match($st) {
                                                 'completed' => 'Complétée',
                                                 'pending' => 'En attente',
+                                                'en_traitement', 'en traitement' => 'En Traitement',
                                                 'en_demande' => 'Sur Commande',
                                                 'reserved', 'réservé' => 'Réservé',
                                                 'processing' => 'En cours',
@@ -745,6 +747,7 @@
                                 $statusClass = match($st) {
                                     'completed', 'livrée', 'payée', 'delivered' => 'success',
                                     'pending', 'en attente' => 'warning',
+                                    'en_traitement', 'en traitement' => 'gold',
                                     'en_demande', 'processing', 'en cours', 'shipped' => 'info',
                                     'ready', 'prête', 'prete' => 'lime',
                                     'reserved', 'réservé' => 'purple',
@@ -754,6 +757,7 @@
                                 $statusLabel = match($st) {
                                     'completed' => 'Complétée',
                                     'pending' => 'En attente',
+                                    'en_traitement', 'en traitement' => 'En Traitement',
                                     'en_demande' => 'Sur Commande',
                                     'reserved', 'réservé' => 'Réservé',
                                     'processing' => 'En cours',

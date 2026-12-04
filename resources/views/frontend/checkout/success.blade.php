@@ -18,6 +18,14 @@
     $paymentStatus = $order->payment_status ?? 'pending';
 
     $heroConfig = match($status) {
+        'en_traitement' => [
+            'badge' => __('Commande en traitement'),
+            'badge_class' => 'bg-warning-subtle text-dark border border-warning',
+            'badge_icon' => 'fas fa-spinner',
+            'title' => __('Commande en traitement !'),
+            'subtitle' => __('Votre commande est actuellement prise en charge par notre équipe.'),
+            'icon' => 'fas fa-spinner',
+        ],
         'reserved' => [
             'badge' => __('Commande réservée'),
             'badge_class' => 'bg-primary-subtle text-primary border border-primary-subtle',
@@ -80,7 +88,7 @@
 
     $isStep1Complete = true;
     $isStep2Complete = in_array($status, ['shipped', 'delivered']);
-    $isStep2Active = in_array($status, ['pending', 'en_demande', 'reserved', 'processing', 'ready']);
+    $isStep2Active = in_array($status, ['pending', 'en_traitement', 'en_demande', 'reserved', 'processing', 'ready']);
     $isStep3Complete = ($status === 'delivered');
     $isStep3Active = ($status === 'shipped');
     $isStep4Complete = ($status === 'delivered');
@@ -92,6 +100,7 @@
 
     $stepperProgressPercent = match($status) {
         'pending' => 20,
+        'en_traitement' => 28,
         'reserved' => 35,
         'processing' => 45,
         'ready' => 60,
@@ -103,6 +112,7 @@
 
     $statusLabel = match($status) {
         'pending' => __('Validée'),
+        'en_traitement' => __('En Traitement'),
         'reserved' => __('Réservé'),
         'processing' => __('En préparation'),
         'ready' => __('Prête'),
@@ -114,6 +124,7 @@
 
     $statusBadgeClass = match($status) {
         'pending' => 'bg-warning-subtle text-warning-emphasis border border-warning-subtle',
+        'en_traitement' => 'bg-warning-subtle text-dark border border-warning',
         'reserved' => 'bg-primary-subtle text-primary border border-primary-subtle',
         'processing' => 'bg-info-subtle text-info border border-info-subtle',
         'ready' => 'bg-success-subtle text-success border border-success-subtle',
@@ -125,6 +136,7 @@
 
     $statusBadgeIcon = match($status) {
         'pending' => 'fas fa-clock text-warning',
+        'en_traitement' => 'fas fa-spinner text-warning',
         'reserved' => 'fas fa-bookmark text-primary',
         'processing' => 'fas fa-box-open text-info',
         'ready' => 'fas fa-box-open text-success',
@@ -850,6 +862,10 @@ function updateStepperClasses(status) {
         s1.classList.add('is-complete');
         s2.classList.add('is-active');
         if (lineFill) lineFill.style.width = '20%';
+    } else if (status === 'en_traitement') {
+        s1.classList.add('is-complete');
+        s2.classList.add('is-active');
+        if (lineFill) lineFill.style.width = '28%';
     } else if (status === 'reserved') {
         s1.classList.add('is-complete');
         s2.classList.add('is-active');

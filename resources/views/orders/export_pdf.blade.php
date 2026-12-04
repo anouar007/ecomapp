@@ -239,6 +239,7 @@
                 'shipped' => 'Expédiée',
                 'ready' => 'Prête',
                 'processing' => 'En cours',
+                'en_traitement' => 'En Traitement',
                 'en_demande' => 'Sur Commande',
                 'reserved' => 'Réservé',
                 'cancelled' => 'Annulée',

@@ -639,6 +639,7 @@ class CheckoutController extends Controller
 
         $stepIndex = match($status) {
             'pending' => 1,
+            'en_traitement' => 2,
             'reserved' => 2,
             'processing' => 2,
             'ready' => 2,
@@ -650,6 +651,7 @@ class CheckoutController extends Controller
 
         $statusLabel = match($status) {
             'pending' => __('Validée'),
+            'en_traitement' => __('En Traitement'),
             'reserved' => __('Réservé'),
             'processing' => __('En préparation'),
             'ready' => __('Prête'),
@@ -661,6 +663,7 @@ class CheckoutController extends Controller
 
         $statusBadgeClass = match($status) {
             'pending' => 'bg-warning-subtle text-warning-emphasis border border-warning-subtle',
+            'en_traitement' => 'bg-warning-subtle text-dark border border-warning',
             'reserved' => 'bg-primary-subtle text-primary border border-primary-subtle',
             'processing' => 'bg-info-subtle text-info border border-info-subtle',
             'ready' => 'bg-success-subtle text-success border border-success-subtle',
@@ -672,6 +675,7 @@ class CheckoutController extends Controller
 
         $statusBadgeIcon = match($status) {
             'pending' => 'fas fa-clock text-warning',
+            'en_traitement' => 'fas fa-spinner text-warning',
             'reserved' => 'fas fa-bookmark text-primary',
             'processing' => 'fas fa-box-open text-info',
             'ready' => 'fas fa-box-check text-success',
@@ -698,6 +702,17 @@ class CheckoutController extends Controller
         };
 
         $hero = match($status) {
+            'en_traitement' => [
+                'badge_text' => __('Commande en traitement'),
+                'badge_class' => 'bg-warning-subtle text-dark border border-warning',
+                'badge_icon' => 'fas fa-spinner me-1.5',
+                'title' => __('Commande en traitement !'),
+                'subtitle' => __('Votre commande est actuellement prise en charge par notre équipe.'),
+                'icon' => 'fas fa-spinner',
+                'accent' => 'linear-gradient(90deg, #ffc708 0%, #eab308 50%, #10b981 100%)',
+                'icon_bg' => 'linear-gradient(135deg, #ffc708 0%, #eab308 100%)',
+                'icon_glow' => 'rgba(255, 199, 8, 0.38)',
+            ],
             'reserved' => [
                 'badge_text' => __('Commande réservée'),
                 'badge_class' => 'bg-primary-subtle text-primary border border-primary-subtle',

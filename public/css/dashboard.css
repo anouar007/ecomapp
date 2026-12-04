@@ -2483,6 +2483,13 @@ body {
     border-color: rgba(133, 144, 0, 0.4);
 }
 
+.brand-badge.gold,
+.brand-badge.delivery-en_traitement {
+    background: rgba(255, 199, 8, 0.2);
+    color: #856404;
+    border-color: #ffc708;
+}
+
 /* Payment Status Badges & Pills */
 .brand-badge.paid,
 .brand-badge.pay-badge-paid {
@@ -4052,8 +4059,15 @@ i.fa-sparkles:before {
     .mobile-order-card.mobile-order-status-pending,
     .mobile-order-card.mobile-order-status-pending:hover,
     .mobile-order-card.mobile-order-status-pending:active {
-        border: 2px solid #d97706 !important;
-        background-color: rgba(217, 119, 6, 0.3) !important;
+        border: 2px solid #c06700 !important;
+        background-color: rgba(192, 103, 0, 0.28) !important;
+    }
+
+    .mobile-order-card.mobile-order-status-en_traitement,
+    .mobile-order-card.mobile-order-status-en_traitement:hover,
+    .mobile-order-card.mobile-order-status-en_traitement:active {
+        border: 2px solid #ffc708 !important;
+        background-color: rgba(255, 199, 8, 0.25) !important;
     }
 
     .mobile-order-card.mobile-order-status-en_demande,
@@ -5025,9 +5039,26 @@ i.fa-sparkles:before {
 
 /* Solid status-colored dropdown trigger pills for Orders / POS */
 .brand-badge-btn.status-pill-pending {
-    background: #d97706 !important;
+    background: #c06700 !important;
     color: #ffffff !important;
-    border-color: #b45309 !important;
+    border-color: #9e5400 !important;
+}
+
+.brand-badge-btn.status-pill-en_traitement {
+    background: #ffc708 !important;
+    color: #1e293b !important;
+    border-color: #d9a400 !important;
+}
+
+.brand-badge-btn.status-pill-en_traitement .status-dot,
+.mobile-order-badge.status-pill-en_traitement .status-dot {
+    background: #1e293b !important;
+    box-shadow: 0 0 0 2.5px rgba(30, 41, 59, 0.2) !important;
+}
+
+.brand-badge-btn.status-pill-en_traitement i.fa-chevron-down,
+.mobile-order-badge.status-pill-en_traitement i.fa-chevron-down {
+    color: #1e293b !important;
 }
 
 .brand-badge-btn.status-pill-en_demande {
@@ -5325,12 +5356,16 @@ i.fa-sparkles:before {
     box-shadow: 0 4px 20px rgba(15, 23, 42, 0.05);
     overflow: visible;
     margin-bottom: 1.25rem;
-    border-top: 4px solid #d97706;
+    border-top: 4px solid #c06700;
     position: relative;
 }
 
 .order-show-hero.order-hero-accent-pending {
-    border-top-color: #d97706;
+    border-top-color: #c06700;
+}
+
+.order-show-hero.order-hero-accent-en_traitement {
+    border-top-color: #ffc708;
 }
 
 .order-show-hero.order-hero-accent-en_demande {
@@ -5692,6 +5727,15 @@ i.fa-sparkles:before {
     box-shadow: 0 0 0 2.5px rgba(70, 163, 0, 0.24);
 }
 
+.dot-gold {
+    background: #ffc708;
+    box-shadow: 0 0 0 2.5px rgba(255, 199, 8, 0.3);
+}
+
+.text-gold {
+    color: #ca9a00 !important;
+}
+
 .text-delivered {
     color: rgb(70 163 0) !important;
 }
@@ -5738,8 +5782,12 @@ i.fa-sparkles:before {
 }
 
 .dot-amber {
-    background: #d97706;
-    box-shadow: 0 0 0 2.5px rgba(217, 119, 6, 0.24);
+    background: #c06700;
+    box-shadow: 0 0 0 2.5px rgba(192, 103, 0, 0.25);
+}
+
+.text-amber {
+    color: #c06700 !important;
 }
 
 .dot-red {
@@ -7051,7 +7099,11 @@ dt,
 }
 
 .order-show-page .order-mobile-progress-fill.fill-pending {
-    background: #d97706;
+    background: #c06700;
+}
+
+.order-show-page .order-mobile-progress-fill.fill-en_traitement {
+    background: #ffc708;
 }
 
 .order-show-page .order-mobile-progress-fill.fill-en_demande {

@@ -409,7 +409,7 @@ class POSController extends Controller
             'is_partial_payment' => ['nullable', 'boolean'],
             'paid_amount' => ['nullable', 'numeric', 'min:0'],
             'payment_due_date' => ['nullable', 'date'],
-            'status' => ['required', 'string', 'in:delivered,pending,en_demande,reserved,processing,ready,shipped'],
+            'status' => ['required', 'string', 'in:delivered,pending,en_traitement,en_demande,reserved,processing,ready,shipped'],
             'delivery_type' => ['required', 'string', 'in:store,our_team,livreur,ozon,autre'],
             'tax_mode' => ['nullable', 'string', 'in:ttc,ht'],
             'notes' => ['nullable', 'string', 'max:500'],

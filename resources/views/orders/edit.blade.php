@@ -267,6 +267,7 @@
                             </label>
                             <select id="status" name="status" class="form-select fw-bold @error('status') is-invalid @enderror" required>
                                 <option value="pending" {{ old('status', $order->status) == 'pending' ? 'selected' : '' }}>⏳ En attente</option>
+                                <option value="en_traitement" {{ old('status', $order->status) == 'en_traitement' ? 'selected' : '' }}>🔄 En Traitement</option>
                                 <option value="en_demande" {{ old('status', $order->status) == 'en_demande' ? 'selected' : '' }}>📋 Sur Commande</option>
                                 <option value="reserved" {{ old('status', $order->status) == 'reserved' ? 'selected' : '' }}>🔖 Réservé</option>
                                 <option value="processing" {{ old('status', $order->status) == 'processing' ? 'selected' : '' }}>⚙️ En préparation (En cours)</option>
@@ -1714,8 +1715,9 @@ window.quickAddEditProduct = function(idx) {
 function syncOrderEditStatusColor(sel) {
     if (!sel) return;
     const themeMap = {
-        'pending':    { bg: '#d97706', border: '#b45309', color: '#ffffff' },
-        'en_demande': { bg: '#c61aff', border: '#a800e0', color: '#ffffff' },
+        'pending':       { bg: '#c06700', border: '#9e5400', color: '#ffffff' },
+        'en_traitement': { bg: '#ffc708', border: '#d9a400', color: '#1e293b' },
+        'en_demande':    { bg: '#c61aff', border: '#a800e0', color: '#ffffff' },
         'reserved':   { bg: '#7c3aed', border: '#6d28d9', color: '#ffffff' },
         'processing': { bg: '#2563eb', border: '#1d4ed8', color: '#ffffff' },
         'ready':      { bg: 'rgb(133 144 0)', border: 'rgb(107 116 0)', color: '#ffffff' },

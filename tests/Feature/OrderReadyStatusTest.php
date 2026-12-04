@@ -161,4 +161,43 @@ class OrderReadyStatusTest extends TestCase
             ->assertJsonPath('success', true)
             ->assertJsonPath('order.status', 'ready');
     }
+
+    public function test_en_traitement_status_works_across_orders_and_pos(): void
+    {
+        $admin = $this->makeAdmin();
+        $order = $this->makeOrder($admin, 'pending');
+
+        // 1. Quick status AJAX update to 'en_traitement'
+        $res = $this->actingAs($admin)->postJson(route('orders.quick-status', $order), [
+            'status' => 'en_traitement',
+        ]);
+
+        $res->assertOk()
+            ->assertJsonPath('success', true)
+            ->assertJsonPath('order.status', 'en_traitement')
+            ->assertJsonPath('order.status_label', 'En Traitement');
+
+        $this->assertGreaterThanOrEqual(1, (int) $res->json('stats.en_traitement'));
+        $this->assertEquals('en_traitement', $order->fresh()->status);
+
+        // 2. Edit form lists 'En Traitement' right after 'En attente'
+        $this->actingAs($admin)->get(route('orders.edit', $order))
+            ->assertOk()
+            ->assertSeeInOrder(['En attente', 'En Traitement', 'Sur Commande']);
+
+        // 3. Orders index filters by 'en_traitement' and renders #ffc708 theme
+        $this->actingAs($admin)->get(route('orders.index', ['status' => 'en_traitement']))
+            ->assertOk()
+            ->assertSee($order->order_number)
+            ->assertSee('kpi-theme-en-traitement')
+            ->assertSee('status-pill-en_traitement')
+            ->assertSee('En Traitement');
+
+        // 4. Order show renders 'En Traitement' badge and hero accent
+        $this->actingAs($admin)->get(route('orders.show', $order))
+            ->assertOk()
+            ->assertSee('status-pill-en_traitement')
+            ->assertSee('order-hero-accent-en_traitement')
+            ->assertSee('En Traitement');
+    }
 }

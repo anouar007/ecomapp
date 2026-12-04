@@ -34,6 +34,68 @@
     border-color: #dc2626;
     box-shadow: 0 4px 10px rgba(220, 38, 38, 0.22);
 }
+.prof-filter-pill:focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.25);
+}
+
+/* Segmented period control */
+.chips-scroll-prof {
+    background: #f1f5f9;
+    border: 1px solid #e2e8f0;
+    border-radius: 9999px;
+    padding: 4px !important;
+}
+.chips-scroll-prof .prof-filter-pill {
+    border-color: transparent;
+    background: transparent;
+}
+.chips-scroll-prof .prof-filter-pill:hover:not(.active) {
+    background: #ffffff;
+    border-color: #e2e8f0;
+}
+
+/* Instant AJAX filters: progress bar + loading state */
+.prof-ajax-progress {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+    z-index: 2000;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity .2s ease;
+}
+.prof-ajax-progress span {
+    display: block;
+    height: 100%;
+    width: 35%;
+    background: linear-gradient(90deg, #dc2626, #f97316);
+    border-radius: 0 3px 3px 0;
+    box-shadow: 0 0 8px rgba(220, 38, 38, .5);
+}
+.prof-ajax-progress.is-active { opacity: 1; }
+.prof-ajax-progress.is-active span { animation: profProgress 1s ease-in-out infinite; }
+@keyframes profProgress {
+    0% { transform: translateX(-100%); }
+    100% { transform: translateX(300%); }
+}
+#profAjaxRoot { transition: opacity .18s ease; }
+#profAjaxRoot.is-prof-loading .row,
+#profAjaxRoot.is-prof-loading .card:not(:first-of-type),
+#profAjaxRoot.is-prof-loading .tab-content {
+    opacity: .55;
+    pointer-events: none;
+    filter: saturate(.85);
+}
+#profStoreForm .form-select,
+#customRangeForm .form-control {
+    transition: border-color .15s ease, box-shadow .15s ease;
+}
+#profStoreForm .form-select:focus,
+#customRangeForm .form-control:focus {
+    border-color: #fca5a5;
+    box-shadow: 0 0 0 3px rgba(220, 38, 38, .15);
+}
 
 .chips-scroll-prof {
     display: flex;
@@ -375,6 +437,276 @@
     color: #ffffff;
     border-color: #0f172a;
 }
+/* ==========================================================================
+   VISUAL POLISH LAYER (scoped to profitability page)
+   ========================================================================== */
+#profAjaxRoot {
+    --prof-ink: #0f172a;
+    --prof-muted: #64748b;
+    --prof-line: #e8edf3;
+    --prof-soft: #f8fafc;
+    --prof-radius: 18px;
+    --prof-shadow: 0 1px 2px rgba(15, 23, 42, .04), 0 8px 24px -12px rgba(15, 23, 42, .12);
+    --prof-shadow-hover: 0 2px 4px rgba(15, 23, 42, .05), 0 16px 32px -14px rgba(15, 23, 42, .18);
+}
+
+/* Cards */
+#profAjaxRoot > .card,
+#profAjaxRoot .tab-content > .tab-pane > .card {
+    border: 1px solid var(--prof-line) !important;
+    border-radius: var(--prof-radius) !important;
+    box-shadow: var(--prof-shadow) !important;
+    background: #fff;
+    transition: box-shadow .2s ease;
+}
+#profAjaxRoot > .card:hover { box-shadow: var(--prof-shadow-hover) !important; }
+#profAjaxRoot > .card > .card-header {
+    background: linear-gradient(180deg, #ffffff 0%, #fbfcfe 100%) !important;
+    border-bottom: 1px solid var(--prof-line) !important;
+    border-radius: var(--prof-radius) var(--prof-radius) 0 0 !important;
+}
+#profAjaxRoot h6.fw-bold {
+    font-size: .95rem;
+    letter-spacing: -.01em;
+    color: var(--prof-ink) !important;
+    display: flex;
+    align-items: center;
+}
+#profAjaxRoot h6.fw-bold > i:first-child {
+    width: 30px;
+    height: 30px;
+    border-radius: 9px;
+    background: #fef2f2;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: .82rem;
+    flex-shrink: 0;
+}
+
+/* Period segmented control */
+#profAjaxRoot .chips-scroll-prof {
+    background: #f1f5f9;
+    border: 1px solid #e2e8f0;
+    border-radius: 9999px;
+    padding: 4px !important;
+    gap: 2px;
+}
+#profAjaxRoot .chips-scroll-prof .prof-filter-pill {
+    border-color: transparent;
+    background: transparent;
+    padding: .4rem .9rem;
+}
+#profAjaxRoot .chips-scroll-prof .prof-filter-pill:hover:not(.active) {
+    background: #fff;
+    color: var(--prof-ink);
+}
+#profAjaxRoot .chips-scroll-prof .prof-filter-pill.active {
+    background: linear-gradient(135deg, #ef4444, #dc2626);
+    border-color: transparent;
+}
+
+/* KPI cards */
+.prof-kpi {
+    position: relative;
+    overflow: hidden;
+    height: 100%;
+    border-radius: var(--prof-radius) !important;
+    border: 1px solid var(--prof-line) !important;
+    box-shadow: var(--prof-shadow) !important;
+    padding: 1.1rem 1.15rem 1.35rem !important;
+    transition: transform .2s ease, box-shadow .2s ease;
+    --kpi-c: #2563eb;
+}
+.prof-kpi:hover { transform: translateY(-2px); box-shadow: var(--prof-shadow-hover) !important; }
+.prof-kpi::before {
+    content: '';
+    position: absolute;
+    inset: 0 0 auto 0;
+    height: 3px;
+    background: var(--kpi-c);
+}
+.prof-kpi .stat-kpi-label {
+    text-transform: uppercase;
+    letter-spacing: .06em;
+    font-size: .68rem !important;
+    font-weight: 700;
+    color: var(--prof-muted);
+}
+.prof-kpi .stat-kpi-value {
+    font-size: 1.55rem !important;
+    font-weight: 800 !important;
+    letter-spacing: -.02em;
+    font-variant-numeric: tabular-nums;
+    line-height: 1.15;
+    margin-top: .3rem;
+    white-space: nowrap;
+}
+.prof-kpi .stat-kpi-icon {
+    width: 44px !important;
+    height: 44px !important;
+    border-radius: 13px !important;
+    font-size: 1.05rem;
+    flex-shrink: 0;
+}
+.prof-kpi-meter {
+    position: absolute;
+    left: 1.15rem;
+    right: 1.15rem;
+    bottom: .7rem;
+    height: 4px;
+    border-radius: 9999px;
+    background: #eef2f7;
+    overflow: hidden;
+}
+.prof-kpi-meter span {
+    display: block;
+    height: 100%;
+    border-radius: inherit;
+    background: var(--kpi-c);
+    transition: width .6s cubic-bezier(.2, .8, .2, 1);
+}
+.prof-kpi--revenue { --kpi-c: #2563eb; }
+.prof-kpi--gross   { --kpi-c: #0ea5e9; }
+.prof-kpi--expense { --kpi-c: #ef4444; }
+.prof-kpi--net.is-pos {
+    --kpi-c: #22c55e;
+    background: linear-gradient(135deg, #16a34a 0%, #15803d 100%) !important;
+    border-color: #15803d !important;
+    color: #fff;
+}
+.prof-kpi--net.is-neg {
+    --kpi-c: #f87171;
+    background: linear-gradient(135deg, #dc2626 0%, #b91c1c 100%) !important;
+    border-color: #b91c1c !important;
+    color: #fff;
+}
+.prof-kpi--net::before { display: none; }
+.prof-kpi--net .stat-kpi-label,
+.prof-kpi--net .stat-kpi-sub,
+.prof-kpi--net .stat-kpi-value { color: #fff !important; }
+.prof-kpi--net .stat-kpi-label { opacity: .85; }
+.prof-kpi--net .prof-kpi-net-badge {
+    background: rgba(255, 255, 255, .2);
+    color: #fff;
+    border: 1px solid rgba(255, 255, 255, .35);
+}
+.prof-kpi--net .prof-kpi-net-icon {
+    background: rgba(255, 255, 255, .18) !important;
+    color: #fff !important;
+}
+.prof-kpi--net .prof-kpi-meter { background: rgba(255, 255, 255, .22); }
+.prof-kpi--net .prof-kpi-meter span { background: #fff; }
+
+/* P&L waterfall */
+#profAjaxRoot .pnl-step-box {
+    position: relative;
+    background: #fff;
+    border: 1px solid var(--prof-line);
+    border-radius: 14px;
+    padding: .95rem 1rem .9rem;
+    overflow: hidden;
+}
+#profAjaxRoot .pnl-step-box::before {
+    content: '';
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: 3px;
+    background: #94a3b8;
+}
+#profAjaxRoot .pnl-waterfall-grid > .pnl-step-box:nth-child(3)::before { background: #f59e0b; }
+#profAjaxRoot .pnl-waterfall-grid > .pnl-step-box:nth-child(7)::before { background: #ef4444; }
+#profAjaxRoot .pnl-step-box.is-gross { background: #f0f7ff; border-color: #cfe1fb; }
+#profAjaxRoot .pnl-step-box.is-gross::before { background: #2563eb; }
+#profAjaxRoot .pnl-step-box.is-net-pos { background: #effcf4; border-color: #bbf0cf; }
+#profAjaxRoot .pnl-step-box.is-net-pos::before { background: #16a34a; }
+#profAjaxRoot .pnl-step-box.is-net-neg { background: #fef3f3; border-color: #fbd0d0; }
+#profAjaxRoot .pnl-step-box.is-net-neg::before { background: #dc2626; }
+#profAjaxRoot .pnl-step-box .fs-5 { font-variant-numeric: tabular-nums; letter-spacing: -.01em; }
+#profAjaxRoot .pnl-operator {
+    background: var(--prof-ink);
+    border-color: var(--prof-ink);
+    color: #fff;
+    width: 30px;
+    height: 30px;
+    box-shadow: 0 4px 10px rgba(15, 23, 42, .18);
+}
+#profAjaxRoot .progress { box-shadow: inset 0 1px 2px rgba(15, 23, 42, .06); }
+#profAjaxRoot .progress-bar { transition: width .6s cubic-bezier(.2, .8, .2, 1); }
+
+/* Chart mode toggle as segmented control */
+#chartModeGroup {
+    background: #f1f5f9;
+    border: 1px solid #e2e8f0;
+    border-radius: 9999px;
+    padding: 3px;
+    gap: 2px !important;
+}
+#chartModeGroup .chart-mode-btn {
+    border: 0 !important;
+    background: transparent;
+    border-radius: 9999px;
+    padding: .35rem .85rem;
+    font-size: .76rem;
+    font-weight: 600;
+    color: #475569;
+}
+#chartModeGroup .chart-mode-btn:hover:not(.active) { background: #fff; color: var(--prof-ink); }
+#chartModeGroup .chart-mode-btn.active {
+    background: #fff;
+    color: #dc2626;
+    box-shadow: 0 1px 3px rgba(15, 23, 42, .12);
+}
+
+/* Tabs */
+#profAjaxRoot .prof-tabs-bar .nav-link {
+    border-radius: 10px;
+    font-weight: 600;
+    color: #475569;
+    padding: .5rem .95rem;
+}
+#profAjaxRoot .prof-tabs-bar .nav-link.active {
+    background: #fef2f2;
+    color: #dc2626;
+    box-shadow: inset 0 0 0 1px #fecaca;
+}
+
+/* Tables */
+#profAjaxRoot .prof-table-pro thead th {
+    background: #f8fafc;
+    color: var(--prof-muted);
+    font-size: .68rem;
+    letter-spacing: .06em;
+    text-transform: uppercase;
+    font-weight: 700;
+    border-bottom: 1px solid var(--prof-line);
+}
+#profAjaxRoot .prof-table-pro tbody tr.prof-product-row td { border-color: #f1f5f9; }
+#profAjaxRoot .prof-table-pro tbody tr.prof-product-row:hover td { background: #fbfcfe; }
+#profAjaxRoot .table:not(.prof-table-pro) thead th {
+    background: #f8fafc;
+    color: var(--prof-muted);
+    font-size: .7rem;
+    letter-spacing: .05em;
+    text-transform: uppercase;
+}
+#profAjaxRoot .prof-table-footer-bar { background: #f8fafc; border-top: 1px solid var(--prof-line); }
+#profAjaxRoot .prof-mobile-card {
+    border-radius: 14px;
+    border: 1px solid var(--prof-line);
+    box-shadow: 0 1px 2px rgba(15, 23, 42, .04);
+}
+
+/* Mobile */
+@media (max-width: 767.98px) {
+    .prof-kpi { padding: .9rem .9rem 1.2rem !important; }
+    .prof-kpi .stat-kpi-value { font-size: 1.12rem !important; }
+    .prof-kpi .stat-kpi-icon { width: 34px !important; height: 34px !important; font-size: .85rem; border-radius: 10px !important; }
+    .prof-kpi .stat-kpi-sub { font-size: .68rem; }
+    .prof-kpi-meter { left: .9rem; right: .9rem; bottom: .55rem; }
+    #chartModeGroup { width: 100%; overflow-x: auto; flex-wrap: nowrap !important; }
+    #chartModeGroup .chart-mode-btn { white-space: nowrap; }
+}
 </style>
 @endpush
 
@@ -413,7 +745,8 @@
     $uncostedSold = (int) ($overall['uncosted_products_sold'] ?? 0);
 @endphp
 
-<div class="container-fluid py-4">
+<div class="prof-ajax-progress" id="profAjaxProgress"><span></span></div>
+<div class="container-fluid py-4" id="profAjaxRoot">
 
     {{-- Page Header (Product / Executive Standard) --}}
     <div class="brand-header">
@@ -493,7 +826,7 @@
         <div class="d-flex flex-wrap gap-2 flex-shrink-0">
             @if($uncostedSold > 0)
             <a href="{{ route('reports.profitability', array_merge($baseParams, ['margin_filter' => 'missing_cost'])) }}#tab-products-pane"
-               class="btn btn-sm btn-outline-dark rounded-pill px-3 fw-semibold">
+               class="btn btn-sm btn-outline-dark rounded-pill px-3 fw-semibold" data-prof-ajax>
                 <i class="fas fa-filter me-1"></i> Voir les ventes sans coût
             </a>
             @endif
@@ -517,7 +850,7 @@
                         'sort' => $sortBy !== 'profit_desc' ? $sortBy : null,
                         'search' => $search !== '' ? $search : null,
                         'margin_filter' => ($marginFilter ?? 'all') !== 'all' ? $marginFilter : null,
-                    ])) }}" class="prof-filter-pill {{ $period === $pKey ? 'active' : '' }}">
+                    ])) }}" class="prof-filter-pill {{ $period === $pKey ? 'active' : '' }}" data-prof-ajax>
                         <i class="{{ $pMeta['icon'] }} opacity-75"></i>
                         <span>{{ $pMeta['label'] }}</span>
                     </a>
@@ -531,7 +864,7 @@
                 </div>
 
                 {{-- Store Filter + Custom Date Range Trigger --}}
-                <form method="GET" action="{{ route('reports.profitability') }}" class="d-flex flex-wrap align-items-center gap-2">
+                <form method="GET" action="{{ route('reports.profitability') }}" class="d-flex flex-wrap align-items-center gap-2" id="profStoreForm" data-prof-ajax>
                     <input type="hidden" name="period" value="{{ $period }}">
                     @if($period === 'custom')
                     <input type="hidden" name="start_date" value="{{ $startDate->format('Y-m-d') }}">
@@ -551,7 +884,7 @@
                         <span class="input-group-text bg-light border-end-0 text-danger fw-semibold rounded-start-pill ps-3">
                             <i class="fas fa-store"></i>
                         </span>
-                        <select name="store_id" class="form-select border-start-0 rounded-end-pill fw-semibold text-dark" onchange="this.form.submit()">
+                        <select name="store_id" class="form-select border-start-0 rounded-end-pill fw-semibold text-dark" onchange="this.form.requestSubmit ? this.form.requestSubmit() : this.form.dispatchEvent(new Event('submit', {cancelable: true, bubbles: true}))">
                             <option value="">Tous les magasins &amp; dépôts</option>
                             @foreach($stores as $st)
                             <option value="{{ $st->id }}" {{ (int)($storeId ?? 0) === (int)$st->id ? 'selected' : '' }}>
@@ -565,7 +898,7 @@
                         'period' => $period,
                         'start_date' => $period === 'custom' ? $startDate->format('Y-m-d') : null,
                         'end_date' => $period === 'custom' ? $endDate->format('Y-m-d') : null,
-                    ])) }}" class="btn btn-sm btn-light border rounded-pill px-3 text-secondary" title="Voir tous les magasins">
+                    ])) }}" class="btn btn-sm btn-light border rounded-pill px-3 text-secondary" title="Voir tous les magasins" data-prof-ajax>
                         <i class="fas fa-times me-1"></i> Tout voir
                     </a>
                     @endif
@@ -576,7 +909,8 @@
             <form id="customRangeForm"
                   method="GET"
                   action="{{ route('reports.profitability') }}"
-                  class="mt-3 pt-3 border-top {{ $period === 'custom' ? '' : 'd-none' }}">
+                  class="mt-3 pt-3 border-top {{ $period === 'custom' ? '' : 'd-none' }}"
+                  data-prof-ajax>
                 <input type="hidden" name="period" value="custom">
                 @if($storeId)
                 <input type="hidden" name="store_id" value="{{ $storeId }}">
@@ -610,12 +944,12 @@
     </div>
 
     {{-- 4 Executive KPI Cards (ERP Product Standard) --}}
-    <div class="row g-3 mb-4">
+    <div class="row g-3 mb-4 prof-kpi-row">
         {{-- 1. Chiffre d'Affaires --}}
         <div class="col-6 col-xl-3">
-            <div class="stat-kpi-card">
+            <div class="stat-kpi-card prof-kpi prof-kpi--revenue">
                 <div class="d-flex align-items-start justify-content-between gap-2">
-                    <div>
+                    <div class="min-w-0">
                         <div class="stat-kpi-label">Chiffre d'Affaires</div>
                         <div class="stat-kpi-value text-dark">{{ currency($rev) }}</div>
                         <div class="stat-kpi-sub text-muted mt-1">
@@ -627,14 +961,15 @@
                         <i class="fas fa-cash-register"></i>
                     </div>
                 </div>
+                <div class="prof-kpi-meter"><span style="width: 100%"></span></div>
             </div>
         </div>
 
         {{-- 2. Marge Brute Produits --}}
         <div class="col-6 col-xl-3">
-            <div class="stat-kpi-card">
+            <div class="stat-kpi-card prof-kpi prof-kpi--gross">
                 <div class="d-flex align-items-start justify-content-between gap-2">
-                    <div>
+                    <div class="min-w-0">
                         <div class="stat-kpi-label">Marge Brute Ventes</div>
                         <div class="stat-kpi-value {{ $gross >= 0 ? 'text-primary' : 'text-danger' }}">{{ currency($gross) }}</div>
                         <div class="stat-kpi-sub text-muted mt-1">
@@ -646,14 +981,15 @@
                         <i class="fas fa-percent"></i>
                     </div>
                 </div>
+                <div class="prof-kpi-meter"><span style="width: {{ max(0, min(100, (float) $overall['gross_margin'])) }}%"></span></div>
             </div>
         </div>
 
         {{-- 3. Dépenses & Charges --}}
         <div class="col-6 col-xl-3">
-            <div class="stat-kpi-card">
+            <div class="stat-kpi-card prof-kpi prof-kpi--expense">
                 <div class="d-flex align-items-start justify-content-between gap-2">
-                    <div>
+                    <div class="min-w-0">
                         <div class="stat-kpi-label">Dépenses &amp; Charges</div>
                         <div class="stat-kpi-value text-danger">-{{ currency($exp) }}</div>
                         <div class="stat-kpi-sub text-muted mt-1">
@@ -665,29 +1001,31 @@
                         <i class="fas fa-file-invoice-dollar"></i>
                     </div>
                 </div>
+                <div class="prof-kpi-meter"><span style="width: {{ $expShare }}%"></span></div>
             </div>
         </div>
 
         {{-- 4. Bénéfice Net Réel Global --}}
         <div class="col-6 col-xl-3">
-            <div class="stat-kpi-card border-{{ $net >= 0 ? 'success' : 'danger' }} border-opacity-25">
+            <div class="stat-kpi-card prof-kpi prof-kpi--net {{ $net >= 0 ? 'is-pos' : 'is-neg' }}">
                 <div class="d-flex align-items-start justify-content-between gap-2">
-                    <div>
+                    <div class="min-w-0">
                         <div class="stat-kpi-label">Bénéfice Net Réel Global</div>
-                        <div class="stat-kpi-value {{ $net >= 0 ? 'text-success' : 'text-danger' }}">
+                        <div class="stat-kpi-value">
                             {{ $net >= 0 ? '+' : '' }}{{ currency($net) }}
                         </div>
-                        <div class="stat-kpi-sub text-muted mt-1">
-                            <span class="badge {{ $net >= 0 ? 'bg-success-subtle text-success' : 'bg-danger-subtle text-danger' }} rounded-pill fw-bold">
+                        <div class="stat-kpi-sub mt-1">
+                            <span class="badge prof-kpi-net-badge rounded-pill fw-bold">
                                 {{ $overall['margin_percentage'] }}% net
                             </span>
                             <span class="ms-1">{{ currency($overall['avg_profit_per_order']) }}/cmd</span>
                         </div>
                     </div>
-                    <div class="stat-kpi-icon {{ $net >= 0 ? 'bg-success-subtle text-success' : 'bg-danger-subtle text-danger' }}">
+                    <div class="stat-kpi-icon prof-kpi-net-icon">
                         <i class="fas fa-sack-dollar"></i>
                     </div>
                 </div>
+                <div class="prof-kpi-meter"><span style="width: {{ $netShare }}%"></span></div>
             </div>
         </div>
     </div>
@@ -1483,7 +1821,7 @@
 
 @push('scripts')
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-<script>
+<script id="profPageScript">
 (function () {
     const trendsData = @json($trends);
     let currentSellingPrice = 0;
@@ -2052,12 +2390,14 @@
         });
 
         const costInput = document.getElementById('quickCostInput');
-        if (costInput) {
+        if (costInput && !costInput.dataset.profBound) {
+            costInput.dataset.profBound = '1';
             costInput.addEventListener('input', updateQuickMarginPreview);
         }
 
         const costForm = document.getElementById('quickCostForm');
-        if (costForm) {
+        if (costForm && !costForm.dataset.profBound) {
+            costForm.dataset.profBound = '1';
             costForm.addEventListener('submit', async function (e) {
                 e.preventDefault();
                 const btn = document.getElementById('quickCostSubmitBtn');
@@ -2104,6 +2444,112 @@
     } else {
         bindEvents();
     }
+})();
+</script>
+<script>
+/* ===== Profitability: instant AJAX filters (period, store, custom range) without page reload ===== */
+(function () {
+    if (window.__profAjaxNavBound) return;
+    window.__profAjaxNavBound = true;
+
+    let inflight = null;
+
+    function liveFilterParams(url) {
+        const s = document.getElementById('profProductSearch');
+        const m = document.getElementById('profMarginFilter');
+        const o = document.getElementById('profSortSelect');
+        const set = (k, v, def) => {
+            if (v && v !== def) url.searchParams.set(k, v); else url.searchParams.delete(k);
+        };
+        if (s) set('search', s.value.trim(), '');
+        if (m) set('margin_filter', m.value, 'all');
+        if (o) set('sort', o.value, 'profit_desc');
+        url.searchParams.delete('page');
+        return url;
+    }
+
+    function setLoading(on) {
+        const root = document.getElementById('profAjaxRoot');
+        const bar = document.getElementById('profAjaxProgress');
+        if (root) root.classList.toggle('is-prof-loading', on);
+        if (bar) bar.classList.toggle('is-active', on);
+    }
+
+    async function navigate(rawUrl, push = true) {
+        const root = document.getElementById('profAjaxRoot');
+        if (!root) { window.location.href = rawUrl; return; }
+
+        const url = liveFilterParams(new URL(rawUrl, window.location.origin));
+        const activeTab = document.querySelector('#profitabilityTabs .nav-link.active')?.id;
+
+        if (inflight) inflight.abort();
+        inflight = new AbortController();
+        setLoading(true);
+
+        try {
+            const res = await fetch(url.toString(), {
+                headers: { 'X-Requested-With': 'XMLHttpRequest', 'Accept': 'text/html' },
+                credentials: 'same-origin',
+                signal: inflight.signal,
+            });
+            if (!res.ok) throw new Error('HTTP ' + res.status);
+            const doc = new DOMParser().parseFromString(await res.text(), 'text/html');
+            const newRoot = doc.getElementById('profAjaxRoot');
+            const newScript = doc.getElementById('profPageScript');
+            if (!newRoot || !newScript) throw new Error('Invalid response');
+
+            root.innerHTML = newRoot.innerHTML;
+
+            // Re-run page script with fresh server data (trends, datasets)
+            document.getElementById('profPageScript')?.remove();
+            const s = document.createElement('script');
+            s.id = 'profPageScript';
+            s.textContent = newScript.textContent;
+            document.body.appendChild(s);
+
+            if (activeTab && activeTab !== 'tab-products-btn' && window.bootstrap?.Tab) {
+                const btn = document.getElementById(activeTab);
+                if (btn) bootstrap.Tab.getOrCreateInstance(btn).show();
+            }
+
+            if (push) history.pushState({ profAjax: true }, '', url.toString());
+        } catch (err) {
+            if (err.name === 'AbortError') return;
+            window.location.href = url.toString();
+        } finally {
+            setLoading(false);
+        }
+    }
+
+    document.addEventListener('click', function (e) {
+        const link = e.target.closest('#profAjaxRoot a[data-prof-ajax]');
+        if (!link || e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
+        e.preventDefault();
+        const pills = link.closest('.chips-scroll-prof');
+        if (pills) {
+            pills.querySelectorAll('.prof-filter-pill').forEach(p => p.classList.remove('active'));
+            link.classList.add('active');
+        }
+        navigate(link.href);
+    });
+
+    document.addEventListener('submit', function (e) {
+        const form = e.target.closest('#profAjaxRoot form[data-prof-ajax]');
+        if (!form) return;
+        e.preventDefault();
+        const start = form.querySelector('[name="start_date"]');
+        const end = form.querySelector('[name="end_date"]');
+        if (form.id === 'customRangeForm' && start && end && start.value && end.value && start.value > end.value) {
+            [start.value, end.value] = [end.value, start.value];
+        }
+        const url = new URL(form.action, window.location.origin);
+        new FormData(form).forEach((v, k) => { if (v !== '') url.searchParams.set(k, v); });
+        navigate(url.toString());
+    });
+
+    window.addEventListener('popstate', function () {
+        if (document.getElementById('profAjaxRoot')) navigate(window.location.href, false);
+    });
 })();
 </script>
 @endpush

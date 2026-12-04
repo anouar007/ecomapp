@@ -2034,6 +2034,11 @@
                                 </button>
                             </li>
                             <li>
+                                <button type="button" class="dropdown-item rounded-2 py-1.5 px-2 d-flex align-items-center justify-content-between" data-status="en_traitement" onclick="setPosOrderStatus('en_traitement')">
+                                    <span><span class="status-dot dot-gold me-1.5"></span> En Traitement</span>
+                                </button>
+                            </li>
+                            <li>
                                 <button type="button" class="dropdown-item rounded-2 py-1.5 px-2 d-flex align-items-center justify-content-between" data-status="en_demande" onclick="setPosOrderStatus('en_demande')">
                                     <span><span class="status-dot dot-indigo me-1.5"></span> Sur Commande</span>
                                 </button>
@@ -3964,8 +3969,9 @@ function updateTotals() {
 }
 
 window.POS_ORDER_STATUS_META = {
-    pending:    { label: 'En attente',   dot: 'amber',  badgeClass: 'warning status-pill-pending',    textClass: 'text-warning' },
-    en_demande: { label: 'Sur Commande', dot: 'indigo', badgeClass: 'indigo status-pill-en_demande',  textClass: 'text-indigo' },
+    pending:       { label: 'En attente',    dot: 'amber',  badgeClass: 'warning status-pill-pending',       textClass: 'text-amber' },
+    en_traitement: { label: 'En Traitement', dot: 'gold',   badgeClass: 'gold status-pill-en_traitement',    textClass: 'text-gold' },
+    en_demande:    { label: 'Sur Commande',  dot: 'indigo', badgeClass: 'indigo status-pill-en_demande',     textClass: 'text-indigo' },
     reserved:   { label: 'Réservé',      dot: 'purple', badgeClass: 'purple status-pill-reserved',   textClass: 'text-purple' },
     processing: { label: 'En cours',     dot: 'blue',   badgeClass: 'primary status-pill-processing', textClass: 'text-primary' },
     ready:      { label: 'Prête',        dot: 'lime',   badgeClass: 'lime status-pill-ready',         textClass: 'text-lime' },

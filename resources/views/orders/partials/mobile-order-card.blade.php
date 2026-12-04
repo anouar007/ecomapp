@@ -5,6 +5,7 @@
         'shipped', 'expédiée' => 'shipped',
         'ready', 'prête', 'prete' => 'ready',
         'processing', 'en cours' => 'processing',
+        'en_traitement', 'en traitement' => 'en_traitement',
         'en_demande' => 'en_demande',
         'reserved', 'réservé' => 'reserved',
         'cancelled', 'annulée' => 'cancelled',
@@ -15,10 +16,11 @@
         'shipped' => ['bg' => '#0093ac', 'color' => '#ffffff', 'border' => '#0e7490', 'dot' => 'dot-teal', 'text' => 'Expédiée'],
         'ready' => ['bg' => 'rgb(133 144 0)', 'color' => '#ffffff', 'border' => 'rgb(107 116 0)', 'dot' => 'dot-lime', 'text' => 'Prête'],
         'processing' => ['bg' => '#2563eb', 'color' => '#ffffff', 'border' => '#1d4ed8', 'dot' => 'dot-blue', 'text' => 'En cours'],
+        'en_traitement' => ['bg' => '#ffc708', 'color' => '#1e293b', 'border' => '#d9a400', 'dot' => 'dot-gold', 'text' => 'En Traitement'],
         'en_demande' => ['bg' => '#c61aff', 'color' => '#ffffff', 'border' => '#a800e0', 'dot' => 'dot-indigo', 'text' => 'Sur Commande'],
         'reserved' => ['bg' => '#7c3aed', 'color' => '#ffffff', 'border' => '#6d28d9', 'dot' => 'dot-purple', 'text' => 'Réservé'],
         'cancelled' => ['bg' => '#dc2626', 'color' => '#ffffff', 'border' => '#b91c1c', 'dot' => 'dot-red', 'text' => 'Annulée'],
-        default => ['bg' => '#d97706', 'color' => '#ffffff', 'border' => '#b45309', 'dot' => 'dot-amber', 'text' => 'En attente']
+        default => ['bg' => '#c06700', 'color' => '#ffffff', 'border' => '#9e5400', 'dot' => 'dot-amber', 'text' => 'En attente']
     };
 @endphp
 
@@ -352,7 +354,7 @@
         <!-- Delivery Status Pill (Interactive Quick Switcher) -->
         <div class="dropdown d-inline-block">
             <button type="button" 
-                    class="mobile-order-badge dropdown-toggle border-0" 
+                    class="mobile-order-badge {{ $normalizedStatus === 'en_traitement' ? 'status-pill-en_traitement' : '' }} dropdown-toggle border-0" 
                     data-bs-toggle="dropdown" 
                     data-bs-auto-close="true"
                     data-bs-boundary="viewport"
@@ -371,7 +373,13 @@
                 <li>
                     <button type="button" data-status="pending" class="dropdown-item rounded-2 py-1.5 px-2 d-flex align-items-center justify-content-between {{ $normalizedStatus === 'pending' ? 'active' : '' }}" onclick="quickUpdateOrder({{ $order->id }}, 'status', 'pending')">
                         <span><span class="status-dot dot-amber me-1.5"></span> En attente</span>
-                        @if($normalizedStatus === 'pending') <i class="fas fa-check text-warning small"></i> @endif
+                        @if($normalizedStatus === 'pending') <i class="fas fa-check text-amber small"></i> @endif
+                    </button>
+                </li>
+                <li>
+                    <button type="button" data-status="en_traitement" class="dropdown-item rounded-2 py-1.5 px-2 d-flex align-items-center justify-content-between {{ $normalizedStatus === 'en_traitement' ? 'active' : '' }}" onclick="quickUpdateOrder({{ $order->id }}, 'status', 'en_traitement')">
+                        <span><span class="status-dot dot-gold me-1.5"></span> En Traitement</span>
+                        @if($normalizedStatus === 'en_traitement') <i class="fas fa-check text-gold small"></i> @endif
                     </button>
                 </li>
                 <li>

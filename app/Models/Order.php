@@ -478,6 +478,7 @@ class Order extends Model
     {
         return match($this->status) {
             'pending' => 'badge-warning',
+            'en_traitement' => 'badge-gold',
             'en_demande' => 'badge-primary',
             'reserved' => 'badge-primary',
             'processing' => 'badge-info',
