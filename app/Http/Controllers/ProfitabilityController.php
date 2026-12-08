@@ -2,10 +2,14 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\ActivityLog;
 use App\Models\Product;
+use App\Models\StockBatch;
+use App\Services\FifoBatchService;
 use App\Services\ProfitabilityService;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class ProfitabilityController extends Controller
@@ -52,11 +56,33 @@ class ProfitabilityController extends Controller
             ? Product::with(['images', 'primaryImage'])->whereIn('id', $benefitProductIds)->get()->keyBy('id')
             : collect();
 
-        $productBenefits->each(function ($item) use ($benefitProductsById) {
+        $batchStatsByProductId = !empty($benefitProductIds)
+            ? DB::table('stock_batches')
+                ->whereIn('product_id', $benefitProductIds)
+                ->when($storeId, fn ($q) => $q->where('store_id', $storeId))
+                ->groupBy('product_id')
+                ->selectRaw('
+                    product_id,
+                    COUNT(*) as batches_count,
+                    COALESCE(SUM(remaining_quantity), 0) as avail_qty,
+                    MIN(CASE WHEN unit_cost > 0 THEN unit_cost ELSE NULL END) as min_unit_cost,
+                    MAX(CASE WHEN unit_cost > 0 THEN unit_cost ELSE NULL END) as max_unit_cost
+                ')
+                ->get()
+                ->keyBy('product_id')
+            : collect();
+
+        $productBenefits->each(function ($item) use ($benefitProductsById, $batchStatsByProductId) {
             $prod = $benefitProductsById->get($item->product_id);
             $item->resolved_thumbnail = $prod
                 ? $prod->thumbnail
                 : Product::resolveImageUrl($item->product_image ?? null);
+
+            $bStat = $batchStatsByProductId->get($item->product_id);
+            $item->batches_count = $bStat ? (int) $bStat->batches_count : 0;
+            $item->batches_avail_qty = $bStat ? (int) $bStat->avail_qty : (int) ($item->catalog_stock ?? 0);
+            $item->batches_min_cost = ($bStat && $bStat->min_unit_cost !== null) ? round((float) $bStat->min_unit_cost, 2) : null;
+            $item->batches_max_cost = ($bStat && $bStat->max_unit_cost !== null) ? round((float) $bStat->max_unit_cost, 2) : null;
         });
 
         $totalProductsCount = $productBenefits->count();
@@ -98,6 +124,10 @@ class ProfitabilityController extends Controller
                 'ng' => $isNeg ? 1 : 0,
                 'lw' => $isLow ? 1 : 0,
                 'hl' => ($item->has_cost && !$isNeg && !$isLow) ? 1 : 0,
+                'bc' => (int) ($item->batches_count ?? 0),
+                'av' => (int) ($item->batches_avail_qty ?? ($item->catalog_stock ?? 0)),
+                'cmin' => $item->batches_min_cost ?? null,
+                'cmax' => $item->batches_max_cost ?? null,
             ];
         })->values();
 
@@ -172,13 +202,27 @@ class ProfitabilityController extends Controller
         $coveragePercent = $totalProducts > 0 ? round(($configuredCount / $totalProducts) * 100, 1) : 0;
 
         // Query products with filters
-        $query = Product::with(['category', 'brand', 'images', 'primaryImage']);
+        $query = Product::with([
+            'category',
+            'brand',
+            'images',
+            'primaryImage',
+            'stockBatches' => fn ($q) => $q->select(['id', 'product_id', 'reference', 'remaining_quantity', 'initial_quantity', 'unit_cost', 'status', 'arrived_at'])->orderByDesc('arrived_at')->orderByDesc('id'),
+        ]);
 
         if ($search !== '') {
-            $query->where(function ($q) use ($search) {
-                $q->where('name', 'like', "%{$search}%")
-                  ->orWhere('sku', 'like', "%{$search}%");
-            });
+            $matchedIds = \App\Services\ProductSearchService::getSearchProductIds(
+                search: $search,
+                activeOnly: false
+            );
+            if (empty($matchedIds)) {
+                $query->whereRaw('1 = 0');
+            } else {
+                $idList = implode(',', array_map('intval', $matchedIds));
+                $query->whereIn('products.id', $matchedIds)
+                      ->reorder()
+                      ->orderByRaw("FIELD(products.id, {$idList})");
+            }
         }
 
         if ($status === 'missing') {
@@ -250,6 +294,143 @@ class ProfitabilityController extends Controller
             'brandId',
             'sort'
         ));
+    }
+
+    /**
+     * Return all FIFO Arrivages (StockBatch) for a product with available quantities, unit costs, and margins (Admin).
+     */
+    public function productBatches(Product $product, FifoBatchService $fifoService)
+    {
+        abort_if(!auth()->check() || (!auth()->user()->hasRole('Admin') && !auth()->user()->can('view_profitability')), 403);
+
+        $fifoService->ensureOpeningBatchesForProduct($product);
+
+        $batches = StockBatch::with(['store:id,name', 'variant:id,name,sku,price', 'shipment:id,reference'])
+            ->where('product_id', $product->id)
+            ->orderByDesc('arrived_at')
+            ->orderByDesc('id')
+            ->get();
+
+        $sellPrice = round((float) ($product->active_price ?? $product->price ?? 0), 2);
+        $activeCost = round((float) ($product->fresh()->cost_price ?? 0), 2);
+
+        return response()->json([
+            'success' => true,
+            'product' => [
+                'id' => (int) $product->id,
+                'name' => $product->name,
+                'sku' => $product->sku ?: 'SANS-SKU',
+                'selling_price' => $sellPrice,
+                'selling_price_formatted' => currency($sellPrice),
+                'active_cost' => $activeCost,
+                'active_cost_formatted' => $activeCost > 0 ? currency($activeCost) : 'Non défini',
+                'catalog_stock' => (int) ($product->stock ?? 0),
+                'total_available_from_batches' => (int) $batches->sum('remaining_quantity'),
+            ],
+            'batches' => $batches->map(function (StockBatch $b) use ($sellPrice) {
+                $bSell = $b->variant ? round((float) ($b->variant->price ?? $sellPrice), 2) : $sellPrice;
+                $uCost = round((float) $b->unit_cost, 2);
+                $uMargin = round($bSell - $uCost, 2);
+                $mPct = $bSell > 0 ? round(($uMargin / $bSell) * 100, 1) : 0.0;
+
+                return [
+                    'id' => (int) $b->id,
+                    'reference' => $b->reference ?: ('LOT #' . $b->id),
+                    'source_type' => $b->source_type,
+                    'source_label' => $b->source_label,
+                    'supplier_name' => $b->supplier_name,
+                    'store_name' => $b->store?->name ?? 'Dépôt principal',
+                    'variant_id' => $b->variant_id ? (int) $b->variant_id : null,
+                    'variant_name' => $b->variant?->name,
+                    'arrived_at_formatted' => $b->arrived_at ? $b->arrived_at->format('d/m/Y') : '—',
+                    'status' => $b->status,
+                    'status_label' => $b->status_label,
+                    'initial_quantity' => (int) $b->initial_quantity,
+                    'sold_quantity' => (int) $b->sold_quantity,
+                    'remaining_quantity' => (int) $b->remaining_quantity,
+                    'unit_cost' => $uCost,
+                    'unit_cost_formatted' => currency($uCost),
+                    'selling_price' => $bSell,
+                    'unit_margin' => $uMargin,
+                    'unit_margin_formatted' => ($uMargin >= 0 ? '+' : '') . currency($uMargin),
+                    'margin_pct' => $mPct,
+                ];
+            })->values()->all(),
+        ]);
+    }
+
+    /**
+     * Save updated unit costs per Arrivage (StockBatch) directly from the Admin Profitability pages.
+     */
+    public function updateProductBatches(Request $request, Product $product, FifoBatchService $fifoService)
+    {
+        abort_if(!auth()->check() || (!auth()->user()->hasRole('Admin') && !auth()->user()->can('view_profitability')), 403);
+
+        $validated = $request->validate([
+            'batch_costs' => ['nullable', 'array'],
+            'batch_costs.*' => ['nullable', 'numeric', 'min:0', 'max:99999999.99'],
+            'cost_price' => ['nullable', 'numeric', 'min:0', 'max:99999999.99'],
+        ]);
+
+        DB::transaction(function () use ($product, $validated, $fifoService) {
+            if (!empty($validated['batch_costs']) && is_array($validated['batch_costs'])) {
+                $batchesById = StockBatch::where('product_id', $product->id)
+                    ->whereIn('id', array_map('intval', array_keys($validated['batch_costs'])))
+                    ->get()
+                    ->keyBy('id');
+
+                foreach ($validated['batch_costs'] as $batchId => $rawVal) {
+                    $batch = $batchesById->get((int) $batchId);
+                    if (!$batch) {
+                        continue;
+                    }
+                    $newCost = ($rawVal !== null && $rawVal !== '') ? round((float) $rawVal, 2) : 0.0;
+                    $fifoService->updateBatchUnitCost($batch, $newCost);
+                }
+            } elseif (array_key_exists('cost_price', $validated)) {
+                $newCatalogCost = ($validated['cost_price'] !== null && $validated['cost_price'] !== '')
+                    ? round((float) $validated['cost_price'], 2)
+                    : null;
+                Product::whereKey($product->id)->update(['cost_price' => $newCatalogCost]);
+
+                $singleBatch = StockBatch::where('product_id', $product->id)->whereNull('variant_id')->get();
+                if ($singleBatch->count() === 1 && $newCatalogCost !== null) {
+                    $fifoService->updateBatchUnitCost($singleBatch->first(), $newCatalogCost);
+                }
+            }
+        });
+
+        $freshProduct = $product->fresh();
+        if (class_exists(ActivityLog::class)) {
+            ActivityLog::log(
+                'updated',
+                $freshProduct,
+                ['new' => ['cost_price' => $freshProduct->cost_price]],
+                "Mise à jour des coûts par arrivage pour « {$freshProduct->name} »"
+            );
+        }
+
+        $effectivePrice = (float) ($freshProduct->active_price ?? $freshProduct->price ?? 0);
+        $cost = (float) ($freshProduct->cost_price ?? 0);
+        $profit = $effectivePrice - $cost;
+        $marginPct = $effectivePrice > 0 ? round(($profit / $effectivePrice) * 100, 1) : 0.0;
+        $markupPct = $cost > 0 ? round(($profit / $cost) * 100, 1) : 0.0;
+
+        return response()->json([
+            'success' => true,
+            'message' => "Coûts d'arrivage enregistrés pour « {$freshProduct->name} ».",
+            'product' => [
+                'id' => (int) $freshProduct->id,
+                'cost_price' => round($cost, 2),
+                'cost_price_formatted' => number_format($cost, 2, ',', ' ') . ' DH',
+                'effective_price' => round($effectivePrice, 2),
+                'effective_price_formatted' => number_format($effectivePrice, 2, ',', ' ') . ' DH',
+                'profit' => round($profit, 2),
+                'profit_formatted' => number_format($profit, 2, ',', ' ') . ' DH',
+                'margin_percentage' => $marginPct,
+                'markup_percentage' => $markupPct,
+            ],
+        ]);
     }
 
     /**

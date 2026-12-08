@@ -112,6 +112,51 @@ class ProfitabilityService
     }
 
     /**
+     * Compute aggregate FIFO-aware revenue, cost, benefit, and margin for all non-cancelled orders
+     * matching a filtered Order query (subquery of order IDs).
+     *
+     * @param  \Illuminate\Database\Eloquent\Builder|\Illuminate\Database\Query\Builder  $orderIdSubquery
+     * @return array{revenue: float, cost: float, profit: float, margin: float}
+     */
+    public function getFilteredOrdersBenefitSummary($orderIdSubquery): array
+    {
+        $fifoAlloc = $this->fifoAllocationsSubquery();
+        $costExpr = $this->itemCostSqlExpression();
+        $revExpr = $this->itemRevenueSqlExpression();
+
+        $perOrder = DB::table('order_items')
+            ->join('orders', 'order_items.order_id', '=', 'orders.id')
+            ->leftJoin('products', 'order_items.product_id', '=', 'products.id')
+            ->leftJoin('product_variants', 'order_items.variant_id', '=', 'product_variants.id')
+            ->leftJoinSub($fifoAlloc, 'fifo_alloc', fn ($join) => $join->on('order_items.id', '=', 'fifo_alloc.order_item_id'))
+            ->whereIn('orders.id', $orderIdSubquery)
+            ->whereNotIn('orders.status', ['cancelled'])
+            ->groupBy('orders.id', 'orders.discount')
+            ->selectRaw("
+                orders.id,
+                GREATEST(0, SUM({$revExpr}) - GREATEST(0, COALESCE(orders.discount, 0) - SUM(COALESCE(order_items.discount_amount, 0)))) as order_revenue,
+                SUM({$costExpr}) as order_cost
+            ");
+
+        $totals = DB::query()
+            ->fromSub($perOrder, 'ord_summary')
+            ->selectRaw('COALESCE(SUM(order_revenue), 0) as total_revenue, COALESCE(SUM(order_cost), 0) as total_cost')
+            ->first();
+
+        $revenue = round((float) ($totals->total_revenue ?? 0), 2);
+        $cost = round((float) ($totals->total_cost ?? 0), 2);
+        $profit = round($revenue - $cost, 2);
+        $margin = $revenue > 0 ? round(($profit / $revenue) * 100, 1) : 0.0;
+
+        return [
+            'revenue' => $revenue,
+            'cost' => $cost,
+            'profit' => $profit,
+            'margin' => $margin,
+        ];
+    }
+
+    /**
      * Compute overall financial benefits and margins over a period, factoring in Operating Expenses.
      */
     public function getOverallBenefits(Carbon $startDate, Carbon $endDate, ?int $storeId = null): array
@@ -258,13 +303,15 @@ class ProfitabilityService
                 });
             })
             ->when($search !== null && trim($search) !== '', function ($q) use ($search) {
-                $term = '%' . trim($search) . '%';
-                $q->where(function ($sub) use ($term) {
-                    $sub->where('products.name', 'like', $term)
-                        ->orWhere('products.sku', 'like', $term)
-                        ->orWhere('brands.name', 'like', $term)
-                        ->orWhere('categories.name', 'like', $term);
-                });
+                $matchedIds = ProductSearchService::getSearchProductIds(
+                    search: trim($search),
+                    activeOnly: false
+                );
+                if (empty($matchedIds)) {
+                    $q->whereRaw('1 = 0');
+                } else {
+                    $q->whereIn('products.id', $matchedIds);
+                }
             })
             ->selectRaw('
                 products.id as product_id,

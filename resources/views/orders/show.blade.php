@@ -269,6 +269,8 @@
                                             class="brand-badge brand-badge-btn {{ $showStatusClass }} status-pill-{{ $normalizedShowStatus }} dropdown-toggle"
                                             data-bs-toggle="dropdown"
                                             data-bs-auto-close="true"
+                                            data-current-status="{{ $normalizedShowStatus }}"
+                                            data-en-traitement-reason="{{ $order->en_traitement_reason ?? '' }}"
                                             data-cancellation-reason="{{ $order->cancellation_reason ?? '' }}"
                                             aria-expanded="false"
                                             id="show-status-pill-{{ $order->id }}"
@@ -353,7 +355,7 @@
                                     <span id="show-tax-label-{{ $order->id }}">{{ $order->tax_mode_label }}</span>
                                     <i class="fas fa-chevron-down"></i>
                                 </button>
-                                <ul class="dropdown-menu shadow-lg border rounded-3 p-1.5 status-dropdown-menu" aria-labelledby="show-tax-pill-{{ $order->id }}">
+                                <ul class="dropdown-menu shadow-lg border rounded-3 p-1.5 status-dropdown-menu tax-dropdown-menu" aria-labelledby="show-tax-pill-{{ $order->id }}">
                                     <li class="dropdown-header text-uppercase text-muted fw-bold px-2 py-1" style="font-size: 0.65rem; letter-spacing: 0.05em;">Régime fiscal</li>
                                     <li>
                                         <button type="button" data-tax-mode="ttc" class="dropdown-item rounded-2 py-1.5 px-2 d-flex align-items-center justify-content-between {{ $showTaxMode === 'ttc' ? 'active' : '' }}" onclick="quickUpdateShowTaxMode({{ $order->id }}, 'ttc')">
@@ -755,10 +757,33 @@
                 @endforeach
             </div>
         </div>
+
+        @if(strtolower($order->status) === 'en_traitement' && $order->en_traitement_reason)
+            <div class="alert alert-warning border border-warning rounded-4 shadow-sm mb-3 mb-md-4 d-flex align-items-start gap-3 p-3">
+                <i class="fas fa-spinner fs-4 text-warning-emphasis mt-0.5"></i>
+                <div class="flex-grow-1 min-w-0">
+                    <h6 class="fw-bold mb-0 text-dark">Commande En Traitement</h6>
+                    @if($order->en_traitement_at || $order->enTraitementByUser)
+                        <div class="small text-muted">
+                            Mise en traitement @if($order->en_traitement_at) le {{ $order->en_traitement_at->format('d/m/Y à H:i') }} @endif @if($order->enTraitementByUser) par <strong>{{ $order->enTraitementByUser->name }}</strong>@endif.
+                        </div>
+                    @endif
+                    <div class="mt-1.5 px-2.5 py-1.5 rounded-3 bg-white bg-opacity-75 border border-warning text-dark small">
+                        <strong><i class="fas fa-comment-dots text-warning-emphasis me-1"></i>Raison :</strong> {{ $order->en_traitement_reason }}
+                    </div>
+                </div>
+            </div>
+        @endif
     @endif
 
     <!-- Mobile / Tablet Sticky Quick-Jump Section Pills (< 992px) -->
     <div class="order-mobile-nav-pills d-flex d-lg-none" aria-label="Navigation rapide de la commande">
+        @if(filled($order->notes))
+            <a href="#orderNotesSection" class="order-mobile-jump-pill" style="background: #fef3c7; border-color: #f59e0b; color: #92400e; font-weight: 700;">
+                <i class="fas fa-thumbtack text-warning-emphasis"></i>
+                <span>Notes</span>
+            </a>
+        @endif
         <a href="#orderItemsSection" class="order-mobile-jump-pill">
             <i class="fas fa-box-open text-danger"></i>
             <span>Articles ({{ $order->items->count() }})</span>
@@ -798,8 +823,118 @@
     @endif
 
     <div class="row g-3 g-lg-4 order-show-layout-row">
-        <!-- Colonne Principale (Gauche) : Articles et Notes -->
+        <!-- Colonne Principale (Gauche) : Notes et Articles -->
         <div class="col-12 col-lg-8 order-show-main-col">
+            <!-- Notes & Remarques (Mis en évidence en haut si présent) -->
+            @if(filled($order->notes))
+                <style>
+                    .order-notes-highlight-card {
+                        position: relative;
+                        background: linear-gradient(135deg, #fffbeb 0%, #fef3c7 100%);
+                        border: 1.5px solid #f59e0b;
+                        border-inline-start: 5px solid #d97706;
+                        border-radius: 16px;
+                        padding: 16px 18px;
+                        box-shadow: 0 10px 24px rgba(245, 158, 11, 0.12);
+                    }
+                    .order-notes-icon-box {
+                        width: 38px;
+                        height: 38px;
+                        border-radius: 11px;
+                        background: #f59e0b;
+                        color: #ffffff;
+                        display: inline-flex;
+                        align-items: center;
+                        justify-content: center;
+                        font-size: 1rem;
+                        flex-shrink: 0;
+                        box-shadow: 0 4px 10px rgba(217, 119, 6, 0.28);
+                    }
+                    .order-notes-important-pill {
+                        display: inline-flex;
+                        align-items: center;
+                        gap: 5px;
+                        font-size: 0.68rem;
+                        font-weight: 800;
+                        letter-spacing: 0.03em;
+                        text-transform: uppercase;
+                        padding: 3px 9px;
+                        border-radius: 999px;
+                        background: #fde68a;
+                        color: #78350f;
+                        border: 1px solid rgba(217, 119, 6, 0.35);
+                    }
+                    .order-notes-body-box {
+                        background: #ffffff;
+                        border: 1px solid #fcd34d;
+                        border-radius: 12px;
+                        padding: 13px 16px;
+                        color: #0f172a;
+                        font-size: 0.95rem;
+                        font-weight: 600;
+                        line-height: 1.6;
+                        white-space: pre-line;
+                        word-break: break-word;
+                    }
+                    .order-notes-action-btn {
+                        border: 1px solid rgba(217, 119, 6, 0.35);
+                        background: rgba(255, 255, 255, 0.85);
+                        color: #78350f;
+                        font-size: 0.74rem;
+                        font-weight: 700;
+                        padding: 4px 10px;
+                        border-radius: 8px;
+                        text-decoration: none;
+                        display: inline-flex;
+                        align-items: center;
+                        gap: 5px;
+                        transition: all 0.15s ease;
+                    }
+                    .order-notes-action-btn:hover {
+                        background: #ffffff;
+                        border-color: #d97706;
+                        color: #0f172a;
+                    }
+                </style>
+                <div class="order-notes-highlight-card mb-4" id="orderNotesSection">
+                    <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-2.5">
+                        <div class="d-flex align-items-center gap-2.5">
+                            <span class="order-notes-icon-box">
+                                <i class="fas fa-note-sticky"></i>
+                            </span>
+                            <div>
+                                <div class="d-flex align-items-center gap-2 flex-wrap">
+                                    <h2 class="m-0 fw-bold text-dark" style="font-size: 1rem; letter-spacing: -0.01em;">
+                                        Notes &amp; Remarques
+                                    </h2>
+                                    <span class="order-notes-important-pill">
+                                        <i class="fas fa-bell"></i> Important
+                                    </span>
+                                </div>
+                                <div class="text-muted" style="font-size: 0.74rem;">
+                                    Instructions &amp; remarques associées à cette commande
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="d-flex align-items-center gap-1.5">
+                            <button type="button"
+                                    class="order-notes-action-btn"
+                                    onclick="navigator.clipboard?.writeText(document.getElementById('orderNotesRawText')?.innerText || '').then(() => { this.innerHTML = '<i class=\'fas fa-check text-success\'></i> Copié'; setTimeout(() => { this.innerHTML = '<i class=\'far fa-copy\'></i> Copier'; }, 1800); })">
+                                <i class="far fa-copy"></i> Copier
+                            </button>
+                            @if($canEditOrderShow)
+                                <a href="{{ route('orders.edit', $order) }}#notes" class="order-notes-action-btn">
+                                    <i class="fas fa-pen"></i> Modifier
+                                </a>
+                            @endif
+                        </div>
+                    </div>
+
+                    <div class="order-notes-body-box" id="orderNotesRawText">{{ trim($order->notes) }}</div>
+                </div>
+            @endif
+
             <!-- Articles commandés -->
             <div class="product-form-card mb-4" id="orderItemsSection">
                 <div class="product-form-card-header d-flex align-items-center justify-content-between flex-wrap gap-2">
@@ -1170,20 +1305,6 @@
                     @endforeach
                 </div>
             </div>
-
-            <!-- Notes de la commande -->
-            @if($order->notes)
-                <div class="product-form-card mb-4" id="orderNotesSection">
-                    <div class="product-form-card-header">
-                        <h2 class="product-form-card-title">
-                            <i class="fas fa-comment-dots text-warning"></i> Notes & Remarques
-                        </h2>
-                    </div>
-                    <div class="p-3 rounded-3 bg-light border text-secondary" style="font-style: italic; line-height: 1.6; border-left: 3px solid #dc2626 !important;">
-                        &ldquo;{{ $order->notes }}&rdquo;
-                    </div>
-                </div>
-            @endif
 
             <!-- Historique complet & Traçabilité -->
             @php
@@ -2055,6 +2176,7 @@ window.quickUpdateShowStatus = async function(orderId, value) {
     }
 
     let cancellationReasonPayload = undefined;
+    let enTraitementReasonPayload = undefined;
     if (value === 'cancelled') {
         const existingReason = pill?.dataset.cancellationReason || '';
         const presets = @json(\App\Models\Order::CANCELLATION_REASONS);
@@ -2114,6 +2236,65 @@ window.quickUpdateShowStatus = async function(orderId, value) {
                 alert("La raison d'annulation est obligatoire.");
             }
         }
+    } else if (value === 'en_traitement') {
+        const existingReason = pill?.dataset.enTraitementReason || '';
+        const presets = @json(\App\Models\Order::EN_TRAITEMENT_REASONS);
+        if (typeof Swal !== 'undefined') {
+            const chipsHtml = presets.map(r => {
+                const safe = String(r).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+                return `<button type="button" class="btn btn-sm btn-outline-warning text-dark border-warning rounded-pill px-2.5 py-1 fw-semibold swal-show-traitement-preset" data-reason="${safe}" style="font-size:0.74rem;">${safe}</button>`;
+            }).join('');
+            const promptRes = await Swal.fire({
+                title: "Raison de mise en traitement (obligatoire)",
+                html: `
+                    <div class="text-muted small mb-2.5">Indiquez pourquoi cette commande passe en traitement :</div>
+                    <div class="d-flex flex-wrap justify-content-center gap-1.5 mb-3">${chipsHtml}</div>
+                    <textarea id="swal-show-traitement-reason" class="form-control text-start" rows="3" maxlength="1000" placeholder="Saisissez la raison de mise en traitement..."></textarea>
+                `,
+                showCancelButton: true,
+                confirmButtonText: '<i class="fas fa-spinner me-1"></i> Confirmer la mise en traitement',
+                cancelButtonText: 'Retour',
+                confirmButtonColor: '#d97706',
+                focusConfirm: false,
+                didOpen: () => {
+                    const inp = document.getElementById('swal-show-traitement-reason');
+                    if (inp) {
+                        inp.value = existingReason;
+                        inp.focus();
+                    }
+                    document.querySelectorAll('.swal-show-traitement-preset').forEach(btn => {
+                        btn.addEventListener('click', () => {
+                            if (inp) {
+                                inp.value = btn.dataset.reason || '';
+                                inp.focus();
+                            }
+                        });
+                    });
+                },
+                preConfirm: () => {
+                    const inp = document.getElementById('swal-show-traitement-reason');
+                    const val = String(inp ? inp.value : '').trim();
+                    if (!val) {
+                        Swal.showValidationMessage("Veuillez indiquer la raison de mise en traitement.");
+                        return false;
+                    }
+                    return val;
+                }
+            });
+            if (!promptRes.isConfirmed) return;
+            enTraitementReasonPayload = promptRes.value;
+        } else {
+            while (true) {
+                const raw = window.prompt("Raison de mise en traitement (obligatoire) :", existingReason);
+                if (raw === null) return;
+                const clean = String(raw).trim();
+                if (clean !== '') {
+                    enTraitementReasonPayload = clean;
+                    break;
+                }
+                alert("La raison de mise en traitement est obligatoire.");
+            }
+        }
     }
 
     if (pill) {
@@ -2124,6 +2305,9 @@ window.quickUpdateShowStatus = async function(orderId, value) {
     const bodyPayload = { status: value };
     if (cancellationReasonPayload !== undefined) {
         bodyPayload.cancellation_reason = cancellationReasonPayload;
+    }
+    if (enTraitementReasonPayload !== undefined) {
+        bodyPayload.en_traitement_reason = enTraitementReasonPayload;
     }
 
     const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '{{ csrf_token() }}';

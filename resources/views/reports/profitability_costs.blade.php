@@ -467,12 +467,17 @@
                                     <i class="fas fa-calculator"></i>
                                 </button>
 
-                                <!-- Shipment Cost History -->
-                                <button type="button" class="btn btn-sm btn-light border rounded-circle text-info d-inline-flex align-items-center justify-content-center"
-                                        style="width: 32px; height: 32px; padding: 0;"
+                                <!-- Arrivages Cost & Available Quantity Manager -->
+                                @php
+                                    $pBatchesCount = $p->stockBatches ? $p->stockBatches->count() : 0;
+                                    $pBatchesAvail = $p->stockBatches && $pBatchesCount > 0 ? (int) $p->stockBatches->sum('remaining_quantity') : (int) ($p->stock ?? 0);
+                                @endphp
+                                <button type="button" class="btn btn-sm btn-light border rounded-pill text-dark fw-semibold px-2.5 d-inline-flex align-items-center gap-1"
+                                        style="height: 32px; font-size: 0.74rem;"
                                         onclick="viewProductShipmentHistory({{ $p->id }})"
-                                        title="Historique des coûts par arrivage">
-                                    <i class="fas fa-truck-ramp-box"></i>
+                                        title="Gérer les arrivages, leurs coûts et quantités disponibles">
+                                    <i class="fas fa-truck-ramp-box text-warning-emphasis"></i>
+                                    <span>{{ $pBatchesCount > 0 ? $pBatchesCount : 'Arriv.' }} ({{ $pBatchesAvail }} dispo)</span>
                                 </button>
 
                                 <!-- Product Page Link -->
@@ -549,9 +554,9 @@
 
                 <!-- Touch Buttons -->
                 <div class="d-flex align-items-center justify-content-between gap-1.5 pt-1 border-top flex-wrap">
-                    <button type="button" class="btn btn-sm btn-light border text-info rounded-pill px-2.5 py-1"
+                    <button type="button" class="btn btn-sm btn-light border text-dark fw-semibold rounded-pill px-2.5 py-1"
                             onclick="viewProductShipmentHistory({{ $p->id }})">
-                        <i class="fas fa-truck-ramp-box me-1"></i> Arrivages
+                        <i class="fas fa-truck-ramp-box text-warning-emphasis me-1"></i> Arrivages ({{ $p->stockBatches && $p->stockBatches->isNotEmpty() ? (int) $p->stockBatches->sum('remaining_quantity') : (int) ($p->stock ?? 0) }} dispo)
                     </button>
                     <button type="button" class="btn btn-sm btn-light border text-secondary rounded-pill px-2.5 py-1"
                             onclick="openSimulatorModal({{ $p->id }}, '{{ addslashes($p->name) }}', {{ $mEffectivePrice }}, {{ $mCostPrice }})">
@@ -663,14 +668,14 @@
     </div>
 </div>
 
-<!-- Modal: Product Cost History Across Shipments -->
+<!-- Modal: Product Arrivages Cost & Available Quantity Manager -->
 <div class="modal fade" id="productShipmentHistoryModal" tabindex="-1" aria-hidden="true">
-    <div class="modal-dialog modal-dialog-centered modal-lg">
+    <div class="modal-dialog modal-dialog-centered modal-lg modal-dialog-scrollable">
         <div class="modal-content border-0 shadow-lg rounded-4">
-            <div class="modal-header bg-dark text-white py-3 px-3.5 border-0">
+            <div class="modal-header bg-dark text-white py-3 px-4 border-0">
                 <div class="d-flex align-items-center gap-2">
                     <i class="fas fa-truck-ramp-box text-warning"></i>
-                    <h6 class="modal-title fw-bold mb-0">Historique des Coûts par Arrivage Fournisseur</h6>
+                    <h6 class="modal-title fw-bold mb-0">Gestion des Arrivages, Coûts &amp; Quantités Disponibles</h6>
                 </div>
                 <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Fermer"></button>
             </div>
@@ -680,9 +685,15 @@
                         <span class="badge bg-light text-secondary border font-monospace" id="histSku">—</span>
                         <h5 class="fw-bold text-dark mb-0 mt-1" id="histProdName">—</h5>
                     </div>
-                    <div class="text-end">
-                        <span class="text-muted small">Coût actif au catalogue :</span>
-                        <div class="fs-5 fw-bold text-primary" id="histActiveCost">—</div>
+                    <div class="d-flex align-items-center gap-3 flex-wrap">
+                        <div class="text-end">
+                            <span class="text-muted small d-block">Qté totale disponible</span>
+                            <strong class="fs-6 text-success" id="histTotalAvail">—</strong>
+                        </div>
+                        <div class="text-end">
+                            <span class="text-muted small d-block">Coût moyen actif</span>
+                            <strong class="fs-5 text-dark" id="histActiveCost">—</strong>
+                        </div>
                     </div>
                 </div>
 
@@ -690,29 +701,29 @@
                     <table class="table table-sm align-middle mb-0">
                         <thead class="bg-light">
                             <tr>
-                                <th class="py-2 small text-secondary">Réf. Arrivage</th>
-                                <th class="py-2 small text-secondary">Date</th>
-                                <th class="py-2 small text-secondary">Fournisseur</th>
-                                <th class="py-2 small text-secondary text-center">Qté</th>
-                                <th class="py-2 small text-secondary text-end">Achat Net</th>
-                                <th class="py-2 small text-secondary text-end">Frais Approche</th>
-                                <th class="py-2 small text-secondary text-end">Coût Rendu</th>
+                                <th class="py-2 small text-secondary">Arrivage / Réf.</th>
+                                <th class="py-2 small text-secondary">Date &amp; Dépôt</th>
+                                <th class="py-2 small text-secondary text-center">Qté Disponible</th>
+                                <th class="py-2 small text-secondary text-end" style="width: 175px;">Coût d'Achat (DH)</th>
                                 <th class="py-2 small text-secondary text-end">Marge %</th>
                             </tr>
                         </thead>
                         <tbody id="histTableBody" class="divide-y">
                             <tr>
-                                <td colspan="8" class="text-center py-4 text-muted">Chargement de l'historique...</td>
+                                <td colspan="5" class="text-center py-4 text-muted">Chargement des arrivages...</td>
                             </tr>
                         </tbody>
                     </table>
                 </div>
             </div>
-            <div class="modal-footer bg-light px-4 py-2 border-0">
-                <a href="{{ route('shipments.create') }}" class="btn btn-sm btn-outline-danger rounded-pill px-3 me-auto">
-                    <i class="fas fa-plus me-1"></i> Nouvel Arrivage pour cet article
+            <div class="modal-footer bg-light px-4 py-2.5 border-0">
+                <a href="{{ route('shipments.create') }}" class="btn btn-sm btn-outline-dark rounded-pill px-3 me-auto">
+                    <i class="fas fa-plus me-1"></i> Nouvel Arrivage
                 </a>
-                <button type="button" class="btn btn-sm btn-secondary rounded-pill px-3" data-bs-dismiss="modal">Fermer</button>
+                <button type="button" class="btn btn-sm btn-outline-secondary rounded-pill px-3" data-bs-dismiss="modal">Fermer</button>
+                <button type="button" class="btn btn-sm btn-danger rounded-pill px-4 fw-semibold d-none" id="histSaveBatchesBtn" onclick="saveModalProductBatches()">
+                    <i class="fas fa-check me-1"></i> Enregistrer les coûts
+                </button>
             </div>
         </div>
     </div>
@@ -1009,47 +1020,160 @@ function applySimulatorToTable() {
 }
 
 /**
- * View Product Shipment Cost History in Modal
+ * View & Manage Product Arrivages (Costs & Available Quantities) in Modal
  */
+let activeHistProductId = null;
+
 function viewProductShipmentHistory(productId) {
-    const modal = new bootstrap.Modal(document.getElementById('productShipmentHistoryModal'));
+    activeHistProductId = productId;
+    const modal = bootstrap.Modal.getOrCreateInstance(document.getElementById('productShipmentHistoryModal'));
     modal.show();
 
-    document.getElementById('histTableBody').innerHTML = '<tr><td colspan="8" class="text-center py-4 text-muted"><i class="fas fa-spinner fa-spin me-2"></i> Chargement de l\'historique des arrivages...</td></tr>';
+    const saveBtn = document.getElementById('histSaveBatchesBtn');
+    if (saveBtn) saveBtn.classList.add('d-none');
 
-    fetch(`/shipments/product-history/${productId}`)
+    document.getElementById('histTableBody').innerHTML = '<tr><td colspan="5" class="text-center py-4 text-muted"><i class="fas fa-spinner fa-spin me-2"></i> Chargement des arrivages...</td></tr>';
+
+    fetch(`/reports/profitability/products/${productId}/batches`, {
+        headers: { 'Accept': 'application/json', 'X-Requested-With': 'XMLHttpRequest' }
+    })
         .then(res => res.json())
         .then(data => {
             document.getElementById('histSku').textContent = data.product.sku;
             document.getElementById('histProdName').textContent = data.product.name;
-            document.getElementById('histActiveCost').textContent = data.product.active_cost;
+            document.getElementById('histActiveCost').textContent = data.product.active_cost_formatted;
+            document.getElementById('histTotalAvail').textContent = (data.product.total_available_from_batches ?? 0) + ' unité(s)';
 
             const tbody = document.getElementById('histTableBody');
-            if (data.history.length === 0) {
-                tbody.innerHTML = '<tr><td colspan="8" class="text-center py-4 text-muted"><i class="fas fa-box-open me-1 opacity-50"></i> Aucun arrivage fournisseur enregistré pour cet article.</td></tr>';
+            const batches = Array.isArray(data.batches) ? data.batches : [];
+            if (batches.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="5" class="text-center py-4 text-muted"><i class="fas fa-box-open me-1 opacity-50"></i> Aucun arrivage enregistré pour cet article.</td></tr>';
                 return;
             }
 
-            let html = '';
-            data.history.forEach(item => {
-                html += `
+            if (saveBtn) saveBtn.classList.remove('d-none');
+
+            tbody.innerHTML = batches.map(item => {
+                const rem = Number(item.remaining_quantity || 0);
+                const init = Number(item.initial_quantity || 0);
+                const availCls = rem > 0 ? 'bg-success-subtle text-success border-success-subtle' : 'bg-light text-secondary border';
+                const uCost = Number(item.unit_cost || 0);
+                const mTone = item.margin_pct >= 0 ? 'bg-success-subtle text-success' : 'bg-danger-subtle text-danger';
+                const varTxt = item.variant_name ? `<span class="badge bg-light text-dark border ms-1">${item.variant_name}</span>` : '';
+                const supTxt = item.supplier_name ? `<div class="text-muted" style="font-size:0.7rem;">${item.supplier_name}</div>` : '';
+                return `
                     <tr>
-                        <td class="py-2.5 font-monospace fw-bold text-dark">${item.reference}</td>
-                        <td class="py-2.5 small text-muted">${item.received_date}</td>
-                        <td class="py-2.5 small fw-semibold">${item.supplier_name}</td>
-                        <td class="py-2.5 text-center fw-bold">${item.quantity}</td>
-                        <td class="py-2.5 text-end small">${item.unit_cost}</td>
-                        <td class="py-2.5 text-end small text-muted">+${item.allocated_fees}</td>
-                        <td class="py-2.5 text-end fw-bold text-dark">${item.landed_cost}</td>
-                        <td class="py-2.5 text-end"><span class="badge bg-success-subtle text-success rounded-pill">${item.margin_pct}</span></td>
+                        <td class="py-2.5">
+                            <div class="font-monospace fw-bold text-dark small">${item.reference}${varTxt}</div>
+                            <span class="badge bg-light text-secondary border rounded-pill" style="font-size:0.65rem;">${item.status_label}</span>
+                        </td>
+                        <td class="py-2.5 small">
+                            <div class="text-dark fw-medium">${item.arrived_at_formatted}</div>
+                            <div class="text-muted" style="font-size:0.72rem;">${item.store_name}</div>
+                            ${supTxt}
+                        </td>
+                        <td class="py-2.5 text-center">
+                            <span class="badge ${availCls} border rounded-pill px-2.5 py-1 fw-bold">${rem} dispo / ${init}</span>
+                        </td>
+                        <td class="py-2.5 text-end">
+                            <div class="input-group input-group-sm ms-auto" style="max-width: 155px;">
+                                <input type="number" step="0.01" min="0"
+                                       class="form-control fw-bold text-end js-hist-batch-cost"
+                                       data-batch-id="${item.id}"
+                                       data-sell="${item.selling_price}"
+                                       value="${uCost > 0 ? uCost.toFixed(2) : ''}"
+                                       placeholder="0.00">
+                                <span class="input-group-text bg-light text-secondary fw-semibold">DH</span>
+                            </div>
+                        </td>
+                        <td class="py-2.5 text-end" id="hist-margin-cell-${item.id}">
+                            ${uCost > 0 ? `<span class="badge ${mTone} rounded-pill">${item.margin_pct}%</span>` : '<span class="badge bg-warning-subtle text-warning-emphasis rounded-pill">À définir</span>'}
+                        </td>
                     </tr>
                 `;
+            }).join('');
+
+            tbody.querySelectorAll('.js-hist-batch-cost').forEach(inp => {
+                inp.addEventListener('input', function () {
+                    const bid = this.dataset.batchId;
+                    const sell = parseFloat(this.dataset.sell || '0');
+                    const cost = parseFloat(this.value);
+                    const cell = document.getElementById('hist-margin-cell-' + bid);
+                    if (!cell) return;
+                    if (isNaN(cost) || cost <= 0 || sell <= 0) {
+                        cell.innerHTML = '<span class="badge bg-warning-subtle text-warning-emphasis rounded-pill">À définir</span>';
+                        return;
+                    }
+                    const pct = (((sell - cost) / sell) * 100).toFixed(1);
+                    const cls = pct >= 0 ? 'bg-success-subtle text-success' : 'bg-danger-subtle text-danger';
+                    cell.innerHTML = `<span class="badge ${cls} rounded-pill">${pct}%</span>`;
+                });
             });
-            tbody.innerHTML = html;
         })
-        .catch(err => {
-            document.getElementById('histTableBody').innerHTML = '<tr><td colspan="8" class="text-center py-4 text-danger">Erreur de chargement.</td></tr>';
+        .catch(() => {
+            document.getElementById('histTableBody').innerHTML = '<tr><td colspan="5" class="text-center py-4 text-danger">Erreur de chargement.</td></tr>';
         });
+}
+
+async function saveModalProductBatches() {
+    if (!activeHistProductId) return;
+    const btn = document.getElementById('histSaveBatchesBtn');
+    const origHtml = btn ? btn.innerHTML : '';
+    const batchCosts = {};
+    document.querySelectorAll('#histTableBody .js-hist-batch-cost').forEach(inp => {
+        const bid = inp.dataset.batchId;
+        const raw = String(inp.value ?? '').trim();
+        batchCosts[bid] = raw === '' ? 0 : parseFloat(raw);
+    });
+
+    if (btn) {
+        btn.disabled = true;
+        btn.innerHTML = '<i class="fas fa-spinner fa-spin me-1"></i> Enregistrement...';
+    }
+
+    try {
+        const csrf = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '{{ csrf_token() }}';
+        const res = await fetch(`/reports/profitability/products/${activeHistProductId}/batches`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'Accept': 'application/json',
+                'X-CSRF-TOKEN': csrf,
+                'X-Requested-With': 'XMLHttpRequest'
+            },
+            body: JSON.stringify({ batch_costs: batchCosts })
+        });
+        const data = await res.json();
+        if (!res.ok || !data.success) {
+            throw new Error(data.message || 'Erreur lors de la sauvegarde.');
+        }
+
+        document.getElementById('histActiveCost').textContent = data.product.cost_price_formatted;
+        const dtInput = document.getElementById(`cost-input-${activeHistProductId}`);
+        if (dtInput) {
+            dtInput.value = data.product.cost_price;
+            handleCostChange(activeHistProductId);
+            delete dirtyCosts[activeHistProductId];
+        }
+        const mobInput = document.getElementById(`mob-cost-input-${activeHistProductId}`);
+        if (mobInput) {
+            mobInput.value = data.product.cost_price;
+        }
+
+        bootstrap.Modal.getInstance(document.getElementById('productShipmentHistoryModal'))?.hide();
+        if (typeof Swal !== 'undefined') {
+            Swal.fire({ toast: true, position: 'top-end', icon: 'success', title: data.message, showConfirmButton: false, timer: 2000 });
+        }
+    } catch (err) {
+        if (typeof Swal !== 'undefined') {
+            Swal.fire({ icon: 'error', title: 'Erreur', text: err.message });
+        }
+    } finally {
+        if (btn) {
+            btn.disabled = false;
+            btn.innerHTML = origHtml;
+        }
+    }
 }
 </script>
 @endpush

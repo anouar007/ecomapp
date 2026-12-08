@@ -16,7 +16,7 @@
         'shipped' => ['bg' => '#0093ac', 'color' => '#ffffff', 'border' => '#0e7490', 'dot' => 'dot-teal', 'text' => 'Expédiée'],
         'ready' => ['bg' => 'rgb(133 144 0)', 'color' => '#ffffff', 'border' => 'rgb(107 116 0)', 'dot' => 'dot-lime', 'text' => 'Prête'],
         'processing' => ['bg' => '#2563eb', 'color' => '#ffffff', 'border' => '#1d4ed8', 'dot' => 'dot-blue', 'text' => 'En cours'],
-        'en_traitement' => ['bg' => '#ffc708', 'color' => '#1e293b', 'border' => '#d9a400', 'dot' => 'dot-gold', 'text' => 'En Traitement'],
+        'en_traitement' => ['bg' => '#ffc708', 'color' => '#000000', 'border' => '#d9a400', 'dot' => 'dot-gold', 'text' => 'En Traitement'],
         'en_demande' => ['bg' => '#c61aff', 'color' => '#ffffff', 'border' => '#a800e0', 'dot' => 'dot-indigo', 'text' => 'Sur Commande'],
         'reserved' => ['bg' => '#7c3aed', 'color' => '#ffffff', 'border' => '#6d28d9', 'dot' => 'dot-purple', 'text' => 'Réservé'],
         'cancelled' => ['bg' => '#dc2626', 'color' => '#ffffff', 'border' => '#b91c1c', 'dot' => 'dot-red', 'text' => 'Annulée'],
@@ -110,7 +110,7 @@
                         <span id="mob-tax-label-{{ $order->id }}">{{ $order->tax_mode_label }}</span>
                         <i class="fas fa-chevron-down"></i>
                     </button>
-                    <ul class="dropdown-menu dropdown-menu-end shadow-lg border rounded-3 p-1.5 status-dropdown-menu text-start" aria-labelledby="mob-tax-pill-{{ $order->id }}">
+                    <ul class="dropdown-menu dropdown-menu-end shadow-lg border rounded-3 p-1.5 status-dropdown-menu tax-dropdown-menu text-start" aria-labelledby="mob-tax-pill-{{ $order->id }}">
                         <li class="dropdown-header text-uppercase text-muted fw-bold px-2 py-1" style="font-size: 0.65rem; letter-spacing: 0.05em;">Régime fiscal</li>
                         <li>
                             <button type="button" data-tax-mode="ttc" class="dropdown-item rounded-2 py-1.5 px-2 d-flex align-items-center justify-content-between {{ $mobTaxMode === 'ttc' ? 'active' : '' }}" onclick="quickUpdateOrder({{ $order->id }}, 'tax_mode', 'ttc')">
@@ -215,18 +215,12 @@
                 <div class="mt-1 d-flex justify-content-end" id="mob-order-benefit-{{ $order->id }}">
                     <span class="order-benefit-pill {{ $mbPillClass }}" style="font-size: 0.63rem; padding: 2px 7px;" title="{{ $mbTitle }}">
                         @if($mbCancelled)
-                            <i class="fas fa-ban"></i>
-                            <span>Bén. : —</span>
+                            <span>—</span>
                         @elseif(!$mbHasCost)
-                            <i class="fas fa-circle-question"></i>
-                            <span>Coût N/D</span>
+                            <span>N/D</span>
                         @else
-                            <i class="fas {{ $mbProfit >= 0 ? 'fa-arrow-trend-up' : 'fa-arrow-trend-down' }}"></i>
-                            <span>Bén. {{ $mbPrefix }}{{ currency($mbProfit) }}</span>
+                            <span>{{ $mbPrefix }}{{ currency($mbProfit) }}</span>
                             <span class="order-benefit-margin">({{ number_format($mbMargin, 1, ',', '') }}%)</span>
-                            @if(!empty($orderBenefit['has_missing_cost']))
-                                <i class="fas fa-triangle-exclamation text-warning" style="font-size: 0.6rem;"></i>
-                            @endif
                         @endif
                     </span>
                 </div>
@@ -359,6 +353,8 @@
                     data-bs-auto-close="true"
                     data-bs-boundary="viewport"
                     data-bs-popper-config='{"strategy":"fixed"}'
+                    data-current-status="{{ $normalizedStatus }}"
+                    data-en-traitement-reason="{{ $order->en_traitement_reason ?? '' }}"
                     data-cancellation-reason="{{ $order->cancellation_reason ?? '' }}"
                     aria-expanded="false"
                     id="mob-status-pill-{{ $order->id }}"
@@ -499,6 +495,13 @@
                 <i class="fas fa-wallet text-muted"></i><span>{{ $mobPayMethodLabel }}</span>
             </span>
         @endif
+    </div>
+
+    <div class="mt-1.5 px-2.5 py-1.5 rounded-3 bg-warning-subtle text-dark border border-warning {{ ($normalizedStatus === 'en_traitement' && $order->en_traitement_reason) ? '' : 'd-none' }}"
+         id="mob-en-traitement-reason-wrap-{{ $order->id }}"
+         style="font-size: 0.72rem; line-height: 1.3;">
+        <i class="fas fa-comment-dots text-warning-emphasis me-1"></i><strong>En traitement :</strong>
+        <span id="mob-en-traitement-reason-text-{{ $order->id }}">{{ $order->en_traitement_reason }}</span>
     </div>
 
     <div class="mt-1.5 px-2.5 py-1.5 rounded-3 bg-danger-subtle text-danger border border-danger-subtle {{ ($normalizedStatus === 'cancelled' && $order->cancellation_reason) ? '' : 'd-none' }}"

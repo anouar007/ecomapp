@@ -166,6 +166,13 @@
         <a href="{{ route('coupons.show', $coupon) }}" class="btn btn-outline-secondary btn-sm rounded-pill px-3 py-2">
             <i class="fas fa-eye me-1"></i> {{ __('Voir détails') }}
         </a>
+        <form method="POST" action="{{ route('coupons.destroy', $coupon) }}" class="d-inline m-0" onsubmit="return window.confirmDeleteCoupon(event, this, @js($coupon->code), {{ (int) ($coupon->usage_count ?? 0) }});">
+            @csrf
+            @method('DELETE')
+            <button type="submit" class="btn btn-outline-danger btn-sm rounded-pill px-3 py-2 fw-semibold">
+                <i class="fas fa-trash-alt me-1"></i> {{ __('Supprimer') }}
+            </button>
+        </form>
     </div>
 </div>
 

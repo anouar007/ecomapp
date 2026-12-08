@@ -453,11 +453,29 @@
                     <strong class="orders-strong text-dark" id="kpi-total-orders">{{ number_format($stats['total'] ?? $orders->total(), 0, ',', ' ') }}</strong>
                     <span>total</span>
                 </span>
-                <span class="orders-metric-chip is-revenue">
-                    <i class="fas fa-coins"></i>
-                    <strong class="orders-strong" id="kpi-revenue-orders">{{ currency($stats['revenue'] ?? 0) }}</strong>
-                    <span class="d-none d-sm-inline">encaissés</span>
-                </span>
+                @if(!empty($canViewBenefit))
+                    <span class="orders-metric-chip is-revenue">
+                        <i class="fas fa-coins"></i>
+                        <strong class="orders-strong" id="kpi-revenue-orders">{{ currency($stats['revenue'] ?? 0) }}</strong>
+                        <span class="d-none d-sm-inline">encaissés</span>
+                    </span>
+                @endif
+                @if(!empty($canViewBenefit) && array_key_exists('benefit', $stats))
+                    @php
+                        $totalFilteredBenefit = (float) ($stats['benefit'] ?? 0);
+                        $totalFilteredMargin = (float) ($stats['benefit_margin'] ?? 0);
+                        $benefitIsPos = $totalFilteredBenefit >= 0;
+                    @endphp
+                    <span class="orders-metric-chip"
+                          id="kpi-benefit-chip"
+                          style="background: {{ $benefitIsPos ? 'rgba(70, 163, 0, 0.12)' : '#fef2f2' }}; border-color: {{ $benefitIsPos ? 'rgba(70, 163, 0, 0.35)' : '#fecaca' }}; color: {{ $benefitIsPos ? 'rgb(56 130 0)' : '#dc2626' }};"
+                          title="Bénéfice net FIFO des commandes filtrées (hors annulées) • Coût : {{ currency($stats['benefit_cost'] ?? 0) }}">
+                        <i class="fas {{ $benefitIsPos ? 'fa-arrow-trend-up' : 'fa-arrow-trend-down' }}"></i>
+                        <strong class="orders-strong" id="kpi-benefit-orders">{{ $totalFilteredBenefit > 0 ? '+' : '' }}{{ currency($totalFilteredBenefit) }}</strong>
+                        <span class="small fw-semibold">({{ number_format($totalFilteredMargin, 1, ',', '') }}%)</span>
+                        <span class="d-none d-sm-inline">bénéfice</span>
+                    </span>
+                @endif
             </div>
         </div>
     </div>
@@ -1289,7 +1307,7 @@
                                     <span id="dt-tax-label-{{ $order->id }}">{{ $order->tax_mode_label }}</span>
                                     <i class="fas fa-chevron-down"></i>
                                 </button>
-                                <ul class="dropdown-menu dropdown-menu-end shadow-lg border rounded-3 p-1.5 status-dropdown-menu text-start" aria-labelledby="dt-tax-pill-{{ $order->id }}">
+                                <ul class="dropdown-menu dropdown-menu-end shadow-lg border rounded-3 p-1.5 status-dropdown-menu tax-dropdown-menu text-start" aria-labelledby="dt-tax-pill-{{ $order->id }}">
                                     <li class="dropdown-header text-uppercase text-muted fw-bold px-2 py-1" style="font-size: 0.65rem; letter-spacing: 0.05em;">Régime fiscal</li>
                                     <li>
                                         <button type="button" data-tax-mode="ttc" class="dropdown-item rounded-2 py-1.5 px-2 d-flex align-items-center justify-content-between {{ $orderTaxMode === 'ttc' ? 'active' : '' }}" onclick="quickUpdateOrder({{ $order->id }}, 'tax_mode', 'ttc')">
@@ -1333,18 +1351,12 @@
                                 <div class="mt-1" id="dt-order-benefit-{{ $order->id }}">
                                     <span class="order-benefit-pill {{ $bPillClass }}" title="{{ $bTitle }}">
                                         @if($bCancelled)
-                                            <i class="fas fa-ban"></i>
-                                            <span>Bén. : —</span>
+                                            <span>—</span>
                                         @elseif(!$bHasCost)
-                                            <i class="fas fa-circle-question"></i>
-                                            <span>Coût N/D</span>
+                                            <span>N/D</span>
                                         @else
-                                            <i class="fas {{ $bProfit >= 0 ? 'fa-arrow-trend-up' : 'fa-arrow-trend-down' }}"></i>
                                             <span>{{ $bPrefix }}{{ currency($bProfit) }}</span>
                                             <span class="order-benefit-margin">({{ number_format($bMargin, 1, ',', '') }}%)</span>
-                                            @if(!empty($ordBenefit['has_missing_cost']))
-                                                <i class="fas fa-triangle-exclamation text-warning" style="font-size: 0.62rem;"></i>
-                                            @endif
                                         @endif
                                     </span>
                                 </div>
@@ -1405,6 +1417,8 @@
                                         data-bs-auto-close="true"
                                         data-bs-boundary="viewport"
                                         data-bs-popper-config='{"strategy":"fixed"}'
+                                        data-current-status="{{ $normalizedStatus }}"
+                                        data-en-traitement-reason="{{ $order->en_traitement_reason ?? '' }}"
                                         data-cancellation-reason="{{ $order->cancellation_reason ?? '' }}"
                                         aria-expanded="false"
                                         id="dt-status-pill-{{ $order->id }}"
@@ -1526,6 +1540,14 @@
                                         </li>
                                     </ul>
                                 </div>
+                            </div>
+                            <div class="mt-1 {{ ($normalizedStatus === 'en_traitement' && $order->en_traitement_reason) ? '' : 'd-none' }}" id="dt-en-traitement-reason-wrap-{{ $order->id }}">
+                                <span class="badge bg-warning-subtle text-dark border border-warning text-wrap text-start px-2 py-1"
+                                      style="font-size: 0.64rem; max-width: 170px; line-height: 1.25;"
+                                      id="dt-en-traitement-reason-text-{{ $order->id }}"
+                                      title="{{ $order->en_traitement_reason }}">
+                                    <i class="fas fa-comment-dots text-warning-emphasis me-1"></i>{{ \Illuminate\Support\Str::limit($order->en_traitement_reason, 55) }}
+                                </span>
                             </div>
                             <div class="mt-1 {{ ($normalizedStatus === 'cancelled' && $order->cancellation_reason) ? '' : 'd-none' }}" id="dt-cancel-reason-wrap-{{ $order->id }}">
                                 <span class="badge bg-danger-subtle text-danger border border-danger-subtle text-wrap text-start px-2 py-1"
@@ -1857,7 +1879,65 @@
         return result.isConfirmed ? result.value : null;
     }
 
-    const ORDER_CANCELLATION_PRESETS = @json(\App\Models\Order::CANCELLATION_REASONS);
+    window.ORDER_CANCELLATION_PRESETS = @json(\App\Models\Order::CANCELLATION_REASONS);
+    window.ORDER_EN_TRAITEMENT_PRESETS = @json(\App\Models\Order::EN_TRAITEMENT_REASONS);
+
+    async function promptEnTraitementReason(existingReason = '') {
+        if (typeof Swal === 'undefined') {
+            while (true) {
+                const raw = window.prompt("Raison de mise en traitement (obligatoire) :", existingReason || '');
+                if (raw === null) return null;
+                const clean = String(raw).trim();
+                if (clean !== '') return clean;
+                alert("La raison de mise en traitement est obligatoire.");
+            }
+        }
+
+        const chipsHtml = (window.ORDER_EN_TRAITEMENT_PRESETS || []).map(r => {
+            const safe = String(r).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+            return `<button type="button" class="btn btn-sm btn-outline-warning text-dark border-warning rounded-pill px-2.5 py-1 fw-semibold swal-traitement-preset" data-reason="${safe}" style="font-size:0.74rem;">${safe}</button>`;
+        }).join('');
+
+        const res = await Swal.fire({
+            title: "Raison de mise en traitement (obligatoire)",
+            html: `
+                <div class="text-muted small mb-2.5">Indiquez pourquoi cette commande passe en traitement :</div>
+                <div class="d-flex flex-wrap justify-content-center gap-1.5 mb-3">${chipsHtml}</div>
+                <textarea id="swal-traitement-reason-input" class="form-control text-start" rows="3" maxlength="1000" placeholder="Saisissez la raison de mise en traitement..."></textarea>
+            `,
+            showCancelButton: true,
+            confirmButtonText: '<i class="fas fa-spinner me-1"></i> Confirmer la mise en traitement',
+            cancelButtonText: 'Retour',
+            confirmButtonColor: '#d97706',
+            focusConfirm: false,
+            didOpen: () => {
+                const inp = document.getElementById('swal-traitement-reason-input');
+                if (inp) {
+                    inp.value = existingReason || '';
+                    inp.focus();
+                }
+                document.querySelectorAll('.swal-traitement-preset').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        if (inp) {
+                            inp.value = btn.dataset.reason || '';
+                            inp.focus();
+                        }
+                    });
+                });
+            },
+            preConfirm: () => {
+                const inp = document.getElementById('swal-traitement-reason-input');
+                const val = String(inp ? inp.value : '').trim();
+                if (!val) {
+                    Swal.showValidationMessage("Veuillez indiquer la raison de mise en traitement.");
+                    return false;
+                }
+                return val;
+            }
+        });
+
+        return res.isConfirmed ? res.value : null;
+    }
 
     async function promptCancellationReason(existingReason = '') {
         if (typeof Swal === 'undefined') {
@@ -1870,7 +1950,7 @@
             }
         }
 
-        const chipsHtml = ORDER_CANCELLATION_PRESETS.map(r => {
+        const chipsHtml = (window.ORDER_CANCELLATION_PRESETS || []).map(r => {
             const safe = String(r).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
             return `<button type="button" class="btn btn-sm btn-outline-danger rounded-pill px-2.5 py-1 fw-semibold swal-cancel-preset" data-reason="${safe}" style="font-size:0.74rem;">${safe}</button>`;
         }).join('');
@@ -2017,6 +2097,7 @@
 
         let shippingCostPayload = undefined;
         let cancellationReasonPayload = undefined;
+        let enTraitementReasonPayload = undefined;
         let partialPaidPayload = undefined;
         let partialDueDatePayload = undefined;
         if (field === 'status' && value === 'cancelled') {
@@ -2027,6 +2108,14 @@
                 return;
             }
             cancellationReasonPayload = chosenReason;
+        } else if (field === 'status' && value === 'en_traitement') {
+            const sourceStatusPill = document.getElementById(`dt-status-pill-${orderId}`) || document.getElementById(`mob-status-pill-${orderId}`);
+            const existingReason = sourceStatusPill?.dataset.enTraitementReason || '';
+            const chosenReason = await promptEnTraitementReason(existingReason);
+            if (chosenReason === null) {
+                return;
+            }
+            enTraitementReasonPayload = chosenReason;
         } else if (field === 'payment_status' && value === 'partial') {
             const sourcePayPill = document.getElementById(`dt-pay-pill-${orderId}`) || document.getElementById(`mob-pay-pill-${orderId}`);
             const total = parseFloat(sourcePayPill?.dataset.total ?? '0') || 0;
@@ -2092,6 +2181,9 @@
             }
             if (cancellationReasonPayload !== undefined) {
                 bodyPayload.cancellation_reason = cancellationReasonPayload;
+            }
+            if (enTraitementReasonPayload !== undefined) {
+                bodyPayload.en_traitement_reason = enTraitementReasonPayload;
             }
             if (partialPaidPayload !== undefined) {
                 bodyPayload.paid_amount = partialPaidPayload;
@@ -2179,7 +2271,7 @@
         const st = (order.status || '').toLowerCase();
         const stMap = {
             'pending': { label: 'En attente', dot: 'amber', badgeClass: 'warning status-pill-pending', textClass: 'text-amber', mobBg: '#c06700', mobColor: '#ffffff', mobBorder: '#9e5400' },
-            'en_traitement': { label: 'En Traitement', dot: 'gold', badgeClass: 'gold status-pill-en_traitement', textClass: 'text-gold', mobBg: '#ffc708', mobColor: '#1e293b', mobBorder: '#d9a400' },
+            'en_traitement': { label: 'En Traitement', dot: 'gold', badgeClass: 'gold status-pill-en_traitement', textClass: 'text-gold', mobBg: '#ffc708', mobColor: '#000000', mobBorder: '#d9a400' },
             'en_demande': { label: 'Sur Commande', dot: 'indigo', badgeClass: 'indigo status-pill-en_demande', textClass: 'text-indigo', mobBg: '#c61aff', mobColor: '#ffffff', mobBorder: '#a800e0' },
             'reserved': { label: 'Réservé', dot: 'purple', badgeClass: 'purple status-pill-reserved', textClass: 'text-purple', mobBg: '#7c3aed', mobColor: '#ffffff', mobBorder: '#6d28d9' },
             'processing': { label: 'En cours', dot: 'blue', badgeClass: 'primary status-pill-processing', textClass: 'text-primary', mobBg: '#2563eb', mobColor: '#ffffff', mobBorder: '#1d4ed8' },
@@ -2193,6 +2285,8 @@
         // Desktop Delivery Badge
         const dtStatusPill = document.getElementById(`dt-status-pill-${orderId}`);
         if (dtStatusPill) {
+            dtStatusPill.dataset.currentStatus = st;
+            dtStatusPill.dataset.enTraitementReason = order.en_traitement_reason || '';
             dtStatusPill.dataset.cancellationReason = order.cancellation_reason || '';
             dtStatusPill.className = `brand-badge brand-badge-btn ${sInfo.badgeClass} dropdown-toggle`;
             const dtLabel = document.getElementById(`dt-status-label-${orderId}`);
@@ -2255,6 +2349,8 @@
         // Mobile Delivery Badge
         const mobStatusPill = document.getElementById(`mob-status-pill-${orderId}`);
         if (mobStatusPill) {
+            mobStatusPill.dataset.currentStatus = st;
+            mobStatusPill.dataset.enTraitementReason = order.en_traitement_reason || '';
             mobStatusPill.dataset.cancellationReason = order.cancellation_reason || '';
             mobStatusPill.style.background = sInfo.mobBg;
             mobStatusPill.style.color = sInfo.mobColor;
@@ -2277,6 +2373,34 @@
                         item.insertAdjacentHTML('beforeend', ` <i class="fas fa-check ${sInfo.textClass} small"></i>`);
                     }
                 });
+            }
+        }
+
+        // --- En Traitement Reason Badge / Banner ---
+        const enTraitementReason = (order.en_traitement_reason || '').trim();
+        const showEnTraitementReason = st === 'en_traitement' && enTraitementReason !== '';
+
+        const dtTraitWrap = document.getElementById(`dt-en-traitement-reason-wrap-${orderId}`);
+        const dtTraitText = document.getElementById(`dt-en-traitement-reason-text-${orderId}`);
+        if (dtTraitWrap && dtTraitText) {
+            dtTraitWrap.classList.toggle('d-none', !showEnTraitementReason);
+            if (showEnTraitementReason) {
+                const truncated = enTraitementReason.length > 55 ? `${enTraitementReason.slice(0, 52)}...` : enTraitementReason;
+                dtTraitText.title = enTraitementReason;
+                dtTraitText.innerHTML = '';
+                const ic = document.createElement('i');
+                ic.className = 'fas fa-comment-dots text-warning-emphasis me-1';
+                dtTraitText.appendChild(ic);
+                dtTraitText.appendChild(document.createTextNode(truncated));
+            }
+        }
+
+        const mobTraitWrap = document.getElementById(`mob-en-traitement-reason-wrap-${orderId}`);
+        const mobTraitText = document.getElementById(`mob-en-traitement-reason-text-${orderId}`);
+        if (mobTraitWrap && mobTraitText) {
+            mobTraitWrap.classList.toggle('d-none', !showEnTraitementReason);
+            if (showEnTraitementReason) {
+                mobTraitText.textContent = enTraitementReason;
             }
         }
 

@@ -57,10 +57,15 @@ class ViewsAnalyticsController extends Controller
         }
 
         if ($productSearch !== '') {
-            $productsQuery->whereHas('product', function ($q) use ($productSearch) {
-                $q->where('name', 'like', "%{$productSearch}%")
-                  ->orWhere('sku', 'like', "%{$productSearch}%");
-            });
+            $matchedIds = \App\Services\ProductSearchService::getSearchProductIds(
+                search: $productSearch,
+                activeOnly: false
+            );
+            if (empty($matchedIds)) {
+                $productsQuery->whereRaw('1 = 0');
+            } else {
+                $productsQuery->whereIn('product_id', $matchedIds);
+            }
         }
 
         $topProducts = $productsQuery->orderByDesc('views_in_period')->paginate(15, ['*'], 'p_page')->withQueryString();

@@ -304,13 +304,14 @@
                 </div>
 
                 {{-- CARD: ARTICLES COMMANDES --}}
-                <div class="card checkout-card border-0 shadow-sm rounded-4 mb-3 mb-md-4 order-items-table">
-                    <div class="card-header bg-white p-3 p-sm-4 border-bottom d-flex align-items-center justify-content-between">
-                        <div class="d-flex align-items-center gap-2">
-                            <i class="fas fa-boxes-stacked text-danger"></i>
-                            <h2 class="h5 fw-bold m-0 font-heading text-dark">{{ __('Articles commandés') }}</h2>
+                <div class="card checkout-card border-0 shadow-sm rounded-4 mb-3 mb-md-4 order-items-table overflow-hidden">
+                    <div class="card-header bg-white p-3 p-sm-4 border-bottom d-flex align-items-center justify-content-between gap-2">
+                        <div class="d-flex align-items-center gap-2 min-w-0">
+                            <i class="fas fa-bag-shopping text-dark opacity-75"></i>
+                            <h2 class="h6 fw-bold m-0 font-heading text-dark text-truncate">{{ __('Articles commandés') }}</h2>
+                            <span class="badge rounded-pill bg-light text-secondary border fw-semibold" style="font-size: 0.7rem;">{{ $order->items->sum('quantity') }}</span>
                         </div>
-                        <span class="badge {{ $statusBadgeClass }} rounded-pill px-2.5 py-1" id="orderStatusBadge">
+                        <span class="badge {{ $statusBadgeClass }} rounded-pill px-2.5 py-1 flex-shrink-0" id="orderStatusBadge">
                             <i class="{{ $statusBadgeIcon }} me-1" id="orderStatusBadgeIcon"></i><span id="orderStatusBadgeText">{{ $statusLabel }}</span>
                         </span>
                     </div>
@@ -320,52 +321,51 @@
                         @php
                             $prodImg = $item->product_image;
                             $prodUrl = $item->product_url;
+                            $cleanItemName = html_entity_decode((string) $item->product_name, ENT_QUOTES | ENT_HTML5, 'UTF-8');
+                            $cleanVariantName = !empty($item->variant_name)
+                                ? html_entity_decode((string) $item->variant_name, ENT_QUOTES | ENT_HTML5, 'UTF-8')
+                                : null;
                         @endphp
-                        <div class="d-flex align-items-center py-2.5 {{ !$loop->last ? 'border-bottom' : '' }}">
+                        <div class="success-order-item-row {{ !$loop->last ? 'border-bottom' : '' }}">
                             {{-- Thumbnail with Quantity Badge --}}
-                            <div class="me-3 position-relative flex-shrink-0">
-                                <a href="{{ $prodUrl }}" target="_blank" rel="noopener">
-                                    <img src="{{ $prodImg }}" 
-                                         alt="{{ $item->product_name }}" 
-                                         width="60" 
-                                         height="60" 
+                            <div class="position-relative flex-shrink-0">
+                                <a href="{{ $prodUrl }}" target="_blank" rel="noopener" class="d-block">
+                                    <img src="{{ $prodImg }}"
+                                         alt="{{ $cleanItemName }}"
+                                         width="58"
+                                         height="58"
                                          class="order-item-thumb-box"
-                                         style="width: 60px; height: 60px; object-fit: contain; background: #fff; border: 1px solid #e2e8f0; border-radius: 8px; padding: 2px;"
-                                         onerror="this.onerror=null; this.src='{{ asset('images/camera/cat_cameras.jpg') }}';" 
+                                         onerror="this.onerror=null; this.src='{{ asset('images/camera/cat_cameras.jpg') }}';"
                                          loading="lazy">
                                 </a>
-                                <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-dark font-monospace" style="font-size: 0.68rem; padding: 3px 6px;">
-                                    {{ $item->quantity }}
-                                </span>
+                                <span class="success-qty-pill">{{ $item->quantity }}</span>
                             </div>
 
                             {{-- Product Name & Metadata --}}
-                            <div class="flex-grow-1 min-w-0 me-3">
-                                <a href="{{ $prodUrl }}" class="fw-bold text-dark text-decoration-none d-block text-truncate mb-1" style="font-size: 0.94rem;" target="_blank" rel="noopener">
-                                    {{ $item->product_name }}
+                            <div class="success-item-info min-w-0">
+                                <a href="{{ $prodUrl }}" class="success-item-title" target="_blank" rel="noopener" title="{{ $cleanItemName }}">
+                                    {{ $cleanItemName }}
                                 </a>
-                                <div class="d-flex flex-wrap align-items-center gap-1.5">
-                                    @if(!empty($item->variant_name))
-                                        <span class="badge bg-primary-subtle text-primary border border-primary-subtle" style="font-size: 0.70rem;">
-                                            <i class="fas fa-layer-group me-1"></i>{{ $item->variant_name }}
+                                <div class="d-flex flex-wrap align-items-center gap-1.5 mt-1">
+                                    @if($cleanVariantName)
+                                        <span class="badge bg-light text-dark border" style="font-size: 0.68rem;">
+                                            {{ $cleanVariantName }}
                                         </span>
                                     @endif
                                     @if(!empty($item->product_sku))
-                                        <span class="badge bg-light text-muted border font-monospace" style="font-size: 0.68rem;">
+                                        <span class="badge bg-light text-muted border font-monospace" style="font-size: 0.66rem;">
                                             {{ $item->product_sku }}
                                         </span>
                                     @endif
-                                    <span class="text-muted small" style="font-size: 0.74rem;">
+                                    <span class="text-muted" style="font-size: 0.74rem;">
                                         {{ currency($item->price) }} × {{ $item->quantity }}
                                     </span>
                                 </div>
                             </div>
 
                             {{-- Line Subtotal --}}
-                            <div class="text-end flex-shrink-0">
-                                <div class="fw-bold text-dark font-heading" style="font-size: 0.98rem;">
-                                    {{ currency($item->price * $item->quantity) }}
-                                </div>
+                            <div class="success-item-price text-end flex-shrink-0">
+                                {{ currency($item->price * $item->quantity) }}
                             </div>
                         </div>
                         @endforeach
@@ -394,7 +394,7 @@
                                         <a href="tel:{{ $order->customer_phone }}" class="text-dark text-decoration-none fw-medium">{{ $order->customer_phone }}</a>
                                     </div>
                                     @if($order->customer_email)
-                                    <div class="small text-muted text-truncate" style="max-width: 230px;">
+                                    <div class="small text-muted text-break">
                                         <i class="far fa-envelope text-muted me-1.5 small"></i>{{ $order->customer_email }}
                                     </div>
                                     @endif
@@ -479,6 +479,38 @@
 
             {{-- RIGHT COLUMN: FINANCIAL SUMMARY, ACTIONS & NEXT STEPS --}}
             <div class="col-lg-5">
+
+                @if(!empty($canAddUpsell) && isset($upsellProducts) && $upsellProducts->isNotEmpty())
+                {{-- INLINE RE-OPEN SMART UPSELL BANNER (MINIMALIST) --}}
+                <div class="upsell-reopen-banner mb-3 mb-md-4 no-print" role="button" tabindex="0" onclick="openSmartUpsellModal()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openSmartUpsellModal();}">
+                    <div class="d-flex align-items-center justify-content-between gap-3">
+                        <div class="d-flex align-items-center gap-2.5 min-w-0">
+                            <div class="upsell-banner-thumbs flex-shrink-0">
+                                @foreach($upsellProducts->take(3) as $thumbUp)
+                                    <img src="{{ $thumbUp['image'] }}"
+                                         alt="{{ $thumbUp['name'] }}"
+                                         class="upsell-banner-thumb"
+                                         onerror="this.onerror=null; this.src='{{ asset('images/camera/cat_cameras.jpg') }}';">
+                                @endforeach
+                            </div>
+                            <div class="min-w-0">
+                                <div class="text-muted fw-semibold" style="font-size: 0.67rem; letter-spacing: 0.04em; text-transform: uppercase;">
+                                    {{ __('Livraison groupée offerte') }}
+                                </div>
+                                <div class="fw-bold text-dark text-truncate" style="font-size: 0.88rem;">
+                                    {{ __('Complétez votre équipement') }}
+                                </div>
+                                <div class="text-muted text-truncate" style="font-size: 0.74rem;">
+                                    {{ __(':count accessoires compatibles', ['count' => $upsellProducts->count()]) }}
+                                </div>
+                            </div>
+                        </div>
+                        <span class="btn btn-sm btn-dark rounded-pill fw-semibold px-3 py-1.5 flex-shrink-0" style="font-size: 0.75rem;">
+                            {{ __('Voir') }} <i class="fas fa-arrow-right ms-1"></i>
+                        </span>
+                    </div>
+                </div>
+                @endif
                 
                 {{-- FINANCIAL SUMMARY CARD --}}
                 <div class="card checkout-card border-0 shadow-sm rounded-4 mb-3 mb-md-4 order-summary-card">
@@ -498,15 +530,15 @@
                         
                         <div class="d-flex justify-content-between mb-2">
                             <span class="text-muted small">{{ __('Articles') }}</span>
-                            <span class="fw-bold text-dark font-monospace">{{ currency($itemsTotal) }}</span>
+                            <span class="fw-bold text-dark success-num">{{ currency($itemsTotal) }}</span>
                         </div>
 
                         <div class="d-flex justify-content-between mb-2 align-items-center">
                             <span class="text-muted small">{{ __('Frais de livraison') }}</span>
                             @if($order->shipping_cost > 0)
-                                <span class="fw-bold text-dark font-monospace">{{ currency($order->shipping_cost) }}</span>
+                                <span class="fw-bold text-dark success-num">{{ currency($order->shipping_cost) }}</span>
                             @else
-                                <span class="badge bg-success-subtle text-success border border-success-subtle rounded-pill px-2 py-0.5 fw-bold" style="font-size: 0.72rem;">
+                                <span class="badge bg-success-subtle text-success border border-success-subtle rounded-pill px-2.5 py-1 fw-semibold" style="font-size: 0.72rem;">
                                     {{ __('Gratuite') }}
                                 </span>
                             @endif
@@ -515,34 +547,30 @@
                         @if($order->discount > 0)
                         <div class="d-flex justify-content-between mb-2 text-danger">
                             <span class="small">{{ __('Remise') }}</span>
-                            <span class="fw-bold font-monospace">-{{ currency($order->discount) }}</span>
+                            <span class="fw-bold success-num">-{{ currency($order->discount) }}</span>
                         </div>
                         @endif
 
                         <hr class="my-3 opacity-10">
 
-                        <div class="d-flex justify-content-between align-items-center py-2">
+                        <div class="d-flex justify-content-between align-items-center pt-1 pb-3">
                             <span class="h5 fw-bold mb-0 text-dark font-heading">{{ __('Total') }}</span>
-                            <span class="h4 fw-bold text-danger mb-0 font-heading order-final-total" id="orderFinalTotal">
+                            <span class="h4 fw-bold text-dark mb-0 font-heading order-final-total success-num" id="orderFinalTotal">
                                 {{ $order->formatted_total }}
                             </span>
                         </div>
 
-                        <small class="text-muted d-block text-end mb-3" style="font-size: 0.74rem;">
-                            <i class="fas fa-shield-check text-success me-1"></i>
-                        </small>
-
                         {{-- ACTION BUTTONS --}}
                         <div class="d-grid gap-2">
-                            <a href="{{ route('shop.index') }}" class="btn btn-primary btn-lg w-100 rounded-pill fw-bold shadow-sm order-primary-action-btn">
+                            <a href="{{ route('shop.index') }}" class="btn btn-primary w-100 fw-bold shadow-sm order-primary-action-btn success-action-btn">
                                 <i class="fas fa-shopping-bag me-2"></i>{{ __('Continuer vos achats') }}
                             </a>
 
-                            <button type="button" class="btn btn-outline-dark w-100 rounded-pill fw-semibold py-2 order-print-action-btn" onclick="window.print()">
+                            <button type="button" class="btn btn-outline-dark w-100 fw-semibold order-print-action-btn success-action-btn" onclick="window.print()">
                                 <i class="fas fa-print me-2"></i>{{ __('Imprimer le reçu') }}
                             </button>
 
-                            <a href="{{ $waLink }}" target="_blank" rel="noopener noreferrer" class="btn btn-outline-success w-100 rounded-pill fw-semibold py-2">
+                            <a href="{{ $waLink }}" target="_blank" rel="noopener noreferrer" class="btn btn-outline-success w-100 fw-semibold success-action-btn">
                                 <i class="fab fa-whatsapp me-2"></i>{{ __('Besoin d\'aide ? WhatsApp') }}
                             </a>
 
@@ -627,8 +655,143 @@
     </div>
 </div>
 
-{{-- PRINT SPECIFIC STYLES --}}
+{{-- PAGE POLISH & PRINT SPECIFIC STYLES --}}
 <style>
+    .order-success-page {
+        background: #f6f7f9 !important;
+        overflow-x: clip;
+    }
+    .order-success-page .checkout-card {
+        border: 1px solid #e5e7eb !important;
+        border-radius: 18px !important;
+        box-shadow: 0 2px 12px rgba(15, 23, 42, 0.04) !important;
+    }
+    .order-success-page .card-header {
+        border-bottom-color: #eceef2 !important;
+    }
+    .success-num {
+        font-variant-numeric: tabular-nums;
+    }
+    .success-action-btn {
+        height: 44px;
+        border-radius: 11px !important;
+        font-size: 0.88rem;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    /* Order items list — zero horizontal overflow on every viewport */
+    .success-order-item-row {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 12px 0;
+        min-width: 0;
+        max-width: 100%;
+    }
+    .success-order-item-row:first-child {
+        padding-top: 2px;
+    }
+    .success-order-item-row:last-child {
+        padding-bottom: 2px;
+    }
+    .order-item-thumb-box {
+        width: 58px;
+        height: 58px;
+        object-fit: contain;
+        background: #ffffff;
+        border: 1px solid #e5e7eb;
+        border-radius: 10px;
+        padding: 3px;
+        display: block;
+    }
+    .success-qty-pill {
+        position: absolute;
+        top: -6px;
+        inset-inline-end: -6px;
+        min-width: 20px;
+        height: 20px;
+        padding: 0 5px;
+        border-radius: 999px;
+        background: #111827;
+        color: #ffffff;
+        font-size: 0.68rem;
+        font-weight: 700;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        border: 2px solid #ffffff;
+    }
+    .success-item-info {
+        flex: 1 1 auto;
+        min-width: 0;
+    }
+    .success-item-title {
+        font-weight: 700;
+        color: #111827;
+        text-decoration: none;
+        font-size: 0.9rem;
+        line-height: 1.35;
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+        word-break: break-word;
+    }
+    .success-item-title:hover {
+        color: #c81e1e;
+    }
+    .success-item-price {
+        font-weight: 800;
+        color: #111827;
+        font-size: 0.94rem;
+        white-space: nowrap;
+        font-variant-numeric: tabular-nums;
+    }
+
+    @media (max-width: 575.98px) {
+        .order-success-page {
+            padding-top: 12px !important;
+            padding-bottom: 28px !important;
+        }
+        .order-success-page .checkout-container {
+            padding-inline: 12px !important;
+        }
+        .order-success-page .checkout-card {
+            border-radius: 16px !important;
+        }
+        .order-success-page #heroTitle {
+            font-size: 1.28rem !important;
+        }
+        .order-success-page #heroSubtitle {
+            font-size: 0.81rem !important;
+        }
+        .success-order-item-row {
+            align-items: flex-start;
+            gap: 10px;
+            padding: 11px 0;
+        }
+        .order-item-thumb-box {
+            width: 50px;
+            height: 50px;
+        }
+        .success-item-title {
+            font-size: 0.84rem;
+        }
+        .success-item-price {
+            font-size: 0.85rem;
+            padding-top: 1px;
+        }
+        .upsell-reopen-banner {
+            padding: 11px 12px !important;
+        }
+        .upsell-banner-thumb {
+            width: 30px !important;
+            height: 30px !important;
+        }
+    }
+
     @media print {
         body {
             background: #ffffff !important;
@@ -939,4 +1102,912 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 });
 </script>
+
+@if(!empty($canAddUpsell) && isset($upsellProducts) && $upsellProducts->isNotEmpty())
+@php
+    $primaryOrderedItemName = html_entity_decode((string) (optional($order->items->first())->product_name ?? ''), ENT_QUOTES | ENT_HTML5, 'UTF-8');
+    $primaryOrderedShort = \Illuminate\Support\Str::limit($primaryOrderedItemName, 36);
+@endphp
+<style>
+    .upsell-reopen-banner {
+        background: #ffffff;
+        border-radius: 16px;
+        padding: 13px 16px;
+        box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+        border: 1px solid #e5e7eb;
+        cursor: pointer;
+        transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease;
+    }
+    .upsell-reopen-banner:hover {
+        transform: translateY(-1px);
+        border-color: #cbd5e1;
+        box-shadow: 0 8px 22px rgba(15, 23, 42, 0.08);
+    }
+    .upsell-banner-thumbs {
+        display: flex;
+        align-items: center;
+    }
+    .upsell-banner-thumb {
+        width: 36px;
+        height: 36px;
+        border-radius: 10px;
+        object-fit: contain;
+        background: #ffffff;
+        padding: 3px;
+        border: 1.5px solid #e5e7eb;
+        margin-inline-start: -10px;
+        box-shadow: 0 2px 6px rgba(15, 23, 42, 0.08);
+    }
+    .upsell-banner-thumb:first-child {
+        margin-inline-start: 0;
+    }
+
+    #smartUpsellModal {
+        z-index: 100050 !important;
+    }
+    #smartUpsellModal .modal-dialog {
+        max-width: 1180px;
+        margin: 1.5rem auto;
+    }
+    #smartUpsellModal .modal-content {
+        border: 1px solid #e5e7eb;
+        border-radius: 20px !important;
+        overflow: hidden;
+        box-shadow: 0 24px 64px rgba(15, 23, 42, 0.2);
+        background: #ffffff;
+    }
+    .upsell-mobile-handle-wrap {
+        display: none;
+    }
+    .upsell-modal-header {
+        background: #ffffff;
+        color: #111827;
+        padding: 1.2rem 1.6rem 1.05rem;
+        border-bottom: 1px solid #eceef2;
+        flex-shrink: 0;
+    }
+    .upsell-confirmed-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        font-size: 0.72rem;
+        font-weight: 600;
+        padding: 4px 10px;
+        border-radius: 999px;
+        background: #f3f4f6;
+        color: #111827;
+        border: 1px solid #e5e7eb;
+        margin-bottom: 8px;
+        line-height: 1.2;
+    }
+    .upsell-confirmed-dot {
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+        background: #16a34a;
+        flex-shrink: 0;
+    }
+    #smartUpsellModal .upsell-modal-title {
+        color: #111827 !important;
+        font-size: 1.26rem;
+        font-weight: 800;
+        letter-spacing: -0.02em;
+        line-height: 1.25;
+        margin: 0 0 4px 0;
+    }
+    .upsell-modal-subtitle {
+        color: #6b7280 !important;
+        font-size: 0.84rem;
+        line-height: 1.45;
+        margin: 0;
+    }
+    .upsell-modal-subtitle strong {
+        color: #111827 !important;
+        font-weight: 600;
+    }
+    .upsell-close-btn {
+        width: 36px;
+        height: 36px;
+        border-radius: 50% !important;
+        border: 1px solid #e5e7eb;
+        background: #f9fafb;
+        color: #4b5563 !important;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 0.92rem;
+        cursor: pointer;
+        flex-shrink: 0;
+        transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+    }
+    .upsell-close-btn:hover {
+        background: #f3f4f6;
+        border-color: #d1d5db;
+        color: #111827 !important;
+    }
+
+    #smartUpsellModal .upsell-grid-body {
+        padding: 1.25rem 1.6rem;
+        background: #f6f7f9;
+        flex: 1 1 auto;
+        overflow-y: auto;
+        overflow-x: hidden;
+        min-height: 0;
+        -webkit-overflow-scrolling: touch;
+    }
+    .upsell-cards-grid {
+        display: grid;
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+        gap: 14px;
+        align-items: stretch;
+    }
+    .upsell-card-slot {
+        min-width: 0;
+        display: flex;
+        flex-direction: column;
+    }
+    .upsell-card-slot .featured-pro-card.selection-card {
+        width: 100% !important;
+        transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+    }
+    .upsell-card-slot.is-added .featured-pro-card.selection-card {
+        border-color: #111827 !important;
+        box-shadow: 0 8px 22px rgba(15, 23, 42, 0.09) !important;
+    }
+    .upsell-variant-select {
+        font-size: 0.72rem;
+        padding: 4px 24px 4px 8px;
+        border-radius: 8px;
+        border: 1px solid #d1d5db;
+        background-color: #ffffff;
+        color: #1f2937;
+        width: 100%;
+        font-weight: 600;
+        margin-bottom: 6px;
+    }
+    .upsell-undo-btn {
+        border: 1px solid #d1d5db;
+        background: #ffffff;
+        color: #374151;
+        font-size: 0.74rem;
+        font-weight: 600;
+        min-width: 36px;
+        padding: 0 9px;
+        border-radius: 10px;
+        cursor: pointer;
+        flex-shrink: 0;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        transition: all 0.15s ease;
+    }
+    .upsell-undo-btn:hover {
+        border-color: #111827;
+        background: #f3f4f6;
+        color: #111827;
+    }
+
+    .upsell-modal-footer {
+        background: #ffffff;
+        border-top: 1px solid #eceef2;
+        padding: 0.95rem 1.6rem;
+        flex-shrink: 0;
+    }
+    .upsell-footer-inner {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        flex-wrap: wrap;
+    }
+    .upsell-footer-total-wrap {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        flex-wrap: wrap;
+    }
+    .upsell-footer-total-label {
+        font-size: 0.82rem;
+        font-weight: 500;
+        color: #6b7280;
+    }
+    .upsell-footer-total-val {
+        font-size: 1.2rem;
+        font-weight: 800;
+        color: #111827;
+        letter-spacing: -0.02em;
+        font-variant-numeric: tabular-nums;
+        transition: transform 0.18s ease;
+    }
+    .upsell-footer-total-val.is-bumped {
+        transform: scale(1.05);
+    }
+    .upsell-footer-added-pill {
+        font-size: 0.72rem;
+        font-weight: 700;
+        padding: 3px 10px;
+        border-radius: 999px;
+        background: #111827;
+        color: #ffffff;
+    }
+    .upsell-footer-actions {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+    .upsell-btn-kit {
+        height: 42px;
+        padding: 0 16px;
+        border-radius: 10px !important;
+        border: 1px solid #d1d5db !important;
+        background: #ffffff !important;
+        color: #111827 !important;
+        font-size: 0.82rem;
+        font-weight: 600;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        white-space: nowrap;
+        transition: all 0.15s ease;
+    }
+    .upsell-btn-kit:hover:not(:disabled) {
+        background: #f3f4f6 !important;
+        border-color: #9ca3af !important;
+        color: #111827 !important;
+    }
+    .upsell-btn-done {
+        height: 42px;
+        padding: 0 22px;
+        border-radius: 10px !important;
+        background: #111827 !important;
+        border: 1px solid #111827 !important;
+        color: #ffffff !important;
+        font-size: 0.83rem;
+        font-weight: 600;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 7px;
+        white-space: nowrap;
+        transition: all 0.15s ease;
+    }
+    .upsell-btn-done:hover {
+        background: #1f2937 !important;
+        border-color: #1f2937 !important;
+    }
+
+    @media (max-width: 1119.98px) {
+        .upsell-cards-grid {
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+        }
+    }
+    @media (max-width: 767.98px) {
+        #smartUpsellModal {
+            padding: 0 !important;
+        }
+        #smartUpsellModal .modal-dialog {
+            margin: 0 !important;
+            max-width: 100% !important;
+            width: 100% !important;
+            height: 100dvh;
+            max-height: 100dvh;
+            display: flex;
+            align-items: flex-end;
+        }
+        #smartUpsellModal .modal-content {
+            border-radius: 22px 22px 0 0 !important;
+            border: 0;
+            max-height: 92dvh;
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            box-shadow: 0 -12px 40px rgba(15, 23, 42, 0.22);
+        }
+        .upsell-mobile-handle-wrap {
+            display: flex;
+            justify-content: center;
+            padding: 9px 0 3px;
+            background: #ffffff;
+            flex-shrink: 0;
+            touch-action: none;
+        }
+        .upsell-mobile-handle {
+            width: 40px;
+            height: 4px;
+            border-radius: 999px;
+            background: #d1d5db;
+        }
+        .upsell-modal-header {
+            padding: 6px 14px 11px;
+        }
+        .upsell-confirmed-pill {
+            font-size: 0.68rem;
+            padding: 3px 9px;
+            margin-bottom: 6px;
+        }
+        #smartUpsellModal .upsell-modal-title {
+            font-size: 1.08rem;
+            margin-bottom: 2px;
+        }
+        .upsell-modal-subtitle {
+            font-size: 0.76rem;
+            line-height: 1.38;
+        }
+        .upsell-close-btn {
+            width: 32px;
+            height: 32px;
+            font-size: 0.85rem;
+        }
+
+        #smartUpsellModal .upsell-grid-body {
+            padding: 10px 10px 14px;
+        }
+        .upsell-cards-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 9px;
+            align-items: stretch;
+        }
+        /* Tune homepage card proportions slightly inside the 2-column mobile modal so nothing clips */
+        #smartUpsellModal .featured-pro-card.selection-card {
+            padding: 7px !important;
+        }
+        #smartUpsellModal .featured-pro-card .featured-pro-img-box {
+            height: 132px !important;
+            min-height: 132px !important;
+            max-height: 132px !important;
+            margin-bottom: 6px !important;
+        }
+        #smartUpsellModal .featured-pro-card .pcard-price-current {
+            font-size: 0.95rem !important;
+        }
+        #smartUpsellModal .featured-pro-card .featured-stock-pill {
+            font-size: 0.6rem !important;
+            padding: 1.5px 5px !important;
+        }
+        #smartUpsellModal .featured-pro-card .pcard-price-old {
+            font-size: 0.72rem !important;
+        }
+        #smartUpsellModal .featured-pro-card .featured-pro-btn {
+            font-size: 0.76rem !important;
+            height: 34px !important;
+            min-height: 34px !important;
+            padding-inline: 8px !important;
+        }
+
+        .upsell-modal-footer {
+            padding: 10px 14px calc(12px + env(safe-area-inset-bottom, 0px));
+            box-shadow: 0 -4px 16px rgba(15, 23, 42, 0.05);
+        }
+        .upsell-footer-inner {
+            flex-direction: column;
+            align-items: stretch;
+            gap: 8px;
+        }
+        .upsell-footer-total-wrap {
+            justify-content: space-between;
+            width: 100%;
+        }
+        .upsell-footer-total-val {
+            font-size: 1.1rem;
+        }
+        .upsell-footer-actions {
+            width: 100%;
+            gap: 8px;
+        }
+        .upsell-btn-kit {
+            flex: 0 0 auto;
+            height: 44px;
+            padding: 0 13px;
+            font-size: 0.78rem;
+        }
+        .upsell-btn-done {
+            flex: 1 1 auto;
+            height: 44px;
+            padding: 0 14px;
+            font-size: 0.82rem;
+        }
+    }
+</style>
+
+<div class="modal fade" id="smartUpsellModal" tabindex="-1" aria-labelledby="smartUpsellModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
+        <div class="modal-content" id="smartUpsellModalContent">
+            <div class="upsell-mobile-handle-wrap" id="upsellSwipeHandle" aria-hidden="true">
+                <div class="upsell-mobile-handle"></div>
+            </div>
+
+            <div class="upsell-modal-header">
+                <div class="d-flex align-items-start justify-content-between gap-2">
+                    <div class="min-w-0">
+                        <div class="upsell-confirmed-pill">
+                            <span class="upsell-confirmed-dot"></span>
+                            <span>{{ __('Commande #:num confirmée', ['num' => $order->order_number]) }}</span>
+                            <span class="text-muted">•</span>
+                            <span>{{ __('Livraison 0 DH en plus') }}</span>
+                        </div>
+                        <h5 class="upsell-modal-title" id="smartUpsellModalLabel">
+                            {{ __('Complétez votre équipement') }}
+                        </h5>
+                        <p class="upsell-modal-subtitle">
+                            @if($primaryOrderedShort)
+                                {{ __('Sélection compatible avec votre') }} <strong>{{ $primaryOrderedShort }}</strong>. {{ __('Ajoutez en 1 clic dans le même colis.') }}
+                            @else
+                                {{ __('Ajoutez un accessoire en 1 clic : il sera expédié dans le même colis sans frais supplémentaires.') }}
+                            @endif
+                        </p>
+                    </div>
+                    <button type="button" class="upsell-close-btn" data-bs-dismiss="modal" aria-label="{{ __('Fermer') }}">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+            </div>
+
+            <div class="modal-body upsell-grid-body">
+                @php
+                    $autoDiscountTag = \App\Models\ProductTag::discountTag();
+                    $discountCorner = \App\Models\ProductTag::normalizePosition($autoDiscountTag->position);
+                @endphp
+                <div class="upsell-cards-grid" id="upsellCardsTrack">
+                    @foreach($upsellProducts as $up)
+                        @php
+                            /** @var \App\Models\Product $product */
+                            $product = $up['product'];
+                            $cardTags = $product->relationLoaded('activeTags') ? $product->activeTags : $product->activeTags()->get();
+                            $visibleCardTags = $cardTags->filter(fn($t) => !empty($t->icon) || trim((string) $t->name) !== '');
+                            $tagsByPosition = $visibleCardTags->groupBy(fn($t) => \App\Models\ProductTag::normalizePosition($t->position));
+                            $hasAutoDiscount = $product->isOnSale() && $product->discount_percentage > 0 && $autoDiscountTag->status === 'active';
+                            $cardUrl = route('shop.show', $product->slug ?: $product->id);
+                            $cardAltTitle = $product->name . ' — Prix Maroc WINA SHOP';
+                        @endphp
+                        <div class="upsell-card-slot" id="upsell-card-{{ $product->id }}" data-product-id="{{ $product->id }}">
+                            {{-- 100% Homepage Product Card Structure --}}
+                            <div class="featured-pro-card selection-card product-card-tag-container h-100 d-flex flex-column justify-content-between position-relative">
+                                {{-- Product Image with clean white background --}}
+                                <div class="featured-pro-img-box mb-2 position-relative">
+                                    @foreach(\App\Models\ProductTag::VALID_POSITIONS as $cornerPos)
+                                        @php
+                                            $cornerTags = $tagsByPosition->get($cornerPos, collect());
+                                            $showDiscountHere = $hasAutoDiscount && $discountCorner === $cornerPos;
+                                        @endphp
+                                        @if($cornerTags->isNotEmpty() || $showDiscountHere)
+                                            <div class="product-card-tags-slot pos-{{ $cornerPos }}">
+                                                @foreach($cornerTags as $cTag)
+                                                    <span class="product-card-tag-badge {{ $cTag->pulse_animation ? 'tag-pulse' : '' }}" style="{{ $cTag->inline_style }}">
+                                                        @if(!empty($cTag->icon))
+                                                            <i class="{{ $cTag->icon }}" aria-hidden="true"></i>
+                                                        @endif
+                                                        @if(trim((string) $cTag->name) !== '')
+                                                            <span>{{ $cTag->name }}</span>
+                                                        @endif
+                                                    </span>
+                                                @endforeach
+                                                @if($showDiscountHere)
+                                                    <span class="product-card-tag-badge product-discount-auto-badge {{ $autoDiscountTag->pulse_animation ? 'tag-pulse' : '' }}" style="{{ $autoDiscountTag->inline_style }}">
+                                                        @if(!empty($autoDiscountTag->icon))
+                                                            <i class="{{ $autoDiscountTag->icon }}" aria-hidden="true"></i>
+                                                        @endif
+                                                        <span>{{ $autoDiscountTag->formatDiscountLabel($product->discount_percentage) }}</span>
+                                                    </span>
+                                                @endif
+                                            </div>
+                                        @endif
+                                    @endforeach
+
+                                    <a href="{{ $cardUrl }}" target="_blank" rel="noopener" class="w-100 h-100 d-flex align-items-center justify-content-center" aria-label="{{ $product->name }}" title="{{ $cardAltTitle }}">
+                                        <img src="{{ $product->card_thumbnail }}"
+                                             alt="{{ $cardAltTitle }}"
+                                             width="220"
+                                             height="220"
+                                             loading="lazy"
+                                             decoding="async"
+                                             onerror="if(!this.dataset.triedThumb){this.dataset.triedThumb='1';this.src='{{ $product->thumbnail }}';}else{this.onerror=null;this.src='{{ asset('images/camera/cat_cameras.jpg') }}';}"
+                                             @if($product->primary_image_padding_style) style="padding: {{ $product->primary_image_padding_style }} !important;" @endif>
+                                    </a>
+                                </div>
+
+                                {{-- Product Info --}}
+                                <div class="featured-pro-body mb-1 flex-grow-1 d-flex flex-column justify-content-between">
+                                    <div>
+                                        <h3 class="featured-pro-title">
+                                            <a href="{{ $cardUrl }}" target="_blank" rel="noopener" title="{{ $cardAltTitle }}">
+                                                {{ $product->name }}
+                                            </a>
+                                        </h3>
+                                    </div>
+
+                                    <div>
+                                        @if(!empty($up['has_variants']) && !empty($up['variants']))
+                                            <select class="form-select form-select-sm upsell-variant-select"
+                                                    aria-label="{{ __('Choisir une option') }}"
+                                                    onchange="onUpsellVariantChange(this, {{ $product->id }})">
+                                                @foreach($up['variants'] as $v)
+                                                    <option value="{{ $v['id'] }}"
+                                                            data-price-formatted="{{ $v['price_formatted'] }}"
+                                                            data-stock="{{ $v['stock'] }}">
+                                                        {{ $v['name'] }}
+                                                    </option>
+                                                @endforeach
+                                            </select>
+                                        @endif
+
+                                        {{-- Price formatted dynamically exactly as on the homepage card --}}
+                                        <div class="pcard-price mb-0">
+                                            <div class="pcard-price-main-line d-flex align-items-center justify-content-start gap-2 w-100">
+                                                @if($product->isOnSale())
+                                                    <span class="pcard-price-current text-nowrap" id="upsell-price-{{ $product->id }}">{{ $product->formatted_sale_price }}</span>
+                                                @elseif($product->price && $product->price > 0)
+                                                    <span class="pcard-price-current text-nowrap" id="upsell-price-{{ $product->id }}">{{ $product->formatted_price }}</span>
+                                                @else
+                                                    <span class="pcard-price-current text-nowrap" id="upsell-price-{{ $product->id }}">{{ __('Sur devis') }}</span>
+                                                @endif
+
+                                                <span class="featured-stock-pill featured-stock-badge-corner featured-stock-pill--in">
+                                                    <i class="fas fa-check-circle" aria-hidden="true"></i><span class="featured-stock-label">{{ __('In stock') }}</span>
+                                                </span>
+                                            </div>
+
+                                            @if($product->formatted_card_old_price)
+                                                <span class="pcard-price-old text-nowrap">{{ $product->formatted_card_old_price }}</span>
+                                            @else
+                                                <span class="pcard-price-old text-nowrap invisible" aria-hidden="true">&nbsp;</span>
+                                            @endif
+                                        </div>
+                                    </div>
+                                </div>
+
+                                {{-- Full-width Action Button (exact homepage .featured-pro-btn) --}}
+                                <div class="featured-pro-action mt-auto pt-0">
+                                    <div class="w-100" id="upsell-controls-{{ $product->id }}">
+                                        <button type="button"
+                                                class="btn w-100 featured-pro-btn upsell-add-btn"
+                                                id="upsell-add-btn-{{ $product->id }}"
+                                                data-product-id="{{ $product->id }}"
+                                                data-variant-id="{{ $up['variant_id'] ?? '' }}"
+                                                onclick="addSmartUpsellToOrder(this)">
+                                            <span class="d-none d-sm-inline">{{ $isAr ? 'أضف إلى الطلب' : __('Ajouter à ma commande') }}</span>
+                                            <span class="d-inline d-sm-none">{{ $isAr ? '+ أضف' : __('+ Ajouter') }}</span>
+                                        </button>
+                                    </div>
+
+                                    <div class="d-none align-items-stretch gap-1.5 w-100" id="upsell-added-state-{{ $product->id }}">
+                                        <button type="button" class="btn w-100 featured-pro-btn is-in-cart" disabled>
+                                            <i class="fas fa-check" style="font-size: 11px;"></i>
+                                            <span>{{ $isAr ? 'تمت الإضافة' : __('Ajouté') }}</span>
+                                        </button>
+                                        <button type="button"
+                                                class="upsell-undo-btn"
+                                                id="upsell-undo-btn-{{ $product->id }}"
+                                                data-product-id="{{ $product->id }}"
+                                                data-order-item-id=""
+                                                onclick="removeSmartUpsellFromOrder(this)"
+                                                title="{{ __('Retirer de la commande') }}">
+                                            <i class="fas fa-rotate-left"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    @endforeach
+                </div>
+            </div>
+
+            <div class="upsell-modal-footer">
+                <div class="upsell-footer-inner">
+                    <div class="upsell-footer-total-wrap">
+                        <span class="upsell-footer-total-label" id="upsellFooterTotalLabel">{{ __('Total actuel') }}</span>
+                        <div class="d-flex align-items-center gap-2">
+                            <span class="upsell-footer-total-val" id="upsellModalOrderTotal">{{ currency($order->total) }}</span>
+                            <span class="upsell-footer-added-pill d-none" id="upsellAddedSummaryPill"></span>
+                        </div>
+                    </div>
+                    <div class="upsell-footer-actions">
+                        <button type="button" class="btn upsell-btn-kit" id="upsellAddAllBtn" onclick="addAllSmartUpsells()">
+                            <span>{{ __('Tout ajouter') }}</span>
+                        </button>
+                        <button type="button" class="btn upsell-btn-done" id="upsellModalDoneBtn" data-bs-dismiss="modal">
+                            <span>{{ __('Non merci, voir ma commande') }}</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+(function () {
+    const upsellOrderKey = 'wina_upsell_shown_{{ $order->order_number }}';
+    const upsellAddEndpoint = @json(route('checkout.success.add-upsell', ['order' => $order->id]));
+    const upsellRemoveBase = @json(route('checkout.success.remove-upsell', ['order' => $order->id, 'item' => '__ITEM_ID__']));
+    const totalSuggestions = {{ $upsellProducts->count() }};
+    const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '{{ csrf_token() }}';
+    let upsellItemsAdded = 0;
+    let upsellMutated = false;
+
+    window.openSmartUpsellModal = function () {
+        const modalEl = document.getElementById('smartUpsellModal');
+        if (!modalEl || typeof bootstrap === 'undefined' || !bootstrap.Modal) return;
+        bootstrap.Modal.getOrCreateInstance(modalEl).show();
+    };
+
+    window.onUpsellVariantChange = function (selectEl, productId) {
+        const opt = selectEl.options[selectEl.selectedIndex];
+        if (!opt) return;
+        const addBtn = document.getElementById('upsell-add-btn-' + productId);
+        if (addBtn) addBtn.dataset.variantId = opt.value;
+
+        const priceEl = document.getElementById('upsell-price-' + productId);
+        if (priceEl && opt.dataset.priceFormatted) {
+            priceEl.textContent = opt.dataset.priceFormatted;
+        }
+    };
+
+    function syncUpsellModalChrome(orderTotalFormatted) {
+        if (orderTotalFormatted) {
+            const totalEl = document.getElementById('upsellModalOrderTotal');
+            if (totalEl) {
+                totalEl.textContent = orderTotalFormatted;
+                totalEl.classList.add('is-bumped');
+                setTimeout(function () { totalEl.classList.remove('is-bumped'); }, 220);
+            }
+        }
+
+        const totalLabelEl = document.getElementById('upsellFooterTotalLabel');
+        if (totalLabelEl) {
+            totalLabelEl.textContent = upsellItemsAdded > 0 ? '{{ __("Nouveau total") }}' : '{{ __("Total actuel") }}';
+        }
+
+        const summaryPill = document.getElementById('upsellAddedSummaryPill');
+        if (summaryPill) {
+            if (upsellItemsAdded > 0) {
+                summaryPill.textContent = '+' + upsellItemsAdded + ' {{ __("ajouté(s)") }}';
+                summaryPill.classList.remove('d-none');
+            } else {
+                summaryPill.classList.add('d-none');
+            }
+        }
+
+        const addAllBtn = document.getElementById('upsellAddAllBtn');
+        if (addAllBtn) {
+            addAllBtn.classList.toggle('d-none', upsellItemsAdded >= totalSuggestions);
+        }
+
+        const doneBtn = document.getElementById('upsellModalDoneBtn');
+        if (doneBtn) {
+            if (upsellItemsAdded > 0) {
+                doneBtn.innerHTML = '<i class="fas fa-check"></i> <span>{{ __("Terminer & voir ma commande") }} (' + upsellItemsAdded + ')</span>';
+            } else {
+                doneBtn.innerHTML = '<span>{{ __("Non merci, voir ma commande") }}</span>';
+            }
+        }
+    }
+
+    function showUpsellToast(icon, title) {
+        if (typeof Swal !== 'undefined') {
+            Swal.fire({
+                toast: true,
+                position: 'top-end',
+                icon: icon,
+                title: title,
+                showConfirmButton: false,
+                timer: 2200,
+                background: '#111827',
+                color: '#ffffff',
+            });
+        }
+    }
+
+    window.addSmartUpsellToOrder = async function (btn, silentToast) {
+        if (!btn || btn.disabled) return false;
+        const productId = parseInt(btn.dataset.productId, 10);
+        const variantId = btn.dataset.variantId ? parseInt(btn.dataset.variantId, 10) : null;
+        if (!productId) return false;
+
+        const originalHtml = btn.innerHTML;
+        btn.disabled = true;
+        btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i>';
+
+        try {
+            const res = await fetch(upsellAddEndpoint, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Accept': 'application/json',
+                    'X-CSRF-TOKEN': csrfToken,
+                    'X-Requested-With': 'XMLHttpRequest',
+                },
+                credentials: 'same-origin',
+                body: JSON.stringify({
+                    product_id: productId,
+                    variant_id: variantId,
+                    quantity: 1,
+                }),
+            });
+
+            const data = await res.json();
+            if (!res.ok || !data.success) {
+                throw new Error(data.message || '{{ __("Erreur lors de l\'ajout.") }}');
+            }
+
+            upsellItemsAdded++;
+            upsellMutated = true;
+
+            const card = document.getElementById('upsell-card-' + productId);
+            if (card) card.classList.add('is-added');
+
+            const controls = document.getElementById('upsell-controls-' + productId);
+            const addedState = document.getElementById('upsell-added-state-' + productId);
+            const undoBtn = document.getElementById('upsell-undo-btn-' + productId);
+            if (controls) controls.classList.add('d-none');
+            if (addedState) {
+                addedState.classList.remove('d-none');
+                addedState.classList.add('d-flex');
+            }
+            if (undoBtn && data.order_item_id) {
+                undoBtn.dataset.orderItemId = String(data.order_item_id);
+            }
+
+            const variantSelect = card ? card.querySelector('.upsell-variant-select') : null;
+            if (variantSelect) variantSelect.disabled = true;
+
+            btn.disabled = false;
+            btn.innerHTML = originalHtml;
+
+            syncUpsellModalChrome(data.order_total_formatted);
+            if (!silentToast) {
+                showUpsellToast('success', data.message);
+            }
+            return true;
+        } catch (err) {
+            btn.disabled = false;
+            btn.innerHTML = originalHtml;
+            showUpsellToast('error', err.message || '{{ __("Impossible d\'ajouter ce produit.") }}');
+            return false;
+        }
+    };
+
+    window.addAllSmartUpsells = async function () {
+        const addAllBtn = document.getElementById('upsellAddAllBtn');
+        const pendingBtns = Array.from(document.querySelectorAll('#smartUpsellModal .upsell-card-slot:not(.is-added) .upsell-add-btn'));
+        if (!pendingBtns.length) return;
+
+        const origHtml = addAllBtn ? addAllBtn.innerHTML : '';
+        if (addAllBtn) {
+            addAllBtn.disabled = true;
+            addAllBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i>';
+        }
+
+        let addedNow = 0;
+        for (const btn of pendingBtns) {
+            const ok = await window.addSmartUpsellToOrder(btn, true);
+            if (ok) addedNow++;
+        }
+
+        if (addAllBtn) {
+            addAllBtn.disabled = false;
+            addAllBtn.innerHTML = origHtml;
+        }
+
+        if (addedNow > 0) {
+            showUpsellToast('success', '+' + addedNow + ' {{ __("accessoires ajoutés à votre commande !") }}');
+        }
+    };
+
+    window.removeSmartUpsellFromOrder = async function (undoBtn) {
+        if (!undoBtn || undoBtn.disabled) return;
+        const productId = parseInt(undoBtn.dataset.productId, 10);
+        const orderItemId = parseInt(undoBtn.dataset.orderItemId, 10);
+        if (!productId || !orderItemId) return;
+
+        undoBtn.disabled = true;
+        const origHtml = undoBtn.innerHTML;
+        undoBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i>';
+
+        try {
+            const url = upsellRemoveBase.replace('__ITEM_ID__', String(orderItemId));
+            const res = await fetch(url, {
+                method: 'POST',
+                headers: {
+                    'Accept': 'application/json',
+                    'X-CSRF-TOKEN': csrfToken,
+                    'X-Requested-With': 'XMLHttpRequest',
+                },
+                credentials: 'same-origin',
+            });
+
+            const data = await res.json();
+            if (!res.ok || !data.success) {
+                throw new Error(data.message || '{{ __("Impossible de retirer cet article.") }}');
+            }
+
+            upsellItemsAdded = Math.max(0, upsellItemsAdded - 1);
+            upsellMutated = true;
+
+            const card = document.getElementById('upsell-card-' + productId);
+            if (card) card.classList.remove('is-added');
+
+            const controls = document.getElementById('upsell-controls-' + productId);
+            const addedState = document.getElementById('upsell-added-state-' + productId);
+            if (controls) controls.classList.remove('d-none');
+            if (addedState) {
+                addedState.classList.add('d-none');
+                addedState.classList.remove('d-flex');
+            }
+            const variantSelect = card ? card.querySelector('.upsell-variant-select') : null;
+            if (variantSelect) variantSelect.disabled = false;
+
+            undoBtn.dataset.orderItemId = '';
+            undoBtn.disabled = false;
+            undoBtn.innerHTML = origHtml;
+
+            syncUpsellModalChrome(data.order_total_formatted);
+            showUpsellToast('info', data.message);
+        } catch (err) {
+            undoBtn.disabled = false;
+            undoBtn.innerHTML = origHtml;
+            showUpsellToast('error', err.message || '{{ __("Impossible de retirer cet article.") }}');
+        }
+    };
+
+    document.addEventListener('DOMContentLoaded', function () {
+        const modalEl = document.getElementById('smartUpsellModal');
+        if (!modalEl || typeof bootstrap === 'undefined' || !bootstrap.Modal) return;
+
+        modalEl.addEventListener('shown.bs.modal', function () {
+            document.querySelectorAll('.modal-backdrop').forEach(function (bd) {
+                bd.style.zIndex = '100040';
+            });
+        });
+
+        modalEl.addEventListener('hidden.bs.modal', function () {
+            if (upsellMutated) {
+                window.location.reload();
+            }
+        });
+
+        // Native mobile swipe-down on handle to dismiss bottom sheet
+        const handleEl = document.getElementById('upsellSwipeHandle');
+        const contentEl = document.getElementById('smartUpsellModalContent');
+        if (handleEl && contentEl) {
+            let startY = null;
+            handleEl.addEventListener('touchstart', function (e) {
+                startY = e.touches && e.touches[0] ? e.touches[0].clientY : null;
+                contentEl.style.transition = 'none';
+            }, { passive: true });
+            handleEl.addEventListener('touchmove', function (e) {
+                if (startY === null || !e.touches || !e.touches[0]) return;
+                const dy = Math.max(0, e.touches[0].clientY - startY);
+                contentEl.style.transform = 'translateY(' + dy + 'px)';
+            }, { passive: true });
+            handleEl.addEventListener('touchend', function (e) {
+                if (startY === null) return;
+                const endY = e.changedTouches && e.changedTouches[0] ? e.changedTouches[0].clientY : startY;
+                const dy = endY - startY;
+                startY = null;
+                contentEl.style.transition = 'transform 0.2s ease';
+                contentEl.style.transform = '';
+                if (dy > 75) {
+                    bootstrap.Modal.getOrCreateInstance(modalEl).hide();
+                }
+            }, { passive: true });
+        }
+
+        try {
+            if (!sessionStorage.getItem(upsellOrderKey)) {
+                sessionStorage.setItem(upsellOrderKey, '1');
+                setTimeout(function () {
+                    bootstrap.Modal.getOrCreateInstance(modalEl).show();
+                }, 650);
+            }
+        } catch (_) {
+            setTimeout(function () {
+                bootstrap.Modal.getOrCreateInstance(modalEl).show();
+            }, 650);
+        }
+    });
+})();
+</script>
+@endif
 @endsection

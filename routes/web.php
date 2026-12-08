@@ -101,6 +101,14 @@ Route::middleware('auth')->group(function () {
         Route::get('products/{product}', [\App\Http\Controllers\ProductController::class, 'show'])->name('products.show');
     });
 
+    // Dedicated Coût d'Achat Workspace (Zero Profit / Business Data Exposure)
+    Route::middleware('permission:manage_product_costs|manage_products|edit_products')->group(function () {
+        Route::get('product-costs', [\App\Http\Controllers\ProductCostController::class, 'index'])->name('product-costs.index');
+        Route::post('product-costs/bulk', [\App\Http\Controllers\ProductCostController::class, 'bulkUpdate'])->name('product-costs.bulk');
+        Route::post('product-costs/batches/{stockBatch}', [\App\Http\Controllers\ProductCostController::class, 'updateBatch'])->name('product-costs.batches.update');
+        Route::post('product-costs/{product}', [\App\Http\Controllers\ProductCostController::class, 'update'])->name('product-costs.update');
+    });
+
     // Brands Management
     Route::middleware('permission:manage_products|manage_brands')->group(function () {
         Route::post('brands/auto-detect', [\App\Http\Controllers\BrandController::class, 'autoDetect'])->name('brands.auto-detect');
@@ -291,6 +299,8 @@ Route::middleware('auth')->group(function () {
         Route::get('/reports/profitability', [\App\Http\Controllers\ProfitabilityController::class, 'index'])->name('reports.profitability');
         Route::get('/reports/profitability/costs', [\App\Http\Controllers\ProfitabilityController::class, 'manageCosts'])->name('reports.profitability.costs');
         Route::get('/reports/profitability/export-csv', [\App\Http\Controllers\ProfitabilityController::class, 'exportCsv'])->name('reports.profitability.export');
+        Route::get('/reports/profitability/products/{product}/batches', [\App\Http\Controllers\ProfitabilityController::class, 'productBatches'])->name('reports.profitability.product-batches');
+        Route::post('/reports/profitability/products/{product}/batches', [\App\Http\Controllers\ProfitabilityController::class, 'updateProductBatches'])->name('reports.profitability.update-product-batches');
         Route::post('/reports/profitability/products/{product}/cost', [\App\Http\Controllers\ProfitabilityController::class, 'updateCostPrice'])->name('reports.profitability.update-cost');
         Route::post('/reports/profitability/costs/batch', [\App\Http\Controllers\ProfitabilityController::class, 'updateBatchCosts'])->name('reports.profitability.update-costs-batch');
 

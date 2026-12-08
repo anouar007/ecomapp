@@ -604,6 +604,8 @@ class CheckoutController extends Controller
             Log::error('Synchronous email execution failed: ' . $e->getMessage());
         }
 
+        session()->put('checkout_recent_order_id', $order->id);
+
         return redirect()->route('checkout.success', ['order' => $order->id]);
     }
 
@@ -621,7 +623,160 @@ class CheckoutController extends Controller
         $pickupMapsUrl = self::CASABLANCA_PICKUP_MAPS_URL;
         $pickupPhone = $pickupStore?->phone ?: self::CASABLANCA_PICKUP_PHONE;
 
-        return view('frontend.checkout.success', compact('order', 'pickupMapsUrl', 'pickupPhone'));
+        $isOrderOwner = (int) session('checkout_recent_order_id') === (int) $order->id
+            || (auth()->check() && (int) auth()->id() === (int) $order->user_id);
+        $canAddUpsell = $isOrderOwner && in_array(strtolower((string) $order->status), ['pending', 'en_traitement'], true);
+
+        $upsellProducts = $canAddUpsell
+            ? app(\App\Services\SmartOrderUpsellService::class)->getRecommendationsForOrder($order, 5)
+            : collect();
+
+        return view('frontend.checkout.success', compact('order', 'pickupMapsUrl', 'pickupPhone', 'upsellProducts', 'canAddUpsell'));
+    }
+
+    /**
+     * One-click post-purchase upsell: add a recommended product directly to the just-confirmed order.
+     */
+    public function addUpsellItem(Request $request, $id)
+    {
+        $order = ctype_digit((string) $id)
+            ? Order::findOrFail((int) $id)
+            : Order::where('order_number', (string) $id)->firstOrFail();
+
+        $isOrderOwner = (int) session('checkout_recent_order_id') === (int) $order->id
+            || (auth()->check() && (int) auth()->id() === (int) $order->user_id);
+
+        if (!$isOrderOwner) {
+            return response()->json([
+                'success' => false,
+                'message' => __('Action non autorisée pour cette commande.'),
+            ], 403);
+        }
+
+        if (!in_array(strtolower((string) $order->status), ['pending', 'en_traitement'], true)) {
+            return response()->json([
+                'success' => false,
+                'message' => __('Cette commande ne peut plus être modifiée en ligne.'),
+            ], 422);
+        }
+
+        $validated = $request->validate([
+            'product_id' => ['required', 'integer', 'exists:products,id'],
+            'variant_id' => ['nullable', 'integer', 'exists:product_variants,id'],
+            'quantity' => ['nullable', 'integer', 'min:1', 'max:10'],
+        ]);
+
+        try {
+            $actorId = auth()->id() ?? $order->user_id ?? \App\Models\User::value('id');
+            $result = $order->addItem([
+                'product_id' => (int) $validated['product_id'],
+                'variant_id' => !empty($validated['variant_id']) ? (int) $validated['variant_id'] : null,
+                'quantity' => (int) ($validated['quantity'] ?? 1),
+                'store_id' => Product::defaultStoreId(),
+            ], $actorId);
+
+            $freshOrder = $result['order'];
+            $addedItem = $result['item'] ?? null;
+
+            if ($addedItem) {
+                $sessionKey = 'checkout_upsell_item_ids.' . $order->id;
+                $trackedIds = (array) session($sessionKey, []);
+                $trackedIds[] = (int) $addedItem->id;
+                session()->put($sessionKey, array_values(array_unique($trackedIds)));
+            }
+
+            return response()->json([
+                'success' => true,
+                'message' => __('Produit ajouté à votre commande avec succès !'),
+                'order_item_id' => $addedItem ? (int) $addedItem->id : null,
+                'order_total' => round((float) $freshOrder->total, 2),
+                'order_total_formatted' => currency($freshOrder->total),
+                'items_count' => (int) $freshOrder->items->sum('quantity'),
+            ]);
+        } catch (\InvalidArgumentException $e) {
+            return response()->json([
+                'success' => false,
+                'message' => $e->getMessage(),
+            ], 422);
+        } catch (\Throwable $e) {
+            Log::error('Upsell addItem failed: ' . $e->getMessage());
+            return response()->json([
+                'success' => false,
+                'message' => __('Impossible d\'ajouter ce produit pour le moment.'),
+            ], 500);
+        }
+    }
+
+    /**
+     * Undo a post-purchase upsell item added during the current confirmation session.
+     */
+    public function removeUpsellItem(Request $request, $id, $itemId)
+    {
+        $order = ctype_digit((string) $id)
+            ? Order::findOrFail((int) $id)
+            : Order::where('order_number', (string) $id)->firstOrFail();
+
+        $isOrderOwner = (int) session('checkout_recent_order_id') === (int) $order->id
+            || (auth()->check() && (int) auth()->id() === (int) $order->user_id);
+
+        if (!$isOrderOwner) {
+            return response()->json([
+                'success' => false,
+                'message' => __('Action non autorisée pour cette commande.'),
+            ], 403);
+        }
+
+        if (!in_array(strtolower((string) $order->status), ['pending', 'en_traitement'], true)) {
+            return response()->json([
+                'success' => false,
+                'message' => __('Cette commande ne peut plus être modifiée en ligne.'),
+            ], 422);
+        }
+
+        $sessionKey = 'checkout_upsell_item_ids.' . $order->id;
+        $trackedIds = array_map('intval', (array) session($sessionKey, []));
+        if (!in_array((int) $itemId, $trackedIds, true)) {
+            return response()->json([
+                'success' => false,
+                'message' => __('Cet article ne peut pas être retiré ici.'),
+            ], 403);
+        }
+
+        $item = $order->items()->where('id', (int) $itemId)->first();
+        if (!$item) {
+            return response()->json([
+                'success' => false,
+                'message' => __('Article introuvable dans cette commande.'),
+            ], 404);
+        }
+
+        try {
+            $actorId = auth()->id() ?? $order->user_id ?? \App\Models\User::value('id');
+            $result = $order->removeItem($item, $actorId);
+            $freshOrder = $result['order'];
+
+            $remainingIds = array_values(array_diff($trackedIds, [(int) $itemId]));
+            session()->put($sessionKey, $remainingIds);
+
+            return response()->json([
+                'success' => true,
+                'message' => __('Article retiré de votre commande.'),
+                'order_total' => round((float) $freshOrder->total, 2),
+                'order_total_formatted' => currency($freshOrder->total),
+                'items_count' => (int) $freshOrder->items->sum('quantity'),
+            ]);
+        } catch (\InvalidArgumentException $e) {
+            return response()->json([
+                'success' => false,
+                'message' => $e->getMessage(),
+            ], 422);
+        } catch (\Throwable $e) {
+            Log::error('Upsell removeItem failed: ' . $e->getMessage());
+            return response()->json([
+                'success' => false,
+                'message' => __('Impossible de retirer cet article pour le moment.'),
+            ], 500);
+        }
     }
 
     /**

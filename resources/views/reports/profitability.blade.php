@@ -1387,13 +1387,38 @@
                                             data-name="{{ $item->product_name }}"
                                             data-cost="{{ (float)$item->cost_price }}"
                                             data-sell="{{ round((float)$item->avg_selling_price, 2) }}"
-                                            title="Modifier le coût d'achat">
+                                            title="Gérer les arrivages et coûts d'achat">
                                         @if($item->has_cost)
                                             {{ currency($item->cost_price) }} <i class="fas fa-pen ms-1 opacity-75" style="font-size: 0.66rem;"></i>
                                         @else
                                             <i class="fas fa-plus-circle me-1"></i> Définir
                                         @endif
                                     </button>
+                                    @php
+                                        $bCount = (int) ($item->batches_count ?? 0);
+                                        $bAvail = (int) ($item->batches_avail_qty ?? ($item->catalog_stock ?? 0));
+                                        $bMin = $item->batches_min_cost ?? null;
+                                        $bMax = $item->batches_max_cost ?? null;
+                                    @endphp
+                                    <div class="mt-1">
+                                        <button type="button"
+                                                class="btn btn-link p-0 text-decoration-none js-prof-edit-cost"
+                                                style="font-size: 0.68rem; font-weight: 600; color: #475569;"
+                                                data-id="{{ $item->product_id }}"
+                                                data-name="{{ $item->product_name }}"
+                                                data-cost="{{ (float)$item->cost_price }}"
+                                                data-sell="{{ round((float)$item->avg_selling_price, 2) }}">
+                                            <i class="fas fa-truck-ramp-box text-secondary me-0.5"></i>
+                                            @if($bCount > 0)
+                                                {{ $bCount }} {{ $bCount > 1 ? 'arrivages' : 'arrivage' }} &middot; <strong class="text-dark">{{ $bAvail }} dispo</strong>
+                                                @if($bMin !== null && $bMax !== null && $bMax > $bMin)
+                                                    <span class="d-block text-muted" style="font-size: 0.64rem;">({{ number_format($bMin, 0, ',', ' ') }}&ndash;{{ number_format($bMax, 0, ',', ' ') }} DH)</span>
+                                                @endif
+                                            @else
+                                                Gérer arrivages ({{ $bAvail }} dispo)
+                                            @endif
+                                        </button>
+                                    </div>
                                 </td>
                                 <td class="text-end prof-num fw-semibold {{ $isSold ? 'text-dark' : 'text-muted' }}">{{ currency($item->total_revenue) }}</td>
                                 <td class="text-end prof-num text-muted">{{ currency($item->total_cost) }}</td>
@@ -1470,15 +1495,18 @@
                                 </div>
                             </div>
                         </div>
-                        <div class="d-flex justify-content-between align-items-center pt-2 border-top">
-                            <span class="small text-muted">PV: {{ currency($item->avg_selling_price) }}</span>
+                        <div class="d-flex justify-content-between align-items-center pt-2 border-top flex-wrap gap-1.5">
+                            <span class="small text-muted">
+                                PV: {{ currency($item->avg_selling_price) }}
+                                &middot; <strong>{{ (int) ($item->batches_avail_qty ?? ($item->catalog_stock ?? 0)) }} dispo</strong>
+                            </span>
                             <button type="button"
                                     class="cost-edit-chip js-prof-edit-cost {{ !$item->has_cost ? 'is-missing' : '' }}"
                                     data-id="{{ $item->product_id }}"
                                     data-name="{{ $item->product_name }}"
                                     data-cost="{{ (float)$item->cost_price }}"
                                     data-sell="{{ round((float)$item->avg_selling_price, 2) }}">
-                                <i class="fas fa-pen me-1"></i> {{ $item->has_cost ? currency($item->cost_price) : 'Définir coût' }}
+                                <i class="fas fa-truck-ramp-box me-1"></i> {{ $item->has_cost ? currency($item->cost_price) : 'Arrivages & coût' }}
                             </button>
                         </div>
                     </div>
@@ -1785,35 +1813,76 @@
     @endif
 </div>
 
-{{-- Quick Cost Price Modal with Live Margin Preview --}}
+{{-- Arrivages & Cost Price Management Modal (Admin) --}}
 <div class="modal fade" id="quickCostModal" tabindex="-1" aria-hidden="true">
-    <div class="modal-dialog modal-dialog-centered modal-sm">
+    <div class="modal-dialog modal-dialog-centered modal-lg modal-dialog-scrollable">
         <form id="quickCostForm" method="POST" action="" class="modal-content border-0 shadow-lg rounded-4 overflow-hidden">
             @csrf
-            <div class="modal-header bg-dark text-white py-2.5 px-3 border-0">
-                <h6 class="modal-title fw-bold mb-0 fs-6"><i class="fas fa-coins me-1.5 text-warning"></i>Prix de Revient (Coût)</h6>
+            <div class="modal-header bg-dark text-white py-3 px-4 border-0">
+                <div class="d-flex align-items-center gap-2">
+                    <i class="fas fa-truck-ramp-box text-warning"></i>
+                    <h6 class="modal-title fw-bold mb-0">Gestion des Coûts &amp; Arrivages</h6>
+                </div>
                 <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Fermer"></button>
             </div>
-            <div class="modal-body p-3">
-                <div class="fw-semibold text-dark small mb-2 text-truncate" id="quickCostProdName">—</div>
-                <div class="d-flex justify-content-between small text-muted mb-2">
-                    <span>Prix vente moyen :</span>
-                    <strong class="text-dark" id="quickCostAvgPrice">—</strong>
+            <div class="modal-body p-3 p-sm-4">
+                <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 pb-3 mb-3 border-bottom">
+                    <div class="min-w-0">
+                        <span class="badge bg-light text-secondary border font-monospace mb-1" id="quickCostProdSku">—</span>
+                        <div class="fw-bold text-dark fs-6" id="quickCostProdName">—</div>
+                    </div>
+                    <div class="d-flex align-items-center gap-3 flex-wrap">
+                        <div class="text-end">
+                            <div class="text-muted" style="font-size: 0.72rem;">Prix vente moyen</div>
+                            <strong class="text-dark" id="quickCostAvgPrice">—</strong>
+                        </div>
+                        <div class="text-end">
+                            <div class="text-muted" style="font-size: 0.72rem;">Qté totale dispo</div>
+                            <strong class="text-success" id="quickCostTotalAvail">—</strong>
+                        </div>
+                    </div>
                 </div>
-                <label class="form-label small fw-bold text-dark mb-1">Prix d'Achat Unitaire (DH)</label>
-                <div class="input-group mb-2.5">
-                    <input type="number" step="0.01" min="0" name="cost_price" id="quickCostInput" class="form-control rounded-start-3 fw-bold" required>
-                    <span class="input-group-text bg-light fw-bold text-secondary">DH</span>
+
+                {{-- Loading Spinner --}}
+                <div id="quickCostBatchesLoading" class="text-center py-4 text-muted small">
+                    <i class="fas fa-spinner fa-spin me-2"></i> Chargement des arrivages et quantités disponibles...
                 </div>
-                <div class="rounded-3 bg-light border p-2 small d-flex justify-content-between align-items-center" id="quickCostPreviewBox">
-                    <span class="text-muted">Marge unitaire estimée :</span>
-                    <strong id="quickCostMarginPreview" class="text-dark">—</strong>
+
+                {{-- Per-Arrivage List --}}
+                <div id="quickCostBatchesSection" class="d-none">
+                    <div class="d-flex align-items-center justify-content-between mb-2">
+                        <span class="small fw-bold text-dark">
+                            <i class="fas fa-layer-group text-secondary me-1"></i> Arrivages enregistrés (FIFO)
+                        </span>
+                        <span class="small text-muted">Modifiez le coût d'achat de chaque arrivage</span>
+                    </div>
+                    <div class="d-flex flex-column gap-2" id="quickCostBatchesList"></div>
                 </div>
-                <div class="form-text mt-2" style="font-size: 0.72rem;">Strictement confidentiel (Admin uniquement).</div>
+
+                {{-- Fallback Catalog Cost Input (shown when product has 0 arrivages) --}}
+                <div id="quickCostFallbackSection" class="d-none">
+                    <div class="alert alert-light border small text-muted mb-2.5 py-2 px-3">
+                        <i class="fas fa-info-circle me-1"></i> Aucun arrivage en stock pour cet article. Définissez son coût d'achat catalogue par défaut :
+                    </div>
+                    <label class="form-label small fw-bold text-dark mb-1">Prix d'Achat Unitaire (DH)</label>
+                    <div class="input-group mb-2.5">
+                        <input type="number" step="0.01" min="0" id="quickCostInput" class="form-control rounded-start-3 fw-bold">
+                        <span class="input-group-text bg-light fw-bold text-secondary">DH</span>
+                    </div>
+                    <div class="rounded-3 bg-light border p-2 small d-flex justify-content-between align-items-center" id="quickCostPreviewBox">
+                        <span class="text-muted">Marge unitaire estimée :</span>
+                        <strong id="quickCostMarginPreview" class="text-dark">—</strong>
+                    </div>
+                </div>
             </div>
-            <div class="modal-footer bg-light px-3 py-2 border-0">
-                <button type="button" class="btn btn-sm btn-outline-secondary rounded-pill" data-bs-dismiss="modal">Annuler</button>
-                <button type="submit" class="btn btn-sm btn-danger rounded-pill px-3 fw-semibold" id="quickCostSubmitBtn">Enregistrer</button>
+            <div class="modal-footer bg-light px-4 py-2.5 border-0 d-flex align-items-center justify-content-between flex-wrap gap-2">
+                <a href="{{ route('shipments.create') }}" class="btn btn-sm btn-outline-dark rounded-pill px-3">
+                    <i class="fas fa-plus me-1"></i> Nouvel Arrivage
+                </a>
+                <div class="d-flex align-items-center gap-2">
+                    <button type="button" class="btn btn-sm btn-outline-secondary rounded-pill px-3" data-bs-dismiss="modal">Annuler</button>
+                    <button type="submit" class="btn btn-sm btn-danger rounded-pill px-4 fw-semibold" id="quickCostSubmitBtn">Enregistrer</button>
+                </div>
             </div>
         </form>
     </div>
@@ -1944,16 +2013,144 @@
         previewEl.className = unitProfit >= 0 ? 'text-success fw-bold' : 'text-danger fw-bold';
     }
 
-    window.openQuickCostModal = function (productId, productName, currentCost, avgSellingPrice) {
+    let activeModalHasBatches = false;
+
+    function computeMarginBadgeHtml(sellPrice, unitCost) {
+        if (isNaN(unitCost) || unitCost < 0 || sellPrice <= 0) {
+            return '<span class="text-muted small">—</span>';
+        }
+        const unitProfit = sellPrice - unitCost;
+        const pct = ((unitProfit / sellPrice) * 100).toFixed(1);
+        const cls = unitProfit >= 0 ? 'bg-success-subtle text-success border-success-subtle' : 'bg-danger-subtle text-danger border-danger-subtle';
+        const sign = unitProfit >= 0 ? '+' : '';
+        return `<span class="badge ${cls} border rounded-pill fw-bold">${sign}${unitProfit.toFixed(2)} DH (${pct}%)</span>`;
+    }
+
+    window.openQuickCostModal = async function (productId, productName, currentCost, avgSellingPrice) {
         currentSellingPrice = Number(avgSellingPrice || 0);
-        document.getElementById('quickCostForm').action = '/reports/profitability/products/' + productId + '/cost';
+        activeModalHasBatches = false;
+
+        const form = document.getElementById('quickCostForm');
+        form.action = '/reports/profitability/products/' + productId + '/batches';
+
         document.getElementById('quickCostProdName').textContent = productName;
+        document.getElementById('quickCostProdSku').textContent = '...';
         document.getElementById('quickCostAvgPrice').textContent = currentSellingPrice.toLocaleString('fr-FR', { minimumFractionDigits: 2 }) + ' DH';
-        document.getElementById('quickCostInput').value = currentCost > 0 ? currentCost : '';
-        updateQuickMarginPreview();
+        document.getElementById('quickCostTotalAvail').textContent = '...';
+
+        const loadingEl = document.getElementById('quickCostBatchesLoading');
+        const batchesSec = document.getElementById('quickCostBatchesSection');
+        const batchesList = document.getElementById('quickCostBatchesList');
+        const fallbackSec = document.getElementById('quickCostFallbackSection');
+
+        loadingEl.classList.remove('d-none');
+        batchesSec.classList.add('d-none');
+        fallbackSec.classList.add('d-none');
+        batchesList.innerHTML = '';
+
         const modal = bootstrap.Modal.getOrCreateInstance(document.getElementById('quickCostModal'));
         modal.show();
-        setTimeout(() => document.getElementById('quickCostInput')?.focus(), 180);
+
+        try {
+            const res = await fetch('/reports/profitability/products/' + productId + '/batches', {
+                headers: { 'Accept': 'application/json', 'X-Requested-With': 'XMLHttpRequest' }
+            });
+            const data = await res.json();
+            loadingEl.classList.add('d-none');
+
+            if (data && data.product) {
+                document.getElementById('quickCostProdSku').textContent = data.product.sku || 'SANS-SKU';
+                document.getElementById('quickCostTotalAvail').textContent = (data.product.total_available_from_batches ?? data.product.catalog_stock ?? 0) + ' unité(s)';
+                if (currentSellingPrice <= 0 && data.product.selling_price > 0) {
+                    currentSellingPrice = Number(data.product.selling_price);
+                    document.getElementById('quickCostAvgPrice').textContent = data.product.selling_price_formatted;
+                }
+            }
+
+            const batches = (data && Array.isArray(data.batches)) ? data.batches : [];
+            if (batches.length > 0) {
+                activeModalHasBatches = true;
+                batchesSec.classList.remove('d-none');
+                batchesList.innerHTML = batches.map(b => {
+                    const rem = Number(b.remaining_quantity || 0);
+                    const init = Number(b.initial_quantity || 0);
+                    const sold = Number(b.sold_quantity || 0);
+                    const bSell = Number(b.selling_price || currentSellingPrice || 0);
+                    const bCost = Number(b.unit_cost || 0);
+                    const availCls = rem > 0 ? 'bg-success-subtle text-success border-success-subtle' : 'bg-light text-secondary border';
+                    const varBadge = b.variant_name ? `<span class="badge bg-light text-dark border ms-1">${escapeHtml(b.variant_name)}</span>` : '';
+                    const supText = b.supplier_name ? ` &middot; <i class="fas fa-building"></i> ${escapeHtml(b.supplier_name)}` : '';
+                    return `
+                        <div class="p-2.5 rounded-3 border ${bCost <= 0 ? 'bg-warning-subtle border-warning' : 'bg-white'}">
+                            <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-2">
+                                <div class="min-w-0">
+                                    <span class="fw-bold font-monospace text-dark small">${escapeHtml(b.reference)}</span>
+                                    ${varBadge}
+                                    <span class="badge bg-light text-secondary border rounded-pill ms-1" style="font-size:0.66rem;">${escapeHtml(b.status_label)}</span>
+                                    <div class="text-muted" style="font-size:0.72rem;">
+                                        <i class="far fa-calendar"></i> ${escapeHtml(b.arrived_at_formatted)} &middot;
+                                        <i class="fas fa-warehouse"></i> ${escapeHtml(b.store_name)}${supText}
+                                    </div>
+                                </div>
+                                <div class="d-flex align-items-center gap-1.5">
+                                    <span class="badge ${availCls} border rounded-pill px-2.5 py-1 fw-bold" style="font-size:0.74rem;">
+                                        ${rem} dispo / ${init} reçus
+                                    </span>
+                                    ${sold > 0 ? `<span class="badge bg-dark text-white rounded-pill" style="font-size:0.68rem;">${sold} vendus</span>` : ''}
+                                </div>
+                            </div>
+                            <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 pt-1.5 border-top">
+                                <div class="d-flex align-items-center gap-2">
+                                    <label class="small fw-semibold text-secondary mb-0">Coût d'Achat :</label>
+                                    <div class="input-group input-group-sm" style="width: 155px;">
+                                        <input type="number" step="0.01" min="0"
+                                               class="form-control fw-bold js-prof-batch-cost-input"
+                                               data-batch-id="${b.id}"
+                                               data-sell="${bSell}"
+                                               value="${bCost > 0 ? bCost.toFixed(2) : ''}"
+                                               placeholder="0.00">
+                                        <span class="input-group-text bg-light fw-bold text-secondary">DH</span>
+                                    </div>
+                                </div>
+                                <div class="js-prof-batch-margin-preview" id="prof-batch-margin-${b.id}">
+                                    ${bCost > 0 ? computeMarginBadgeHtml(bSell, bCost) : '<span class="badge bg-warning-subtle text-warning-emphasis border border-warning-subtle rounded-pill">Coût à définir</span>'}
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+
+                batchesList.querySelectorAll('.js-prof-batch-cost-input').forEach(inp => {
+                    inp.addEventListener('input', function () {
+                        const bid = this.dataset.batchId;
+                        const sPrice = parseFloat(this.dataset.sell || '0');
+                        const val = parseFloat(this.value);
+                        const prev = document.getElementById('prof-batch-margin-' + bid);
+                        if (prev) {
+                            prev.innerHTML = (!isNaN(val) && val > 0)
+                                ? computeMarginBadgeHtml(sPrice, val)
+                                : '<span class="badge bg-warning-subtle text-warning-emphasis border border-warning-subtle rounded-pill">Coût à définir</span>';
+                        }
+                    });
+                });
+
+                const firstInp = batchesList.querySelector('.js-prof-batch-cost-input');
+                if (firstInp) firstInp.focus();
+            } else {
+                fallbackSec.classList.remove('d-none');
+                const inp = document.getElementById('quickCostInput');
+                if (inp) {
+                    inp.value = currentCost > 0 ? currentCost : '';
+                    updateQuickMarginPreview();
+                    inp.focus();
+                }
+            }
+        } catch (_) {
+            loadingEl.classList.add('d-none');
+            fallbackSec.classList.remove('d-none');
+            document.getElementById('quickCostInput').value = currentCost > 0 ? currentCost : '';
+            updateQuickMarginPreview();
+        }
     };
 
     function normalizeText(str) {
@@ -2034,6 +2231,15 @@
 
         const stockClass = item.st > 0 ? 'bg-light text-secondary border' : 'bg-danger-subtle text-danger';
 
+        const bCount = Number(item.bc || 0);
+        const bAvail = Number(item.av ?? item.st ?? 0);
+        const rangeTxt = (item.cmin != null && item.cmax != null && Number(item.cmax) > Number(item.cmin))
+            ? `<span class="d-block text-muted" style="font-size: 0.64rem;">(${Math.round(Number(item.cmin))}&ndash;${Math.round(Number(item.cmax))} DH)</span>`
+            : '';
+        const arrivageSubHtml = bCount > 0
+            ? `${bCount} ${bCount > 1 ? 'arrivages' : 'arrivage'} &middot; <strong class="text-dark">${bAvail} dispo</strong>${rangeTxt}`
+            : `Gérer arrivages (${bAvail} dispo)`;
+
         return `<tr class="prof-product-row ${rowTone}">
             <td class="ps-4">
                 <div class="d-flex align-items-center gap-2.5">
@@ -2053,9 +2259,16 @@
             <td class="text-end prof-num text-dark fw-semibold">${escapeHtml(fmtCurrency(item.p))}</td>
             <td class="text-end prof-num">
                 <button type="button" class="cost-edit-chip js-prof-edit-cost ${!item.hc ? 'is-missing' : ''}"
-                        data-id="${item.id}" data-name="${safeName}" data-cost="${item.cp}" data-sell="${item.p}" title="Modifier le coût d'achat">
+                        data-id="${item.id}" data-name="${safeName}" data-cost="${item.cp}" data-sell="${item.p}" title="Gérer les arrivages et coûts d'achat">
                     ${costChipHtml}
                 </button>
+                <div class="mt-1">
+                    <button type="button" class="btn btn-link p-0 text-decoration-none js-prof-edit-cost"
+                            style="font-size: 0.68rem; font-weight: 600; color: #475569;"
+                            data-id="${item.id}" data-name="${safeName}" data-cost="${item.cp}" data-sell="${item.p}">
+                        <i class="fas fa-truck-ramp-box text-secondary me-0.5"></i> ${arrivageSubHtml}
+                    </button>
+                </div>
             </td>
             <td class="text-end prof-num fw-semibold ${item.so ? 'text-dark' : 'text-muted'}">${escapeHtml(fmtCurrency(item.r))}</td>
             <td class="text-end prof-num text-muted">${escapeHtml(fmtCurrency(item.tc))}</td>
@@ -2082,11 +2295,11 @@
                 <div class="col-4"><div class="text-muted">Coût</div><div class="fw-semibold text-secondary">${escapeHtml(fmtCurrency(item.tc))}</div></div>
                 <div class="col-4 text-end"><div class="text-muted">${item.so ? 'Bénéfice' : 'Marge u.'}</div><div class="fw-bold ${item.ng ? 'text-danger' : 'text-success'}">${escapeHtml(profitTxt)}</div></div>
             </div>
-            <div class="d-flex justify-content-between align-items-center pt-2 border-top">
-                <span class="small text-muted">PV: ${escapeHtml(fmtCurrency(item.p))}</span>
+            <div class="d-flex justify-content-between align-items-center pt-2 border-top flex-wrap gap-1.5">
+                <span class="small text-muted">PV: ${escapeHtml(fmtCurrency(item.p))} &middot; <strong>${Number(item.av ?? item.st ?? 0)} dispo</strong></span>
                 <button type="button" class="cost-edit-chip js-prof-edit-cost ${!item.hc ? 'is-missing' : ''}"
                         data-id="${item.id}" data-name="${safeName}" data-cost="${item.cp}" data-sell="${item.p}">
-                    <i class="fas fa-pen me-1"></i> ${item.hc ? escapeHtml(fmtCurrency(item.cp)) : 'Définir coût'}
+                    <i class="fas fa-truck-ramp-box me-1"></i> ${item.hc ? escapeHtml(fmtCurrency(item.cp)) : 'Arrivages & coût'}
                 </button>
             </div>
         </div>`;
@@ -2406,13 +2619,29 @@
                     btn.textContent = 'Enregistrement...';
                 }
                 try {
+                    const payloadObj = {};
+                    if (activeModalHasBatches) {
+                        const batchCosts = {};
+                        document.querySelectorAll('#quickCostBatchesList .js-prof-batch-cost-input').forEach(inp => {
+                            const bid = inp.dataset.batchId;
+                            const raw = String(inp.value ?? '').trim();
+                            batchCosts[bid] = raw === '' ? 0 : parseFloat(raw);
+                        });
+                        payloadObj.batch_costs = batchCosts;
+                    } else {
+                        const rawCost = String(document.getElementById('quickCostInput')?.value ?? '').trim();
+                        payloadObj.cost_price = rawCost === '' ? 0 : parseFloat(rawCost);
+                    }
+
                     const res = await fetch(costForm.action, {
                         method: 'POST',
                         headers: {
+                            'Content-Type': 'application/json',
                             'Accept': 'application/json',
-                            'X-CSRF-TOKEN': costForm.querySelector('input[name="_token"]').value
+                            'X-CSRF-TOKEN': costForm.querySelector('input[name="_token"]').value,
+                            'X-Requested-With': 'XMLHttpRequest'
                         },
-                        body: new FormData(costForm)
+                        body: JSON.stringify(payloadObj)
                     });
                     if (res.ok) {
                         const modalEl = document.getElementById('quickCostModal');
@@ -2424,9 +2653,8 @@
                         }
                         return;
                     }
-                    costForm.submit();
                 } catch (_) {
-                    costForm.submit();
+                    window.location.reload();
                 } finally {
                     if (btn) {
                         btn.disabled = false;

@@ -669,4 +669,209 @@ class FifoBatchService
             }
         }
     }
+
+    /**
+     * Ensure stocked products/variants without any FIFO batch yet have an initial STOCK-INITIAL batch
+     * so every stocked item's arrivage cost & available quantity can be viewed and managed.
+     */
+    public function ensureOpeningBatchesForProduct(Product $product, ?int $userId = null): void
+    {
+        $product->loadMissing('variants');
+
+        if ($product->variants->isNotEmpty()) {
+            foreach ($product->variants as $variant) {
+                $varStock = max(0, (int) ($variant->stock ?? 0));
+                if ($varStock <= 0) {
+                    continue;
+                }
+                $hasVarBatches = StockBatch::where('product_id', $product->id)
+                    ->where('variant_id', $variant->id)
+                    ->exists();
+                if (!$hasVarBatches) {
+                    $cost = $variant->cost_price !== null
+                        ? (float) $variant->cost_price
+                        : ($product->cost_price !== null ? (float) $product->cost_price : 0.0);
+                    $this->ensureOpeningBatchIfNeeded(
+                        $product,
+                        $varStock,
+                        $cost,
+                        now(),
+                        (int) $variant->id,
+                        Product::defaultStoreId(),
+                        $userId
+                    );
+                }
+            }
+
+            return;
+        }
+
+        $prodStock = max(0, (int) ($product->stock ?? 0));
+        if ($prodStock > 0 && !StockBatch::where('product_id', $product->id)->exists()) {
+            $cost = $product->cost_price !== null ? (float) $product->cost_price : 0.0;
+            $this->ensureOpeningBatchIfNeeded(
+                $product,
+                $prodStock,
+                $cost,
+                now(),
+                null,
+                Product::defaultStoreId(),
+                $userId
+            );
+        }
+    }
+
+    /**
+     * Update the purchase unit cost of a specific arrivage (StockBatch), recalculating
+     * batch totals, historical FIFO allocations profit, linked shipment/movement cost,
+     * and the product/variant weighted catalog cost_price.
+     */
+    public function updateBatchUnitCost(StockBatch $batch, ?float $newUnitCost): StockBatch
+    {
+        return DB::transaction(function () use ($batch, $newUnitCost) {
+            $cleanCost = $newUnitCost !== null ? round(max(0.0, $newUnitCost), 2) : 0.0;
+            $initialQty = max(0, (int) $batch->initial_quantity);
+
+            $batch->unit_cost = $cleanCost;
+            $batch->total_cost = round($cleanCost * $initialQty, 2);
+
+            // Sync all sold allocations drawn from this arrivage so FIFO profit reports reflect the updated cost
+            $allocations = StockBatchAllocation::where('stock_batch_id', $batch->id)->get();
+            $realizedCost = 0.0;
+            foreach ($allocations as $alloc) {
+                $qty = max(0, (int) $alloc->quantity);
+                $allocTotalCost = round($cleanCost * $qty, 2);
+                $allocProfit = round((float) $alloc->total_revenue - $allocTotalCost, 2);
+                $alloc->update([
+                    'unit_cost' => $cleanCost,
+                    'total_cost' => $allocTotalCost,
+                    'profit' => $allocProfit,
+                ]);
+                $realizedCost += $allocTotalCost;
+            }
+
+            $batch->realized_cost = round($realizedCost, 2);
+            $batch->realized_profit = round((float) $batch->realized_revenue - $batch->realized_cost, 2);
+            $batch->save();
+
+            // Sync linked ShipmentItem & Shipment totals if applicable
+            if ($batch->shipment_item_id) {
+                $shipmentItem = ShipmentItem::find($batch->shipment_item_id);
+                if ($shipmentItem) {
+                    $fees = round(max(0.0, (float) ($shipmentItem->allocated_fees_per_unit ?? 0)), 2);
+                    $netUnit = round(max(0.0, $cleanCost - $fees), 2);
+                    $itemQty = max(1, (int) $shipmentItem->quantity);
+                    $sellAtArrival = (float) ($shipmentItem->selling_price_at_arrival ?? 0);
+                    $marginPct = $sellAtArrival > 0
+                        ? round((($sellAtArrival - $cleanCost) / $sellAtArrival) * 100, 2)
+                        : 0.0;
+
+                    $shipmentItem->update([
+                        'unit_cost' => $netUnit,
+                        'landed_unit_cost' => $cleanCost,
+                        'subtotal_cost' => round($cleanCost * $itemQty, 2),
+                        'margin_percentage' => $marginPct,
+                    ]);
+
+                    if ($shipmentItem->shipment_id) {
+                        $shipment = Shipment::with('items')->find($shipmentItem->shipment_id);
+                        if ($shipment) {
+                            $itemsNetSum = round((float) $shipment->items->sum(fn ($it) => (float) $it->unit_cost * (int) $it->quantity), 2);
+                            $feesTotal = round(
+                                (float) ($shipment->shipping_cost ?? 0)
+                                + (float) ($shipment->customs_cost ?? 0)
+                                + (float) ($shipment->other_fees ?? 0),
+                                2
+                            );
+                            $shipment->update([
+                                'total_items_cost' => $itemsNetSum,
+                                'total_landed_cost' => round($itemsNetSum + $feesTotal, 2),
+                            ]);
+                        }
+                    }
+                }
+            }
+
+            // Sync linked InventoryMovement if applicable
+            if ($batch->inventory_movement_id) {
+                $movement = InventoryMovement::find($batch->inventory_movement_id);
+                if ($movement) {
+                    $mQty = max(1, abs((int) $movement->quantity));
+                    $movement->update([
+                        'unit_cost' => $cleanCost,
+                        'total_cost' => round($cleanCost * $mQty, 2),
+                    ]);
+                }
+            }
+
+            $this->syncCatalogCostFromBatches((int) $batch->product_id, $batch->variant_id ? (int) $batch->variant_id : null);
+
+            return $batch->fresh(['store', 'variant', 'shipment']);
+        });
+    }
+
+    /**
+     * Recalculate ProductVariant / Product weighted cost_price from available open arrivages
+     * (falling back to latest costed batch when all batches are sold out).
+     */
+    public function syncCatalogCostFromBatches(int $productId, ?int $variantId = null): ?float
+    {
+        $product = Product::find($productId);
+        if (!$product) {
+            return null;
+        }
+
+        if ($variantId !== null) {
+            $varBatches = StockBatch::where('product_id', $productId)
+                ->where('variant_id', $variantId)
+                ->orderByDesc('arrived_at')
+                ->orderByDesc('id')
+                ->get();
+
+            $openCosted = $varBatches->filter(fn (StockBatch $b) => (int) $b->remaining_quantity > 0 && (float) $b->unit_cost > 0);
+            $newVarCost = null;
+
+            if ($openCosted->isNotEmpty()) {
+                $units = (int) $openCosted->sum('remaining_quantity');
+                $val = (float) $openCosted->sum(fn (StockBatch $b) => (int) $b->remaining_quantity * (float) $b->unit_cost);
+                $newVarCost = $units > 0 ? round($val / $units, 2) : null;
+            } else {
+                $latestCosted = $varBatches->first(fn (StockBatch $b) => (float) $b->unit_cost > 0);
+                if ($latestCosted) {
+                    $newVarCost = round((float) $latestCosted->unit_cost, 2);
+                } elseif ($varBatches->isNotEmpty()) {
+                    $newVarCost = null;
+                }
+            }
+
+            ProductVariant::whereKey($variantId)->update(['cost_price' => $newVarCost]);
+            return $product->recalculateCostFromVariants();
+        }
+
+        $batches = StockBatch::where('product_id', $productId)
+            ->whereNull('variant_id')
+            ->orderByDesc('arrived_at')
+            ->orderByDesc('id')
+            ->get();
+
+        if ($batches->isEmpty()) {
+            return $product->cost_price !== null ? (float) $product->cost_price : null;
+        }
+
+        $openCosted = $batches->filter(fn (StockBatch $b) => (int) $b->remaining_quantity > 0 && (float) $b->unit_cost > 0);
+        $newCost = null;
+
+        if ($openCosted->isNotEmpty()) {
+            $units = (int) $openCosted->sum('remaining_quantity');
+            $val = (float) $openCosted->sum(fn (StockBatch $b) => (int) $b->remaining_quantity * (float) $b->unit_cost);
+            $newCost = $units > 0 ? round($val / $units, 2) : null;
+        } else {
+            $latestCosted = $batches->first(fn (StockBatch $b) => (float) $b->unit_cost > 0);
+            $newCost = $latestCosted ? round((float) $latestCosted->unit_cost, 2) : null;
+        }
+
+        Product::whereKey($productId)->update(['cost_price' => $newCost]);
+
+        return $newCost;
+    }
 }

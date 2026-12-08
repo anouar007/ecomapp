@@ -265,7 +265,7 @@
                             <label for="status" class="form-label fw-semibold text-dark">
                                 Statut de livraison <span class="text-danger">*</span>
                             </label>
-                            <select id="status" name="status" class="form-select fw-bold @error('status') is-invalid @enderror" required>
+                            <select id="status" name="status" data-original-status="{{ strtolower((string) $order->status) }}" class="form-select fw-bold @error('status') is-invalid @enderror" required>
                                 <option value="pending" {{ old('status', $order->status) == 'pending' ? 'selected' : '' }}>⏳ En attente</option>
                                 <option value="en_traitement" {{ old('status', $order->status) == 'en_traitement' ? 'selected' : '' }}>🔄 En Traitement</option>
                                 <option value="en_demande" {{ old('status', $order->status) == 'en_demande' ? 'selected' : '' }}>📋 Sur Commande</option>
@@ -367,6 +367,38 @@
                                         @enderror
                                     </div>
                                 </div>
+                            </div>
+                        </div>
+
+                        <!-- Raison de mise en traitement (obligatoire si statut = En Traitement) -->
+                        @php
+                            $isEnTraitementEdit = old('status', $order->status) === 'en_traitement' || $errors->has('en_traitement_reason');
+                        @endphp
+                        <div class="col-12 {{ $isEnTraitementEdit ? '' : 'd-none' }}" id="enTraitementReasonWrapper">
+                            <div class="p-3 rounded-3 bg-warning-subtle border border-warning">
+                                <label for="en_traitement_reason" class="form-label fw-bold text-dark mb-1.5">
+                                    <i class="fas fa-comment-dots text-warning-emphasis me-1"></i> Raison de mise en traitement <span class="text-danger">*</span>
+                                </label>
+                                <div class="d-flex flex-wrap gap-1.5 mb-2">
+                                    @foreach(\App\Models\Order::EN_TRAITEMENT_REASONS as $presetTraitReason)
+                                        <button type="button"
+                                                class="btn btn-xs btn-outline-warning text-dark border-warning rounded-pill px-2.5 py-0.5 fw-semibold bg-white edit-traitement-preset-btn"
+                                                style="font-size: 0.72rem;"
+                                                data-reason="{{ $presetTraitReason }}">
+                                            {{ $presetTraitReason }}
+                                        </button>
+                                    @endforeach
+                                </div>
+                                <textarea id="en_traitement_reason"
+                                          name="en_traitement_reason"
+                                          rows="2"
+                                          maxlength="1000"
+                                          class="form-control bg-white @error('en_traitement_reason') is-invalid @enderror"
+                                          placeholder="Expliquez pourquoi cette commande passe en traitement..."
+                                          {{ $isEnTraitementEdit ? 'required' : '' }}>{{ old('en_traitement_reason', $order->en_traitement_reason) }}</textarea>
+                                @error('en_traitement_reason')
+                                    <div class="invalid-feedback d-block">{{ $message }}</div>
+                                @enderror
                             </div>
                         </div>
 
@@ -1763,6 +1795,9 @@ function syncOrderEditStatusColor(sel) {
 
         const cancelWrapper = document.getElementById('cancellationReasonWrapper');
         const cancelTextarea = document.getElementById('cancellation_reason');
+        const enTraitementWrapper = document.getElementById('enTraitementReasonWrapper');
+        const enTraitementTextarea = document.getElementById('en_traitement_reason');
+        const origStatusVal = (statusSelect?.dataset.originalStatus || '').toLowerCase();
 
         function syncCancellationReasonField(shouldFocus = false) {
             if (!cancelWrapper || !cancelTextarea) return;
@@ -1773,6 +1808,25 @@ function syncOrderEditStatusColor(sel) {
                 cancelTextarea.focus();
             }
         }
+
+        function syncEnTraitementReasonField(shouldFocus = false) {
+            if (!enTraitementWrapper || !enTraitementTextarea) return;
+            const isEnTraitement = (statusSelect.value || '').toLowerCase() === 'en_traitement';
+            enTraitementWrapper.classList.toggle('d-none', !isEnTraitement);
+            enTraitementTextarea.required = isEnTraitement;
+            if (isEnTraitement && shouldFocus) {
+                enTraitementTextarea.focus();
+            }
+        }
+
+        document.querySelectorAll('.edit-traitement-preset-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                if (enTraitementTextarea) {
+                    enTraitementTextarea.value = btn.dataset.reason || '';
+                    enTraitementTextarea.focus();
+                }
+            });
+        });
 
         document.querySelectorAll('.edit-cancel-preset-btn').forEach(btn => {
             btn.addEventListener('click', () => {
@@ -1821,9 +1875,11 @@ function syncOrderEditStatusColor(sel) {
 
         syncOrderEditStatusColor(statusSelect);
         syncCancellationReasonField(false);
+        syncEnTraitementReasonField(false);
         statusSelect.addEventListener('change', function() {
             syncOrderEditStatusColor(this);
             syncCancellationReasonField(true);
+            syncEnTraitementReasonField(true);
             if (this.value === 'delivered' && paySelect) {
                 paySelect.value = 'paid';
                 syncPartialPaymentField();

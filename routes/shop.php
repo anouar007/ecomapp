@@ -69,6 +69,8 @@ Route::get('/checkout/reverse-geocode', [\App\Http\Controllers\CheckoutControlle
 Route::get('/checkout/orders/{order}/live-status', [\App\Http\Controllers\CheckoutController::class, 'liveStatus'])->name('checkout.liveStatus');
 Route::get('/checkout/success/{order}/status', [\App\Http\Controllers\CheckoutController::class, 'liveStatus']);
 Route::get('/checkout/success/{order}', [\App\Http\Controllers\CheckoutController::class, 'success'])->name('checkout.success');
+Route::post('/checkout/success/{order}/add-upsell', [\App\Http\Controllers\CheckoutController::class, 'addUpsellItem'])->name('checkout.success.add-upsell');
+Route::post('/checkout/success/{order}/remove-upsell/{item}', [\App\Http\Controllers\CheckoutController::class, 'removeUpsellItem'])->name('checkout.success.remove-upsell');
 
 // Real-Time Visitor Presence Tracking (Heartbeat & Beacon)
 Route::post('/presence/heartbeat', function(\Illuminate\Http\Request $request) {

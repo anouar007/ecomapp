@@ -40,6 +40,13 @@
         <a href="{{ route('coupons.index') }}" class="btn-brand-light">
             <i class="fas fa-arrow-left me-1"></i> {{ __('Retour') }}
         </a>
+        <form method="POST" action="{{ route('coupons.destroy', $coupon) }}" class="d-inline m-0" onsubmit="return window.confirmDeleteCoupon(event, this, @js($coupon->code), {{ (int) ($coupon->usage_count ?? 0) }});">
+            @csrf
+            @method('DELETE')
+            <button type="submit" class="btn btn-outline-danger btn-sm rounded-pill px-3 py-2 fw-semibold">
+                <i class="fas fa-trash-alt me-1"></i> {{ __('Supprimer') }}
+            </button>
+        </form>
         <a href="{{ route('coupons.edit', $coupon) }}" class="btn-brand-primary">
             <i class="fas fa-edit me-1"></i> {{ __('Modifier') }}
         </a>

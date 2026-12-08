@@ -180,14 +180,11 @@ class CouponController extends Controller
 
     public function destroy(Coupon $coupon)
     {
-        // Don't delete coupons with usage history
-        if ($coupon->usage_count > 0) {
-            return back()->with('error', __('Impossible de supprimer un code promo déjà utilisé. Vous pouvez le désactiver.'));
-        }
-
+        $code = $coupon->code;
         $coupon->delete();
+
         return redirect()->route('coupons.index')
-            ->with('success', __('Code promo supprimé avec succès !'));
+            ->with('success', __('Code promo :code supprimé avec succès !', ['code' => $code]));
     }
 
     /**

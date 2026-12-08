@@ -93,6 +93,14 @@ class POSController extends Controller
             $categoryIds = array_values(array_unique(array_merge([$categoryId], $childIds)));
         }
 
+        $matchedIds = null;
+        if ($query !== '') {
+            $matchedIds = \App\Services\ProductSearchService::getSearchProductIds(
+                search: $query,
+                activeOnly: true
+            );
+        }
+
         $productsQuery = Product::where('status', 'active')
             ->when($stockFilter === 'in_stock', function ($q) {
                 $q->where('stock', '>', 0);
@@ -103,26 +111,12 @@ class POSController extends Controller
             ->when($stockFilter === 'out_of_stock' && !$storeId, function ($q) {
                 $q->where('stock', '<=', 0);
             })
-            ->when($query !== '', function ($q) use ($query) {
-                $tokens = preg_split('/\s+/', $query, -1, PREG_SPLIT_NO_EMPTY);
-                $q->where(function ($sub) use ($query, $tokens) {
-                    $sub->where('name', 'like', "%{$query}%")
-                        ->orWhere('sku', 'like', "%{$query}%")
-                        ->orWhereHas('variants', function ($v) use ($query) {
-                            $v->where('sku', 'like', "%{$query}%");
-                        });
-
-                    if (count($tokens) > 1) {
-                        $sub->orWhere(function ($tokenGroup) use ($tokens) {
-                            foreach ($tokens as $token) {
-                                $tokenGroup->where(function ($tSub) use ($token) {
-                                    $tSub->where('name', 'like', "%{$token}%")
-                                        ->orWhere('sku', 'like', "%{$token}%");
-                                });
-                            }
-                        });
-                    }
-                });
+            ->when($query !== '', function ($q) use ($matchedIds) {
+                if (empty($matchedIds)) {
+                    $q->whereRaw('1 = 0');
+                } else {
+                    $q->whereIn('products.id', $matchedIds);
+                }
             })
             ->when($categoryIds, function ($q) use ($categoryIds) {
                 $q->where(function ($catQ) use ($categoryIds) {
@@ -142,12 +136,9 @@ class POSController extends Controller
             })
             ->with(['images', 'primaryImage', 'productCategory', 'storeStocks.store', 'activeTags']);
 
-        if ($query !== '') {
-            $lower = mb_strtolower($query);
-            $productsQuery->orderByRaw(
-                'CASE WHEN LOWER(sku) = ? THEN 0 WHEN LOWER(sku) LIKE ? THEN 1 ELSE 2 END, CASE WHEN stock > 0 THEN 0 ELSE 1 END, name ASC',
-                [$lower, $lower . '%']
-            );
+        if ($query !== '' && !empty($matchedIds)) {
+            $idList = implode(',', array_map('intval', $matchedIds));
+            $productsQuery->orderByRaw("FIELD(products.id, {$idList})");
         } else {
             $productsQuery->orderByRaw('CASE WHEN stock > 0 THEN 0 ELSE 1 END, name ASC');
         }

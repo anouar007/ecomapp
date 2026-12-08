@@ -73,6 +73,7 @@ class OrderController extends Controller
             'user',
             'createdByUser',
             'confirmedByUser',
+            'enTraitementByUser',
             'cancelledByUser',
             'editedByUser',
             'items.product.images',
@@ -273,7 +274,7 @@ class OrderController extends Controller
             'shipped' => (clone $statsQuery)->where('status', 'shipped')->count(),
             'delivered' => (clone $statsQuery)->where('status', 'delivered')->count(),
             'cancelled' => (clone $statsQuery)->where('status', 'cancelled')->count(),
-            'revenue' => (float) (clone $statsQuery)->whereIn('payment_status', ['paid', 'partial'])->sum(DB::raw("CASE WHEN payment_status = 'paid' THEN total ELSE COALESCE(paid_amount, 0) END")),
+            'revenue' => (float) (clone $query)->whereIn('payment_status', ['paid', 'partial'])->sum(DB::raw("CASE WHEN payment_status = 'paid' THEN total ELSE COALESCE(paid_amount, 0) END")),
             'date_from' => $dateFrom,
             'date_to' => $dateTo,
             'date_preset' => $datePreset,
@@ -303,12 +304,23 @@ class OrderController extends Controller
             ->orderBy('name')
             ->get(['id', 'name', 'email']);
 
+        $filteredOrdersQuery = clone $query;
         $orders = $query->latest()->paginate(15)->withQueryString();
 
         $canViewBenefit = Auth::check() && Auth::user()->hasAnyRole(['Admin', 'Super Admin']);
+        $profitabilityService = $canViewBenefit ? app(\App\Services\ProfitabilityService::class) : null;
         $orderBenefits = $canViewBenefit
-            ? app(\App\Services\ProfitabilityService::class)->getOrderBenefitsMap($orders->pluck('id')->all())
+            ? $profitabilityService->getOrderBenefitsMap($orders->pluck('id')->all())
             : [];
+        if ($canViewBenefit) {
+            $filteredBenefit = $profitabilityService->getFilteredOrdersBenefitSummary(
+                (clone $filteredOrdersQuery)->reorder()->select('orders.id')
+            );
+            $stats['benefit'] = $filteredBenefit['profit'];
+            $stats['benefit_margin'] = $filteredBenefit['margin'];
+            $stats['benefit_cost'] = $filteredBenefit['cost'];
+            $stats['benefit_revenue'] = $filteredBenefit['revenue'];
+        }
 
         return view('orders.index', compact('orders', 'stats', 'stores', 'staffUsers', 'channel', 'indexRoute', 'canViewBenefit', 'orderBenefits'));
     }
@@ -480,6 +492,7 @@ class OrderController extends Controller
             'user',
             'createdByUser',
             'confirmedByUser',
+            'enTraitementByUser',
             'cancelledByUser',
             'editedByUser',
         ]);
@@ -501,6 +514,9 @@ class OrderController extends Controller
 
         $fieldLabels = [
             'status' => 'Statut commande',
+            'en_traitement_reason' => 'Raison mise en traitement',
+            'en_traitement_by' => 'Mis en traitement par',
+            'en_traitement_at' => 'Date mise en traitement',
             'cancellation_reason' => 'Raison d\'annulation',
             'cancelled_by' => 'Annulée par',
             'cancelled_at' => 'Date d\'annulation',
@@ -567,7 +583,7 @@ class OrderController extends Controller
             if ($key === 'store_id') {
                 return $storeNames->get((int) $val, "Dépôt #{$val}");
             }
-            if (in_array($key, ['confirmed_by', 'created_by', 'cancelled_by'], true) && is_numeric($val)) {
+            if (in_array($key, ['confirmed_by', 'created_by', 'en_traitement_by', 'cancelled_by'], true) && is_numeric($val)) {
                 return User::where('id', (int) $val)->value('name') ?? "Utilisateur #{$val}";
             }
             if ($key === 'stock_deducted') {
@@ -805,6 +821,12 @@ class OrderController extends Controller
 
         $validated = $request->validate([
             'status' => ['required', 'in:pending,en_traitement,en_demande,reserved,processing,ready,shipped,delivered,cancelled'],
+            'en_traitement_reason' => [
+                'required_if:status,en_traitement',
+                'nullable',
+                'string',
+                'max:1000',
+            ],
             'cancellation_reason' => [
                 'required_if:status,cancelled',
                 'nullable',
@@ -831,6 +853,7 @@ class OrderController extends Controller
             'item_stores' => ['nullable', 'array'],
             'item_stores.*' => ['nullable', 'exists:stores,id'],
         ], [
+            'en_traitement_reason.required_if' => "La raison de mise en traitement est obligatoire lorsque le statut est En Traitement.",
             'cancellation_reason.required_if' => "La raison d'annulation est obligatoire lorsque le statut est Annulée.",
             'items.required' => 'La commande doit contenir au moins un produit.',
             'items.min' => 'La commande doit contenir au moins un produit.',
@@ -843,6 +866,13 @@ class OrderController extends Controller
         if ($validated['status'] === 'cancelled' && $cleanCancelReasonInput === '') {
             return back()->withErrors([
                 'cancellation_reason' => "La raison d'annulation est obligatoire lorsque le statut est Annulée.",
+            ])->withInput();
+        }
+
+        $cleanEnTraitementReasonInput = trim((string) ($validated['en_traitement_reason'] ?? ''));
+        if ($validated['status'] === 'en_traitement' && $cleanEnTraitementReasonInput === '') {
+            return back()->withErrors([
+                'en_traitement_reason' => "La raison de mise en traitement est obligatoire lorsque le statut est En Traitement.",
             ])->withInput();
         }
 
@@ -880,6 +910,7 @@ class OrderController extends Controller
                     : $order->delivery_type;
 
                 $cleanCancelReason = trim((string) ($validated['cancellation_reason'] ?? ''));
+                $cleanEnTraitementReason = trim((string) ($validated['en_traitement_reason'] ?? ''));
 
                 $orderUpdateData = [
                     'status' => $validated['status'],
@@ -890,6 +921,20 @@ class OrderController extends Controller
                     'transaction_id' => array_key_exists('transaction_id', $validated) ? ($validated['transaction_id'] ?? null) : $order->transaction_id,
                     'notes' => array_key_exists('notes', $validated) ? ($validated['notes'] ?? null) : $order->notes,
                 ];
+
+                if ($validated['status'] === 'en_traitement') {
+                    $orderUpdateData['en_traitement_reason'] = $cleanEnTraitementReason;
+                    $orderUpdateData['en_traitement_at'] = ($originalStatus !== 'en_traitement' || !$order->en_traitement_at)
+                        ? now()
+                        : $order->en_traitement_at;
+                    $orderUpdateData['en_traitement_by'] = ($originalStatus !== 'en_traitement' || !$order->en_traitement_by)
+                        ? Auth::id()
+                        : $order->en_traitement_by;
+                } elseif ($originalStatus === 'en_traitement') {
+                    $orderUpdateData['en_traitement_reason'] = null;
+                    $orderUpdateData['en_traitement_at'] = null;
+                    $orderUpdateData['en_traitement_by'] = null;
+                }
 
                 if ($validated['status'] === 'cancelled') {
                     $orderUpdateData['cancellation_reason'] = $cleanCancelReason;
@@ -1085,37 +1130,27 @@ class OrderController extends Controller
     {
         $query = trim((string) $request->input('q', ''));
 
-        $productsQuery = Product::where('status', 'active')
-            ->when($query !== '', function ($q) use ($query) {
-                $tokens = preg_split('/\s+/', $query, -1, PREG_SPLIT_NO_EMPTY);
-                $q->where(function ($sub) use ($query, $tokens) {
-                    $sub->where('name', 'like', "%{$query}%")
-                        ->orWhere('sku', 'like', "%{$query}%")
-                        ->orWhereHas('variants', function ($vq) use ($query) {
-                            $vq->where('sku', 'like', "%{$query}%")
-                                ->orWhere('name', 'like', "%{$query}%");
-                        });
+        $matchedIds = null;
+        if ($query !== '') {
+            $matchedIds = \App\Services\ProductSearchService::getSearchProductIds(
+                search: $query,
+                activeOnly: true
+            );
+        }
 
-                    if (count($tokens) > 1) {
-                        $sub->orWhere(function ($tokenGroup) use ($tokens) {
-                            foreach ($tokens as $token) {
-                                $tokenGroup->where(function ($tSub) use ($token) {
-                                    $tSub->where('name', 'like', "%{$token}%")
-                                        ->orWhere('sku', 'like', "%{$token}%");
-                                });
-                            }
-                        });
-                    }
-                });
+        $productsQuery = Product::where('status', 'active')
+            ->when($query !== '', function ($q) use ($matchedIds) {
+                if (empty($matchedIds)) {
+                    $q->whereRaw('1 = 0');
+                } else {
+                    $q->whereIn('products.id', $matchedIds);
+                }
             })
             ->with(['images', 'primaryImage', 'variants', 'storeStocks.store']);
 
-        if ($query !== '') {
-            $lower = mb_strtolower($query);
-            $productsQuery->orderByRaw(
-                'CASE WHEN LOWER(sku) = ? THEN 0 WHEN LOWER(sku) LIKE ? THEN 1 ELSE 2 END, CASE WHEN stock > 0 THEN 0 ELSE 1 END, name ASC',
-                [$lower, $lower . '%']
-            );
+        if ($query !== '' && !empty($matchedIds)) {
+            $idList = implode(',', array_map('intval', $matchedIds));
+            $productsQuery->orderByRaw("FIELD(products.id, {$idList})");
         } else {
             $productsQuery->orderByRaw('CASE WHEN stock > 0 THEN 0 ELSE 1 END, name ASC');
         }
@@ -1455,6 +1490,7 @@ class OrderController extends Controller
     {
         $validated = $request->validate([
             'status' => ['nullable', 'in:pending,en_traitement,en_demande,reserved,processing,ready,shipped,delivered,cancelled'],
+            'en_traitement_reason' => ['nullable', 'string', 'max:1000'],
             'cancellation_reason' => ['nullable', 'string', 'max:1000'],
             'payment_status' => ['nullable', 'in:pending,partial,paid,failed,refunded'],
             'paid_amount' => ['nullable', 'numeric', 'min:0'],
@@ -1475,6 +1511,17 @@ class OrderController extends Controller
             ], 422);
         }
 
+        $cleanEnTraitementReason = trim((string) ($validated['en_traitement_reason'] ?? ''));
+        if (($validated['status'] ?? null) === 'en_traitement' && $cleanEnTraitementReason === '') {
+            return response()->json([
+                'success' => false,
+                'message' => "Veuillez indiquer la raison de mise en traitement de la commande.",
+                'errors' => [
+                    'en_traitement_reason' => ["La raison de mise en traitement est obligatoire."],
+                ],
+            ], 422);
+        }
+
         $hasShippingCost = array_key_exists('shipping_cost', $validated) && $validated['shipping_cost'] !== null;
 
         if (empty($validated['status']) && empty($validated['payment_status']) && empty($validated['tax_mode']) && empty($validated['delivery_type']) && !$hasShippingCost) {
@@ -1483,8 +1530,8 @@ class OrderController extends Controller
 
         $order->load('items.product');
 
-        DB::transaction(function () use ($order, $validated, $hasShippingCost, $cleanCancelReason) {
-            if (isset($validated['status']) && ($validated['status'] !== $order->status || $validated['status'] === 'cancelled')) {
+        DB::transaction(function () use ($order, $validated, $hasShippingCost, $cleanCancelReason, $cleanEnTraitementReason) {
+            if (isset($validated['status']) && ($validated['status'] !== $order->status || in_array($validated['status'], ['cancelled', 'en_traitement'], true))) {
                 $originalStatus = $order->status;
                 $newStatus = $validated['status'];
 
@@ -1499,6 +1546,20 @@ class OrderController extends Controller
                 }
 
                 $order->status = $newStatus;
+                if ($newStatus === 'en_traitement') {
+                    $order->en_traitement_reason = $cleanEnTraitementReason;
+                    $order->en_traitement_at = ($originalStatus !== 'en_traitement' || !$order->en_traitement_at)
+                        ? now()
+                        : $order->en_traitement_at;
+                    $order->en_traitement_by = ($originalStatus !== 'en_traitement' || !$order->en_traitement_by)
+                        ? Auth::id()
+                        : $order->en_traitement_by;
+                } elseif ($originalStatus === 'en_traitement') {
+                    $order->en_traitement_reason = null;
+                    $order->en_traitement_at = null;
+                    $order->en_traitement_by = null;
+                }
+
                 if ($newStatus === 'cancelled') {
                     $order->cancellation_reason = $cleanCancelReason;
                     $order->cancelled_at = ($originalStatus !== 'cancelled' || !$order->cancelled_at)
@@ -1566,7 +1627,7 @@ class OrderController extends Controller
         });
 
         $order->refresh();
-        $order->loadMissing(['createdByUser', 'confirmedByUser', 'cancelledByUser']);
+        $order->loadMissing(['createdByUser', 'confirmedByUser', 'enTraitementByUser', 'cancelledByUser']);
 
         $statsQuery = Order::query();
         $channel = $request->input('channel');
@@ -1645,6 +1706,9 @@ class OrderController extends Controller
                     'cancelled' => 'Annulée',
                     default => ucfirst($order->status)
                 },
+                'en_traitement_reason' => $order->en_traitement_reason,
+                'en_traitement_at_formatted' => $order->en_traitement_at?->format('d/m/Y à H:i'),
+                'en_traitement_by_name' => $order->enTraitementByUser?->name,
                 'cancellation_reason' => $order->cancellation_reason,
                 'cancelled_at_formatted' => $order->cancelled_at?->format('d/m/Y à H:i'),
                 'cancelled_by_name' => $order->cancelledByUser?->name,

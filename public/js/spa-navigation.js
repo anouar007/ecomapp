@@ -613,6 +613,65 @@
         SpaNavigator.navigate(actionUrl.href, true);
     });
 
+    // Global debounced live-search for product/list GET search inputs (no page refresh)
+    let liveSearchTimer = null;
+    document.addEventListener('input', function(e) {
+        const input = e.target;
+        if (!input || input.tagName !== 'INPUT') return;
+        const inputName = input.getAttribute('name') || '';
+        if (inputName !== 'search' && inputName !== 'product_search') return;
+        if (input.id === 'profProductSearch' || input.id === 'searchInput') return;
+
+        const form = input.closest('form');
+        if (!form || form.method.toUpperCase() !== 'GET') return;
+        if (!form.closest('main.main-content')) return;
+        if (form.hasAttribute('data-no-pjax') || form.classList.contains('no-pjax') || form.hasAttribute('data-no-live-search')) return;
+        if ((form.getAttribute('onsubmit') || '').includes('return false')) return;
+
+        if (liveSearchTimer) clearTimeout(liveSearchTimer);
+        liveSearchTimer = setTimeout(async () => {
+            const selStart = input.selectionStart;
+            const selEnd = input.selectionEnd;
+            const inputId = input.id;
+            const formId = form.id;
+            const savedScrollY = window.scrollY;
+
+            const formData = new FormData(form);
+            const searchParams = new URLSearchParams();
+            for (const [key, value] of formData.entries()) {
+                if (key === 'page' || key === 'p_page') continue;
+                if (value !== '') {
+                    searchParams.append(key, value);
+                }
+            }
+
+            const actionUrl = new URL(form.action || window.location.href, window.location.origin);
+            actionUrl.search = searchParams.toString();
+
+            if (actionUrl.href === window.location.href) return;
+
+            SpaNavigator.clearCache();
+            await SpaNavigator.navigate(actionUrl.href, false);
+            window.history.replaceState({ spa: true, url: actionUrl.href }, document.title, actionUrl.href);
+
+            // Restore scroll and focus/cursor in the search input
+            window.scrollTo({ top: savedScrollY, behavior: 'instant' });
+            const newInput = inputId
+                ? document.getElementById(inputId)
+                : (formId
+                    ? document.querySelector(`#${CSS.escape(formId)} input[name="${inputName}"]`)
+                    : document.querySelector(`main.main-content input[name="${inputName}"]`));
+            if (newInput) {
+                newInput.focus({ preventScroll: true });
+                try {
+                    const pos = typeof selStart === 'number' ? selStart : newInput.value.length;
+                    const endPos = typeof selEnd === 'number' ? selEnd : pos;
+                    newInput.setSelectionRange(pos, endPos);
+                } catch (_) {}
+            }
+        }, 320);
+    });
+
     // Invalidate cache on any native form submission or mutation
     document.addEventListener('submit', function(e) {
         const form = e.target;

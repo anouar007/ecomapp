@@ -5895,7 +5895,7 @@ body:has(.offcanvas.hiding) .whatsapp-float {
 .pdp-qty-wrap {
     display: inline-flex !important;
     align-items: center !important;
-    border: 2px solid var(--light-border);
+    border: 1.5px solid #999999 !important;
     border-radius: 50px;
     overflow: hidden;
     background: #fff;
@@ -6031,7 +6031,7 @@ body:has(.offcanvas.hiding) .whatsapp-float {
     gap: 8px !important;
     background: #fff !important;
     color: #0f172a !important;
-    border: 1.5px solid #0f172a !important;
+    border: 1.5px solid #999999 !important;
     border-radius: 8px !important;
     font-size: .9rem !important;
     font-family: var(--font-heading, "Roboto", sans-serif) !important;

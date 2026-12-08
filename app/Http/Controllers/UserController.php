@@ -46,6 +46,7 @@ class UserController extends Controller
                     'view_products' => 'Consulter la liste et les fiches produits',
                     'create_products' => 'Ajouter de nouveaux produits',
                     'edit_products' => 'Modifier les produits, prix et images',
+                    'manage_product_costs' => 'Saisir uniquement le Coût d\'Achat des produits (sans voir prix de vente ni bénéfices)',
                     'delete_products' => 'Supprimer des produits',
                     'manage_categories' => 'Gérer les catégories et classements',
                     'manage_brands' => 'Gérer les marques',

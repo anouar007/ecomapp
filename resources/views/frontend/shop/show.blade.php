@@ -158,7 +158,7 @@
         gap: 8px !important;
         background: #ffffff !important;
         color: #0f172a !important;
-        border: 1.5px solid #0f172a !important;
+        border: 1.5px solid #999999 !important;
         border-radius: 8px !important;
         font-size: 0.9rem !important;
         font-family: var(--font-heading, "Roboto", sans-serif) !important;

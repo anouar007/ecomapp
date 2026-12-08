@@ -848,9 +848,55 @@
                 margin-top: 0 !important;
             }
         }
+        grammarly-extension, grammarly-popups, grammarly-desktop-integration, [data-grammarly-part] {
+            display: none !important;
+        }
     </style>
+    <script>
+        (function () {
+            if (window.__winaDisableGrammarlyInit) return;
+            window.__winaDisableGrammarlyInit = true;
+            var sel = 'textarea, input:not([type="hidden"]):not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="submit"]):not([type="button"]), [contenteditable]';
+            function stamp(el) {
+                if (!el || el.nodeType !== 1) return;
+                if (el.getAttribute('data-enable-grammarly') !== 'false') {
+                    el.setAttribute('data-gramm', 'false');
+                    el.setAttribute('data-gramm_editor', 'false');
+                    el.setAttribute('data-enable-grammarly', 'false');
+                }
+            }
+            function sweep(root) {
+                if (!root || !root.querySelectorAll) return;
+                if (root.matches && root.matches(sel)) stamp(root);
+                root.querySelectorAll(sel).forEach(stamp);
+            }
+            stamp(document.documentElement);
+            document.addEventListener('focusin', function (e) { stamp(e.target); }, true);
+            document.addEventListener('DOMContentLoaded', function () {
+                stamp(document.body);
+                sweep(document);
+                if (typeof MutationObserver !== 'undefined' && document.body) {
+                    new MutationObserver(function (muts) {
+                        for (var i = 0; i < muts.length; i++) {
+                            var nodes = muts[i].addedNodes;
+                            for (var j = 0; j < nodes.length; j++) {
+                                var n = nodes[j];
+                                if (!n || n.nodeType !== 1) continue;
+                                var tag = (n.tagName || '').toLowerCase();
+                                if (tag.indexOf('grammarly-') === 0) {
+                                    n.remove();
+                                    continue;
+                                }
+                                sweep(n);
+                            }
+                        }
+                    }).observe(document.documentElement, { childList: true, subtree: true });
+                }
+            });
+        })();
+    </script>
 </head>
-<body>
+<body data-gramm="false" data-gramm_editor="false" data-enable-grammarly="false">
     <!-- Navbar -->
     <nav class="navbar">
         <div class="d-flex align-items-center gap-2 flex-nowrap flex-shrink-0">
@@ -858,7 +904,12 @@
                 <i class="fas fa-bars" id="navbar-toggler-icon"></i>
             </button>
             <!-- Desktop Brand Logo (Hidden on mobile <992px to keep mobile navbar clean) -->
-            <a href="{{ route('dashboard') }}" class="navbar-brand d-none d-lg-inline-flex align-items-center ms-2 text-decoration-none">
+            @php
+                $adminBrandHomeUrl = (auth()->check() && (auth()->user()->hasAnyRole(['Admin', 'Super Admin']) || auth()->user()->can('view_dashboard')))
+                    ? route('dashboard')
+                    : ((auth()->check() && auth()->user()->can('manage_product_costs')) ? route('product-costs.index') : url('/'));
+            @endphp
+            <a href="{{ $adminBrandHomeUrl }}" class="navbar-brand d-none d-lg-inline-flex align-items-center ms-2 text-decoration-none">
                 @php
                     $winaLogo = site_logo_url('admin');
                     $adminLogoHeight = max(24, min(80, (int) setting('admin_logo_height', 48)));
@@ -1173,7 +1224,7 @@
                 <span>Catalogue & Stocks</span>
                 <i class="fas fa-chevron-down sidebar-section-chevron" aria-hidden="true"></i>
             </li>
-            @if(auth()->check() && (auth()->user()->hasRole('Admin') || auth()->user()->can('manage_products') || auth()->user()->can('view_products')))
+            @if(auth()->check() && (auth()->user()->hasAnyRole(['Admin', 'Super Admin']) || auth()->user()->canAny(['manage_products', 'view_products'])))
             <li class="sidebar-menu-item" data-section="catalog">
                 <a href="{{ route('products.index') }}" class="sidebar-menu-link {{ request()->routeIs('products.*') ? 'active' : '' }}" data-tooltip="Produits">
                     <i class="fas fa-box"></i>
@@ -1190,6 +1241,14 @@
                 <a href="{{ route('product-tags.index') }}" class="sidebar-menu-link {{ request()->routeIs('product-tags.*') ? 'active' : '' }}" data-tooltip="Tags & Badges">
                     <i class="fas fa-bolt"></i>
                     <span>Tags & Badges</span>
+                </a>
+            </li>
+            @endif
+            @if(auth()->check() && (auth()->user()->hasAnyRole(['Admin', 'Super Admin']) || auth()->user()->canAny(['manage_product_costs', 'manage_products', 'edit_products'])))
+            <li class="sidebar-menu-item" data-section="catalog">
+                <a href="{{ route('product-costs.index') }}" class="sidebar-menu-link {{ request()->routeIs('product-costs.*') ? 'active' : '' }}" data-tooltip="Coûts d'Achat">
+                    <i class="fas fa-coins"></i>
+                    <span>Coûts d'Achat</span>
                 </a>
             </li>
             @endif
@@ -1264,6 +1323,7 @@
                 </a>
             </li>
             @endcan
+            @if(auth()->check() && (auth()->user()->hasAnyRole(['Admin', 'Super Admin']) || auth()->user()->can('manage_content')))
             <li class="sidebar-menu-item" data-section="marketing">
                 <a href="{{ route('banners.index') }}" class="sidebar-menu-link {{ request()->routeIs('banners.*') ? 'active' : '' }}" data-tooltip="Slider & Bannières">
                     <i class="fas fa-sliders-h"></i>
@@ -1276,6 +1336,7 @@
                     <span>Sections Accueil</span>
                 </a>
             </li>
+            @endif
 
             <!-- 6. SYSTÈME & AUDIT -->
             <li class="sidebar-section-header" data-section-key="system" role="button" tabindex="0" aria-expanded="true">
@@ -1917,6 +1978,41 @@
     <div id="spa-page-scripts">
         @stack('scripts')
     </div>
+
+    <script>
+        window.confirmDeleteCoupon = function(event, form, code, usageCount) {
+            event.preventDefault();
+            const safeCode = String(code || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+            const usageNote = Number(usageCount || 0) > 0
+                ? `<div class="mt-2 small text-warning-emphasis"><i class="fas fa-info-circle me-1"></i>Ce code a déjà été utilisé <strong>${Number(usageCount)}</strong> fois (l'historique des commandes restera intact).</div>`
+                : '';
+
+            if (typeof Swal === 'undefined') {
+                if (window.confirm('Supprimer définitivement le code promo ' + code + ' ?')) {
+                    form.submit();
+                }
+                return false;
+            }
+
+            Swal.fire({
+                title: 'Supprimer le code promo ?',
+                html: `Voulez-vous vraiment supprimer définitivement le code <strong class="font-monospace text-danger">${safeCode}</strong> ?${usageNote}`,
+                icon: 'warning',
+                showCancelButton: true,
+                confirmButtonColor: '#dc2626',
+                cancelButtonColor: '#64748b',
+                confirmButtonText: '<i class="fas fa-trash-alt me-1"></i> Oui, supprimer',
+                cancelButtonText: 'Annuler',
+                reverseButtons: true,
+                focusCancel: true
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    form.submit();
+                }
+            });
+            return false;
+        };
+    </script>
 
     <!-- Zero-Refresh High-Performance SPA Navigation Engine -->
     <script src="{{ asset('js/spa-navigation.js') }}?v={{ file_exists(public_path('js/spa-navigation.js')) ? filemtime(public_path('js/spa-navigation.js')) : time() }}"></script>

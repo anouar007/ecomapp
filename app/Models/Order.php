@@ -28,6 +28,16 @@ class Order extends Model
         'Prix / Frais de livraison refusés',
     ];
 
+    public const EN_TRAITEMENT_REASONS = [
+        'Client ne répond pas (1er appel)',
+        'Client a demandé d\'être rappelé plus tard',
+        'En attente de confirmation WhatsApp',
+        'Vérification disponibilité stock / dépôt',
+        'En attente de virement / preuve de paiement',
+        'Modification de commande demandée par le client',
+        'Confirmation d\'adresse / ville de livraison',
+    ];
+
     protected $fillable = [
         'order_number',
         'user_id',
@@ -56,6 +66,9 @@ class Order extends Model
         'paid_amount',
         'remaining_amount',
         'status',
+        'en_traitement_reason',
+        'en_traitement_at',
+        'en_traitement_by',
         'cancellation_reason',
         'cancelled_at',
         'cancelled_by',
@@ -83,6 +96,7 @@ class Order extends Model
         'payment_due_date' => 'date',
         'payment_attachments' => 'array',
         'confirmed_at' => 'datetime',
+        'en_traitement_at' => 'datetime',
         'cancelled_at' => 'datetime',
         'edited_at' => 'datetime',
         'stock_deducted' => 'boolean',
@@ -228,6 +242,14 @@ class Order extends Model
     public function user()
     {
         return $this->belongsTo(User::class);
+    }
+
+    /**
+     * Get the admin/staff user who moved the order to En Traitement.
+     */
+    public function enTraitementByUser()
+    {
+        return $this->belongsTo(User::class, 'en_traitement_by');
     }
 
     /**

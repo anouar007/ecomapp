@@ -84,8 +84,24 @@ class LoginController extends Controller
                 ]);
             } catch (\Throwable $e) {}
             
-            if ($user->hasRole('Admin') || $user->hasRole('Manager') || $user->hasRole('Staff') || $user->can('view_dashboard')) {
+            if ($user->hasAnyRole(['Admin', 'Super Admin']) || $user->can('view_dashboard')) {
                 return redirect()->intended(route('dashboard'));
+            }
+
+            if ($user->can('manage_product_costs') || $user->can('manage_products') || $user->can('edit_products')) {
+                return redirect()->intended(route('product-costs.index'));
+            }
+
+            if ($user->canAny(['manage_orders', 'view_orders'])) {
+                return redirect()->intended(route('orders.index'));
+            }
+
+            if ($user->can('access_pos')) {
+                return redirect()->intended(route('pos.index'));
+            }
+
+            if ($user->hasRole('Manager') || $user->hasRole('Staff')) {
+                return redirect()->intended(route('profile.show'));
             }
             
             return redirect()->intended(route('customer.dashboard'));

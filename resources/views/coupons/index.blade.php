@@ -302,6 +302,13 @@
             <a href="{{ route('coupons.edit', $coupon) }}" class="btn btn-outline-primary btn-sm rounded-pill flex-grow-1 text-center py-1.5" style="font-size: 0.8rem;">
                 <i class="fas fa-edit me-1"></i> {{ __('Modifier') }}
             </a>
+            <form method="POST" action="{{ route('coupons.destroy', $coupon) }}" class="d-inline m-0" onsubmit="return window.confirmDeleteCoupon(event, this, @js($coupon->code), {{ (int) ($coupon->usage_count ?? 0) }});">
+                @csrf
+                @method('DELETE')
+                <button type="submit" class="btn btn-outline-danger btn-sm rounded-pill px-3 py-1.5" style="font-size: 0.8rem;" title="{{ __('Supprimer') }}">
+                    <i class="fas fa-trash-alt"></i>
+                </button>
+            </form>
         </div>
     </div>
     @empty
@@ -431,6 +438,13 @@
                             <a href="{{ route('coupons.edit', $coupon) }}" class="action-btn action-btn-edit" title="{{ __('Modifier') }}">
                                 <i class="fas fa-edit"></i>
                             </a>
+                            <form method="POST" action="{{ route('coupons.destroy', $coupon) }}" class="d-inline m-0" onsubmit="return window.confirmDeleteCoupon(event, this, @js($coupon->code), {{ (int) ($coupon->usage_count ?? 0) }});">
+                                @csrf
+                                @method('DELETE')
+                                <button type="submit" class="action-btn action-btn-delete" title="{{ __('Supprimer') }}">
+                                    <i class="fas fa-trash-alt"></i>
+                                </button>
+                            </form>
                         </div>
                     </td>
                 </tr>

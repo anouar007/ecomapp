@@ -2909,8 +2909,56 @@
         @endif
     @endforeach
     @stack('styles')
+    <style>
+        grammarly-extension, grammarly-popups, grammarly-desktop-integration, [data-grammarly-part] {
+            display: none !important;
+        }
+    </style>
+    <script>
+        (function () {
+            if (window.__winaDisableGrammarlyInit) return;
+            window.__winaDisableGrammarlyInit = true;
+            var sel = 'textarea, input:not([type="hidden"]):not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="submit"]):not([type="button"]), [contenteditable]';
+            function stamp(el) {
+                if (!el || el.nodeType !== 1) return;
+                if (el.getAttribute('data-enable-grammarly') !== 'false') {
+                    el.setAttribute('data-gramm', 'false');
+                    el.setAttribute('data-gramm_editor', 'false');
+                    el.setAttribute('data-enable-grammarly', 'false');
+                }
+            }
+            function sweep(root) {
+                if (!root || !root.querySelectorAll) return;
+                if (root.matches && root.matches(sel)) stamp(root);
+                root.querySelectorAll(sel).forEach(stamp);
+            }
+            stamp(document.documentElement);
+            document.addEventListener('focusin', function (e) { stamp(e.target); }, true);
+            document.addEventListener('DOMContentLoaded', function () {
+                stamp(document.body);
+                sweep(document);
+                if (typeof MutationObserver !== 'undefined' && document.body) {
+                    new MutationObserver(function (muts) {
+                        for (var i = 0; i < muts.length; i++) {
+                            var nodes = muts[i].addedNodes;
+                            for (var j = 0; j < nodes.length; j++) {
+                                var n = nodes[j];
+                                if (!n || n.nodeType !== 1) continue;
+                                var tag = (n.tagName || '').toLowerCase();
+                                if (tag.indexOf('grammarly-') === 0) {
+                                    n.remove();
+                                    continue;
+                                }
+                                sweep(n);
+                            }
+                        }
+                    }).observe(document.documentElement, { childList: true, subtree: true });
+                }
+            });
+        })();
+    </script>
 </head>
-<body class="{{ request()->routeIs('cart.*') ? 'cart-page' : '' }} {{ request()->routeIs('checkout.*') ? 'checkout-page' : '' }}">
+<body class="{{ request()->routeIs('cart.*') ? 'cart-page' : '' }} {{ request()->routeIs('checkout.*') ? 'checkout-page' : '' }}" data-gramm="false" data-gramm_editor="false" data-enable-grammarly="false">
     <!-- Custom Body Start Codes -->
     @foreach($bodyStartCodes as $code)
         {!! $code->content !!}

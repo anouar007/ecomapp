@@ -133,13 +133,21 @@ class ShipmentController extends Controller
             return response()->json([]);
         }
 
-        $products = Product::where(function ($query) use ($q) {
-            $query->where('name', 'LIKE', "%{$q}%")
-                  ->orWhere('sku', 'LIKE', "%{$q}%");
-        })
-        ->with(['images', 'primaryImage'])
-        ->take(25)
-        ->get(['id', 'name', 'sku', 'price', 'sale_price', 'cost_price', 'stock', 'image'])
+        $matchedIds = \App\Services\ProductSearchService::getSearchProductIds(
+            search: $q,
+            activeOnly: false
+        );
+
+        if (empty($matchedIds)) {
+            return response()->json([]);
+        }
+
+        $idList = implode(',', array_map('intval', $matchedIds));
+        $products = Product::whereIn('products.id', $matchedIds)
+            ->orderByRaw("FIELD(products.id, {$idList})")
+            ->with(['images', 'primaryImage'])
+            ->take(25)
+            ->get(['id', 'name', 'sku', 'price', 'sale_price', 'cost_price', 'stock', 'image'])
         ->map(function ($p) {
             $effectivePrice = (float) ($p->sale_price ?? $p->price ?? 0);
             return [
