@@ -28,28 +28,30 @@ class OrderController extends Controller
             $query->where('payment_status', $request->payment_status);
         }
 
-        // Search by order number or customer name
+        // Search by order number, customer name, email, or phone
         if ($request->filled('search')) {
-            $search = $request->search;
+            $search = trim($request->search);
             $query->where(function($q) use ($search) {
                 $q->where('order_number', 'like', "%{$search}%")
                   ->orWhere('customer_name', 'like', "%{$search}%")
-                  ->orWhere('customer_email', 'like', "%{$search}%");
+                  ->orWhere('customer_email', 'like', "%{$search}%")
+                  ->orWhere('customer_phone', 'like', "%{$search}%");
             });
         }
 
-        // Filter by date range
+        // Filter by date range (locale-independent: extracts YYYY-MM-DD dates)
         if ($request->filled('date_range')) {
-            $dates = explode(' to ', $request->date_range);
-            if (count($dates) === 2) {
+            preg_match_all('/\d{4}-\d{2}-\d{2}/', $request->date_range, $matches);
+            $dates = $matches[0] ?? [];
+            if (count($dates) >= 2) {
                 $query->whereDate('created_at', '>=', $dates[0])
                       ->whereDate('created_at', '<=', $dates[1]);
-            } else {
+            } elseif (count($dates) === 1) {
                 $query->whereDate('created_at', $dates[0]);
             }
         }
 
-        $orders = $query->latest()->paginate(15);
+        $orders = $query->latest()->paginate(15)->withQueryString();
 
         return view('orders.index', compact('orders'));
     }

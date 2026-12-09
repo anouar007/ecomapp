@@ -19,11 +19,20 @@ class ProductController extends Controller
 
         // Search
         if ($request->filled('search')) {
-            $search = $request->search;
+            $search = trim($request->search);
             $query->where(function($q) use ($search) {
                 $q->where('name', 'like', "%{$search}%")
+                  ->orWhere('name_ar', 'like', "%{$search}%")
+                  ->orWhere('name_fr', 'like', "%{$search}%")
+                  ->orWhere('name_en', 'like', "%{$search}%")
                   ->orWhere('sku', 'like', "%{$search}%")
-                  ->orWhere('description', 'like', "%{$search}%");
+                  ->orWhere('description', 'like', "%{$search}%")
+                  ->orWhere('description_ar', 'like', "%{$search}%")
+                  ->orWhere('description_fr', 'like', "%{$search}%")
+                  ->orWhere('description_en', 'like', "%{$search}%")
+                  ->orWhereHas('variants', function($vq) use ($search) {
+                      $vq->where('sku', 'like', "%{$search}%");
+                  });
             });
         }
 

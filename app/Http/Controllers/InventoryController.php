@@ -42,7 +42,7 @@ class InventoryController extends Controller
                     $query->where('stock', '>', 0);
                     break;
                 case 'low_stock':
-                    $query->whereRaw('stock <= low_stock_threshold')->where('stock', '>', 0);
+                    $query->whereRaw('stock <= COALESCE(low_stock_threshold, 10)')->where('stock', '>', 0);
                     break;
                 case 'out_of_stock':
                     $query->where('stock', '<=', 0);
@@ -52,10 +52,16 @@ class InventoryController extends Controller
 
         // Search
         if ($request->filled('search')) {
-            $search = $request->search;
+            $search = trim($request->search);
             $query->where(function($q) use ($search) {
                 $q->where('name', 'LIKE', "%{$search}%")
-                  ->orWhere('sku', 'LIKE', "%{$search}%");
+                  ->orWhere('name_ar', 'LIKE', "%{$search}%")
+                  ->orWhere('name_fr', 'LIKE', "%{$search}%")
+                  ->orWhere('name_en', 'LIKE', "%{$search}%")
+                  ->orWhere('sku', 'LIKE', "%{$search}%")
+                  ->orWhereHas('variants', function($vq) use ($search) {
+                      $vq->where('sku', 'LIKE', "%{$search}%");
+                  });
             });
         }
 
@@ -77,7 +83,7 @@ class InventoryController extends Controller
 
         // Pagination (per_page param)
         $perPage = $request->get('per_page', 20);
-        $products = $query->paginate($perPage);
+        $products = $query->paginate($perPage)->withQueryString();
         $categories = Category::orderBy('name')->get();
 
         // Simple statistics

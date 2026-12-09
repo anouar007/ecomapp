@@ -27,3 +27,4 @@ yarn-error.log
 debug_*.php
 *.swp
 *~
+/storage/framework/views/*.php
