@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Commande #' . $order->order_number)
+@section('title', ($order->isDevisRequest() ? ($order->isDevisFacture() ? 'Devis converti en Facture #' : 'Demande de Devis #') : 'Commande #') . $order->order_number)
 
 @push('styles')
 <style>
@@ -178,7 +178,10 @@
             'other' => 'Autre',
             default => ucfirst(str_replace('_', ' ', $order->payment_method ?: 'Non spécifié')),
         };
-        $canEditOrderShow = auth()->user()?->can('manage_orders') || auth()->user()?->can('edit_orders');
+        $canEditOrderShow = auth()->user()?->can('manage_orders') || auth()->user()?->can('edit_orders') || ($order->isDevisRequest() && auth()->user()?->can('manage_invoices'));
+        $isDevisShow = $order->isDevisRequest();
+        $backRouteShow = $isDevisShow ? route('devis-requests.index') : ($order->isPosOrder() ? route('orders.pos') : route('orders.index'));
+        $backLabelShow = $isDevisShow ? 'Demandes de Devis' : ($order->isPosOrder() ? 'Commandes POS' : 'Commandes Site Web');
         $showCleanPhone = '';
         if ($order->customer_phone) {
             $showCleanPhone = preg_replace('/[^0-9]/', '', (string) $order->customer_phone);
@@ -196,9 +199,9 @@
                 <!-- Mobile App Top Bar (< 768px) -->
                 <div class="order-mobile-topbar d-flex d-md-none">
                     <div class="d-flex align-items-center gap-2 min-w-0">
-                        <a href="{{ $order->isPosOrder() ? route('orders.pos') : route('orders.index') }}"
+                        <a href="{{ $backRouteShow }}"
                            class="order-mobile-back-btn"
-                           title="Retour aux commandes">
+                           title="Retour">
                             <i class="fas fa-arrow-left"></i>
                         </a>
                         <div class="min-w-0">
@@ -231,8 +234,8 @@
                     </div>
                     <div class="min-w-0 flex-grow-1">
                         <div class="d-none d-md-flex align-items-center gap-2 text-muted small mb-1 flex-wrap">
-                            <a href="{{ $order->isPosOrder() ? route('orders.pos') : route('orders.index') }}" class="text-decoration-none text-muted fw-medium">
-                                {{ $order->isPosOrder() ? 'Commandes POS' : 'Commandes Site Web' }}
+                            <a href="{{ $backRouteShow }}" class="text-decoration-none text-muted fw-medium">
+                                {{ $backLabelShow }}
                             </a>
                             <i class="fas fa-chevron-right" style="font-size: 9px;"></i>
                             <span class="text-dark fw-semibold font-monospace">#{{ $order->order_number }}</span>
@@ -242,7 +245,7 @@
 
                         <div class="d-flex align-items-center gap-2 flex-wrap order-hero-pills">
                             <span class="order-hero-title d-none d-md-inline">
-                                Commande <span class="font-monospace text-dark">#{{ $order->order_number }}</span>
+                                {{ $isDevisShow ? ($order->isDevisFacture() ? 'Devis → Facture' : 'Demande de Devis') : 'Commande' }} <span class="font-monospace text-dark">#{{ $order->order_number }}</span>
                             </span>
                             <button type="button"
                                     class="order-copy-inline-btn d-none d-md-inline-flex"
@@ -516,9 +519,29 @@
 
                 <!-- Boutons d'action Desktop (>= 992px, mobile utilise la barre tactile fixe en bas) -->
                 <div class="brand-header-actions d-none d-lg-flex align-items-center gap-2 flex-wrap flex-shrink-0">
-                    <a href="{{ $order->isPosOrder() ? route('orders.pos') : route('orders.index') }}" class="btn btn-sm btn-light border rounded-pill px-3 py-1.5 text-secondary d-inline-flex align-items-center gap-1.5 shadow-2xs fw-semibold" title="Retour aux commandes">
+                    <a href="{{ $backRouteShow }}" class="btn btn-sm btn-light border rounded-pill px-3 py-1.5 text-secondary d-inline-flex align-items-center gap-1.5 shadow-2xs fw-semibold" title="Retour">
                         <i class="fas fa-arrow-left"></i> <span>Retour</span>
                     </a>
+
+                    @if($isDevisShow && $canEditOrderShow)
+                        @if(!$order->isDevisFacture())
+                            <form action="{{ route('devis-requests.workflow', $order) }}" method="POST" class="d-inline-flex m-0 p-0">
+                                @csrf
+                                <input type="hidden" name="devis_document_type" value="facture">
+                                <button type="submit" class="btn btn-sm btn-dark rounded-pill px-3 py-1.5 d-inline-flex align-items-center justify-content-center gap-1.5 shadow-sm text-white fw-semibold" title="Convertir cette demande de Devis en Facture">
+                                    <i class="fas fa-exchange-alt"></i> <span>Passer en Facture</span>
+                                </button>
+                            </form>
+                        @else
+                            <form action="{{ route('devis-requests.workflow', $order) }}" method="POST" class="d-inline-flex m-0 p-0">
+                                @csrf
+                                <input type="hidden" name="devis_document_type" value="devis">
+                                <button type="submit" class="btn btn-sm btn-outline-secondary rounded-pill px-3 py-1.5 d-inline-flex align-items-center justify-content-center gap-1.5 shadow-2xs fw-semibold" title="Repasser en Devis">
+                                    <i class="fas fa-undo"></i> <span>Repasser en Devis</span>
+                                </button>
+                            </form>
+                        @endif
+                    @endif
 
                     @if(!$order->invoice)
                         <form action="{{ route('orders.generate-invoice', $order) }}" method="POST" class="d-inline-flex m-0 p-0">
@@ -603,6 +626,10 @@
                 <div class="order-show-kpi-sub">
                     @if($order->stock_deducted)
                         <span class="text-success fw-semibold"><i class="fas fa-check-circle me-1"></i>Stock déduit</span>
+                    @elseif($isDevisShow)
+                        <span class="text-secondary fw-semibold">
+                            <i class="fas fa-shield-halved me-1"></i>Non déduit ({{ !$order->isDevisFacture() ? 'Devis' : 'Statut En attente' }})
+                        </span>
                     @else
                         <span class="text-warning-emphasis fw-semibold"><i class="fas fa-clock me-1"></i>En attente</span>
                     @endif

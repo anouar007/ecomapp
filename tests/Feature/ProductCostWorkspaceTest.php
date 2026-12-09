@@ -236,7 +236,7 @@ class ProductCostWorkspaceTest extends TestCase
         // 3. Profitability Admin pages render cleanly with arrivage counts & available qty
         $this->actingAs($admin)->get(route('reports.profitability', ['search' => 'ArrivageAdminTest']))
             ->assertOk()
-            ->assertSee('Gestion des Coûts & Arrivages', false)
+            ->assertSee('Gestion des Coûts &amp; Arrivages', false)
             ->assertSee('12 dispo');
 
         $this->actingAs($admin)->get(route('reports.profitability.costs', ['search' => 'ArrivageAdminTest']))

@@ -54,22 +54,32 @@ class OrderController extends Controller
     }
 
     /**
+     * Display a dedicated listing of checkout Devis requests using the Orders UI.
+     */
+    public function devisRequests(Request $request)
+    {
+        return $this->renderOrdersList($request, 'devis');
+    }
+
+    /**
      * Shared listing builder for website, POS, and unified orders.
      */
     protected function renderOrdersList(Request $request, string $channel = 'website')
     {
         $isPos = $channel === 'pos';
         $isAll = $channel === 'all';
+        $isDevis = $channel === 'devis';
         $indexRoute = match ($channel) {
             'pos' => 'orders.pos',
             'all' => 'orders.all',
+            'devis' => 'devis-requests.index',
             default => 'orders.index',
         };
 
         $stores = $this->activeStores();
         $storeFilter = $request->input('store_id');
 
-        $query = Order::with([
+        $query = ($isDevis ? Order::devisRequests() : Order::regularOrders())->with([
             'user',
             'createdByUser',
             'confirmedByUser',
@@ -86,8 +96,13 @@ class OrderController extends Controller
 
         if ($isPos) {
             $query->pos();
-        } elseif (!$isAll) {
+        } elseif (!$isAll && !$isDevis) {
             $query->website();
+        }
+
+        // Optional Devis document type filter ('devis' vs 'facture')
+        if ($isDevis && in_array(strtolower((string) $request->input('doc_type', '')), ['devis', 'facture'], true)) {
+            $query->where('devis_document_type', strtolower((string) $request->input('doc_type')));
         }
 
         // Filter by edited orders
@@ -226,11 +241,14 @@ class OrderController extends Controller
         }
 
         // Base query for top KPI cards synchronized with active filters
-        $statsQuery = Order::query();
+        $statsQuery = $isDevis ? Order::devisRequests() : Order::regularOrders();
         if ($isPos) {
             $statsQuery->pos();
-        } elseif (!$isAll) {
+        } elseif (!$isAll && !$isDevis) {
             $statsQuery->website();
+        }
+        if ($isDevis && in_array(strtolower((string) $request->input('doc_type', '')), ['devis', 'facture'], true)) {
+            $statsQuery->where('devis_document_type', strtolower((string) $request->input('doc_type')));
         }
         if (!empty($dateFrom)) {
             $statsQuery->whereDate('created_at', '>=', $dateFrom);
@@ -274,7 +292,8 @@ class OrderController extends Controller
             'shipped' => (clone $statsQuery)->where('status', 'shipped')->count(),
             'delivered' => (clone $statsQuery)->where('status', 'delivered')->count(),
             'cancelled' => (clone $statsQuery)->where('status', 'cancelled')->count(),
-            'revenue' => (float) (clone $query)->whereIn('payment_status', ['paid', 'partial'])->sum(DB::raw("CASE WHEN payment_status = 'paid' THEN total ELSE COALESCE(paid_amount, 0) END")),
+            'revenue' => (float) (clone $query)->where('status', '!=', 'cancelled')->whereIn('payment_status', ['paid', 'partial'])->sum(DB::raw("CASE WHEN payment_status = 'paid' THEN total ELSE COALESCE(paid_amount, 0) END")),
+            'total_items' => (int) DB::table('order_items')->whereIn('order_id', (clone $query)->reorder()->select('orders.id'))->sum('quantity'),
             'date_from' => $dateFrom,
             'date_to' => $dateTo,
             'date_preset' => $datePreset,
@@ -951,12 +970,14 @@ class OrderController extends Controller
                 }
 
                 // Restore stock BEFORE saving status='cancelled' (or reverting from delivered) using original items
-                $shouldRestore = ($originalStatus === 'delivered' && $validated['status'] !== 'delivered')
-                    || ($validated['status'] === 'cancelled' && $originalStatus !== 'cancelled');
+                $shouldRestore = $order->isDevisRequest()
+                    ? ($validated['status'] === 'cancelled' || $validated['status'] === 'pending')
+                    : (($originalStatus === 'delivered' && $validated['status'] !== 'delivered')
+                        || ($validated['status'] === 'cancelled' && $originalStatus !== 'cancelled'));
                 if ($shouldRestore && $order->stock_deducted) {
                     $reason = $validated['status'] === 'cancelled'
-                        ? "Annulation commande #{$order->order_number}" . ($cleanCancelReason !== '' ? " : {$cleanCancelReason}" : '')
-                        : "Retour statut commande #{$order->order_number}";
+                        ? "Annulation " . ($order->isDevisRequest() ? 'devis' : 'commande') . " #{$order->order_number}" . ($cleanCancelReason !== '' ? " : {$cleanCancelReason}" : '')
+                        : "Retour statut " . ($order->isDevisRequest() ? 'devis' : 'commande') . " #{$order->order_number}";
                     $order->restoreStock(Auth::id(), $reason);
                 }
 
@@ -990,9 +1011,13 @@ class OrderController extends Controller
                     $this->applyPaymentStatusToOrder($order, 'paid');
                 }
 
-                // Deduct stock on delivery if not yet deducted
-                if ($validated['status'] === 'delivered' && !$order->stock_deducted) {
-                    $order->deductStock(Auth::id(), "Livraison commande #{$order->order_number}");
+                if ($order->isDevisRequest()) {
+                    $order->syncDevisStockState(Auth::id());
+                } else {
+                    // Deduct stock on delivery if not yet deducted
+                    if ($validated['status'] === 'delivered' && !$order->stock_deducted) {
+                        $order->deductStock(Auth::id(), "Livraison commande #{$order->order_number}");
+                    }
                 }
 
                 // Mark order as edited if non-status details were modified on the edit form
@@ -1019,7 +1044,9 @@ class OrderController extends Controller
             return back()->with('error', $e->getMessage())->withInput();
         }
 
-        return redirect()->route('orders.show', $order)->with('success', 'Commande mise à jour avec succès.');
+        return redirect()
+            ->route($order->isDevisRequest() ? 'devis-requests.show' : 'orders.show', $order)
+            ->with('success', $order->isDevisRequest() ? 'Demande de Devis mise à jour avec succès.' : 'Commande mise à jour avec succès.');
     }
 
     /**
@@ -1536,12 +1563,14 @@ class OrderController extends Controller
                 $newStatus = $validated['status'];
 
                 // Restore stock BEFORE saving status='cancelled' so InventoryMovement records the full reason & staff user before OrderObserver runs
-                $shouldRestore = ($originalStatus === 'delivered' && $newStatus !== 'delivered')
-                    || ($newStatus === 'cancelled' && $originalStatus !== 'cancelled');
+                $shouldRestore = $order->isDevisRequest()
+                    ? ($newStatus === 'cancelled' || $newStatus === 'pending')
+                    : (($originalStatus === 'delivered' && $newStatus !== 'delivered')
+                        || ($newStatus === 'cancelled' && $originalStatus !== 'cancelled'));
                 if ($shouldRestore && $order->stock_deducted) {
                     $reason = $newStatus === 'cancelled'
-                        ? "Annulation commande #{$order->order_number} : {$cleanCancelReason}"
-                        : "Retour statut commande #{$order->order_number}";
+                        ? "Annulation " . ($order->isDevisRequest() ? 'devis' : 'commande') . " #{$order->order_number} : {$cleanCancelReason}"
+                        : "Retour statut " . ($order->isDevisRequest() ? 'devis' : 'commande') . " #{$order->order_number}";
                     $order->restoreStock(Auth::id(), $reason);
                 }
 
@@ -1585,7 +1614,9 @@ class OrderController extends Controller
                     }
                 }
 
-                if ($newStatus === 'delivered' && !$order->stock_deducted) {
+                if ($order->isDevisRequest()) {
+                    $order->syncDevisStockState(Auth::id());
+                } elseif ($newStatus === 'delivered' && !$order->stock_deducted) {
                     $order->deductStock(Auth::id(), "Livraison commande #{$order->order_number}");
                 }
             }
@@ -1629,7 +1660,7 @@ class OrderController extends Controller
         $order->refresh();
         $order->loadMissing(['createdByUser', 'confirmedByUser', 'enTraitementByUser', 'cancelledByUser']);
 
-        $statsQuery = Order::query();
+        $statsQuery = $order->isDevisRequest() ? Order::devisRequests() : Order::regularOrders();
         $channel = $request->input('channel');
         if ($channel === 'pos') {
             $statsQuery->pos();
@@ -1685,7 +1716,8 @@ class OrderController extends Controller
             'shipped' => (clone $statsQuery)->where('status', 'shipped')->count(),
             'delivered' => (clone $statsQuery)->where('status', 'delivered')->count(),
             'cancelled' => (clone $statsQuery)->where('status', 'cancelled')->count(),
-            'revenue' => (float) (clone $statsQuery)->whereIn('payment_status', ['paid', 'partial'])->sum(DB::raw("CASE WHEN payment_status = 'paid' THEN total ELSE COALESCE(paid_amount, 0) END")),
+            'revenue' => (float) (clone $statsQuery)->where('status', '!=', 'cancelled')->whereIn('payment_status', ['paid', 'partial'])->sum(DB::raw("CASE WHEN payment_status = 'paid' THEN total ELSE COALESCE(paid_amount, 0) END")),
+            'total_items' => (int) DB::table('order_items')->whereIn('order_id', (clone $statsQuery)->reorder()->select('orders.id'))->sum('quantity'),
         ];
 
         return response()->json([
@@ -1976,10 +2008,13 @@ class OrderController extends Controller
                 $order->restoreStock(Auth::id(), "Suppression commande #{$order->order_number}");
             }
 
+            $wasDevis = $order->isDevisRequest();
             $order->delete();
             DB::commit();
 
-            return redirect()->route('orders.index')->with('success', 'Order deleted successfully.');
+            return redirect()
+                ->route($wasDevis ? 'devis-requests.index' : 'orders.index')
+                ->with('success', $wasDevis ? 'Demande de Devis supprimée avec succès.' : 'Order deleted successfully.');
         } catch (\Exception $e) {
             DB::rollBack();
             return back()->with('error', 'Failed to delete order: ' . $e->getMessage());

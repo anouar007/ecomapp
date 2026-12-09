@@ -189,9 +189,15 @@
             </div>
             <div>
                 <div class="d-flex align-items-center gap-2 text-muted small mb-1 flex-wrap">
-                    <a href="{{ $isPosOrderEdit ? route('orders.pos') : route('orders.index') }}" class="text-decoration-none text-muted">{{ $isPosOrderEdit ? 'Commandes POS' : 'Commandes Site Web' }}</a>
+                    @php
+                        $isDevisEdit = $order->isDevisRequest();
+                        $editListRoute = $isDevisEdit ? route('devis-requests.index') : ($isPosOrderEdit ? route('orders.pos') : route('orders.index'));
+                        $editListLabel = $isDevisEdit ? 'Demandes de Devis' : ($isPosOrderEdit ? 'Commandes POS' : 'Commandes Site Web');
+                        $editDetailRoute = $isDevisEdit ? route('devis-requests.show', $order) : route('orders.show', $order);
+                    @endphp
+                    <a href="{{ $editListRoute }}" class="text-decoration-none text-muted">{{ $editListLabel }}</a>
                     <i class="fas fa-chevron-right" style="font-size: 10px;"></i>
-                    <a href="{{ route('orders.show', $order) }}" class="text-decoration-none text-muted font-monospace">#{{ $order->order_number }}</a>
+                    <a href="{{ $editDetailRoute }}" class="text-decoration-none text-muted font-monospace">#{{ $order->order_number }}</a>
                     <i class="fas fa-chevron-right" style="font-size: 10px;"></i>
                     <span class="text-secondary fw-semibold">Modifier</span>
                 </div>
@@ -208,7 +214,7 @@
         </div>
 
         <div class="brand-header-actions">
-            <a href="{{ route('orders.show', $order) }}" class="btn btn-sm btn-light border rounded-pill px-3 py-1.5 text-muted fw-semibold d-inline-flex align-items-center gap-1.5 shadow-2xs">
+            <a href="{{ $editDetailRoute }}" class="btn btn-sm btn-light border rounded-pill px-3 py-1.5 text-muted fw-semibold d-inline-flex align-items-center gap-1.5 shadow-2xs">
                 <i class="fas fa-arrow-left"></i> <span>Retour aux détails</span>
             </a>
         </div>
@@ -848,7 +854,7 @@
                         <button type="submit" class="btn-brand-primary w-100 py-2.5 justify-content-center shadow-sm fw-bold">
                             <i class="fas fa-save me-2"></i> Enregistrer les modifications
                         </button>
-                        <a href="{{ route('orders.show', $order) }}" class="btn btn-outline-secondary w-100 py-2 mt-2 rounded-pill text-center d-block text-decoration-none fw-semibold">
+                        <a href="{{ $editDetailRoute }}" class="btn btn-outline-secondary w-100 py-2 mt-2 rounded-pill text-center d-block text-decoration-none fw-semibold">
                             Annuler
                         </a>
                     </div>

@@ -158,6 +158,15 @@ Route::middleware('auth')->group(function () {
         Route::get('orders', [\App\Http\Controllers\OrderController::class, 'index'])->name('orders.index');
         Route::get('orders/{order}', [\App\Http\Controllers\OrderController::class, 'show'])->name('orders.show');
     });
+
+    // Separate Checkout Devis Requests Workspace (never mixed with Orders)
+    Route::middleware('permission:manage_orders|view_orders|manage_invoices')->group(function () {
+        Route::get('devis-requests', [\App\Http\Controllers\DevisRequestController::class, 'index'])->name('devis-requests.index');
+        Route::get('devis-requests/{order}', [\App\Http\Controllers\DevisRequestController::class, 'show'])->name('devis-requests.show');
+    });
+    Route::middleware('permission:manage_orders|edit_orders|manage_invoices')->group(function () {
+        Route::post('devis-requests/{order}/workflow', [\App\Http\Controllers\DevisRequestController::class, 'updateDocumentAndStatus'])->name('devis-requests.workflow');
+    });
     
     // Invoices Management
     Route::middleware('permission:manage_invoices')->group(function () {

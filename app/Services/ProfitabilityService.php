@@ -33,6 +33,25 @@ class ProfitabilityService
     }
 
     /**
+     * Restrict joined `orders` rows to realized sales:
+     * - Normal orders (not cancelled)
+     * - OR Devis requests that have been converted to Facture AND moved out of 'pending' (not cancelled)
+     */
+    private function applyRealizedSalesOrderFilter($query): void
+    {
+        $query->whereNotIn('orders.status', ['cancelled'])
+            ->where(function ($q) {
+                $q->where('orders.is_devis', false)
+                    ->orWhereNull('orders.is_devis')
+                    ->orWhere(function ($dq) {
+                        $dq->where('orders.is_devis', true)
+                            ->where('orders.devis_document_type', 'facture')
+                            ->whereNotIn('orders.status', ['pending', 'cancelled']);
+                    });
+            });
+    }
+
+    /**
      * SQL expression representing actual item revenue factoring in custom prices and item discounts.
      */
     private function itemRevenueSqlExpression(): string
@@ -56,6 +75,8 @@ class ProfitabilityService
         $fifoAlloc = $this->fifoAllocationsSubquery();
         $costExpr = $this->itemCostSqlExpression();
         $revExpr = $this->itemRevenueSqlExpression();
+        $hasCostCond = '(COALESCE(fifo_alloc.fifo_cost, 0) > 0 OR COALESCE(product_variants.cost_price, products.cost_price, 0) > 0)';
+        $costedRevExpr = "CASE WHEN {$hasCostCond} THEN {$revExpr} ELSE 0 END";
 
         $rows = DB::table('order_items')
             ->join('orders', 'order_items.order_id', '=', 'orders.id')
@@ -68,11 +89,11 @@ class ProfitabilityService
                 order_items.order_id,
                 orders.status as order_status,
                 COALESCE(orders.discount, 0) as order_discount,
-                SUM(COALESCE(order_items.discount_amount, 0)) as item_discounts,
-                SUM({$revExpr}) as items_revenue,
+                SUM(CASE WHEN {$hasCostCond} THEN COALESCE(order_items.discount_amount, 0) ELSE 0 END) as item_discounts,
+                SUM({$costedRevExpr}) as items_revenue,
                 SUM({$costExpr}) as total_cost,
                 SUM(COALESCE(fifo_alloc.fifo_qty, 0)) as fifo_qty,
-                SUM(CASE WHEN COALESCE(fifo_alloc.fifo_cost, 0) <= 0 AND COALESCE(product_variants.cost_price, products.cost_price, 0) <= 0 THEN 1 ELSE 0 END) as uncosted_items,
+                SUM(CASE WHEN NOT {$hasCostCond} THEN 1 ELSE 0 END) as uncosted_items,
                 COUNT(*) as items_count
             ")
             ->get();
@@ -123,6 +144,8 @@ class ProfitabilityService
         $fifoAlloc = $this->fifoAllocationsSubquery();
         $costExpr = $this->itemCostSqlExpression();
         $revExpr = $this->itemRevenueSqlExpression();
+        $hasCostCond = '(COALESCE(fifo_alloc.fifo_cost, 0) > 0 OR COALESCE(product_variants.cost_price, products.cost_price, 0) > 0)';
+        $costedRevExpr = "CASE WHEN {$hasCostCond} THEN {$revExpr} ELSE 0 END";
 
         $perOrder = DB::table('order_items')
             ->join('orders', 'order_items.order_id', '=', 'orders.id')
@@ -134,7 +157,10 @@ class ProfitabilityService
             ->groupBy('orders.id', 'orders.discount')
             ->selectRaw("
                 orders.id,
-                GREATEST(0, SUM({$revExpr}) - GREATEST(0, COALESCE(orders.discount, 0) - SUM(COALESCE(order_items.discount_amount, 0)))) as order_revenue,
+                CASE WHEN SUM({$costedRevExpr}) > 0
+                    THEN GREATEST(0, SUM({$costedRevExpr}) - GREATEST(0, COALESCE(orders.discount, 0) - SUM(CASE WHEN {$hasCostCond} THEN COALESCE(order_items.discount_amount, 0) ELSE 0 END)))
+                    ELSE 0
+                END as order_revenue,
                 SUM({$costExpr}) as order_cost
             ");
 
@@ -173,7 +199,7 @@ class ProfitabilityService
             ->leftJoin('product_variants', 'order_items.variant_id', '=', 'product_variants.id')
             ->leftJoinSub($fifoAlloc, 'fifo_alloc', fn ($join) => $join->on('order_items.id', '=', 'fifo_alloc.order_item_id'))
             ->whereBetween('orders.created_at', [$from, $to])
-            ->whereNotIn('orders.status', ['cancelled'])
+            ->tap(fn ($q) => $this->applyRealizedSalesOrderFilter($q))
             ->when($storeId, fn($q) => $q->where('order_items.store_id', $storeId))
             ->selectRaw("
                 COUNT(DISTINCT orders.id) as orders_count,
@@ -275,7 +301,7 @@ class ProfitabilityService
             ->leftJoin('product_variants', 'order_items.variant_id', '=', 'product_variants.id')
             ->leftJoinSub($fifoAlloc, 'fifo_alloc', fn ($join) => $join->on('order_items.id', '=', 'fifo_alloc.order_item_id'))
             ->whereBetween('orders.created_at', [$from, $to])
-            ->whereNotIn('orders.status', ['cancelled'])
+            ->tap(fn ($q) => $this->applyRealizedSalesOrderFilter($q))
             ->when($storeId, fn($q) => $q->where('order_items.store_id', $storeId))
             ->groupBy('order_items.product_id')
             ->selectRaw("
@@ -407,7 +433,7 @@ class ProfitabilityService
             ->leftJoinSub($fifoAlloc, 'fifo_alloc', fn ($join) => $join->on('order_items.id', '=', 'fifo_alloc.order_item_id'))
             ->leftJoin('brands', 'products.brand_id', '=', 'brands.id')
             ->whereBetween('orders.created_at', [$startDate->copy()->startOfDay(), $endDate->copy()->endOfDay()])
-            ->whereNotIn('orders.status', ['cancelled'])
+            ->tap(fn ($q) => $this->applyRealizedSalesOrderFilter($q))
             ->when($storeId, fn($q) => $q->where('order_items.store_id', $storeId))
             ->selectRaw("
                 COALESCE(brands.id, 0) as brand_id,
@@ -451,7 +477,7 @@ class ProfitabilityService
             ->leftJoinSub($fifoAlloc, 'fifo_alloc', fn ($join) => $join->on('order_items.id', '=', 'fifo_alloc.order_item_id'))
             ->leftJoin('categories', 'products.category_id', '=', 'categories.id')
             ->whereBetween('orders.created_at', [$startDate->copy()->startOfDay(), $endDate->copy()->endOfDay()])
-            ->whereNotIn('orders.status', ['cancelled'])
+            ->tap(fn ($q) => $this->applyRealizedSalesOrderFilter($q))
             ->when($storeId, fn($q) => $q->where('order_items.store_id', $storeId))
             ->selectRaw("
                 COALESCE(categories.id, 0) as category_id,
@@ -496,7 +522,7 @@ class ProfitabilityService
             ->leftJoin('product_variants', 'order_items.variant_id', '=', 'product_variants.id')
             ->leftJoinSub($fifoAlloc, 'fifo_alloc', fn ($join) => $join->on('order_items.id', '=', 'fifo_alloc.order_item_id'))
             ->whereBetween('orders.created_at', [$startDate->copy()->startOfDay(), $endDate->copy()->endOfDay()])
-            ->whereNotIn('orders.status', ['cancelled'])
+            ->tap(fn ($q) => $this->applyRealizedSalesOrderFilter($q))
             ->when($storeId, fn($q) => $q->where('order_items.store_id', $storeId))
             ->selectRaw("
                 DATE_FORMAT(orders.created_at, '{$groupByFormat}') as period_key,
@@ -670,7 +696,7 @@ class ProfitabilityService
             ->leftJoinSub($fifoAlloc, 'fifo_alloc', fn ($join) => $join->on('order_items.id', '=', 'fifo_alloc.order_item_id'))
             ->whereNotNull('order_items.store_id')
             ->whereBetween('orders.created_at', [$startDate->copy()->startOfDay(), $endDate->copy()->endOfDay()])
-            ->whereNotIn('orders.status', ['cancelled'])
+            ->tap(fn ($q) => $this->applyRealizedSalesOrderFilter($q))
             ->selectRaw("
                 order_items.store_id,
                 COUNT(DISTINCT orders.id) as orders_count,

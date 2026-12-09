@@ -55,7 +55,8 @@ class ExportController extends Controller
      */
     protected function buildFilteredOrdersQuery(Request $request)
     {
-        $query = Order::with(['user', 'customer', 'items.store', 'items.product.images', 'items.product.primaryImage', 'items.variant'])
+        $query = ($request->input('channel') === 'devis' ? Order::devisRequests() : Order::regularOrders())
+            ->with(['user', 'customer', 'items.store', 'items.product.images', 'items.product.primaryImage', 'items.variant'])
             ->orderByDesc('created_at');
 
         if ($request->input('channel') === 'pos') {

@@ -1,17 +1,18 @@
 @extends('layouts.frontend')
 
-@section('meta_title', __('Commande confirmée') . ' #' . $order->order_number . ' — ' . setting('app_name', 'WINA SHOP'))
+@section('meta_title', (($order->isDevisRequest() && !$order->isDevisFacture()) ? __('Demande de Devis enregistrée') : __('Commande confirmée')) . ' #' . $order->order_number . ' — ' . setting('app_name', 'WINA SHOP'))
 
 @php
     $isAr = app()->getLocale() === 'ar';
+    $isDevisMode = $order->isDevisRequest() && !$order->isDevisFacture();
     $waRawPhone = setting('social_whatsapp', setting('contact_phone', '0629035777'));
     $waCleanPhone = preg_replace('/[^0-9]/', '', $waRawPhone);
     if (!str_starts_with($waCleanPhone, '212')) {
         $waCleanPhone = '212' . ltrim($waCleanPhone, '0');
     }
     $waMessage = $isAr 
-        ? "مرحبا WINA SHOP، أود الاستفسار بخصوص طلبيتي رقم #" . $order->order_number 
-        : "Bonjour WINA SHOP, je vous contacte concernant ma commande #" . $order->order_number;
+        ? "مرحبا WINA SHOP، أود الاستفسار بخصوص " . ($isDevisMode ? "طلب عرض السعر رقم #" : "طلبيتي رقم #") . $order->order_number 
+        : "Bonjour WINA SHOP, je vous contacte concernant " . ($isDevisMode ? "ma demande de devis #" : "ma commande #") . $order->order_number;
     $waLink = "https://wa.me/{$waCleanPhone}?text=" . urlencode($waMessage);
 
     $status = $order->status ?? 'pending';
@@ -74,7 +75,16 @@
             'subtitle' => __('Cette commande a été annulée. Contactez notre support WhatsApp si vous avez la moindre question.'),
             'icon' => 'fas fa-xmark',
         ],
-        default => [
+        default => $isDevisMode ? [
+            'badge' => __('Demande de Devis enregistrée'),
+            'badge_class' => 'bg-dark-subtle text-dark border border-secondary-subtle',
+            'badge_icon' => 'fas fa-file-signature',
+            'title' => __('Merci pour votre demande de Devis !'),
+            'subtitle' => $isAr
+                ? "شكراً لثقتكم، {$order->customer_name} ! لقد توصلنا بطلب عرض السعر (Devis) الخاص بكم وسيقوم فريق WINA SHOP بالتواصل معكم قريباً."
+                : "Merci pour votre confiance, {$order->customer_name} ! Nous avons bien reçu votre demande de Devis et notre équipe commerciale vous contactera très rapidement.",
+            'icon' => 'fas fa-file-signature',
+        ] : [
             'badge' => __('Commande validée avec succès'),
             'badge_class' => 'bg-success-subtle text-success border border-success-subtle',
             'badge_icon' => 'fas fa-circle-check',
@@ -111,7 +121,7 @@
     };
 
     $statusLabel = match($status) {
-        'pending' => __('Validée'),
+        'pending' => $isDevisMode ? __('En attente') : __('Validée'),
         'en_traitement' => __('En Traitement'),
         'reserved' => __('Réservé'),
         'processing' => __('En préparation'),
@@ -172,7 +182,7 @@
             <ol class="breadcrumb small mb-0">
                 <li class="breadcrumb-item"><a href="{{ url('/') }}" class="text-decoration-none text-muted"><i class="fas fa-home me-1"></i>{{ __('Accueil') }}</a></li>
                 <li class="breadcrumb-item"><a href="{{ route('shop.index') }}" class="text-decoration-none text-muted">{{ __('Boutique') }}</a></li>
-                <li class="breadcrumb-item active text-dark fw-bold" aria-current="page">{{ __('Confirmation de commande') }}</li>
+                <li class="breadcrumb-item active text-dark fw-bold" aria-current="page">{{ $isDevisMode ? __('Confirmation de Devis') : __('Confirmation de commande') }}</li>
             </ol>
         </nav>
 
@@ -201,7 +211,7 @@
                 <div class="d-flex flex-wrap align-items-center justify-content-center gap-2">
                     {{-- Order Reference Pill --}}
                     <div class="d-inline-flex align-items-center gap-1.5 px-3 py-1.5 rounded-pill bg-light border small">
-                        <span class="text-muted">{{ __('Commande :') }}</span>
+                        <span class="text-muted">{{ $isDevisMode ? __('Devis :') : __('Commande :') }}</span>
                         <strong class="font-monospace text-dark" id="orderRefText">#{{ $order->order_number }}</strong>
                         <button type="button" class="btn btn-sm btn-link text-muted p-0 ms-1 copy-ref-btn" onclick="copyOrderReference('{{ $order->order_number }}')" title="{{ __('Copier') }}">
                             <i class="far fa-copy" id="copyIcon"></i>
@@ -307,8 +317,8 @@
                 <div class="card checkout-card border-0 shadow-sm rounded-4 mb-3 mb-md-4 order-items-table overflow-hidden">
                     <div class="card-header bg-white p-3 p-sm-4 border-bottom d-flex align-items-center justify-content-between gap-2">
                         <div class="d-flex align-items-center gap-2 min-w-0">
-                            <i class="fas fa-bag-shopping text-dark opacity-75"></i>
-                            <h2 class="h6 fw-bold m-0 font-heading text-dark text-truncate">{{ __('Articles commandés') }}</h2>
+                            <i class="fas {{ $isDevisMode ? 'fa-file-signature' : 'fa-bag-shopping' }} text-dark opacity-75"></i>
+                            <h2 class="h6 fw-bold m-0 font-heading text-dark text-truncate">{{ $isDevisMode ? __('Articles demandés en Devis') : __('Articles commandés') }}</h2>
                             <span class="badge rounded-pill bg-light text-secondary border fw-semibold" style="font-size: 0.7rem;">{{ $order->items->sum('quantity') }}</span>
                         </div>
                         <span class="badge {{ $statusBadgeClass }} rounded-pill px-2.5 py-1 flex-shrink-0" id="orderStatusBadge">
@@ -389,6 +399,11 @@
                                         <i class="fas fa-user text-primary me-1"></i>{{ __('Destinataire') }}
                                     </div>
                                     <div class="fw-bold text-dark mb-1">{{ $order->customer_name }}</div>
+                                    @if(!empty($order->customer_company))
+                                    <div class="small text-secondary fw-semibold mb-1">
+                                        <i class="fas fa-building text-secondary me-1.5 small"></i>{{ $order->customer_company }}
+                                    </div>
+                                    @endif
                                     <div class="small mb-1">
                                         <i class="fas fa-phone-alt text-danger me-1.5 small"></i>
                                         <a href="tel:{{ $order->customer_phone }}" class="text-dark text-decoration-none fw-medium">{{ $order->customer_phone }}</a>
@@ -567,7 +582,7 @@
                             </a>
 
                             <button type="button" class="btn btn-outline-dark w-100 fw-semibold order-print-action-btn success-action-btn" onclick="window.print()">
-                                <i class="fas fa-print me-2"></i>{{ __('Imprimer le reçu') }}
+                                <i class="fas fa-print me-2"></i>{{ $isDevisMode ? __('Imprimer la demande de Devis') : __('Imprimer le reçu') }}
                             </button>
 
                             <a href="{{ $waLink }}" target="_blank" rel="noopener noreferrer" class="btn btn-outline-success w-100 fw-semibold success-action-btn">

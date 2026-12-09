@@ -40,7 +40,49 @@
                             <input type="hidden" name="checkout_cart_hash" value="{{ $checkoutCartHash ?? '' }}">
                             <input type="hidden" name="checkout_submit_token" value="{{ $checkoutSubmitToken ?? '' }}">
                             <input type="hidden" name="coupon_code" id="checkout_coupon_code_hidden" value="{{ $appliedCoupon['code'] ?? '' }}">
+                            @php
+                                $selectedCheckoutType = old('checkout_type', request('type') === 'devis' ? 'devis' : 'order');
+                                $isDevisCheckout = $selectedCheckoutType === 'devis';
+                            @endphp
                             <div class="row g-3">
+                                <div class="col-12">
+                                    <label class="form-label fw-semibold text-dark mb-2">
+                                        {{ __('TYPE DE CONFIRMATION') }} <span class="text-danger">*</span>
+                                    </label>
+                                    <div class="row g-2">
+                                        <div class="col-12 col-sm-6">
+                                            <label class="delivery-option-card checkout-type-card {{ !$isDevisCheckout ? 'is-selected' : '' }}" for="checkout_type_order">
+                                                <input class="delivery-option-radio" type="radio" name="checkout_type" id="checkout_type_order" value="order" {{ !$isDevisCheckout ? 'checked' : '' }}>
+                                                <span class="delivery-card-icon">
+                                                    <i class="fas fa-shopping-bag"></i>
+                                                </span>
+                                                <span class="delivery-card-body">
+                                                    <span class="delivery-card-title">{{ __('Confirmer la Commande') }}</span>
+                                                    <span class="delivery-card-subtitle">{{ __('Achat direct & expédition rapide') }}</span>
+                                                </span>
+                                                <span class="delivery-check-indicator" aria-hidden="true">
+                                                    <i class="fas fa-check"></i>
+                                                </span>
+                                            </label>
+                                        </div>
+                                        <div class="col-12 col-sm-6">
+                                            <label class="delivery-option-card checkout-type-card is-devis {{ $isDevisCheckout ? 'is-selected' : '' }}" for="checkout_type_devis">
+                                                <input class="delivery-option-radio" type="radio" name="checkout_type" id="checkout_type_devis" value="devis" {{ $isDevisCheckout ? 'checked' : '' }}>
+                                                <span class="delivery-card-icon is-devis">
+                                                    <i class="fas fa-file-signature"></i>
+                                                </span>
+                                                <span class="delivery-card-body">
+                                                    <span class="delivery-card-title">{{ __('Demande de Devis') }}</span>
+                                                    <span class="delivery-card-subtitle">{{ __('Devis officiel sans engagement immédiat') }}</span>
+                                                </span>
+                                                <span class="delivery-check-indicator" aria-hidden="true">
+                                                    <i class="fas fa-check"></i>
+                                                </span>
+                                            </label>
+                                        </div>
+                                    </div>
+                                </div>
+
                                 <div class="col-12">
                                     <label for="customer_name" class="form-label fw-semibold text-dark mb-1.5">
                                         {{ __('FULL NAME') }} <span class="text-danger">*</span>
@@ -126,7 +168,7 @@
                                     $selectedDeliveryMethod = old('delivery_method', 'delivery');
                                     $isPickupSelected = $selectedDeliveryMethod === 'pickup_casablanca';
                                 @endphp
-                                <div class="col-12">
+                                <div class="col-12 delivery-section-block {{ $isDevisCheckout ? 'd-none' : '' }}" id="delivery-method-section">
                                     <label class="form-label fw-semibold text-dark mb-2">
                                         {{ __('DELIVERY METHOD') }} <span class="text-danger">*</span>
                                     </label>
@@ -257,7 +299,7 @@
                                     <div id="city-status-container" class="mt-2" style="display: none;"></div>
                                 </div>
 
-                                {{-- Hidden fields: ICE and Région hidden per request --}}
+                                {{-- Hidden fields: ICE and Région --}}
                                 <input type="hidden" name="ice" value="{{ old('ice', auth()->user()->ice ?? '') }}">
                                 <input type="hidden" name="shipping_state" value="{{ old('shipping_state', auth()->user()->state ?? '') }}">
                             </div>
@@ -396,9 +438,12 @@
                             <span class="h4 fw-bold text-danger mb-0 font-heading" id="checkout-total">{{ currency($total) }}</span>
                         </div>
 
-                        <button type="submit" form="checkout-form" id="checkout-submit-btn" class="btn btn-primary btn-lg w-100 rounded-pill fw-bold shadow">
-                            <i class="fas fa-lock me-2 small"></i>{{ __('Place Order') }} (<span id="btn-total-label">{{ currency($total) }}</span>)
+                        <button type="submit" form="checkout-form" id="checkout-submit-btn" class="btn {{ $isDevisCheckout ? 'btn-dark' : 'btn-primary' }} btn-lg w-100 rounded-pill fw-bold shadow">
+                            <i class="fas {{ $isDevisCheckout ? 'fa-file-signature' : 'fa-lock' }} me-2 small" id="checkout-submit-icon"></i><span id="checkout-submit-text">{{ $isDevisCheckout ? __('Demander un Devis') : __('Place Order') }}</span> (<span id="btn-total-label">{{ currency($total) }}</span>)
                         </button>
+                        <div id="checkout-devis-hint" class="small text-muted text-center mt-2 {{ $isDevisCheckout ? '' : 'd-none' }}" style="font-size: 0.76rem;">
+                            <i class="fas fa-circle-info me-1"></i>{{ __('Aucun stock ni paiement immédiat requis — notre équipe prépare votre devis officiel.') }}
+                        </div>
                     </div>
                 </div>
                 
@@ -510,6 +555,63 @@ document.addEventListener('DOMContentLoaded', function() {
             syncDeliveryMethodUI(true);
         });
     });
+
+    // --- CHECKOUT TYPE (ORDER vs DEVIS REQUEST) LOGIC ---
+    const checkoutTypeRadios = document.querySelectorAll('input[name="checkout_type"]');
+    const deliveryMethodSection = document.getElementById('delivery-method-section');
+    const checkoutSubmitBtn = document.getElementById('checkout-submit-btn');
+    const checkoutSubmitIcon = document.getElementById('checkout-submit-icon');
+    const checkoutSubmitText = document.getElementById('checkout-submit-text');
+    const checkoutDevisHint = document.getElementById('checkout-devis-hint');
+    const checkoutHeadingTitle = document.querySelector('.checkout-title');
+
+    function syncCheckoutTypeUI() {
+        const selectedType = document.querySelector('input[name="checkout_type"]:checked')?.value || 'order';
+        const isDevis = selectedType === 'devis';
+
+        checkoutTypeRadios.forEach(radio => {
+            const card = radio.closest('.checkout-type-card');
+            if (card) card.classList.toggle('is-selected', radio.checked);
+        });
+
+        if (deliveryMethodSection) {
+            deliveryMethodSection.classList.toggle('d-none', isDevis);
+        }
+
+        if (isDevis) {
+            homeDeliveryFields.forEach(el => el.classList.add('d-none'));
+            if (pickupInfoBox) pickupInfoBox.classList.add('d-none');
+            if (shippingAddressInput) shippingAddressInput.required = false;
+            if (cityInput) cityInput.required = false;
+            updateSummary(0);
+        } else {
+            syncDeliveryMethodUI(true);
+        }
+
+        if (checkoutDevisHint) {
+            checkoutDevisHint.classList.toggle('d-none', !isDevis);
+        }
+        if (checkoutSubmitBtn) {
+            checkoutSubmitBtn.classList.toggle('btn-dark', isDevis);
+            checkoutSubmitBtn.classList.toggle('btn-primary', !isDevis);
+        }
+        if (checkoutSubmitIcon) {
+            checkoutSubmitIcon.className = isDevis ? 'fas fa-file-signature me-2 small' : 'fas fa-lock me-2 small';
+        }
+        if (checkoutSubmitText) {
+            checkoutSubmitText.textContent = isDevis ? @json(__('Demander un Devis')) : @json(__('Place Order'));
+        }
+        if (checkoutHeadingTitle) {
+            checkoutHeadingTitle.textContent = isDevis
+                ? @json(__('Finaliser votre demande de Devis'))
+                : @json(__('Finaliser votre commande'));
+        }
+    }
+
+    checkoutTypeRadios.forEach(radio => {
+        radio.addEventListener('change', syncCheckoutTypeUI);
+    });
+    syncCheckoutTypeUI();
 
     // --- PROMO CODE LOGIC ---
     const btnApplyPromo = document.getElementById('btn-apply-promo');
@@ -1738,6 +1840,28 @@ document.addEventListener('DOMContentLoaded', function() {
 .delivery-card-icon.is-pickup {
     background: #f0fdf4;
     color: #16a34a;
+}
+
+.delivery-card-icon.is-devis {
+    background: #f1f5f9;
+    color: #0f172a;
+}
+
+.delivery-option-card.is-devis.is-selected {
+    border-color: #0f172a !important;
+    background: #f8fafc !important;
+    box-shadow: 0 4px 12px rgba(15, 23, 42, 0.08) !important;
+}
+
+.delivery-option-card.is-devis.is-selected .delivery-card-icon.is-devis {
+    background: #0f172a !important;
+    color: #ffffff !important;
+}
+
+.delivery-option-card.is-devis.is-selected .delivery-check-indicator {
+    background: #0f172a !important;
+    border-color: #0f172a !important;
+    color: #ffffff !important;
 }
 
 .delivery-card-body {

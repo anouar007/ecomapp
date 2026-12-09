@@ -40,12 +40,15 @@ class Order extends Model
 
     protected $fillable = [
         'order_number',
+        'is_devis',
+        'devis_document_type',
         'user_id',
         'created_by',
         'confirmed_by',
         'confirmed_at',
         'customer_id',
         'customer_name',
+        'customer_company',
         'customer_email',
         'customer_phone',
         'ice',
@@ -101,6 +104,7 @@ class Order extends Model
         'edited_at' => 'datetime',
         'stock_deducted' => 'boolean',
         'is_edited' => 'boolean',
+        'is_devis' => 'boolean',
     ];
 
     /**
@@ -991,6 +995,12 @@ class Order extends Model
             return;
         }
 
+        // Unconverted or pending Devis requests do not deduct stock yet, so editing/adding items
+        // on a Devis request before stock deduction should never be blocked by stock shortages.
+        if ($this->isDevisRequest() && !$this->stock_deducted) {
+            return;
+        }
+
         if ($variant) {
             $avail = (int) ($variant->stock ?? 0);
             if ($avail < $requiredQty) {
@@ -1723,22 +1733,103 @@ class Order extends Model
     }
 
     /**
-     * Scope a query to only include POS (in-store) orders.
+     * Scope a query to exclude Devis requests (standard Orders only).
+     */
+    public function scopeRegularOrders($query)
+    {
+        return $query->where(function ($q) {
+            $q->where('is_devis', false)->orWhereNull('is_devis');
+        });
+    }
+
+    /**
+     * Scope a query to only include Devis requests from checkout.
+     */
+    public function scopeDevisRequests($query)
+    {
+        return $query->where('is_devis', true);
+    }
+
+    /**
+     * Determine whether this record originated as a Devis request.
+     */
+    public function isDevisRequest(): bool
+    {
+        return (bool) ($this->is_devis ?? false);
+    }
+
+    /**
+     * Determine whether a Devis request has been converted to Facture.
+     */
+    public function isDevisFacture(): bool
+    {
+        return $this->isDevisRequest() && strtolower((string) ($this->devis_document_type ?? '')) === 'facture';
+    }
+
+    /**
+     * Determine whether this order/devis should currently have its stock deducted.
+     * For Devis requests: ONLY when converted to Facture AND status is out of 'pending' (and not 'cancelled').
+     */
+    public function shouldHaveStockDeductedForDevis(): bool
+    {
+        if (!$this->isDevisRequest()) {
+            return strtolower((string) $this->status) !== 'cancelled';
+        }
+
+        $status = strtolower((string) ($this->status ?? 'pending'));
+
+        return $this->isDevisFacture() && !in_array($status, ['pending', 'cancelled'], true);
+    }
+
+    /**
+     * Enforce the exact Devis stock rule idempotently:
+     * - Deduct stock ONLY when devis_document_type === 'facture' AND status is not 'pending' / 'cancelled'.
+     * - Restore stock if already deducted and reverted back to 'devis', 'pending', or 'cancelled'.
+     */
+    public function syncDevisStockState(?int $userId = null, ?string $customReason = null): void
+    {
+        if (!$this->isDevisRequest()) {
+            return;
+        }
+
+        $shouldDeduct = $this->shouldHaveStockDeductedForDevis();
+
+        if ($shouldDeduct && !$this->stock_deducted) {
+            $this->deductStock(
+                $userId ?? Auth::id(),
+                $customReason ?: "Validation Devis en Facture #{$this->order_number}"
+            );
+            if ($this->invoice && !$this->invoice->stock_deducted) {
+                $this->invoice->update(['stock_deducted' => true]);
+            }
+        } elseif (!$shouldDeduct && $this->stock_deducted) {
+            $this->restoreStock(
+                $userId ?? Auth::id(),
+                $customReason ?: "Retour stock Devis #{$this->order_number}"
+            );
+            if ($this->invoice && $this->invoice->stock_deducted) {
+                $this->invoice->update(['stock_deducted' => false]);
+            }
+        }
+    }
+
+    /**
+     * Scope a query to only include POS (in-store) orders (excluding Devis requests).
      */
     public function scopePos($query)
     {
-        return $query->where(function ($q) {
+        return $query->regularOrders()->where(function ($q) {
             $q->whereIn('shipping_address', ['Vente en boutique (POS)', 'Walk-in Customer'])
                 ->orWhere('notes', 'like', '%POS%');
         });
     }
 
     /**
-     * Scope a query to only include website / non-POS orders.
+     * Scope a query to only include website / non-POS orders (excluding Devis requests).
      */
     public function scopeWebsite($query)
     {
-        return $query->where(function ($q) {
+        return $query->regularOrders()->where(function ($q) {
             $q->where(function ($sub) {
                 $sub->whereNull('shipping_address')
                     ->orWhereNotIn('shipping_address', ['Vente en boutique (POS)', 'Walk-in Customer']);

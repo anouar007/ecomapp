@@ -198,27 +198,25 @@
             }
 
             try {
-                // Check cache first
-                let html = Cache.get(targetUrl);
-
-                if (!html) {
-                    const response = await fetch(targetUrl, {
-                        signal: currentAbortController.signal,
-                        headers: {
-                            'X-Requested-With': 'XMLHttpRequest',
-                            'X-SPA-Navigation': '1'
-                        }
-                    });
-
-                    // If redirected to login or error, fallback to full browser navigation
-                    if (response.redirected || !response.ok) {
-                        window.location.href = response.url || targetUrl;
-                        return;
+                // Always fetch fresh HTML from the server so every section shows the latest data without manual refresh
+                const response = await fetch(targetUrl, {
+                    signal: currentAbortController.signal,
+                    cache: 'no-store',
+                    headers: {
+                        'X-Requested-With': 'XMLHttpRequest',
+                        'X-SPA-Navigation': '1',
+                        'Cache-Control': 'no-cache, no-store, must-revalidate',
+                        'Pragma': 'no-cache'
                     }
+                });
 
-                    html = await response.text();
-                    Cache.set(targetUrl, html);
+                // If redirected to login or error, fallback to full browser navigation
+                if (response.redirected || !response.ok) {
+                    window.location.href = response.url || targetUrl;
+                    return;
                 }
+
+                const html = await response.text();
 
                 // Parse document
                 const parser = new DOMParser();

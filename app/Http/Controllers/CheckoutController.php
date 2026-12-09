@@ -180,9 +180,13 @@ class CheckoutController extends Controller
     {
         $deliveryMethod = $request->input('delivery_method', 'delivery');
         $isStorePickup = $deliveryMethod === 'pickup_casablanca';
+        $checkoutType = strtolower(trim((string) $request->input('checkout_type', 'order')));
+        $isDevisRequest = $checkoutType === 'devis';
 
         $request->validate([
+            'checkout_type' => 'nullable|in:order,devis',
             'customer_name' => 'required|string|max:255',
+            'customer_company' => 'nullable|string|max:255',
             'customer_email' => 'nullable|email|max:255',
             'customer_phone' => [
                 'required',
@@ -211,8 +215,8 @@ class CheckoutController extends Controller
                 },
             ],
             'delivery_method' => 'nullable|in:delivery,pickup_casablanca',
-            'shipping_address' => ($isStorePickup ? 'nullable' : 'required') . '|string|max:255',
-            'shipping_city' => ($isStorePickup ? 'nullable' : 'required') . '|string|max:255',
+            'shipping_address' => (($isStorePickup || $isDevisRequest) ? 'nullable' : 'required') . '|string|max:255',
+            'shipping_city' => (($isStorePickup || $isDevisRequest) ? 'nullable' : 'required') . '|string|max:255',
             'shipping_city_custom' => 'nullable|string|max:255',
             'ice' => 'nullable|string|max:50',
             'shipping_state' => 'nullable|string|max:255',
@@ -230,7 +234,10 @@ class CheckoutController extends Controller
         $cleanEmail = !empty($request->customer_email) ? trim(strtolower((string)$request->customer_email)) : null;
 
         $pickupStore = $isStorePickup ? $this->resolveCasablancaPickupStore() : null;
-        if ($isStorePickup) {
+        if ($isDevisRequest) {
+            $cityName = trim((string) ($request->shipping_city ?? '')) ?: 'Non spécifiée';
+            $shippingAddress = trim((string) ($request->shipping_address ?? '')) ?: 'Demande de Devis';
+        } elseif ($isStorePickup) {
             $cityName = $pickupStore?->city ?: 'Casablanca';
             $pickupAddress = $pickupStore?->address ?: self::CASABLANCA_PICKUP_ADDRESS;
             $shippingAddress = 'Retrait au magasin de Casablanca — ' . $pickupAddress;
@@ -303,25 +310,27 @@ class CheckoutController extends Controller
             }
         }
 
-        // Validate stock availability before processing
-        foreach ($cart as $id => $details) {
-            $productId = $details['product_id'] ?? explode('_', (string)$id)[0];
-            $variantId = $details['variant_id'] ?? null;
-            $qty = (int)$details['quantity'];
+        // Validate stock availability before processing (skipped for Devis requests, which do not deduct stock yet)
+        if (!$isDevisRequest) {
+            foreach ($cart as $id => $details) {
+                $productId = $details['product_id'] ?? explode('_', (string)$id)[0];
+                $variantId = $details['variant_id'] ?? null;
+                $qty = (int)$details['quantity'];
 
-            $product = Product::find($productId);
-            if ($product && $product->force_in_stock) {
-                continue;
-            }
-
-            if ($variantId) {
-                $variant = \App\Models\ProductVariant::find($variantId);
-                if ($variant && $variant->stock < $qty) {
-                    return redirect()->route('cart.index')->with('error', "La variante \"{$variant->name}\" pour \"{$details['name']}\" n'a que {$variant->stock} unité(s) en stock.");
+                $product = Product::find($productId);
+                if ($product && $product->force_in_stock) {
+                    continue;
                 }
-            } else {
-                if ($product && $product->track_inventory && $product->stock < $qty) {
-                    return redirect()->route('cart.index')->with('error', "Le produit \"{$product->name}\" n'a que {$product->stock} unité(s) en stock.");
+
+                if ($variantId) {
+                    $variant = \App\Models\ProductVariant::find($variantId);
+                    if ($variant && $variant->stock < $qty) {
+                        return redirect()->route('cart.index')->with('error', "La variante \"{$variant->name}\" pour \"{$details['name']}\" n'a que {$variant->stock} unité(s) en stock.");
+                    }
+                } else {
+                    if ($product && $product->track_inventory && $product->stock < $qty) {
+                        return redirect()->route('cart.index')->with('error', "Le produit \"{$product->name}\" n'a que {$product->stock} unité(s) en stock.");
+                    }
                 }
             }
         }
@@ -347,8 +356,8 @@ class CheckoutController extends Controller
             }
         }
 
-        // Calculate dynamic delivery fee from resolved city (or 0 for Casablanca store pickup / free shipping coupon)
-        $shippingCost = ($isStorePickup || $isFreeShipping)
+        // Calculate dynamic delivery fee from resolved city (or 0 for Devis requests / Casablanca store pickup / free shipping coupon)
+        $shippingCost = ($isDevisRequest || $isStorePickup || $isFreeShipping)
             ? 0.0
             : DeliveryService::getDeliveryCost($cityName, 40.0);
 
@@ -360,15 +369,22 @@ class CheckoutController extends Controller
         $order = null;
         try {
             try {
-                $order = DB::transaction(function () use ($request, $cleanPhone, $cleanEmail, $shippingAddress, $cityName, $isStorePickup, $pickupStore, $subtotalNet, $tax, $shippingCost, $discount, $coupon, $total, $cart, $subtotal) {
-                    // Create Order
+                $order = DB::transaction(function () use ($request, $cleanPhone, $cleanEmail, $shippingAddress, $cityName, $isStorePickup, $pickupStore, $subtotalNet, $tax, $shippingCost, $discount, $coupon, $total, $cart, $subtotal, $isDevisRequest) {
+                    $orderPrefix = $isDevisRequest ? 'DEV-' : 'ORD-';
+                    $cleanCompany = !empty($request->customer_company) ? trim((string) $request->customer_company) : null;
+                    $cleanIce = !empty($request->ice) ? trim((string) $request->ice) : null;
+
+                    // Create Order / Devis Request
                     $order = Order::create([
-                        'order_number' => 'ORD-' . strtoupper(Str::random(10)),
+                        'order_number' => $orderPrefix . strtoupper(Str::random(10)),
+                        'is_devis' => $isDevisRequest,
+                        'devis_document_type' => $isDevisRequest ? 'devis' : 'order',
                         'user_id' => auth()->id(), // Link to user if logged in
                         'customer_name' => $request->customer_name,
+                        'customer_company' => $cleanCompany,
                         'customer_email' => $cleanEmail,
                         'customer_phone' => $cleanPhone ?: $request->customer_phone,
-                        'ice' => $request->ice,
+                        'ice' => $cleanIce,
                         'shipping_address' => $shippingAddress,
                         'shipping_city' => $cityName,
                         'shipping_state' => $request->shipping_state,
@@ -384,12 +400,12 @@ class CheckoutController extends Controller
                         'tax_mode' => 'ht',
                         'delivery_type' => $isStorePickup ? 'store' : 'ozon',
                         'status' => 'pending',
-                        'stock_deducted' => true,
+                        'stock_deducted' => !$isDevisRequest,
                         'payment_status' => 'pending',
                         'payment_method' => 'cod',
                     ]);
 
-                    // Create Order Items and Update Stock
+                    // Create Order Items (and Update Stock ONLY for regular orders — NEVER on Devis creation)
                     foreach ($cart as $id => $details) {
                         $productId = $details['product_id'] ?? explode('_', (string)$id)[0];
                         $variantId = $details['variant_id'] ?? null;
@@ -401,10 +417,15 @@ class CheckoutController extends Controller
                         $variantObj = $variantId ? \App\Models\ProductVariant::find($variantId) : null;
                         $itemSku = $variantObj && !empty($variantObj->sku) ? $variantObj->sku : ($product && !empty($product->sku) ? $product->sku : 'N/A');
 
+                        $defaultStoreIdForDevis = $isDevisRequest
+                            ? (($isStorePickup && $pickupStore) ? $pickupStore->id : Product::defaultStoreId())
+                            : null;
+
                         $createdItem = OrderItem::create([
                             'order_id' => $order->id,
                             'product_id' => $productId,
                             'variant_id' => $variantId,
+                            'store_id' => $defaultStoreIdForDevis,
                             'variant_name' => $variantName,
                             'product_sku' => $itemSku,
                             'product_name' => $details['name'],
@@ -412,6 +433,11 @@ class CheckoutController extends Controller
                             'quantity' => $qty,
                             'subtotal' => $price * $qty,
                         ]);
+
+                        if ($isDevisRequest) {
+                            // Do NOT deduct stock or allocate FIFO batches until converted to Facture + status changed from En attente
+                            continue;
+                        }
 
                         // Decrement Stock (variant + per-store + global stock & stock_quantity + audit movement)
                         $usedStoreId = null;
@@ -509,6 +535,51 @@ class CheckoutController extends Controller
                             })->first();
                         }
                         $coupon->recordUsage($order->id, $cleanEmail ?: $request->customer_email, $discount, $subtotal, $matchedCustomer?->id);
+                    }
+
+                    // For Devis requests, generate the linked official Quote (Devis) document immediately (with stock_deducted = false)
+                    if ($isDevisRequest) {
+                        $taxRateVal = floatval(setting('tax_rate', 20));
+                        $quoteCreatorId = auth()->id() ?? $order->user_id ?? \App\Models\User::value('id');
+                        if ($quoteCreatorId) {
+                            $quoteDoc = \App\Models\Invoice::create([
+                                'invoice_number' => \App\Models\Invoice::generateInvoiceNumber(),
+                                'type' => 'quote',
+                                'order_id' => $order->id,
+                                'customer_name' => $order->customer_name,
+                                'customer_company' => $cleanCompany,
+                                'customer_email' => $order->customer_email,
+                                'customer_phone' => $order->customer_phone,
+                                'ice' => $cleanIce,
+                                'customer_address' => $order->shipping_address,
+                                'subtotal' => round((float) $subtotalNet, 2),
+                                'tax_amount' => round((float) $tax, 2),
+                                'tax_rate' => $taxRateVal,
+                                'discount_amount' => round((float) $discount, 2),
+                                'shipping_cost' => round((float) $shippingCost, 2),
+                                'total_amount' => round((float) $total, 2),
+                                'payment_method' => 'cod',
+                                'payment_status' => 'unpaid',
+                                'stock_deducted' => false,
+                                'with_stamp' => true,
+                                'issued_at' => now(),
+                                'created_by' => $quoteCreatorId,
+                            ]);
+
+                            $order->load('items');
+                            foreach ($order->items as $ordItem) {
+                                $quoteDoc->items()->create([
+                                    'product_id' => $ordItem->product_id,
+                                    'variant_id' => $ordItem->variant_id,
+                                    'product_name' => $ordItem->product_name,
+                                    'variant_name' => $ordItem->variant_name,
+                                    'product_sku' => $ordItem->product_sku,
+                                    'quantity' => (int) $ordItem->quantity,
+                                    'unit_price' => round((float) $ordItem->price, 2),
+                                    'total_price' => round((float) ($ordItem->subtotal ?? ($ordItem->price * $ordItem->quantity)), 2),
+                                ]);
+                            }
+                        }
                     }
 
                     return $order;
@@ -614,7 +685,7 @@ class CheckoutController extends Controller
      */
     public function success($id)
     {
-        $query = Order::with(['items.product.images', 'items.product.primaryImage', 'items.variant']);
+        $query = Order::with(['items.product.images', 'items.product.primaryImage', 'items.variant', 'quote', 'invoice']);
         $order = ctype_digit((string) $id)
             ? $query->where('id', (int) $id)->firstOrFail()
             : $query->where('order_number', (string) $id)->firstOrFail();
@@ -625,7 +696,9 @@ class CheckoutController extends Controller
 
         $isOrderOwner = (int) session('checkout_recent_order_id') === (int) $order->id
             || (auth()->check() && (int) auth()->id() === (int) $order->user_id);
-        $canAddUpsell = $isOrderOwner && in_array(strtolower((string) $order->status), ['pending', 'en_traitement'], true);
+        $canAddUpsell = !$order->isDevisRequest()
+            && $isOrderOwner
+            && in_array(strtolower((string) $order->status), ['pending', 'en_traitement'], true);
 
         $upsellProducts = $canAddUpsell
             ? app(\App\Services\SmartOrderUpsellService::class)->getRecommendationsForOrder($order, 5)
@@ -653,7 +726,7 @@ class CheckoutController extends Controller
             ], 403);
         }
 
-        if (!in_array(strtolower((string) $order->status), ['pending', 'en_traitement'], true)) {
+        if ($order->isDevisRequest() || !in_array(strtolower((string) $order->status), ['pending', 'en_traitement'], true)) {
             return response()->json([
                 'success' => false,
                 'message' => __('Cette commande ne peut plus être modifiée en ligne.'),
@@ -726,7 +799,7 @@ class CheckoutController extends Controller
             ], 403);
         }
 
-        if (!in_array(strtolower((string) $order->status), ['pending', 'en_traitement'], true)) {
+        if ($order->isDevisRequest() || !in_array(strtolower((string) $order->status), ['pending', 'en_traitement'], true)) {
             return response()->json([
                 'success' => false,
                 'message' => __('Cette commande ne peut plus être modifiée en ligne.'),

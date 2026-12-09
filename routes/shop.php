@@ -85,5 +85,5 @@ Route::post('/presence/leave', function(\Illuminate\Http\Request $request) {
 
 // Dynamic Frontend Pages (Catch-all)
 Route::get('/{slug?}', [\App\Http\Controllers\FrontendController::class, 'show'])
-    ->where('slug', '^(?!api|dashboard|pos|products|categories|orders|invoices|customers|inventory|coupons|roles|permissions|users|activity-logs|settings|my-account|login|register|logout).*')
+    ->where('slug', '^(?!api|dashboard|pos|products|product-costs|categories|orders|devis-requests|invoices|customers|inventory|coupons|roles|permissions|users|activity-logs|settings|my-account|login|register|logout).*')
     ->name('frontend.page');

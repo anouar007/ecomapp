@@ -41,6 +41,14 @@ class AnalyticsController extends Controller
     /**
      * Resolve current and comparable previous date ranges from the request.
      */
+    /**
+     * Base Eloquent query for realized orders (standard orders, excluding unconverted/pending Devis requests).
+     */
+    protected function baseOrdersQuery()
+    {
+        return Order::regularOrders();
+    }
+
     protected function resolveDateRange(Request $request): array
     {
         $period = $request->get('period', 'month');
@@ -54,7 +62,7 @@ class AnalyticsController extends Controller
             }
             $label = $start->translatedFormat('d M Y') . ' - ' . $end->translatedFormat('d M Y');
         } else {
-            $firstOrderDate = Order::min('created_at');
+            $firstOrderDate = $this->baseOrdersQuery()->min('created_at');
             $allStart = $firstOrderDate ? Carbon::parse($firstOrderDate)->startOfDay() : $now->copy()->subYear()->startOfDay();
             [$start, $end, $label] = match ($period) {
                 'today' => [$now->copy()->startOfDay(), $now->copy()->endOfDay(), "Aujourd'hui"],
@@ -106,34 +114,34 @@ class AnalyticsController extends Controller
 
     protected function getSalesAnalytics(Carbon $start, Carbon $end, Carbon $prevStart, Carbon $prevEnd): array
     {
-        $validBase = Order::whereBetween('created_at', [$start, $end])
+        $validBase = $this->baseOrdersQuery()->whereBetween('created_at', [$start, $end])
             ->where('status', '!=', 'cancelled');
 
         $totalRevenue = (float) (clone $validBase)->sum('total');
-        $totalOrders = (int) Order::whereBetween('created_at', [$start, $end])->count();
+        $totalOrders = (int) $this->baseOrdersQuery()->whereBetween('created_at', [$start, $end])->count();
         $validOrdersCount = (int) (clone $validBase)->count();
         $averageOrderValue = $validOrdersCount > 0 ? round($totalRevenue / $validOrdersCount, 2) : 0.0;
 
-        $completedOrders = (int) Order::whereBetween('created_at', [$start, $end])
+        $completedOrders = (int) $this->baseOrdersQuery()->whereBetween('created_at', [$start, $end])
             ->whereIn('status', ['completed', 'delivered'])
             ->count();
-        $pendingOrders = (int) Order::whereBetween('created_at', [$start, $end])
+        $pendingOrders = (int) $this->baseOrdersQuery()->whereBetween('created_at', [$start, $end])
             ->whereIn('status', ['pending', 'en_traitement', 'processing', 'ready'])
             ->count();
-        $cancelledOrders = (int) Order::whereBetween('created_at', [$start, $end])
+        $cancelledOrders = (int) $this->baseOrdersQuery()->whereBetween('created_at', [$start, $end])
             ->where('status', 'cancelled')
             ->count();
         $completionRate = $totalOrders > 0 ? round(($completedOrders / $totalOrders) * 100, 1) : 0.0;
 
         // Previous period comparison
-        $prevValid = Order::whereBetween('created_at', [$prevStart, $prevEnd])
+        $prevValid = $this->baseOrdersQuery()->whereBetween('created_at', [$prevStart, $prevEnd])
             ->where('status', '!=', 'cancelled');
         $prevRevenue = (float) (clone $prevValid)->sum('total');
-        $prevOrders = (int) Order::whereBetween('created_at', [$prevStart, $prevEnd])->count();
+        $prevOrders = (int) $this->baseOrdersQuery()->whereBetween('created_at', [$prevStart, $prevEnd])->count();
         $prevValidCount = (int) (clone $prevValid)->count();
         $prevAov = $prevValidCount > 0 ? round($prevRevenue / $prevValidCount, 2) : 0.0;
 
-        $ordersByStatus = Order::whereBetween('created_at', [$start, $end])
+        $ordersByStatus = $this->baseOrdersQuery()->whereBetween('created_at', [$start, $end])
             ->select('status', DB::raw('COUNT(*) as count'), DB::raw('COALESCE(SUM(total), 0) as total'))
             ->groupBy('status')
             ->get()
@@ -293,7 +301,7 @@ class AnalyticsController extends Controller
      */
     protected function getDailySales(Carbon $start, Carbon $end)
     {
-        $rows = Order::whereBetween('created_at', [$start, $end])
+        $rows = $this->baseOrdersQuery()->whereBetween('created_at', [$start, $end])
             ->where('status', '!=', 'cancelled')
             ->selectRaw('DATE(created_at) as date, COALESCE(SUM(total), 0) as total, COUNT(*) as orders')
             ->groupBy('date')
@@ -324,6 +332,9 @@ class AnalyticsController extends Controller
             ->join('products', 'order_items.product_id', '=', 'products.id')
             ->whereBetween('orders.created_at', [$start, $end])
             ->where('orders.status', '!=', 'cancelled')
+            ->where(function ($q) {
+                $q->where('orders.is_devis', false)->orWhereNull('orders.is_devis');
+            })
             ->select(
                 'products.id',
                 'products.name',
@@ -364,7 +375,7 @@ class AnalyticsController extends Controller
 
     protected function calculateReturnRate(Carbon $start, Carbon $end): float
     {
-        $totalOrders = Order::whereBetween('created_at', [$start, $end])->count();
+        $totalOrders = $this->baseOrdersQuery()->whereBetween('created_at', [$start, $end])->count();
         if ($totalOrders === 0) {
             return 0.0;
         }
@@ -486,16 +497,16 @@ class AnalyticsController extends Controller
         $categories = $this->getCategorySalesBreakdown($start, $end);
         $retention = $this->getRetentionMetrics($start, $end);
 
-        $totalOrders = (int) Order::whereBetween('created_at', [$start, $end])
+        $totalOrders = (int) $this->baseOrdersQuery()->whereBetween('created_at', [$start, $end])
             ->where('status', '!=', 'cancelled')
             ->count();
-        $totalRevenue = (float) Order::whereBetween('created_at', [$start, $end])
+        $totalRevenue = (float) $this->baseOrdersQuery()->whereBetween('created_at', [$start, $end])
             ->where('status', '!=', 'cancelled')
             ->sum('total');
-        $totalShipping = (float) Order::whereBetween('created_at', [$start, $end])
+        $totalShipping = (float) $this->baseOrdersQuery()->whereBetween('created_at', [$start, $end])
             ->where('status', '!=', 'cancelled')
             ->sum('shipping_cost');
-        $totalDiscount = (float) Order::whereBetween('created_at', [$start, $end])
+        $totalDiscount = (float) $this->baseOrdersQuery()->whereBetween('created_at', [$start, $end])
             ->where('status', '!=', 'cancelled')
             ->sum('discount');
 
@@ -518,7 +529,7 @@ class AnalyticsController extends Controller
 
     protected function getTopDeliveryCities(Carbon $start, Carbon $end)
     {
-        $orders = Order::whereBetween('created_at', [$start, $end])
+        $orders = $this->baseOrdersQuery()->whereBetween('created_at', [$start, $end])
             ->where('status', '!=', 'cancelled')
             ->get(['shipping_city', 'total', 'shipping_cost', 'status', 'payment_status']);
 
@@ -560,7 +571,7 @@ class AnalyticsController extends Controller
             'bank_transfer' => 'Virement Bancaire',
         ];
 
-        return Order::whereBetween('created_at', [$start, $end])
+        return $this->baseOrdersQuery()->whereBetween('created_at', [$start, $end])
             ->where('status', '!=', 'cancelled')
             ->select(
                 DB::raw("COALESCE(NULLIF(TRIM(payment_method), ''), 'non_precise') as method"),
@@ -581,7 +592,7 @@ class AnalyticsController extends Controller
 
     protected function getOrderTimingBreakdown(Carbon $start, Carbon $end): array
     {
-        $orders = Order::whereBetween('created_at', [$start, $end])
+        $orders = $this->baseOrdersQuery()->whereBetween('created_at', [$start, $end])
             ->where('status', '!=', 'cancelled')
             ->get(['created_at', 'total']);
 
@@ -622,6 +633,9 @@ class AnalyticsController extends Controller
             ->leftJoin('categories', 'products.category_id', '=', 'categories.id')
             ->whereBetween('orders.created_at', [$start, $end])
             ->where('orders.status', '!=', 'cancelled')
+            ->where(function ($q) {
+                $q->where('orders.is_devis', false)->orWhereNull('orders.is_devis');
+            })
             ->select(
                 DB::raw("COALESCE(categories.name, 'Sans catégorie') as category_name"),
                 DB::raw('SUM(order_items.quantity) as units_sold'),
@@ -635,7 +649,7 @@ class AnalyticsController extends Controller
 
     protected function getRetentionMetrics(Carbon $start, Carbon $end): array
     {
-        $customerOrders = Order::whereBetween('created_at', [$start, $end])
+        $customerOrders = $this->baseOrdersQuery()->whereBetween('created_at', [$start, $end])
             ->where('status', '!=', 'cancelled')
             ->whereNotNull('customer_id')
             ->select('customer_id', DB::raw('COUNT(*) as orders_in_period'), DB::raw('SUM(total) as spent_in_period'))

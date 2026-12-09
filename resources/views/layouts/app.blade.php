@@ -1178,6 +1178,22 @@
                 </a>
             </li>
             @endif
+            @if(auth()->check() && (auth()->user()->hasAnyRole(['Admin', 'Super Admin']) || auth()->user()->canAny(['manage_orders', 'view_orders', 'manage_invoices'])))
+            @php
+                $sidebarPendingDevisCount = \Illuminate\Support\Facades\Schema::hasColumn('orders', 'is_devis')
+                    ? \App\Models\Order::devisRequests()->where('status', 'pending')->count()
+                    : 0;
+            @endphp
+            <li class="sidebar-menu-item" data-section="sales">
+                <a href="{{ route('devis-requests.index') }}" class="sidebar-menu-link {{ request()->routeIs('devis-requests.*') || (request()->routeIs('orders.show', 'orders.edit') && isset($order) && $order instanceof \App\Models\Order && $order->isDevisRequest()) ? 'active' : '' }}" data-tooltip="Demandes de Devis">
+                    <i class="fas fa-file-signature"></i>
+                    <span>Demandes de Devis</span>
+                    @if($sidebarPendingDevisCount > 0)
+                        <span class="badge bg-warning-subtle text-warning-emphasis border border-warning-subtle rounded-pill ms-auto" style="font-size: 0.65rem;">{{ $sidebarPendingDevisCount }}</span>
+                    @endif
+                </a>
+            </li>
+            @endif
             @if(auth()->check() && (auth()->user()->hasAnyRole(['Admin', 'Super Admin']) || auth()->user()->can('access_pos') || auth()->user()->can('manage_orders')))
             <li class="sidebar-menu-item" data-section="sales">
                 <a href="{{ route('pos.index') }}" class="sidebar-menu-link sidebar-link-pos-cashier {{ request()->routeIs('pos.*') ? 'active' : '' }}" data-tooltip="Caisse POS">

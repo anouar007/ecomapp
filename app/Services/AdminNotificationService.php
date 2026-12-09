@@ -424,7 +424,7 @@ class AdminNotificationService
         $staleCutoff = now()->subHours(24);
         $processingCutoff = now()->subHours(48);
 
-        $pendingBase = Order::whereIn('status', ['pending', 'en attente']);
+        $pendingBase = Order::regularOrders()->whereIn('status', ['pending', 'en attente']);
         $pendingCount = (int) (clone $pendingBase)->count();
 
         if ($pendingCount > 0) {
@@ -474,7 +474,7 @@ class AdminNotificationService
             }
         }
 
-        $enDemandeOrders = Order::where('status', 'en_demande')->latest('created_at')->take(8)->get();
+        $enDemandeOrders = Order::regularOrders()->where('status', 'en_demande')->latest('created_at')->take(8)->get();
         foreach ($enDemandeOrders as $order) {
             $items[] = $this->makeItem([
                 'key' => "order_en_demande:{$order->id}",
@@ -493,7 +493,7 @@ class AdminNotificationService
             ]);
         }
 
-        $reservedOrders = Order::where('status', 'reserved')->latest('created_at')->take(8)->get();
+        $reservedOrders = Order::regularOrders()->where('status', 'reserved')->latest('created_at')->take(8)->get();
         foreach ($reservedOrders as $order) {
             $items[] = $this->makeItem([
                 'key' => "order_reserved:{$order->id}",
@@ -512,7 +512,7 @@ class AdminNotificationService
             ]);
         }
 
-        $stuckProcessing = Order::where('status', 'processing')
+        $stuckProcessing = Order::regularOrders()->where('status', 'processing')
             ->where('updated_at', '<', $processingCutoff)
             ->oldest('updated_at')
             ->take(5)
@@ -536,7 +536,7 @@ class AdminNotificationService
             ]);
         }
 
-        $unassignedStoreCount = Order::whereNotIn('status', ['cancelled', 'delivered', 'completed'])
+        $unassignedStoreCount = Order::regularOrders()->whereNotIn('status', ['cancelled', 'delivered', 'completed'])
             ->whereHas('items', fn ($q) => $q->whereNull('store_id'))
             ->count();
 
@@ -554,6 +554,29 @@ class AdminNotificationService
                 'url' => route('orders.index'),
                 'action_label' => 'Affecter',
             ]);
+        }
+
+        // Surface pending Devis requests pointing directly to the separate Demandes de Devis page
+        if (Schema::hasColumn('orders', 'is_devis')) {
+            $pendingDevisBase = Order::devisRequests()->where('status', 'pending');
+            $pendingDevisCount = (int) (clone $pendingDevisBase)->count();
+            if ($pendingDevisCount > 0) {
+                $pendingDevisTotal = (float) (clone $pendingDevisBase)->sum('total');
+                $items[] = $this->makeItem([
+                    'key' => 'devis_requests_pending_summary',
+                    'category' => 'orders',
+                    'priority' => 'high',
+                    'icon' => 'fas fa-file-signature',
+                    'color' => '#4f46e5',
+                    'title' => "{$pendingDevisCount} demande(s) de Devis en attente",
+                    'message' => "Total estimé : " . currency($pendingDevisTotal) . " (stock non prélevé).",
+                    'meta' => currency($pendingDevisTotal),
+                    'due_label' => 'Devis à traiter',
+                    'due_timestamp' => now()->timestamp,
+                    'url' => route('devis-requests.index', ['status' => 'pending']),
+                    'action_label' => 'Voir les Devis',
+                ]);
+            }
         }
 
         return $items;

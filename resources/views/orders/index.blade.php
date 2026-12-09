@@ -352,17 +352,22 @@
     $activeChannel = $channel ?? 'website';
     $isPosChannel = $activeChannel === 'pos';
     $isAllChannel = $activeChannel === 'all';
-    $isWebChannel = !$isPosChannel && !$isAllChannel;
-    $indexRoute = $indexRoute ?? ($isPosChannel ? 'orders.pos' : ($isAllChannel ? 'orders.all' : 'orders.index'));
+    $isDevisChannel = $activeChannel === 'devis';
+    $isWebChannel = !$isPosChannel && !$isAllChannel && !$isDevisChannel;
+    $indexRoute = $indexRoute ?? ($isPosChannel ? 'orders.pos' : ($isAllChannel ? 'orders.all' : ($isDevisChannel ? 'devis-requests.index' : 'orders.index')));
     $exportParams = array_merge(request()->all(), ['channel' => $activeChannel]);
-    $pageTitle = $isAllChannel
-        ? 'Toutes les commandes (Site Web & POS)'
-        : ($isPosChannel ? 'Commandes POS (Caisse)' : 'Commandes Site Web');
-    $heroSubtitle = $isAllChannel
-        ? 'Vue unifiée de toutes les commandes provenant du site web et de la caisse POS'
-        : ($isPosChannel ? 'Ventes effectuées en boutique depuis la caisse POS' : 'Suivi complet des commandes clients provenant du site web');
+    $pageTitle = $isDevisChannel
+        ? 'Demandes de Devis'
+        : ($isAllChannel
+            ? 'Toutes les commandes (Site Web & POS)'
+            : ($isPosChannel ? 'Commandes POS (Caisse)' : 'Commandes Site Web'));
+    $heroSubtitle = $isDevisChannel
+        ? 'Demandes de Devis du site web — stock non prélevé jusqu\'au passage en Facture et sortie du statut En attente'
+        : ($isAllChannel
+            ? 'Vue unifiée de toutes les commandes provenant du site web et de la caisse POS'
+            : ($isPosChannel ? 'Ventes effectuées en boutique depuis la caisse POS' : 'Suivi complet des commandes clients provenant du site web'));
     $heroClass = $isAllChannel ? 'is-all' : ($isPosChannel ? 'is-pos' : 'is-web');
-    $heroIcon = $isAllChannel ? 'fa-layer-group' : ($isPosChannel ? 'fa-cash-register' : 'fa-shopping-bag');
+    $heroIcon = $isDevisChannel ? 'fa-file-signature' : ($isAllChannel ? 'fa-layer-group' : ($isPosChannel ? 'fa-cash-register' : 'fa-shopping-bag'));
 @endphp
 
 @section('title', $pageTitle)
@@ -452,6 +457,11 @@
                     <i class="fas fa-receipt text-primary"></i>
                     <strong class="orders-strong text-dark" id="kpi-total-orders">{{ number_format($stats['total'] ?? $orders->total(), 0, ',', ' ') }}</strong>
                     <span>total</span>
+                </span>
+                <span class="orders-metric-chip" title="Nombre total d'articles dans les commandes filtrées">
+                    <i class="fas fa-boxes-stacked text-secondary"></i>
+                    <strong class="orders-strong text-dark" id="kpi-total-items">{{ number_format($stats['total_items'] ?? 0, 0, ',', ' ') }}</strong>
+                    <span>articles</span>
                 </span>
                 @if(!empty($canViewBenefit))
                     <span class="orders-metric-chip is-revenue">
@@ -1153,7 +1163,7 @@
                     <tr>
                         <td style="padding-left: 1.25rem;">
                             <div class="d-flex align-items-center gap-1">
-                                <a href="{{ route('orders.show', $order) }}" class="fw-bold text-primary text-decoration-none font-monospace">
+                                <a href="{{ $order->isDevisRequest() ? route('devis-requests.show', $order) : route('orders.show', $order) }}" class="fw-bold text-primary text-decoration-none font-monospace">
                                     #{{ $order->order_number }}
                                 </a>
                                 <button type="button"
@@ -1163,6 +1173,16 @@
                                     <i class="far fa-copy"></i>
                                 </button>
                             </div>
+                            @if($order->isDevisRequest())
+                                <div class="d-flex align-items-center gap-1 flex-wrap mt-1">
+                                    <span class="badge {{ $order->isDevisFacture() ? 'bg-success-subtle text-success border-success-subtle' : 'bg-secondary-subtle text-dark border-secondary-subtle' }} border rounded-pill px-2 py-0.5" style="font-size: 0.66rem;">
+                                        <i class="fas {{ $order->isDevisFacture() ? 'fa-file-invoice' : 'fa-file-signature' }} me-1"></i>{{ $order->isDevisFacture() ? 'Facture' : 'Devis' }}
+                                    </span>
+                                    <span class="badge {{ $order->stock_deducted ? 'bg-success-subtle text-success border-success-subtle' : 'bg-warning-subtle text-warning-emphasis border-warning-subtle' }} border rounded-pill px-2 py-0.5" style="font-size: 0.66rem;">
+                                        <i class="fas {{ $order->stock_deducted ? 'fa-check-circle' : 'fa-shield-halved' }} me-1"></i>{{ $order->stock_deducted ? 'Stock prélevé' : 'Non prélevé' }}
+                                    </span>
+                                </div>
+                            @endif
                             @if($isAllChannel || $order->is_edited)
                                 <div class="d-flex align-items-center gap-1 flex-wrap mt-1">
                                     @if($isAllChannel)

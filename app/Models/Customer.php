@@ -257,7 +257,15 @@ class Customer extends Model
      */
     public function orders()
     {
-        return $this->hasMany(Order::class, 'customer_id');
+        return $this->hasMany(Order::class, 'customer_id')->where(function ($q) {
+            $q->where('is_devis', false)
+                ->orWhereNull('is_devis')
+                ->orWhere(function ($dq) {
+                    $dq->where('is_devis', true)
+                        ->where('devis_document_type', 'facture')
+                        ->whereNotIn('status', ['pending', 'cancelled']);
+                });
+        });
     }
 
     /**
@@ -473,6 +481,7 @@ class Customer extends Model
         }
 
         if (!$customer) {
+            $isCountableOrder = !$order->isDevisRequest() || $order->shouldHaveStockDeductedForDevis();
             $cleanEmail = $email ?: ('client_' . ($phone ? preg_replace('/[^0-9]/', '', $phone) : $order->id) . '@wina.local');
             $customer = self::create([
                 'name' => $order->customer_name ?: 'Client #' . $order->order_number,
@@ -482,14 +491,17 @@ class Customer extends Model
                 'city' => $order->shipping_city,
                 'country' => $order->shipping_country ?: 'Morocco',
                 'status' => 'active',
-                'total_orders' => 1,
-                'total_spent' => $order->total,
-                'last_order_at' => $order->created_at ?: now(),
+                'total_orders' => $isCountableOrder ? 1 : 0,
+                'total_spent' => $isCountableOrder ? $order->total : 0,
+                'last_order_at' => $isCountableOrder ? ($order->created_at ?: now()) : null,
             ]);
         } else {
-            $customer->total_orders = $customer->orders()->count() + 1;
-            $customer->total_spent = (float) $customer->orders()->sum('total') + (float) $order->total;
-            $customer->last_order_at = $order->created_at ?: now();
+            $isCountableOrder = !$order->isDevisRequest() || $order->shouldHaveStockDeductedForDevis();
+            if ($isCountableOrder) {
+                $customer->total_orders = $customer->orders()->count() + 1;
+                $customer->total_spent = (float) $customer->orders()->sum('total') + (float) $order->total;
+                $customer->last_order_at = $order->created_at ?: now();
+            }
             if (empty($customer->address) && !empty($order->shipping_address)) {
                 $customer->address = $order->shipping_address;
             }

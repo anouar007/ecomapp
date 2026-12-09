@@ -30,9 +30,10 @@ class DashboardController extends Controller
         $calculateGrowth = function($model, $column = 'created_at') {
             $now = Carbon::now();
             $lastMonth = $now->copy()->subMonth();
-            
-            $currentCount = $model::whereMonth($column, $now->month)->whereYear($column, $now->year)->count();
-            $lastMonthCount = $model::whereMonth($column, $lastMonth->month)->whereYear($column, $lastMonth->year)->count();
+            $base = $model === Order::class ? Order::regularOrders() : $model::query();
+
+            $currentCount = (clone $base)->whereMonth($column, $now->month)->whereYear($column, $now->year)->count();
+            $lastMonthCount = (clone $base)->whereMonth($column, $lastMonth->month)->whereYear($column, $lastMonth->year)->count();
             
             if ($lastMonthCount == 0) return $currentCount > 0 ? 100 : 0;
             return round((($currentCount - $lastMonthCount) / $lastMonthCount) * 100, 1);
@@ -76,7 +77,7 @@ class DashboardController extends Controller
             'online_clients' => max(1, $onlineVisitors),
             'online_auth_clients' => $onlineAuthClients,
             
-            'total_orders' => Order::count(),
+            'total_orders' => Order::regularOrders()->count(),
             'website_orders' => Order::website()->count(),
             'pos_orders' => Order::pos()->count(),
             'website_revenue' => (float) Order::website()->where('status', '!=', 'cancelled')->sum('total'),
@@ -92,13 +93,13 @@ class DashboardController extends Controller
 
         // Quick Highlights for today / urgent actions
         $quickStats = [
-            'today_orders' => Order::whereDate('created_at', today())->count(),
+            'today_orders' => Order::regularOrders()->whereDate('created_at', today())->count(),
             'today_website_orders' => Order::website()->whereDate('created_at', today())->count(),
             'today_pos_orders' => Order::pos()->whereDate('created_at', today())->count(),
             'today_website_revenue' => (float) Order::website()->where('status', '!=', 'cancelled')->whereDate('created_at', today())->sum('total'),
             'today_pos_revenue' => (float) Order::pos()->where('status', '!=', 'cancelled')->whereDate('created_at', today())->sum('total'),
             'today_revenue' => (float) Invoice::where('payment_status', 'paid')->whereDate('created_at', today())->sum('total_amount'),
-            'pending_orders' => Order::whereIn('status', ['pending', 'en attente'])->count(),
+            'pending_orders' => Order::regularOrders()->whereIn('status', ['pending', 'en attente'])->count(),
             'low_stock_total' => Product::where('track_inventory', true)
                 ->whereRaw('stock <= COALESCE(low_stock_threshold, min_stock, 5)')
                 ->count(),
@@ -115,7 +116,7 @@ class DashboardController extends Controller
                 ->whereDate('created_at', $d->toDateString())
                 ->sum('total_amount');
             if ($rev == 0) {
-                $rev = (float) Order::whereIn('status', ['completed', 'delivered', 'livrée', 'payée'])
+                $rev = (float) Order::regularOrders()->whereIn('status', ['completed', 'delivered', 'livrée', 'payée'])
                     ->whereDate('created_at', $d->toDateString())
                     ->sum('total');
             }
@@ -124,9 +125,9 @@ class DashboardController extends Controller
 
         // Order Status Distribution Chart Data
         $orderStatusCounts = [
-            'pending' => Order::whereIn('status', ['pending', 'en attente'])->count(),
-            'completed' => Order::whereIn('status', ['completed', 'delivered', 'livrée', 'payée'])->count(),
-            'cancelled' => Order::whereIn('status', ['cancelled', 'annulée'])->count(),
+            'pending' => Order::regularOrders()->whereIn('status', ['pending', 'en attente'])->count(),
+            'completed' => Order::regularOrders()->whereIn('status', ['completed', 'delivered', 'livrée', 'payée'])->count(),
+            'cancelled' => Order::regularOrders()->whereIn('status', ['cancelled', 'annulée'])->count(),
         ];
 
         $statusTotal = array_sum($orderStatusCounts);
@@ -146,8 +147,9 @@ class DashboardController extends Controller
             'status_has_orders' => $statusTotal > 0,
         ];
         
-        // Recent orders
-        $recentOrders = Order::with(['user', 'items.product.images', 'items.product.primaryImage', 'items.variant'])
+        // Recent orders (excluding Devis requests)
+        $recentOrders = Order::regularOrders()
+            ->with(['user', 'items.product.images', 'items.product.primaryImage', 'items.variant'])
             ->withCount('items')
             ->latest()
             ->take(6)

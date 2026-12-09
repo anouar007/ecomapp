@@ -331,10 +331,18 @@ class InvoiceController extends Controller
             // Determine if the stock was already deducted by a linked order
             $orderStockDeducted = $invoice->order_id && $invoice->order && $invoice->order->stock_deducted;
 
-            // Handle stock deduction on payment
+            // Handle stock deduction on payment (for Devis requests, stock requires non-pending status too)
             if ($validated['payment_status'] === 'paid' && !$invoice->stock_deducted && !$orderStockDeducted) {
                 if ($invoice->order_id && $invoice->order) {
-                    $invoice->order->deductStock(Auth::id(), "Facture payée #{$invoice->invoice_number}");
+                    if ($invoice->order->isDevisRequest()) {
+                        if ((string) $invoice->order->devis_document_type !== 'facture') {
+                            $invoice->order->update(['devis_document_type' => 'facture']);
+                        }
+                        $invoice->order->syncDevisStockState(Auth::id(), "Facture payée #{$invoice->invoice_number}");
+                    } else {
+                        $invoice->order->deductStock(Auth::id(), "Facture payée #{$invoice->invoice_number}");
+                        $invoice->update(['stock_deducted' => true]);
+                    }
                 } else {
                     $fifo = app(\App\Services\FifoBatchService::class);
                     foreach ($invoice->items as $item) {
@@ -351,8 +359,8 @@ class InvoiceController extends Controller
                             );
                         }
                     }
+                    $invoice->update(['stock_deducted' => true]);
                 }
-                $invoice->update(['stock_deducted' => true]);
             }
             
             // Handle stock restoration if reverted from paid
@@ -723,10 +731,14 @@ class InvoiceController extends Controller
 
             DB::commit();
 
-            // Deduct stock if paid (and if order hasn't already done it)
-            if ($invoice->type === 'invoice' && $invoice->payment_status === 'paid' && !$invoice->stock_deducted) {
-                $orderStockDeducted = $order->stock_deducted;
-                if (!$orderStockDeducted) {
+            // Deduct stock if paid (and if order hasn't already done it, respecting Devis stock rules)
+            if ($invoice->type === 'invoice' && !$invoice->stock_deducted) {
+                if ($order->isDevisRequest()) {
+                    if ((string) $order->devis_document_type !== 'facture') {
+                        $order->update(['devis_document_type' => 'facture']);
+                    }
+                    $order->syncDevisStockState(Auth::id(), "Facture générée #{$invoice->invoice_number}");
+                } elseif ($invoice->payment_status === 'paid' && !$order->stock_deducted) {
                     $order->deductStock(Auth::id(), "Facture générée #{$invoice->invoice_number}");
                     $invoice->update(['stock_deducted' => true]);
                 }
