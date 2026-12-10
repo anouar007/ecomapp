@@ -162,12 +162,12 @@
         <div class="col-12 col-lg text-center text-lg-start">
             <div class="d-flex flex-column flex-lg-row align-items-center gap-2 mb-2">
                 <h1 class="h3 fw-bold mb-0 text-dark">#{{ $order->order_number }}</h1>
-                <select class="brand-badge-select status-update-ajax {{ $order->status === 'delivered' ? 'success' : ($order->status === 'cancelled' ? 'danger' : 'info') }}" 
+                <select class="brand-badge-select status-update-ajax {{ $order->status === 'shipped' ? 'success' : ($order->status === 'cancelled' ? 'danger' : (in_array($order->status, ['no_answer', 'unreachable']) ? 'warning' : 'info')) }}" 
                         data-order-id="{{ $order->id }}"
                         data-update-url="{{ route('orders.update', $order) }}"
                         style="width: 140px;">
-                    @foreach(['pending', 'processing', 'shipped', 'delivered', 'cancelled'] as $st)
-                        <option value="{{ $st }}" {{ $order->status === $st ? 'selected' : '' }}>{{ __(ucfirst($st)) }}</option>
+                    @foreach(['pending', 'contacted', 'shipped', 'no_answer', 'unreachable', 'cancelled'] as $st)
+                        <option value="{{ $st }}" {{ $order->status === $st ? 'selected' : '' }}>{{ __(ucwords(str_replace('_', ' ', $st))) }}</option>
                     @endforeach
                 </select>
             </div>
@@ -199,7 +199,7 @@
         <!-- Progress Tracker -->
         <div class="glass-card mb-4 p-3 p-lg-4 border-0 shadow-soft">
             @php
-                $steps = ['pending', 'processing', 'shipped', 'delivered'];
+                $steps = ['pending', 'contacted', 'shipped'];
                 $currentStatusIndex = array_search($order->status, $steps);
                 if ($order->status == 'cancelled') $currentStatusIndex = -1;
             @endphp
@@ -225,9 +225,8 @@
                             
                             $icons = [
                                 'pending' => 'fa-clock',
-                                'processing' => 'fa-cog',
-                                'shipped' => 'fa-truck',
-                                'delivered' => 'fa-check-circle'
+                                'contacted' => 'fa-phone',
+                                'shipped' => 'fa-truck'
                             ];
                         @endphp
                         <div class="timeline-step {{ $statusClass }}">
@@ -517,7 +516,7 @@ document.addEventListener('DOMContentLoaded', function() {
                 // Update classes
                 el.classList.remove('info', 'success', 'warning', 'danger');
                 if (field === 'status') {
-                    el.classList.add(value === 'delivered' ? 'success' : (value === 'cancelled' ? 'danger' : 'info'));
+                    el.classList.add(value === 'shipped' ? 'success' : (value === 'cancelled' ? 'danger' : (['no_answer', 'unreachable'].includes(value) ? 'warning' : 'info')));
                     // Optional: auto-refresh after a delay to update the timeline
                     setTimeout(() => location.reload(), 1500);
                 } else {

@@ -38,8 +38,8 @@
                 <label class="form-label fw-bold small text-muted text-uppercase mb-2" style="font-size: 0.65rem; letter-spacing: 0.05em;">{{ __('Status') }}</label>
                 <select name="status" class="form-select custom-select-premium">
                     <option value="">{{ __('All Statuses') }}</option>
-                    @foreach(['pending', 'processing', 'shipped', 'delivered', 'cancelled'] as $st)
-                        <option value="{{ $st }}" {{ request('status') == $st ? 'selected' : '' }}>{{ __(ucfirst($st)) }}</option>
+                    @foreach(['pending', 'contacted', 'shipped', 'no_answer', 'unreachable', 'cancelled'] as $st)
+                        <option value="{{ $st }}" {{ request('status') == $st ? 'selected' : '' }}>{{ __(ucwords(str_replace('_', ' ', $st))) }}</option>
                     @endforeach
                 </select>
             </div>
@@ -88,13 +88,16 @@
 
     @push('scripts')
     <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+    @if(app()->getLocale() == 'ar')
+        <script src="https://cdn.jsdelivr.net/npm/flatpickr/dist/l10n/ar.js"></script>
+    @endif
     <script>
         document.addEventListener('DOMContentLoaded', function() {
             flatpickr("#date_range", {
                 mode: "range",
                 dateFormat: "Y-m-d",
                 allowInput: true,
-                locale: "{{ app()->getLocale() == 'ar' ? 'ar' : 'en' }}"
+                locale: (typeof flatpickr !== 'undefined' && flatpickr.l10ns && flatpickr.l10ns.ar && "{{ app()->getLocale() }}" === "ar") ? "ar" : "default"
             });
         });
     </script>
@@ -114,20 +117,12 @@
                     </div>
                 </div>
                 <div class="d-flex flex-column gap-2 align-items-end">
-                    <select class="brand-badge-select status-update-ajax {{ $order->status === 'delivered' ? 'success' : ($order->status === 'cancelled' ? 'danger' : 'info') }}" 
+                    <select class="brand-badge-select status-update-ajax {{ $order->status === 'shipped' ? 'success' : ($order->status === 'cancelled' ? 'danger' : (in_array($order->status, ['no_answer', 'unreachable']) ? 'warning' : 'info')) }}" 
                             data-order-id="{{ $order->id }}"
                             data-update-url="{{ route('orders.update', $order) }}"
                             style="font-size: 0.65rem; width: 100px; padding: 0.25rem 0.5rem;">
-                        @foreach(['pending', 'processing', 'shipped', 'delivered', 'cancelled'] as $st)
-                            <option value="{{ $st }}" {{ $order->status === $st ? 'selected' : '' }}>{{ __(ucfirst($st)) }}</option>
-                        @endforeach
-                    </select>
-                    <select class="brand-badge-select payment-update-ajax {{ $order->payment_status === 'paid' ? 'success' : ($order->payment_status === 'failed' ? 'danger' : 'warning') }}"
-                            data-order-id="{{ $order->id }}"
-                            data-update-url="{{ route('orders.update', $order) }}"
-                            style="font-size: 0.65rem; width: 100px; padding: 0.25rem 0.5rem;">
-                        @foreach(['pending', 'paid', 'failed', 'refunded'] as $pst)
-                            <option value="{{ $pst }}" {{ $order->payment_status === $pst ? 'selected' : '' }}>{{ __(ucfirst($pst)) }}</option>
+                        @foreach(['pending', 'contacted', 'shipped', 'no_answer', 'unreachable', 'cancelled'] as $st)
+                            <option value="{{ $st }}" {{ $order->status === $st ? 'selected' : '' }}>{{ __(ucwords(str_replace('_', ' ', $st))) }}</option>
                         @endforeach
                     </select>
                 </div>
@@ -184,7 +179,6 @@
                         <th class="text-center">{{ __('Items') }}</th>
                         <th class="text-end">{{ __('Total') }}</th>
                         <th class="text-center">{{ __('Fulfillment') }}</th>
-                        <th class="text-center">{{ __('Payment') }}</th>
                         <th>{{ __('Date') }}</th>
                         <th class="text-end" style="padding-right: 1.5rem;">{{ __('Actions') }}</th>
                     </tr>
@@ -210,20 +204,11 @@
                             {{ $order->formatted_total }}
                         </td>
                         <td class="text-center">
-                            <select class="brand-badge-select status-update-ajax {{ $order->status === 'delivered' ? 'success' : ($order->status === 'cancelled' ? 'danger' : 'info') }}" 
+                            <select class="brand-badge-select status-update-ajax {{ $order->status === 'shipped' ? 'success' : ($order->status === 'cancelled' ? 'danger' : (in_array($order->status, ['no_answer', 'unreachable']) ? 'warning' : 'info')) }}" 
                                     data-order-id="{{ $order->id }}"
                                     data-update-url="{{ route('orders.update', $order) }}">
-                                @foreach(['pending', 'processing', 'shipped', 'delivered', 'cancelled'] as $st)
-                                    <option value="{{ $st }}" {{ $order->status === $st ? 'selected' : '' }}>{{ __(ucfirst($st)) }}</option>
-                                @endforeach
-                            </select>
-                        </td>
-                        <td class="text-center">
-                            <select class="brand-badge-select payment-update-ajax {{ $order->payment_status === 'paid' ? 'success' : ($order->payment_status === 'failed' ? 'danger' : 'warning') }}"
-                                    data-order-id="{{ $order->id }}"
-                                    data-update-url="{{ route('orders.update', $order) }}">
-                                @foreach(['pending', 'paid', 'failed', 'refunded'] as $pst)
-                                    <option value="{{ $pst }}" {{ $order->payment_status === $pst ? 'selected' : '' }}>{{ __(ucfirst($pst)) }}</option>
+                                @foreach(['pending', 'contacted', 'shipped', 'no_answer', 'unreachable', 'cancelled'] as $st)
+                                    <option value="{{ $st }}" {{ $order->status === $st ? 'selected' : '' }}>{{ __(ucwords(str_replace('_', ' ', $st))) }}</option>
                                 @endforeach
                             </select>
                         </td>
@@ -348,7 +333,7 @@
                     // Update classes
                     el.classList.remove('info', 'success', 'warning', 'danger');
                     if (field === 'status') {
-                        el.classList.add(value === 'delivered' ? 'success' : (value === 'cancelled' ? 'danger' : 'info'));
+                        el.classList.add(value === 'shipped' ? 'success' : (value === 'cancelled' ? 'danger' : (['no_answer', 'unreachable'].includes(value) ? 'warning' : 'info')));
                     } else {
                         el.classList.add(value === 'paid' ? 'success' : (value === 'failed' ? 'danger' : 'warning'));
                     }

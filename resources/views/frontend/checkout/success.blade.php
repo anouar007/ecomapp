@@ -359,6 +359,29 @@
                 </div>
             </div>
 
+            <!-- Customer Details -->
+            <div style="border: 1px solid #f5eee4; border-radius: 12px; padding: 1rem 1.25rem; margin-bottom: 1.5rem; text-align: start; background: #fffdf9;">
+                <div class="d-flex align-items-center gap-2 mb-2" style="font-size: 0.9rem;">
+                    <i class="fas fa-user" style="color: #c5a059; width: 18px; text-align: center;"></i>
+                    <span class="text-muted">الاسم:</span>
+                    <strong class="text-dark">{{ $order->customer_name }}</strong>
+                </div>
+                @if($order->customer_phone)
+                <div class="d-flex align-items-center gap-2 mb-2" style="font-size: 0.9rem;">
+                    <i class="fas fa-phone-alt" style="color: #c5a059; width: 18px; text-align: center;"></i>
+                    <span class="text-muted">الهاتف:</span>
+                    <strong class="text-dark" dir="ltr">{{ $order->customer_phone }}</strong>
+                </div>
+                @endif
+                @if($order->shipping_address || $order->shipping_city)
+                <div class="d-flex align-items-center gap-2" style="font-size: 0.9rem;">
+                    <i class="fas fa-map-marker-alt" style="color: #c5a059; width: 18px; text-align: center;"></i>
+                    <span class="text-muted">العنوان:</span>
+                    <strong class="text-dark">{{ collect([$order->shipping_address, $order->shipping_city])->filter()->implode('، ') }}</strong>
+                </div>
+                @endif
+            </div>
+
             <div class="whats-next-divider">ماذا بعد؟</div>
 
             <div class="info-box">

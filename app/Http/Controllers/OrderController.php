@@ -176,7 +176,7 @@ class OrderController extends Controller
     public function update(Request $request, Order $order)
     {
         $validated = $request->validate([
-            'status' => ['sometimes', 'in:pending,processing,shipped,delivered,cancelled'],
+            'status' => ['sometimes', 'in:pending,contacted,shipped,no_answer,unreachable,cancelled'],
             'payment_status' => ['sometimes', 'in:pending,paid,failed,refunded'],
 
             'payment_method' => ['nullable', 'string', 'max:50'],
@@ -184,7 +184,34 @@ class OrderController extends Controller
             'notes' => ['nullable', 'string'],
         ]);
 
-        $order->update($validated);
+        $oldStatus = $order->status;
+        $newStatus = $validated['status'] ?? $oldStatus;
+
+        DB::transaction(function () use ($order, $validated, $oldStatus, $newStatus) {
+            $order->update($validated);
+
+            // Restore stock when transitioning to cancelled
+            if ($oldStatus !== 'cancelled' && $newStatus === 'cancelled') {
+                foreach ($order->items()->with('product')->get() as $item) {
+                    if ($item->product) {
+                        $item->product->increment('stock', $item->quantity);
+                    }
+                    if (!empty($item->variant_id) && method_exists($item, 'variant') && $item->variant) {
+                        $item->variant->increment('stock', $item->quantity);
+                    }
+                }
+            } elseif ($oldStatus === 'cancelled' && $newStatus !== 'cancelled') {
+                // Re-deduct stock if a cancelled order is reopened
+                foreach ($order->items()->with('product')->get() as $item) {
+                    if ($item->product) {
+                        $item->product->decrement('stock', $item->quantity);
+                    }
+                    if (!empty($item->variant_id) && method_exists($item, 'variant') && $item->variant) {
+                        $item->variant->decrement('stock', $item->quantity);
+                    }
+                }
+            }
+        });
         
         if ($request->wantsJson()) {
             return response()->json([
@@ -210,10 +237,15 @@ class OrderController extends Controller
 
         DB::beginTransaction();
         try {
-            // Restore stock for cancelled/pending orders
-            foreach ($order->items as $item) {
-                if ($item->product) {
-                    $item->product->increment('stock', $item->quantity);
+            // Restore stock for pending orders (cancelled orders already restored stock)
+            if ($order->status !== 'cancelled') {
+                foreach ($order->items as $item) {
+                    if ($item->product) {
+                        $item->product->increment('stock', $item->quantity);
+                    }
+                    if (!empty($item->variant_id) && method_exists($item, 'variant') && $item->variant) {
+                        $item->variant->increment('stock', $item->quantity);
+                    }
                 }
             }
 

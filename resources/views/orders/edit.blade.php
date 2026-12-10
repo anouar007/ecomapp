@@ -42,9 +42,10 @@
                     </label>
                     <select id="status" name="status" class="form-control" required>
                         <option value="pending" {{ old('status', $order->status) == 'pending' ? 'selected' : '' }}>{{ __('Pending') }}</option>
-                        <option value="processing" {{ old('status', $order->status) == 'processing' ? 'selected' : '' }}>{{ __('Processing') }}</option>
+                        <option value="contacted" {{ old('status', $order->status) == 'contacted' ? 'selected' : '' }}>{{ __('Contacted') }}</option>
                         <option value="shipped" {{ old('status', $order->status) == 'shipped' ? 'selected' : '' }}>{{ __('Shipped') }}</option>
-                        <option value="delivered" {{ old('status', $order->status) == 'delivered' ? 'selected' : '' }}>{{ __('Delivered') }}</option>
+                        <option value="no_answer" {{ old('status', $order->status) == 'no_answer' ? 'selected' : '' }}>{{ __('No Answer') }}</option>
+                        <option value="unreachable" {{ old('status', $order->status) == 'unreachable' ? 'selected' : '' }}>{{ __('Unreachable') }}</option>
                         <option value="cancelled" {{ old('status', $order->status) == 'cancelled' ? 'selected' : '' }}>{{ __('Cancelled') }}</option>
                     </select>
                 </div>
