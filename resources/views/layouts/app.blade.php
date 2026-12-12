@@ -2032,5 +2032,164 @@
 
     <!-- Zero-Refresh High-Performance SPA Navigation Engine -->
     <script src="{{ asset('js/spa-navigation.js') }}?v={{ file_exists(public_path('js/spa-navigation.js')) ? filemtime(public_path('js/spa-navigation.js')) : time() }}"></script>
+
+    <script>
+    (function () {
+        const RESULT_SELECTORS = [
+            '.products-table-wrapper',
+            '#pcost-list-container',
+            '#inventory-results-container',
+            '.orders-table-card',
+            '.mobile-orders-container',
+            '.table-responsive',
+            '.d-block.d-lg-none',
+            '.d-block.d-md-none',
+            '.products-table-footer',
+            '.orders-hero-metrics',
+        ];
+
+        function findResultContainers(form) {
+            const found = [];
+            const seen = new Set();
+
+            RESULT_SELECTORS.forEach(function (sel) {
+                document.querySelectorAll(sel).forEach(function (el) {
+                    if (seen.has(el)) return;
+                    if (el.contains(form) || form.contains(el)) return;
+                    if (el.closest('.modal') || el.closest('.offcanvas') || el.closest('nav.sidebar')) return;
+                    // Skip if an ancestor is already in found
+                    for (const existing of found) {
+                        if (existing.contains(el)) return;
+                    }
+                    seen.add(el);
+                    found.push(el);
+                });
+            });
+
+            // Fallback to standalone <table> if no wrapper was matched
+            if (found.length === 0) {
+                document.querySelectorAll('table').forEach(function (tbl) {
+                    if (!tbl.contains(form) && !form.contains(tbl) && !tbl.closest('.modal')) {
+                        found.push(tbl);
+                    }
+                });
+            }
+
+            return found;
+        }
+
+        function initLiveProductSearch() {
+            document.querySelectorAll('form').forEach(function (form) {
+                const method = (form.getAttribute('method') || 'GET').toUpperCase();
+                if (method !== 'GET') return;
+                if (form.dataset.noGlobalLiveSearch === '1') return;
+
+                const searchInput = form.querySelector('input[name="search"], input[type="search"], input[name="q"]');
+                if (!searchInput || form.dataset.liveSearchBound === '1') return;
+
+                const targets = findResultContainers(form);
+                if (targets.length === 0) return;
+
+                form.dataset.liveSearchBound = '1';
+                let lastSubmittedQuery = searchInput.value;
+                let activeController = null;
+
+                function refreshResultsOnly() {
+                    const action = form.getAttribute('action') || window.location.pathname;
+                    const params = new URLSearchParams(new FormData(form));
+                    const url = action + (action.includes('?') ? '&' : '?') + params.toString();
+
+                    if (activeController) {
+                        activeController.abort();
+                    }
+                    activeController = new AbortController();
+
+                    const currentTargets = findResultContainers(form);
+                    currentTargets.forEach(function (el) {
+                        el.style.opacity = '0.55';
+                        el.style.transition = 'opacity 0.15s ease';
+                    });
+
+                    fetch(url, {
+                        signal: activeController.signal,
+                        cache: 'no-store',
+                        headers: {
+                            'X-Requested-With': 'XMLHttpRequest',
+                            'X-SPA-Navigation': '1'
+                        }
+                    })
+                    .then(function (res) {
+                        if (!res.ok) throw new Error('HTTP ' + res.status);
+                        return res.text();
+                    })
+                    .then(function (html) {
+                        const doc = new DOMParser().parseFromString(html, 'text/html');
+
+                        // Update every matching desktop, mobile, footer, and KPI container without touching the filter form
+                        RESULT_SELECTORS.forEach(function (sel) {
+                            const curList = Array.from(document.querySelectorAll(sel)).filter(function (el) {
+                                return !el.contains(form) && !form.contains(el) && !el.closest('.modal') && !el.closest('nav.sidebar');
+                            });
+                            const newList = Array.from(doc.querySelectorAll(sel)).filter(function (el) {
+                                return !el.closest('.modal') && !el.closest('nav.sidebar');
+                            });
+                            curList.forEach(function (curEl, idx) {
+                                if (newList[idx]) {
+                                    curEl.innerHTML = newList[idx].innerHTML;
+                                }
+                            });
+                        });
+
+                        lastSubmittedQuery = searchInput.value;
+                        if (window.history && window.history.replaceState) {
+                            window.history.replaceState(null, '', url);
+                        }
+                        if (window.WinaSPA && typeof window.WinaSPA.reinitializeUI === 'function') {
+                            window.WinaSPA.reinitializeUI();
+                        }
+                    })
+                    .catch(function (err) {
+                        if (err.name !== 'AbortError') {
+                            console.warn('Live search fallback:', err);
+                        }
+                    })
+                    .finally(function () {
+                        findResultContainers(form).forEach(function (el) {
+                            el.style.opacity = '1';
+                        });
+                    });
+                }
+
+                // 1. Refresh ONLY on space added (or when cleared) without touching the input
+                searchInput.addEventListener('input', function (e) {
+                    const val = searchInput.value;
+                    if ((e.data === ' ' || val.endsWith(' ')) && val !== lastSubmittedQuery) {
+                        refreshResultsOnly();
+                    } else if (val === '' && lastSubmittedQuery !== '') {
+                        refreshResultsOnly();
+                    }
+                });
+
+                // 2. Refresh on focus out (blur) if query changed
+                searchInput.addEventListener('blur', function () {
+                    if (searchInput.value !== lastSubmittedQuery) {
+                        refreshResultsOnly();
+                    }
+                });
+
+                // 3. Refresh on form submit / filter button click without losing input state (capture phase beats SPA full-page submit)
+                form.addEventListener('submit', function (e) {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    e.stopImmediatePropagation();
+                    refreshResultsOnly();
+                }, true);
+            });
+        }
+
+        document.addEventListener('DOMContentLoaded', initLiveProductSearch);
+        document.addEventListener('spa:navigated', initLiveProductSearch);
+    })();
+    </script>
 </body>
 </html>

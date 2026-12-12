@@ -1085,12 +1085,30 @@
         var listContainer = document.getElementById('pcostListContainer');
 
         if (searchInp) {
-            searchInp.addEventListener('input', function () {
+            var lastPcostSearch = searchInp.value;
+            searchInp.addEventListener('input', function (e) {
                 if (clearBtn) clearBtn.classList.toggle('d-none', !this.value.trim());
-                clearTimeout(searchTimer);
-                searchTimer = setTimeout(function () {
+                var val = this.value;
+                if ((e.data === ' ' || val.endsWith(' ')) && val !== lastPcostSearch) {
+                    lastPcostSearch = val;
                     fetchProductCostsList();
-                }, 220);
+                } else if (val === '' && lastPcostSearch !== '') {
+                    lastPcostSearch = '';
+                    fetchProductCostsList();
+                }
+            });
+            searchInp.addEventListener('blur', function () {
+                if (this.value !== lastPcostSearch) {
+                    lastPcostSearch = this.value;
+                    fetchProductCostsList();
+                }
+            });
+            searchInp.addEventListener('keydown', function (e) {
+                if (e.key === 'Enter') {
+                    e.preventDefault();
+                    lastPcostSearch = this.value;
+                    fetchProductCostsList();
+                }
             });
         }
         if (catSel) catSel.addEventListener('change', function () { fetchProductCostsList(); });
