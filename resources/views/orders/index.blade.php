@@ -175,6 +175,54 @@
         background: rgba(255, 255, 255, 0.85);
         color: #856404;
     }
+    .kpi-theme-en-traitement.active-filter .order-kpi-label,
+    .kpi-theme-en-traitement.active-filter .order-kpi-value,
+    .kpi-theme-en-traitement.active-filter .order-kpi-footer,
+    .kpi-theme-en-traitement.active-filter .order-kpi-badge,
+    .kpi-theme-en-traitement.active-filter .order-kpi-icon {
+        color: #0f172a !important;
+    }
+    .order-benefit-pill.is-positive {
+        background: linear-gradient(135deg, #fef08a 0%, #facc15 55%, #eab308 100%) !important;
+        color: #5c2d0c !important;
+        border: 1.5px solid #ca8a04 !important;
+        border-radius: 9999px !important;
+        font-weight: 700 !important;
+        box-shadow: 0 1px 2px rgba(202, 138, 4, 0.2) !important;
+    }
+    .orders-index-page .orders-hero-subbar {
+        display: flex !important;
+        flex-wrap: wrap !important;
+        align-items: center !important;
+        justify-content: space-between !important;
+        gap: 0.75rem !important;
+    }
+    .orders-index-page .orders-channel-tabs {
+        display: inline-flex !important;
+        flex-wrap: nowrap !important;
+        align-items: center !important;
+        overflow-x: auto !important;
+        white-space: nowrap !important;
+        max-width: 100% !important;
+        scrollbar-width: none;
+        -ms-overflow-style: none;
+    }
+    .orders-index-page .orders-channel-tabs::-webkit-scrollbar {
+        display: none;
+    }
+    .orders-index-page .orders-channel-tab {
+        flex-shrink: 0 !important;
+        white-space: nowrap !important;
+    }
+    @media (min-width: 1200px) {
+        .orders-index-page .orders-kpi-grid .order-kpi-card {
+            padding: 10px 12px;
+            min-height: 66px;
+        }
+        .orders-index-page .orders-kpi-grid .order-kpi-value {
+            font-size: 1.35rem;
+        }
+    }
 
     .kpi-theme-en-demande {
         --kpi-accent: #c61aff;
@@ -422,8 +470,9 @@
 
         <div class="orders-hero-subbar">
             <div class="orders-channel-tabs" role="navigation" aria-label="Navigation Commandes">
-                <a href="{{ route('orders.all') }}" class="orders-channel-tab {{ $isAllChannel ? 'active' : '' }}">
-                    <i class="fas fa-layer-group" style="{{ $isAllChannel ? 'color: #4f46e5;' : '' }}"></i>
+                @php $isFacturesTabActive = $isAllChannel && strtolower((string) request('doc_type')) === 'facture'; @endphp
+                <a href="{{ route('orders.all') }}" class="orders-channel-tab {{ ($isAllChannel && !$isFacturesTabActive) ? 'active' : '' }}">
+                    <i class="fas fa-layer-group" style="{{ ($isAllChannel && !$isFacturesTabActive) ? 'color: #4f46e5;' : '' }}"></i>
                     <span>Toutes</span>
                 </a>
                 <a href="{{ route('orders.index') }}" class="orders-channel-tab {{ $isWebChannel ? 'active' : '' }}">
@@ -433,6 +482,14 @@
                 <a href="{{ route('orders.pos') }}" class="orders-channel-tab {{ $isPosChannel ? 'active' : '' }}">
                     <i class="fas fa-cash-register {{ $isPosChannel ? 'text-danger' : '' }}"></i>
                     <span>Commandes POS</span>
+                </a>
+                <a href="{{ route('devis-requests.index') }}" class="orders-channel-tab {{ $isDevisChannel ? 'active' : '' }}">
+                    <i class="fas fa-file-signature {{ $isDevisChannel ? 'text-dark' : 'text-secondary' }}"></i>
+                    <span>Devis</span>
+                </a>
+                <a href="{{ route('orders.all', ['doc_type' => 'facture']) }}" class="orders-channel-tab {{ $isFacturesTabActive ? 'active' : '' }}">
+                    <i class="fas fa-file-invoice {{ $isFacturesTabActive ? 'text-success' : 'text-success' }}"></i>
+                    <span>Factures</span>
                 </a>
                 <a href="{{ route('orders.staff-stats') }}" class="orders-channel-tab">
                     <i class="fas fa-user-check text-success"></i>
@@ -467,7 +524,7 @@
                     <span class="orders-metric-chip is-revenue">
                         <i class="fas fa-coins"></i>
                         <strong class="orders-strong" id="kpi-revenue-orders">{{ currency($stats['revenue'] ?? 0) }}</strong>
-                        <span class="d-none d-sm-inline">encaissés</span>
+                        <span class="d-none d-sm-inline">valeur</span>
                     </span>
                 @endif
                 @if(!empty($canViewBenefit) && array_key_exists('benefit', $stats))
@@ -504,7 +561,7 @@
     @endphp
 
     <!-- 9 Delivery Status Cards (3 per row on Mobile & Desktop) -->
-    <div class="row row-cols-3 g-2.5 g-md-3 mb-3 mb-md-4 orders-kpi-grid">
+    <div class="row row-cols-2 row-cols-md-3 row-cols-xl-5 g-2 g-md-2.5 mb-3 orders-kpi-grid">
         <!-- 0. Toutes les commandes (All orders) -->
         <div class="col mb-2">
             <a href="{{ route($indexRoute, request()->except(['status', 'page'])) }}" 
@@ -732,8 +789,25 @@
                 $isEditedQuick = request()->boolean('edited');
                 $quickTax = strtolower((string) request('tax_mode'));
                 $quickDeliv = strtolower((string) request('delivery_type'));
+                $quickDocType = strtolower((string) request('doc_type'));
             @endphp
             <div class="orders-quick-chips" aria-label="Filtres rapides">
+                @if($isAllChannel || $isDevisChannel)
+                    <a href="{{ $quickDocType === 'facture' ? request()->fullUrlWithQuery(['doc_type' => null, 'page' => null]) : request()->fullUrlWithQuery(['doc_type' => 'facture', 'page' => null]) }}"
+                       class="orders-quick-chip {{ $quickDocType === 'facture' ? 'active' : '' }}">
+                        <i class="fas fa-file-invoice text-success"></i><span>Factures</span>
+                        @if(isset($stats['facture_count']) && $stats['facture_count'] > 0)
+                            <span class="badge rounded-pill {{ $quickDocType === 'facture' ? 'bg-white text-dark' : 'bg-light text-secondary border' }} px-1.5 py-0" style="font-size: 0.65rem;">{{ $stats['facture_count'] }}</span>
+                        @endif
+                    </a>
+                    <a href="{{ $quickDocType === 'devis' ? request()->fullUrlWithQuery(['doc_type' => null, 'page' => null]) : request()->fullUrlWithQuery(['doc_type' => 'devis', 'page' => null]) }}"
+                       class="orders-quick-chip {{ $quickDocType === 'devis' ? 'active' : '' }}">
+                        <i class="fas fa-file-signature text-secondary"></i><span>Devis</span>
+                        @if(isset($stats['devis_count']) && $stats['devis_count'] > 0)
+                            <span class="badge rounded-pill {{ $quickDocType === 'devis' ? 'bg-white text-dark' : 'bg-light text-secondary border' }} px-1.5 py-0" style="font-size: 0.65rem;">{{ $stats['devis_count'] }}</span>
+                        @endif
+                    </a>
+                @endif
                 <a href="{{ $isTodayPreset ? request()->fullUrlWithQuery(['date_preset' => null, 'date_from' => null, 'date_to' => null, 'page' => null]) : request()->fullUrlWithQuery(['date_preset' => 'today', 'date_from' => null, 'date_to' => null, 'page' => null]) }}"
                    class="orders-quick-chip {{ $isTodayPreset ? 'active' : '' }}">
                     <i class="far fa-calendar-check"></i><span>Aujourd'hui</span>
@@ -1175,9 +1249,30 @@
                             </div>
                             @if($order->isDevisRequest())
                                 <div class="d-flex align-items-center gap-1 flex-wrap mt-1">
-                                    <span class="badge {{ $order->isDevisFacture() ? 'bg-success-subtle text-success border-success-subtle' : 'bg-secondary-subtle text-dark border-secondary-subtle' }} border rounded-pill px-2 py-0.5" style="font-size: 0.66rem;">
-                                        <i class="fas {{ $order->isDevisFacture() ? 'fa-file-invoice' : 'fa-file-signature' }} me-1"></i>{{ $order->isDevisFacture() ? 'Facture' : 'Devis' }}
-                                    </span>
+                                    <div class="dropdown d-inline-block">
+                                        <button type="button"
+                                                class="badge {{ $order->isDevisFacture() ? 'bg-success-subtle text-success border-success-subtle' : 'bg-secondary-subtle text-dark border-secondary-subtle' }} border rounded-pill px-2 py-0.5 dropdown-toggle"
+                                                style="font-size: 0.66rem; cursor: pointer;"
+                                                data-bs-toggle="dropdown"
+                                                aria-expanded="false"
+                                                title="Basculer entre Devis et Facture">
+                                            <i class="fas {{ $order->isDevisFacture() ? 'fa-file-invoice' : 'fa-file-signature' }} me-1"></i>{{ $order->isDevisFacture() ? 'Facture' : 'Devis' }}
+                                        </button>
+                                        <ul class="dropdown-menu shadow-sm border rounded-3 p-1">
+                                            <li>
+                                                <button type="button" class="dropdown-item rounded-2 small py-1.5 {{ !$order->isDevisFacture() ? 'active' : '' }}"
+                                                        onclick="window.updateOrderDevisDocType({{ $order->id }}, 'devis')">
+                                                    <i class="fas fa-file-signature me-1.5"></i> Devis (Proforma)
+                                                </button>
+                                            </li>
+                                            <li>
+                                                <button type="button" class="dropdown-item rounded-2 small py-1.5 {{ $order->isDevisFacture() ? 'active' : '' }}"
+                                                        onclick="window.updateOrderDevisDocType({{ $order->id }}, 'facture')">
+                                                    <i class="fas fa-file-invoice me-1.5"></i> Passer en Facture
+                                                </button>
+                                            </li>
+                                        </ul>
+                                    </div>
                                     <span class="badge {{ $order->stock_deducted ? 'bg-success-subtle text-success border-success-subtle' : 'bg-warning-subtle text-warning-emphasis border-warning-subtle' }} border rounded-pill px-2 py-0.5" style="font-size: 0.66rem;">
                                         <i class="fas {{ $order->stock_deducted ? 'fa-check-circle' : 'fa-shield-halved' }} me-1"></i>{{ $order->stock_deducted ? 'Stock prélevé' : 'Non prélevé' }}
                                     </span>
@@ -1285,8 +1380,9 @@
                                                 <span class="badge bg-light text-secondary border px-1 py-0 me-1" style="font-size: 0.65rem;">{{ $firstItem->variant_name }}</span>
                                             @endif
                                             <span>x{{ $firstItem->quantity }}</span>
-                                            @if($order->items->count() > 1)
-                                                <span class="badge order-multi-items-gold-badge px-1.5 py-0 ms-1" style="font-size: 0.64rem;">{{ $order->items->count() }} art.</span>
+                                            @php $orderTotalQty = (int) $order->items->sum('quantity'); @endphp
+                                            @if($orderTotalQty > 1)
+                                                <span class="badge order-multi-items-gold-badge px-1.5 py-0 ms-1" style="font-size: 0.64rem;">{{ $orderTotalQty }} art.</span>
                                             @endif
                                         </div>
                                         @php
@@ -2894,5 +2990,30 @@
             });
         }
     });
+
+    window.updateOrderDevisDocType = function (orderId, docType) {
+        fetch('/devis-requests/' + orderId + '/workflow', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'Accept': 'application/json',
+                'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || ''
+            },
+            body: JSON.stringify({ devis_document_type: docType })
+        })
+        .then(function (r) { return r.json().then(function (d) { return { ok: r.ok, data: d }; }); })
+        .then(function (res) {
+            if (!res.ok || !res.data.success) {
+                var msg = (res.data && res.data.message) || 'Erreur lors de la mise à jour.';
+                if (window.Swal) Swal.fire({ icon: 'error', title: 'Erreur', text: msg });
+                else alert(msg);
+                return;
+            }
+            window.location.reload();
+        })
+        .catch(function () {
+            if (window.Swal) Swal.fire({ icon: 'error', title: 'Erreur réseau', text: 'Veuillez réessayer.' });
+        });
+    };
 </script>
 @endpush

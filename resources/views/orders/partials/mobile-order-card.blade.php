@@ -39,6 +39,11 @@
                         title="Copier le N°">
                     <i class="far fa-copy"></i>
                 </button>
+                @if($order->isDevisRequest())
+                    <span class="badge {{ $order->isDevisFacture() ? 'bg-success-subtle text-success border-success-subtle' : 'bg-secondary-subtle text-dark border-secondary-subtle' }} border rounded-pill px-2 py-0.5" style="font-size: 0.65rem;">
+                        <i class="fas {{ $order->isDevisFacture() ? 'fa-file-invoice' : 'fa-file-signature' }} me-1"></i>{{ $order->isDevisFacture() ? 'Facture' : 'Devis' }}
+                    </span>
+                @endif
                 @if(!empty($showChannelBadge))
                     @php $cardIsPos = $order->isPosOrder(); @endphp
                     <span class="order-channel-pill is-compact {{ $cardIsPos ? 'is-pos' : 'is-web' }}">

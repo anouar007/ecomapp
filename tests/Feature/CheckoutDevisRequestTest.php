@@ -130,18 +130,20 @@ class CheckoutDevisRequestTest extends TestCase
             ->assertSee('Atlas Production SARL', false);
 
         // SEPARATE ADMIN PAGE CHECK:
-        // Must NOT appear on /orders, /orders/all, or /orders/pos
+        // Must NOT appear on /orders (Website) or /orders/pos (POS)
         $this->actingAs($admin)->get(route('orders.index'))
-            ->assertOk()
-            ->assertDontSee($devis->order_number);
-
-        $this->actingAs($admin)->get(route('orders.all'))
             ->assertOk()
             ->assertDontSee($devis->order_number);
 
         $this->actingAs($admin)->get(route('orders.pos'))
             ->assertOk()
             ->assertDontSee($devis->order_number);
+
+        // Appears on /orders/all (with Devis tag) and on /devis-requests
+        $this->actingAs($admin)->get(route('orders.all', ['doc_type' => 'devis']))
+            ->assertOk()
+            ->assertSee($devis->order_number)
+            ->assertSee('Devis', false);
 
         // MUST appear on separate /devis-requests page
         $this->actingAs($admin)->get(route('devis-requests.index'))
@@ -201,6 +203,16 @@ class CheckoutDevisRequestTest extends TestCase
         $this->assertNotNull($devis->fresh()->invoice, 'Official Facture record must exist.');
         $this->assertFalse((bool) $devis->fresh()->stock_deducted);
         $this->assertSame(10, (int) $product->fresh()->stock);
+
+        // Once converted to Facture, it MUST appear on /orders/all with the Facture tag (still not on /orders/pos)
+        $this->actingAs($admin)->get(route('orders.all'))
+            ->assertOk()
+            ->assertSee($devis->order_number)
+            ->assertSee('Facture', false);
+
+        $this->actingAs($admin)->get(route('orders.pos'))
+            ->assertOk()
+            ->assertDontSee($devis->order_number);
 
         // CASE 3: Now BOTH conditions are met: Document is 'facture' AND status changes from 'pending' -> 'processing'!
         // Stock MUST now be deducted (10 - 4 = 6) exactly once!

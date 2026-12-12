@@ -1755,6 +1755,22 @@ class Order extends Model
     }
 
     /**
+     * Scope a query to include all realized sales channels for /orders/all:
+     * Website orders + POS orders + Devis requests converted to Facture.
+     */
+    public function scopeAllSales($query)
+    {
+        return $query->where(function ($q) {
+            $q->where('is_devis', false)
+                ->orWhereNull('is_devis')
+                ->orWhere(function ($dq) {
+                    $dq->where('is_devis', true)
+                        ->where('devis_document_type', 'facture');
+                });
+        });
+    }
+
+    /**
      * Scope a query to only include Devis requests from checkout.
      */
     public function scopeDevisRequests($query)

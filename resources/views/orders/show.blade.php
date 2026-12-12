@@ -968,8 +968,9 @@
                     <div class="d-flex align-items-center gap-2 flex-wrap">
                         <h2 class="product-form-card-title m-0">
                             <i class="fas fa-box-open text-danger"></i> Articles commandés
-                            <span class="badge rounded-pill {{ $order->items->count() > 1 ? 'order-multi-items-gold-badge' : 'bg-light text-secondary border' }} px-2.5 ms-1" style="font-size: 0.72rem;">
-                                {{ $order->items->count() }} article{{ $order->items->count() > 1 ? 's' : '' }}
+                            @php $showTotalQty = (int) $order->items->sum('quantity'); @endphp
+                            <span class="badge rounded-pill {{ $showTotalQty > 1 ? 'order-multi-items-gold-badge' : 'bg-light text-secondary border' }} px-2.5 ms-1" style="font-size: 0.72rem;">
+                                {{ $showTotalQty }} article{{ $showTotalQty > 1 ? 's' : '' }}
                             </span>
                         </h2>
                         @if($order->stock_deducted)
@@ -1171,7 +1172,7 @@
                                         @endif
                                     </td>
                                     <td class="text-center py-3 tabular-nums">
-                                        <span class="badge bg-light text-dark border px-2.5 py-1.5 fw-bold" style="border-radius: 8px;">
+                                        <span class="badge {{ (int) $item->quantity > 1 ? 'order-multi-items-gold-badge' : 'bg-light text-dark border' }} px-2.5 py-1.5 fw-bold" style="border-radius: 8px;">
                                             x{{ $item->quantity }}
                                         </span>
                                     </td>
@@ -1245,7 +1246,7 @@
                             </div>
 
                             <div class="order-mobile-item-pricebar tabular-nums">
-                                <span class="badge bg-white text-dark border px-2 py-1">
+                                <span class="badge {{ (int) $item->quantity > 1 ? 'order-multi-items-gold-badge' : 'bg-white text-dark border' }} px-2 py-1">
                                     @if($item->original_price && (float) $item->original_price > (float) $item->price)
                                         <del class="text-muted me-1">{{ currency($item->original_price) }}</del>
                                         <span class="text-success order-money-strong">{{ currency($item->price) }}</span> &times; {{ $item->quantity }}
