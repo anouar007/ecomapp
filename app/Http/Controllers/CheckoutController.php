@@ -400,7 +400,7 @@ class CheckoutController extends Controller
                         'tax_mode' => 'ht',
                         'delivery_type' => $isStorePickup ? 'store' : 'ozon',
                         'status' => 'pending',
-                        'stock_deducted' => !$isDevisRequest,
+                        'stock_deducted' => false,
                         'payment_status' => 'pending',
                         'payment_method' => 'cod',
                     ]);
@@ -417,15 +417,13 @@ class CheckoutController extends Controller
                         $variantObj = $variantId ? \App\Models\ProductVariant::find($variantId) : null;
                         $itemSku = $variantObj && !empty($variantObj->sku) ? $variantObj->sku : ($product && !empty($product->sku) ? $product->sku : 'N/A');
 
-                        $defaultStoreIdForDevis = $isDevisRequest
-                            ? (($isStorePickup && $pickupStore) ? $pickupStore->id : Product::defaultStoreId())
-                            : null;
+                        $defaultStoreIdForOrder = ($isStorePickup && $pickupStore) ? $pickupStore->id : Product::defaultStoreId();
 
-                        $createdItem = OrderItem::create([
+                        OrderItem::create([
                             'order_id' => $order->id,
                             'product_id' => $productId,
                             'variant_id' => $variantId,
-                            'store_id' => $defaultStoreIdForDevis,
+                            'store_id' => $defaultStoreIdForOrder,
                             'variant_name' => $variantName,
                             'product_sku' => $itemSku,
                             'product_name' => $details['name'],
@@ -434,10 +432,9 @@ class CheckoutController extends Controller
                             'subtotal' => $price * $qty,
                         ]);
 
-                        if ($isDevisRequest) {
-                            // Do NOT deduct stock or allocate FIFO batches until converted to Facture + status changed from En attente
-                            continue;
-                        }
+                        // Website orders & Devis requests start as 'pending' ('En attente') so stock is NOT deducted
+                        // until status changes to reserved / processing / ready / shipped / delivered.
+                        continue;
 
                         // Decrement Stock (variant + per-store + global stock & stock_quantity + audit movement)
                         $usedStoreId = null;

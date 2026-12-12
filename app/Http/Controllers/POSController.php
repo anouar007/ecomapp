@@ -703,7 +703,7 @@ class POSController extends Controller
             $orderStatus = $validated['status'];
             $orderDeliveryType = Order::normalizeDeliveryType($validated['delivery_type']) ?? 'store';
             $orderTaxMode = strtolower((string) ($validated['tax_mode'] ?? 'ht')) === 'ttc' ? 'ttc' : 'ht';
-            $shouldDeductStock = $orderStatus === 'delivered';
+            $shouldDeductStock = in_array(strtolower((string) $orderStatus), Order::STOCK_DEDUCTED_STATUSES, true);
 
             $uploadedFiles = $request->file('payment_attachments', []);
             if (!is_array($uploadedFiles)) {

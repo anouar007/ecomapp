@@ -18,6 +18,18 @@ class Order extends Model
         'autre' => 'Autre',
     ];
 
+    /**
+     * Order statuses for which inventory must be deducted.
+     * Orders in 'pending', 'en_traitement', 'en_demande', or 'cancelled' must NOT deduct stock.
+     */
+    public const STOCK_DEDUCTED_STATUSES = [
+        'reserved',
+        'processing',
+        'ready',
+        'shipped',
+        'delivered',
+    ];
+
     public const CANCELLATION_REASONS = [
         'Client injoignable / Ne répond pas',
         'Client a changé d\'avis',
@@ -1768,36 +1780,33 @@ class Order extends Model
 
     /**
      * Determine whether this order/devis should currently have its stock deducted.
-     * For Devis requests: ONLY when converted to Facture AND status is out of 'pending' (and not 'cancelled').
+     * - Regular orders: ONLY when status is in STOCK_DEDUCTED_STATUSES (reserved, processing, ready, shipped, delivered).
+     * - Devis requests: ONLY when converted to Facture AND status is in STOCK_DEDUCTED_STATUSES.
      */
-    public function shouldHaveStockDeductedForDevis(): bool
+    public function shouldHaveStockDeducted(): bool
     {
-        if (!$this->isDevisRequest()) {
-            return strtolower((string) $this->status) !== 'cancelled';
-        }
-
         $status = strtolower((string) ($this->status ?? 'pending'));
 
-        return $this->isDevisFacture() && !in_array($status, ['pending', 'cancelled'], true);
+        if ($this->isDevisRequest()) {
+            return $this->isDevisFacture() && in_array($status, self::STOCK_DEDUCTED_STATUSES, true);
+        }
+
+        return in_array($status, self::STOCK_DEDUCTED_STATUSES, true);
     }
 
     /**
-     * Enforce the exact Devis stock rule idempotently:
-     * - Deduct stock ONLY when devis_document_type === 'facture' AND status is not 'pending' / 'cancelled'.
-     * - Restore stock if already deducted and reverted back to 'devis', 'pending', or 'cancelled'.
+     * Synchronize stock deduction/restoration idempotently based on the current status (and Facture state for Devis).
      */
-    public function syncDevisStockState(?int $userId = null, ?string $customReason = null): void
+    public function syncStockState(?int $userId = null, ?string $customReason = null): void
     {
-        if (!$this->isDevisRequest()) {
-            return;
-        }
-
-        $shouldDeduct = $this->shouldHaveStockDeductedForDevis();
+        $shouldDeduct = $this->shouldHaveStockDeducted();
 
         if ($shouldDeduct && !$this->stock_deducted) {
             $this->deductStock(
                 $userId ?? Auth::id(),
-                $customReason ?: "Validation Devis en Facture #{$this->order_number}"
+                $customReason ?: ($this->isDevisRequest()
+                    ? "Validation Devis en Facture #{$this->order_number}"
+                    : "Sortie stock commande #{$this->order_number}")
             );
             if ($this->invoice && !$this->invoice->stock_deducted) {
                 $this->invoice->update(['stock_deducted' => true]);
@@ -1805,12 +1814,35 @@ class Order extends Model
         } elseif (!$shouldDeduct && $this->stock_deducted) {
             $this->restoreStock(
                 $userId ?? Auth::id(),
-                $customReason ?: "Retour stock Devis #{$this->order_number}"
+                $customReason ?: ($this->isDevisRequest()
+                    ? "Retour stock Devis #{$this->order_number}"
+                    : "Restitution stock commande #{$this->order_number}")
             );
             if ($this->invoice && $this->invoice->stock_deducted) {
                 $this->invoice->update(['stock_deducted' => false]);
             }
         }
+    }
+
+    /**
+     * Determine whether this order/devis should currently have its stock deducted.
+     * For Devis requests: ONLY when converted to Facture AND status is out of 'pending' (and not 'cancelled').
+     */
+    public function shouldHaveStockDeductedForDevis(): bool
+    {
+        return $this->shouldHaveStockDeducted();
+    }
+
+    /**
+     * Enforce the exact Devis stock rule idempotently.
+     */
+    public function syncDevisStockState(?int $userId = null, ?string $customReason = null): void
+    {
+        if (!$this->isDevisRequest()) {
+            return;
+        }
+
+        $this->syncStockState($userId, $customReason);
     }
 
     /**

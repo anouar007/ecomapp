@@ -486,7 +486,7 @@ class OrderController extends Controller
             }
 
             // Deduct per-store + global/variant stock and log movements immediately
-            $order->deductStock(Auth::id(), "Création commande #{$order->order_number}");
+            $order->syncStockState(Auth::id(), "Création commande #{$order->order_number}");
 
             DB::commit();
 
@@ -969,11 +969,10 @@ class OrderController extends Controller
                     $orderUpdateData['cancelled_by'] = null;
                 }
 
-                // Restore stock BEFORE saving status='cancelled' (or reverting from delivered) using original items
+                // Restore stock BEFORE saving status='cancelled' (or reverting to pending / en_traitement) using original items
                 $shouldRestore = $order->isDevisRequest()
-                    ? ($validated['status'] === 'cancelled' || $validated['status'] === 'pending')
-                    : (($originalStatus === 'delivered' && $validated['status'] !== 'delivered')
-                        || ($validated['status'] === 'cancelled' && $originalStatus !== 'cancelled'));
+                    ? !in_array(strtolower((string) $validated['status']), Order::STOCK_DEDUCTED_STATUSES, true)
+                    : !in_array(strtolower((string) $validated['status']), Order::STOCK_DEDUCTED_STATUSES, true);
                 if ($shouldRestore && $order->stock_deducted) {
                     $reason = $validated['status'] === 'cancelled'
                         ? "Annulation " . ($order->isDevisRequest() ? 'devis' : 'commande') . " #{$order->order_number}" . ($cleanCancelReason !== '' ? " : {$cleanCancelReason}" : '')
@@ -1011,14 +1010,7 @@ class OrderController extends Controller
                     $this->applyPaymentStatusToOrder($order, 'paid');
                 }
 
-                if ($order->isDevisRequest()) {
-                    $order->syncDevisStockState(Auth::id());
-                } else {
-                    // Deduct stock on delivery if not yet deducted
-                    if ($validated['status'] === 'delivered' && !$order->stock_deducted) {
-                        $order->deductStock(Auth::id(), "Livraison commande #{$order->order_number}");
-                    }
-                }
+                $order->syncStockState(Auth::id());
 
                 // Mark order as edited if non-status details were modified on the edit form
                 if (!$itemsSyncChanged) {
@@ -1562,11 +1554,8 @@ class OrderController extends Controller
                 $originalStatus = $order->status;
                 $newStatus = $validated['status'];
 
-                // Restore stock BEFORE saving status='cancelled' so InventoryMovement records the full reason & staff user before OrderObserver runs
-                $shouldRestore = $order->isDevisRequest()
-                    ? ($newStatus === 'cancelled' || $newStatus === 'pending')
-                    : (($originalStatus === 'delivered' && $newStatus !== 'delivered')
-                        || ($newStatus === 'cancelled' && $originalStatus !== 'cancelled'));
+                // Restore stock BEFORE saving status='cancelled' (or reverting to pending / en_traitement) so InventoryMovement records the full reason & staff user
+                $shouldRestore = !in_array(strtolower((string) $newStatus), Order::STOCK_DEDUCTED_STATUSES, true);
                 if ($shouldRestore && $order->stock_deducted) {
                     $reason = $newStatus === 'cancelled'
                         ? "Annulation " . ($order->isDevisRequest() ? 'devis' : 'commande') . " #{$order->order_number} : {$cleanCancelReason}"
@@ -1614,11 +1603,7 @@ class OrderController extends Controller
                     }
                 }
 
-                if ($order->isDevisRequest()) {
-                    $order->syncDevisStockState(Auth::id());
-                } elseif ($newStatus === 'delivered' && !$order->stock_deducted) {
-                    $order->deductStock(Auth::id(), "Livraison commande #{$order->order_number}");
-                }
+                $order->syncStockState(Auth::id());
             }
 
             if (isset($validated['payment_status'])) {
