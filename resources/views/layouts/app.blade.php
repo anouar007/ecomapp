@@ -2036,10 +2036,12 @@
     <script>
     (function () {
         const RESULT_SELECTORS = [
+            '.brand-table-card',
             '.products-table-wrapper',
             '#pcost-list-container',
             '#inventory-results-container',
             '.orders-table-card',
+            '.devis-table-card',
             '.mobile-orders-container',
             '.table-responsive',
             '.d-block.d-lg-none',
