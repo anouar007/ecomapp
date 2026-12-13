@@ -102,12 +102,25 @@ class SmartOrderUpsellService
     ];
 
     /**
-     * Return up to $limit smartly recommended in-stock products for a confirmed order.
+     * Return smartly recommended + admin-configured custom in-stock products for a confirmed order.
      *
      * @return Collection<int, array<string, mixed>>
      */
-    public function getRecommendationsForOrder(Order $order, int $limit = 5): Collection
+    public function getRecommendationsForOrder(Order $order, ?int $limit = null): Collection
     {
+        $useConfigured = $limit === null;
+        if ($useConfigured && !(bool) setting('checkout_upsell_enabled', true)) {
+            return collect();
+        }
+
+        $smartLimit = $useConfigured
+            ? max(0, min(12, (int) setting('checkout_upsell_smart_count', 5)))
+            : max(0, $limit);
+        $customLimit = $useConfigured
+            ? max(0, min(12, (int) setting('checkout_upsell_custom_count', 0)))
+            : 0;
+        $orderMode = (string) setting('checkout_upsell_order_mode', 'smart_first');
+
         $order->loadMissing(['items.product.brand', 'items.product.productCategory', 'items.product.categories']);
 
         $orderedProductIds = $order->items
@@ -121,6 +134,99 @@ class SmartOrderUpsellService
         if (empty($orderedProductIds)) {
             return collect();
         }
+
+        $customProductIds = [];
+        if ($useConfigured && $customLimit > 0) {
+            $rawCustom = setting('checkout_upsell_custom_product_ids', '[]');
+            $decoded = is_array($rawCustom) ? $rawCustom : json_decode((string) $rawCustom, true);
+            if (is_array($decoded)) {
+                $customProductIds = array_values(array_unique(array_filter(array_map('intval', $decoded), fn ($id) => $id > 0)));
+            }
+        }
+
+        $smartRows = $smartLimit > 0
+            ? $this->computeSmartRows($order, $orderedProductIds, $smartLimit, $orderMode === 'custom_first' ? $customProductIds : [])
+            : [];
+
+        $smartPickedIds = array_map(fn ($r) => (int) $r['product']->id, $smartRows);
+        $customRows = ($customLimit > 0 && !empty($customProductIds))
+            ? $this->buildCustomRows($customProductIds, $orderedProductIds, $smartPickedIds, $customLimit)
+            : [];
+
+        $combined = $orderMode === 'custom_first'
+            ? array_merge($customRows, $smartRows)
+            : array_merge($smartRows, $customRows);
+
+        return collect($combined)->values()->map(fn (array $row, int $index) => $this->formatRecommendationRow($row, $index))->values();
+    }
+
+    /**
+     * Build admin-selected custom product rows in their configured order.
+     *
+     * @param  array<int>  $customProductIds
+     * @param  array<int>  $orderedProductIds
+     * @param  array<int>  $alreadyPickedIds
+     * @return array<int, array<string, mixed>>
+     */
+    private function buildCustomRows(array $customProductIds, array $orderedProductIds, array $alreadyPickedIds, int $limit): array
+    {
+        $excludeIds = array_values(array_unique(array_merge($orderedProductIds, $alreadyPickedIds)));
+        $candidateIds = array_values(array_diff($customProductIds, $excludeIds));
+        if (empty($candidateIds) || $limit <= 0) {
+            return [];
+        }
+
+        $products = Product::where('status', 'active')
+            ->whereIn('id', $candidateIds)
+            ->where(function ($q) {
+                $q->where('stock', '>', 0)
+                    ->orWhere('track_inventory', false);
+            })
+            ->with(['images', 'primaryImage', 'activeTags', 'brand', 'productCategory', 'variants' => function ($vq) {
+                $vq->where('status', 'active')->where('stock', '>', 0)->orderBy('price');
+            }])
+            ->get()
+            ->keyBy('id');
+
+        $rows = [];
+        foreach ($candidateIds as $pid) {
+            if (count($rows) >= $limit) {
+                break;
+            }
+            $p = $products->get($pid);
+            if (!$p) {
+                continue;
+            }
+            if ($p->has_variants && $p->variants->isEmpty()) {
+                continue;
+            }
+            $pText = mb_strtolower($p->name . ' ' . ($p->productCategory?->name ?? '') . ' ' . ($p->brand?->name ?? ''));
+            $bucketInfo = $this->classifyBucket($pText);
+
+            $rows[] = [
+                'product' => $p,
+                'score' => 50,
+                'reason' => 'Sélection recommandée',
+                'reason_type' => 'custom',
+                'for_product' => '',
+                'bucket' => $bucketInfo['key'],
+                'bucket_label' => $bucketInfo['label'],
+                'bucket_icon' => $bucketInfo['icon'],
+            ];
+        }
+
+        return $rows;
+    }
+
+    /**
+     * Compute smart compatibility-matched product rows for an order.
+     *
+     * @param  array<int>  $orderedProductIds
+     * @param  array<int>  $excludeCustomIds
+     * @return array<int, array<string, mixed>>
+     */
+    private function computeSmartRows(Order $order, array $orderedProductIds, int $limit, array $excludeCustomIds = []): array
+    {
 
         $orderedProducts = $order->items->pluck('product')->filter();
         $orderedBrandIds = $orderedProducts->pluck('brand_id')->filter()->unique()->values()->all();
@@ -211,9 +317,10 @@ class SmartOrderUpsellService
             ->pluck('freq', 'oi2.product_id')
             ->all();
 
-        // 2. Gather candidate pool (active, in-stock, not already in order)
+        // 2. Gather candidate pool (active, in-stock, not already in order or reserved custom picks)
         $candidateQuery = Product::where('status', 'active')
             ->whereNotIn('id', $orderedProductIds)
+            ->when(!empty($excludeCustomIds), fn ($q) => $q->whereNotIn('id', $excludeCustomIds))
             ->where(function ($q) {
                 $q->where('stock', '>', 0)
                   ->orWhere('track_inventory', false);
@@ -471,60 +578,68 @@ class SmartOrderUpsellService
             }
         }
 
-        return collect($selected)->values()->map(function (array $row, int $index) {
-            /** @var Product $p */
-            $p = $row['product'];
-            $activeVariants = $p->has_variants
-                ? $p->variants->map(fn ($v) => [
-                    'id' => (int) $v->id,
-                    'name' => $v->name,
-                    'price' => round((float) $v->price, 2),
-                    'price_formatted' => currency((float) $v->price),
-                    'stock' => (int) $v->stock,
-                ])->values()->all()
-                : [];
+        return $selected;
+    }
 
-            $defaultVariant = !empty($activeVariants) ? $activeVariants[0] : null;
-            $price = $defaultVariant ? (float) $defaultVariant['price'] : (float) $p->active_price;
-            $regularPrice = $defaultVariant ? (float) $defaultVariant['price'] : (float) $p->price;
-            $hasDiscount = $regularPrice > $price && $regularPrice > 0;
-            $discountPercent = $hasDiscount ? (int) round((($regularPrice - $price) / $regularPrice) * 100) : 0;
-            $effectiveStock = $defaultVariant ? (int) $defaultVariant['stock'] : (int) $p->stock;
-            $lowStock = (bool) $p->track_inventory && $effectiveStock > 0 && $effectiveStock <= 5;
-            $rawScore = (int) ($row['score'] ?? 1);
-            $matchScore = min(99, max(84, 83 + (int) round(min(16, $rawScore / 8))));
+    /**
+     * Format a selected recommendation row for frontend rendering.
+     *
+     * @return array<string, mixed>
+     */
+    private function formatRecommendationRow(array $row, int $index): array
+    {
+        /** @var Product $p */
+        $p = $row['product'];
+        $activeVariants = $p->has_variants
+            ? $p->variants->map(fn ($v) => [
+                'id' => (int) $v->id,
+                'name' => $v->name,
+                'price' => round((float) $v->price, 2),
+                'price_formatted' => currency((float) $v->price),
+                'stock' => (int) $v->stock,
+            ])->values()->all()
+            : [];
 
-            return [
-                'product' => $p,
-                'id' => (int) $p->id,
-                'variant_id' => $defaultVariant ? (int) $defaultVariant['id'] : null,
-                'variant_name' => $defaultVariant['name'] ?? null,
-                'has_variants' => count($activeVariants) > 1,
-                'variants' => $activeVariants,
-                'name' => $p->name,
-                'slug' => $p->slug,
-                'url' => route('shop.show', $p->slug),
-                'image' => $p->thumbnail,
-                'price' => round($price, 2),
-                'price_formatted' => currency($price),
-                'regular_price' => round($regularPrice, 2),
-                'has_discount' => $hasDiscount,
-                'discount_percent' => $discountPercent,
-                'regular_price_formatted' => currency($regularPrice),
-                'stock' => $effectiveStock,
-                'low_stock' => $lowStock,
-                'match_score' => $matchScore,
-                'is_top_pick' => $index === 0 && $rawScore >= 40,
-                'reason' => $row['reason'],
-                'reason_type' => $row['reason_type'],
-                'for_product' => $row['for_product'],
-                'bucket' => $row['bucket'],
-                'bucket_label' => $row['bucket_label'],
-                'bucket_icon' => $row['bucket_icon'],
-                'brand' => $p->brand?->name,
-                'category' => $p->productCategory?->name,
-            ];
-        })->values();
+        $defaultVariant = !empty($activeVariants) ? $activeVariants[0] : null;
+        $price = $defaultVariant ? (float) $defaultVariant['price'] : (float) $p->active_price;
+        $regularPrice = $defaultVariant ? (float) $defaultVariant['price'] : (float) $p->price;
+        $hasDiscount = $regularPrice > $price && $regularPrice > 0;
+        $discountPercent = $hasDiscount ? (int) round((($regularPrice - $price) / $regularPrice) * 100) : 0;
+        $effectiveStock = $defaultVariant ? (int) $defaultVariant['stock'] : (int) $p->stock;
+        $lowStock = (bool) $p->track_inventory && $effectiveStock > 0 && $effectiveStock <= 5;
+        $rawScore = (int) ($row['score'] ?? 1);
+        $matchScore = min(99, max(84, 83 + (int) round(min(16, $rawScore / 8))));
+
+        return [
+            'product' => $p,
+            'id' => (int) $p->id,
+            'variant_id' => $defaultVariant ? (int) $defaultVariant['id'] : null,
+            'variant_name' => $defaultVariant['name'] ?? null,
+            'has_variants' => count($activeVariants) > 1,
+            'variants' => $activeVariants,
+            'name' => $p->name,
+            'slug' => $p->slug,
+            'url' => route('shop.show', $p->slug),
+            'image' => $p->thumbnail,
+            'price' => round($price, 2),
+            'price_formatted' => currency($price),
+            'regular_price' => round($regularPrice, 2),
+            'has_discount' => $hasDiscount,
+            'discount_percent' => $discountPercent,
+            'regular_price_formatted' => currency($regularPrice),
+            'stock' => $effectiveStock,
+            'low_stock' => $lowStock,
+            'match_score' => $matchScore,
+            'is_top_pick' => $index === 0 && $rawScore >= 40,
+            'reason' => $row['reason'],
+            'reason_type' => $row['reason_type'],
+            'for_product' => $row['for_product'],
+            'bucket' => $row['bucket'],
+            'bucket_label' => $row['bucket_label'],
+            'bucket_icon' => $row['bucket_icon'],
+            'brand' => $p->brand?->name,
+            'category' => $p->productCategory?->name,
+        ];
     }
 
     /**

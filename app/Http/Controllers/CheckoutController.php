@@ -698,7 +698,7 @@ class CheckoutController extends Controller
             && in_array(strtolower((string) $order->status), ['pending', 'en_traitement'], true);
 
         $upsellProducts = $canAddUpsell
-            ? app(\App\Services\SmartOrderUpsellService::class)->getRecommendationsForOrder($order, 5)
+            ? app(\App\Services\SmartOrderUpsellService::class)->getRecommendationsForOrder($order)
             : collect();
 
         return view('frontend.checkout.success', compact('order', 'pickupMapsUrl', 'pickupPhone', 'upsellProducts', 'canAddUpsell'));

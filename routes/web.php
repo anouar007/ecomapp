@@ -167,6 +167,13 @@ Route::middleware('auth')->group(function () {
     Route::middleware('permission:manage_orders|edit_orders|manage_invoices')->group(function () {
         Route::post('devis-requests/{order}/workflow', [\App\Http\Controllers\DevisRequestController::class, 'updateDocumentAndStatus'])->name('devis-requests.workflow');
     });
+
+    // Post-Checkout Upsell Management (Smart + Custom Products & Counts)
+    Route::middleware('permission:manage_settings|manage_products|manage_content|manage_coupons')->group(function () {
+        Route::get('checkout-upsell', [\App\Http\Controllers\CheckoutUpsellController::class, 'index'])->name('checkout-upsell.index');
+        Route::post('checkout-upsell', [\App\Http\Controllers\CheckoutUpsellController::class, 'update'])->name('checkout-upsell.update');
+        Route::get('checkout-upsell/search-products', [\App\Http\Controllers\CheckoutUpsellController::class, 'searchProducts'])->name('checkout-upsell.search-products');
+    });
     
     // Invoices Management
     Route::middleware('permission:manage_invoices')->group(function () {

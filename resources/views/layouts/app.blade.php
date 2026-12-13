@@ -1353,6 +1353,14 @@
                 </a>
             </li>
             @endif
+            @if(auth()->check() && (auth()->user()->hasAnyRole(['Admin', 'Super Admin']) || auth()->user()->canAny(['manage_settings', 'manage_products', 'manage_content', 'manage_coupons'])))
+            <li class="sidebar-menu-item" data-section="marketing">
+                <a href="{{ route('checkout-upsell.index') }}" class="sidebar-menu-link {{ request()->routeIs('checkout-upsell.*') ? 'active' : '' }}" data-tooltip="Upsell Post-Checkout">
+                    <i class="fas fa-wand-magic-sparkles"></i>
+                    <span>Upsell Post-Checkout</span>
+                </a>
+            </li>
+            @endif
 
             <!-- 6. SYSTÈME & AUDIT -->
             <li class="sidebar-section-header" data-section-key="system" role="button" tabindex="0" aria-expanded="true">

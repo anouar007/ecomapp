@@ -91,6 +91,13 @@ class Setting extends Model
         return $setting;
     }
 
+    public static function clearRuntimeCache(): void
+    {
+        static::$runtimeCache = null;
+        Cache::forget('all_settings_map');
+        Cache::store('file')->forget('all_settings_map');
+    }
+
     /**
      * Get value casted to appropriate type
      *

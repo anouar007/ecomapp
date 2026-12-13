@@ -103,19 +103,20 @@ class ProfitabilityService
             $orderId = (int) $row->order_id;
             $isCancelled = strtolower((string) $row->order_status) === 'cancelled';
 
+            $itemsCount = (int) ($row->items_count ?? 0);
+            $uncostedItems = (int) ($row->uncosted_items ?? 0);
+            // Only calculate benefit when ALL products in the order have a cost price
+            $hasCost = $itemsCount > 0 && $uncostedItems === 0;
+
             $itemsRevenue = (float) ($row->items_revenue ?? 0);
             $orderDiscount = (float) ($row->order_discount ?? 0);
             $itemDiscounts = (float) ($row->item_discounts ?? 0);
             $unbakedDiscount = max(0.0, $orderDiscount - $itemDiscounts);
 
-            $revenue = max(0.0, round($itemsRevenue - $unbakedDiscount, 2));
-            $cost = round((float) ($row->total_cost ?? 0), 2);
-            $profit = $isCancelled ? 0.0 : round($revenue - $cost, 2);
-            $margin = (!$isCancelled && $revenue > 0) ? round(($profit / $revenue) * 100, 1) : 0.0;
-
-            $itemsCount = (int) ($row->items_count ?? 0);
-            $uncostedItems = (int) ($row->uncosted_items ?? 0);
-            $hasCost = $cost > 0 || ($itemsCount > 0 && $uncostedItems < $itemsCount);
+            $revenue = ($hasCost && !$isCancelled) ? max(0.0, round($itemsRevenue - $unbakedDiscount, 2)) : 0.0;
+            $cost = ($hasCost && !$isCancelled) ? round((float) ($row->total_cost ?? 0), 2) : 0.0;
+            $profit = ($hasCost && !$isCancelled) ? round($revenue - $cost, 2) : 0.0;
+            $margin = ($hasCost && !$isCancelled && $revenue > 0) ? round(($profit / $revenue) * 100, 1) : 0.0;
 
             $map[$orderId] = [
                 'revenue' => $revenue,
@@ -155,6 +156,7 @@ class ProfitabilityService
             ->whereIn('orders.id', $orderIdSubquery)
             ->whereNotIn('orders.status', ['cancelled'])
             ->groupBy('orders.id', 'orders.discount')
+            ->havingRaw("COUNT(*) > 0 AND SUM(CASE WHEN NOT {$hasCostCond} THEN 1 ELSE 0 END) = 0")
             ->selectRaw("
                 orders.id,
                 CASE WHEN SUM({$costedRevExpr}) > 0
