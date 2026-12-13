@@ -1164,7 +1164,7 @@
             @endif
             @if(auth()->check() && (auth()->user()->hasAnyRole(['Admin', 'Super Admin']) || auth()->user()->canAny(['manage_orders', 'view_orders', 'create_orders', 'edit_orders'])))
             <li class="sidebar-menu-item" data-section="sales">
-                <a href="{{ route('orders.index') }}" class="sidebar-menu-link sidebar-link-orders-web {{ request()->routeIs('orders.*') && !request()->routeIs('orders.pos', 'orders.all', 'orders.staff-stats') ? 'active' : '' }}" data-tooltip="Commandes Site Web">
+                <a href="{{ route('orders.index') }}" class="sidebar-menu-link sidebar-link-orders-web {{ request()->routeIs('orders.*') && !request()->routeIs('orders.pos', 'orders.all', 'orders.staff-stats', 'orders.trash') ? 'active' : '' }}" data-tooltip="Commandes Site Web">
                     <i class="fas fa-shopping-cart"></i>
                     <span>Commandes Site Web</span>
                 </a>
@@ -1207,6 +1207,22 @@
                 <a href="{{ route('orders.staff-stats') }}" class="sidebar-menu-link {{ request()->routeIs('orders.staff-stats') ? 'active' : '' }}" data-tooltip="Stats Équipe">
                     <i class="fas fa-user-check"></i>
                     <span>Stats Équipe</span>
+                </a>
+            </li>
+            @endif
+            @if(auth()->check() && auth()->user()->hasAnyRole(['Admin', 'Super Admin']))
+            @php
+                $sidebarTrashedOrdersCount = \Illuminate\Support\Facades\Schema::hasColumn('orders', 'deleted_at')
+                    ? \App\Models\Order::onlyTrashed()->count()
+                    : 0;
+            @endphp
+            <li class="sidebar-menu-item" data-section="sales">
+                <a href="{{ route('orders.trash') }}" class="sidebar-menu-link {{ request()->routeIs('orders.trash') ? 'active' : '' }}" data-tooltip="Corbeille Commandes">
+                    <i class="fas fa-trash-restore"></i>
+                    <span>Corbeille Commandes</span>
+                    @if($sidebarTrashedOrdersCount > 0)
+                        <span class="badge bg-danger-subtle text-danger-emphasis border border-danger-subtle rounded-pill ms-auto" style="font-size: 0.65rem;">{{ $sidebarTrashedOrdersCount }}</span>
+                    @endif
                 </a>
             </li>
             @endif

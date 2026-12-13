@@ -503,6 +503,10 @@ class OrderController extends Controller
      */
     public function show(Order $order)
     {
+        if ($order->trashed() && !Auth::user()?->hasAnyRole(['Admin', 'Super Admin'])) {
+            abort(404);
+        }
+
         $order->load([
             'items.product.images',
             'items.product.primaryImage',
@@ -515,6 +519,7 @@ class OrderController extends Controller
             'enTraitementByUser',
             'cancelledByUser',
             'editedByUser',
+            'deletedByUser',
         ]);
         $stores = $this->activeStores();
         $orderHistory = $this->buildOrderHistory($order);
@@ -1995,6 +2000,8 @@ class OrderController extends Controller
             }
 
             $wasDevis = $order->isDevisRequest();
+            $order->deleted_by = Auth::id();
+            $order->saveQuietly();
             $order->delete();
             DB::commit();
 
@@ -2004,6 +2011,91 @@ class OrderController extends Controller
         } catch (\Exception $e) {
             DB::rollBack();
             return back()->with('error', 'Failed to delete order: ' . $e->getMessage());
+        }
+    }
+
+    /**
+     * Admin-only: Display soft-deleted orders in the trash.
+     */
+    public function trash(Request $request)
+    {
+        $query = Order::onlyTrashed()
+            ->with(['deletedByUser', 'items.product', 'user']);
+
+        if ($request->filled('search')) {
+            $search = trim($request->input('search'));
+            $query->where(function ($q) use ($search) {
+                $q->where('order_number', 'like', "%{$search}%")
+                  ->orWhere('customer_name', 'like', "%{$search}%")
+                  ->orWhere('customer_phone', 'like', "%{$search}%")
+                  ->orWhere('customer_email', 'like', "%{$search}%");
+            });
+        }
+
+        if ($request->filled('channel') && $request->input('channel') !== 'all') {
+            $channel = $request->input('channel');
+            if ($channel === 'devis') {
+                $query->where('is_devis', true);
+            } elseif ($channel === 'pos') {
+                $query->where('is_devis', false)->whereNotNull('created_by');
+            } elseif ($channel === 'website') {
+                $query->where('is_devis', false)->whereNull('created_by');
+            }
+        }
+
+        $orders = $query->latest('deleted_at')->paginate(20)->withQueryString();
+        $trashedCount = Order::onlyTrashed()->count();
+        $trashedValue = Order::onlyTrashed()->sum('total');
+
+        return view('orders.trash', compact('orders', 'trashedCount', 'trashedValue'));
+    }
+
+    /**
+     * Admin-only: Restore a soft-deleted order back to active orders.
+     */
+    public function restore(int $id)
+    {
+        $order = Order::onlyTrashed()->findOrFail($id);
+
+        DB::beginTransaction();
+        try {
+            $order->deleted_by = null;
+            $order->restore();
+            $order->syncStockState(Auth::id(), "Restauration depuis corbeille #{$order->order_number}");
+            DB::commit();
+
+            return redirect()
+                ->route('orders.trash')
+                ->with('success', "Commande #{$order->order_number} restaurée avec succès.");
+        } catch (\Exception $e) {
+            DB::rollBack();
+            return back()->with('error', 'Échec de la restauration : ' . $e->getMessage());
+        }
+    }
+
+    /**
+     * Admin-only: Permanently delete a soft-deleted order from the database.
+     */
+    public function forceDelete(int $id)
+    {
+        $order = Order::onlyTrashed()->findOrFail($id);
+
+        DB::beginTransaction();
+        try {
+            if ($order->stock_deducted) {
+                $order->restoreStock(Auth::id(), "Suppression définitive commande #{$order->order_number}");
+            }
+
+            $orderNumber = $order->order_number;
+            $order->forceDelete();
+            DB::commit();
+
+            return redirect()
+                ->route('orders.trash')
+                ->with('success', "Commande #{$orderNumber} supprimée définitivement.");
+        } catch (\Exception $e) {
+            DB::rollBack();
+            return back()->with('error', 'Échec de la suppression définitive : ' . $e->getMessage());
         }
     }
 }

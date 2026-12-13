@@ -486,6 +486,12 @@
                     <i class="fas fa-user-check text-success"></i>
                     <span>Stats Équipe</span>
                 </a>
+                @if(auth()->check() && auth()->user()->hasAnyRole(['Admin', 'Super Admin']))
+                    <a href="{{ route('orders.trash') }}" class="orders-channel-tab">
+                        <i class="fas fa-trash-restore text-danger"></i>
+                        <span>Corbeille</span>
+                    </a>
+                @endif
             </div>
 
             <div class="orders-hero-metrics tabular-nums">

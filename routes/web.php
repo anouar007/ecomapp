@@ -154,9 +154,14 @@ Route::middleware('auth')->group(function () {
     Route::middleware('permission:access_pos|manage_orders|view_orders|create_orders|edit_orders')->group(function () {
         Route::get('orders/staff-stats', [\App\Http\Controllers\OrderController::class, 'staffStats'])->name('orders.staff-stats');
     });
+    Route::middleware('role:Admin|Super Admin')->group(function () {
+        Route::get('orders/trash', [\App\Http\Controllers\OrderController::class, 'trash'])->name('orders.trash');
+        Route::post('orders/{id}/restore', [\App\Http\Controllers\OrderController::class, 'restore'])->name('orders.restore');
+        Route::delete('orders/{id}/force-delete', [\App\Http\Controllers\OrderController::class, 'forceDelete'])->name('orders.force-delete');
+    });
     Route::middleware('permission:manage_orders|view_orders')->group(function () {
         Route::get('orders', [\App\Http\Controllers\OrderController::class, 'index'])->name('orders.index');
-        Route::get('orders/{order}', [\App\Http\Controllers\OrderController::class, 'show'])->name('orders.show');
+        Route::get('orders/{order}', [\App\Http\Controllers\OrderController::class, 'show'])->name('orders.show')->withTrashed();
     });
 
     // Separate Checkout Devis Requests Workspace (never mixed with Orders)

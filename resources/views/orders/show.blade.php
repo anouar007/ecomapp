@@ -180,8 +180,12 @@
         };
         $canEditOrderShow = auth()->user()?->can('manage_orders') || auth()->user()?->can('edit_orders') || ($order->isDevisRequest() && auth()->user()?->can('manage_invoices'));
         $isDevisShow = $order->isDevisRequest();
-        $backRouteShow = $isDevisShow ? route('devis-requests.index') : ($order->isPosOrder() ? route('orders.pos') : route('orders.index'));
-        $backLabelShow = $isDevisShow ? 'Demandes de Devis' : ($order->isPosOrder() ? 'Commandes POS' : 'Commandes Site Web');
+        $backRouteShow = $order->trashed()
+            ? route('orders.trash')
+            : ($isDevisShow ? route('devis-requests.index') : ($order->isPosOrder() ? route('orders.pos') : route('orders.index')));
+        $backLabelShow = $order->trashed()
+            ? 'Corbeille Commandes'
+            : ($isDevisShow ? 'Demandes de Devis' : ($order->isPosOrder() ? 'Commandes POS' : 'Commandes Site Web'));
         $showCleanPhone = '';
         if ($order->customer_phone) {
             $showCleanPhone = preg_replace('/[^0-9]/', '', (string) $order->customer_phone);
@@ -192,6 +196,41 @@
     @endphp
 
     <div class="order-show-page">
+    @if($order->trashed())
+        <div class="alert alert-danger border-danger-subtle rounded-4 shadow-sm d-flex flex-wrap align-items-center justify-content-between gap-3 mb-3 p-3">
+            <div class="d-flex align-items-center gap-2.5">
+                <div class="rounded-3 bg-danger text-white d-flex align-items-center justify-content-center flex-shrink-0" style="width: 38px; height: 38px;">
+                    <i class="fas fa-trash-restore"></i>
+                </div>
+                <div>
+                    <div class="fw-bold text-danger-emphasis">Cette commande est dans la corbeille (Admin uniquement)</div>
+                    <div class="small text-muted">
+                        Supprimée par <strong>{{ $order->deletedByUser?->name ?? 'Système' }}</strong>
+                        le {{ $order->deleted_at?->format('d/m/Y à H:i') }}.
+                        Les autres utilisateurs ne peuvent plus voir cette commande.
+                    </div>
+                </div>
+            </div>
+            <div class="d-flex align-items-center gap-2 flex-wrap">
+                <a href="{{ route('orders.trash') }}" class="btn btn-sm btn-outline-secondary rounded-pill px-3">
+                    <i class="fas fa-arrow-left me-1"></i> Retour à la corbeille
+                </a>
+                <form method="POST" action="{{ route('orders.restore', $order->id) }}" class="d-inline" onsubmit="return confirm('Restaurer la commande #{{ $order->order_number }} ?');">
+                    @csrf
+                    <button type="submit" class="btn btn-sm btn-success rounded-pill px-3">
+                        <i class="fas fa-undo me-1"></i> Restaurer
+                    </button>
+                </form>
+                <form method="POST" action="{{ route('orders.force-delete', $order->id) }}" class="d-inline" onsubmit="return confirm('Supprimer définitivement la commande #{{ $order->order_number }} ? Cette action est irréversible.');">
+                    @csrf
+                    @method('DELETE')
+                    <button type="submit" class="btn btn-sm btn-danger rounded-pill px-3">
+                        <i class="fas fa-trash me-1"></i> Supprimer définitivement
+                    </button>
+                </form>
+            </div>
+        </div>
+    @endif
     <!-- Executive Order Hero Header + 4-KPI Summary Strip -->
     <div class="order-show-hero order-hero-accent-{{ $normalizedShowStatus }}">
         <div class="order-show-hero-top">

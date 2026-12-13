@@ -4,12 +4,13 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 
 class Order extends Model
 {
-    use HasFactory, \App\Traits\LogsActivity;
+    use HasFactory, SoftDeletes, \App\Traits\LogsActivity;
 
     public const DELIVERY_TYPES = [
         'store' => 'Store',
@@ -87,6 +88,7 @@ class Order extends Model
         'cancellation_reason',
         'cancelled_at',
         'cancelled_by',
+        'deleted_by',
         'stock_deducted',
         'is_edited',
         'edited_at',
@@ -274,6 +276,14 @@ class Order extends Model
     public function cancelledByUser()
     {
         return $this->belongsTo(User::class, 'cancelled_by');
+    }
+
+    /**
+     * Get the user who moved the order to trash (soft-deleted).
+     */
+    public function deletedByUser()
+    {
+        return $this->belongsTo(User::class, 'deleted_by');
     }
 
     /**
