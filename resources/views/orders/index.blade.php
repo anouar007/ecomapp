@@ -470,9 +470,8 @@
 
         <div class="orders-hero-subbar">
             <div class="orders-channel-tabs" role="navigation" aria-label="Navigation Commandes">
-                @php $isFacturesTabActive = $isAllChannel && strtolower((string) request('doc_type')) === 'facture'; @endphp
-                <a href="{{ route('orders.all') }}" class="orders-channel-tab {{ ($isAllChannel && !$isFacturesTabActive) ? 'active' : '' }}">
-                    <i class="fas fa-layer-group" style="{{ ($isAllChannel && !$isFacturesTabActive) ? 'color: #4f46e5;' : '' }}"></i>
+                <a href="{{ route('orders.all') }}" class="orders-channel-tab {{ $isAllChannel ? 'active' : '' }}">
+                    <i class="fas fa-layer-group" style="{{ $isAllChannel ? 'color: #4f46e5;' : '' }}"></i>
                     <span>Toutes</span>
                 </a>
                 <a href="{{ route('orders.index') }}" class="orders-channel-tab {{ $isWebChannel ? 'active' : '' }}">
@@ -482,14 +481,6 @@
                 <a href="{{ route('orders.pos') }}" class="orders-channel-tab {{ $isPosChannel ? 'active' : '' }}">
                     <i class="fas fa-cash-register {{ $isPosChannel ? 'text-danger' : '' }}"></i>
                     <span>Commandes POS</span>
-                </a>
-                <a href="{{ route('devis-requests.index') }}" class="orders-channel-tab {{ $isDevisChannel ? 'active' : '' }}">
-                    <i class="fas fa-file-signature {{ $isDevisChannel ? 'text-dark' : 'text-secondary' }}"></i>
-                    <span>Devis</span>
-                </a>
-                <a href="{{ route('orders.all', ['doc_type' => 'facture']) }}" class="orders-channel-tab {{ $isFacturesTabActive ? 'active' : '' }}">
-                    <i class="fas fa-file-invoice {{ $isFacturesTabActive ? 'text-success' : 'text-success' }}"></i>
-                    <span>Factures</span>
                 </a>
                 <a href="{{ route('orders.staff-stats') }}" class="orders-channel-tab">
                     <i class="fas fa-user-check text-success"></i>
@@ -792,20 +783,14 @@
                 $quickDocType = strtolower((string) request('doc_type'));
             @endphp
             <div class="orders-quick-chips" aria-label="Filtres rapides">
-                @if($isAllChannel || $isDevisChannel)
+                @if($isDevisChannel)
                     <a href="{{ $quickDocType === 'facture' ? request()->fullUrlWithQuery(['doc_type' => null, 'page' => null]) : request()->fullUrlWithQuery(['doc_type' => 'facture', 'page' => null]) }}"
                        class="orders-quick-chip {{ $quickDocType === 'facture' ? 'active' : '' }}">
                         <i class="fas fa-file-invoice text-success"></i><span>Factures</span>
-                        @if(isset($stats['facture_count']) && $stats['facture_count'] > 0)
-                            <span class="badge rounded-pill {{ $quickDocType === 'facture' ? 'bg-white text-dark' : 'bg-light text-secondary border' }} px-1.5 py-0" style="font-size: 0.65rem;">{{ $stats['facture_count'] }}</span>
-                        @endif
                     </a>
                     <a href="{{ $quickDocType === 'devis' ? request()->fullUrlWithQuery(['doc_type' => null, 'page' => null]) : request()->fullUrlWithQuery(['doc_type' => 'devis', 'page' => null]) }}"
                        class="orders-quick-chip {{ $quickDocType === 'devis' ? 'active' : '' }}">
                         <i class="fas fa-file-signature text-secondary"></i><span>Devis</span>
-                        @if(isset($stats['devis_count']) && $stats['devis_count'] > 0)
-                            <span class="badge rounded-pill {{ $quickDocType === 'devis' ? 'bg-white text-dark' : 'bg-light text-secondary border' }} px-1.5 py-0" style="font-size: 0.65rem;">{{ $stats['devis_count'] }}</span>
-                        @endif
                     </a>
                 @endif
                 <a href="{{ $isTodayPreset ? request()->fullUrlWithQuery(['date_preset' => null, 'date_from' => null, 'date_to' => null, 'page' => null]) : request()->fullUrlWithQuery(['date_preset' => 'today', 'date_from' => null, 'date_to' => null, 'page' => null]) }}"

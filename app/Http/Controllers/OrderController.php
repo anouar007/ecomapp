@@ -79,7 +79,7 @@ class OrderController extends Controller
         $stores = $this->activeStores();
         $storeFilter = $request->input('store_id');
 
-        $query = ($isDevis ? Order::devisRequests() : ($isAll ? Order::query() : Order::regularOrders()))->with([
+        $query = ($isDevis ? Order::devisRequests() : Order::regularOrders())->with([
             'user',
             'createdByUser',
             'confirmedByUser',
@@ -100,14 +100,10 @@ class OrderController extends Controller
             $query->website();
         }
 
-        // Optional Document Type filter ('devis', 'facture', 'orders') on /orders/all and /devis-requests
+        // Optional Document Type filter ('devis', 'facture') on /devis-requests
         $docTypeFilter = strtolower(trim((string) $request->input('doc_type', '')));
-        if (($isDevis || $isAll) && in_array($docTypeFilter, ['devis', 'facture', 'orders'], true)) {
-            if ($docTypeFilter === 'orders') {
-                $query->regularOrders();
-            } else {
-                $query->where('is_devis', true)->where('devis_document_type', $docTypeFilter);
-            }
+        if ($isDevis && in_array($docTypeFilter, ['devis', 'facture'], true)) {
+            $query->where('devis_document_type', $docTypeFilter);
         }
 
         // Filter by edited orders
@@ -246,18 +242,14 @@ class OrderController extends Controller
         }
 
         // Base query for top KPI cards synchronized with active filters
-        $statsQuery = $isDevis ? Order::devisRequests() : ($isAll ? Order::query() : Order::regularOrders());
+        $statsQuery = $isDevis ? Order::devisRequests() : Order::regularOrders();
         if ($isPos) {
             $statsQuery->pos();
         } elseif (!$isAll && !$isDevis) {
             $statsQuery->website();
         }
-        if (($isDevis || $isAll) && in_array($docTypeFilter, ['devis', 'facture', 'orders'], true)) {
-            if ($docTypeFilter === 'orders') {
-                $statsQuery->regularOrders();
-            } else {
-                $statsQuery->where('is_devis', true)->where('devis_document_type', $docTypeFilter);
-            }
+        if ($isDevis && in_array($docTypeFilter, ['devis', 'facture'], true)) {
+            $statsQuery->where('devis_document_type', $docTypeFilter);
         }
         if (!empty($dateFrom)) {
             $statsQuery->whereDate('created_at', '>=', $dateFrom);
@@ -310,8 +302,6 @@ class OrderController extends Controller
         if ($isAll) {
             $stats['web_count'] = (clone $statsQuery)->website()->count();
             $stats['pos_count'] = (clone $statsQuery)->pos()->count();
-            $stats['devis_count'] = (clone $statsQuery)->where('is_devis', true)->where('devis_document_type', 'devis')->count();
-            $stats['facture_count'] = (clone $statsQuery)->where('is_devis', true)->where('devis_document_type', 'facture')->count();
         }
 
         $referencedStaffIds = Order::select('confirmed_by')
@@ -1657,9 +1647,7 @@ class OrderController extends Controller
         $order->loadMissing(['createdByUser', 'confirmedByUser', 'enTraitementByUser', 'cancelledByUser']);
 
         $channel = $request->input('channel');
-        $statsQuery = $channel === 'all'
-            ? Order::query()
-            : ($order->isDevisRequest() ? Order::devisRequests() : Order::regularOrders());
+        $statsQuery = $order->isDevisRequest() ? Order::devisRequests() : Order::regularOrders();
         if ($channel === 'pos') {
             $statsQuery->pos();
         } elseif ($channel === 'website') {
