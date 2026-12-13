@@ -631,8 +631,8 @@ class CheckoutController extends Controller
                 $customerEmail = !empty($freshOrder->customer_email) ? trim(strtolower((string)$freshOrder->customer_email)) : null;
                 $itemsAudit = $freshOrder->items->map(fn($item) => $item->product_name . ' x' . $item->quantity)->values()->all();
 
-                // 1. Customer confirmation email (never duplicate to admin notification addresses)
-                if (!empty($customerEmail) && filter_var($customerEmail, FILTER_VALIDATE_EMAIL) && !in_array($customerEmail, $adminRecipients, true)) {
+                // 1. Customer confirmation email
+                if (!empty($customerEmail) && filter_var($customerEmail, FILTER_VALIDATE_EMAIL)) {
                     Log::info("Sending order confirmation email to {$customerEmail} for order #{$freshOrder->order_number}", [
                         'order_id' => $freshOrder->id,
                         'order_number' => $freshOrder->order_number,
