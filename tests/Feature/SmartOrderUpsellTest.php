@@ -146,6 +146,25 @@ class SmartOrderUpsellTest extends TestCase
         $this->assertEquals(24900.00, (float) $order->fresh()->total);
         $this->assertEquals(8, (int) $chosen->fresh()->stock);
 
+        // 3b. Confirmation email renders cleanly and its order link ALWAYS works (even without session after upsell add)
+        $mailable = new \App\Mail\OrderConfirmation($order->fresh());
+        $emailHtml = $mailable->render();
+        $expectedEmailUrl = route('checkout.success', ['order' => $order->order_number]);
+        $this->assertStringContainsString('Merci pour votre commande !', $emailHtml);
+        $this->assertStringContainsString($expectedEmailUrl, $emailHtml);
+
+        $this->flushSession()
+            ->get($expectedEmailUrl)
+            ->assertOk()
+            ->assertSee($mainOrderItem->product_name)
+            ->assertSee($chosen->name);
+
+        // Re-seed session for undo assertions below
+        $this->withSession([
+            'checkout_recent_order_id' => $order->id,
+            'checkout_upsell_item_ids' => [$order->id => [$addedOrderItemId]],
+        ]);
+
         // 4. Cannot remove the original main order item via upsell undo endpoint (403)
         $blockMainRemove = $this->postJson(route('checkout.success.remove-upsell', [
             'order' => $order->id,

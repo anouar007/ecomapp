@@ -44,8 +44,11 @@ class OrderConfirmation extends Mailable
      */
     public function envelope(): Envelope
     {
+        $isDevis = $this->order->isDevisRequest() && !$this->order->isDevisFacture();
+        $prefix = $isDevis ? 'Demande de Devis' : 'Confirmation de commande';
+
         return new Envelope(
-            subject: 'Order Confirmation #' . $this->order->order_number,
+            subject: $prefix . ' #' . $this->order->order_number . ' — ' . setting('app_name', 'WINA SHOP'),
         );
     }
 
