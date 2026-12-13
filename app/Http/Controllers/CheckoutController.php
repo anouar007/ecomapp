@@ -633,17 +633,21 @@ class CheckoutController extends Controller
 
                 // 1. Customer confirmation email
                 if (!empty($customerEmail) && filter_var($customerEmail, FILTER_VALIDATE_EMAIL)) {
-                    Log::info("Sending order confirmation email to {$customerEmail} for order #{$freshOrder->order_number}", [
-                        'order_id' => $freshOrder->id,
-                        'order_number' => $freshOrder->order_number,
-                        'customer_name' => $freshOrder->customer_name,
-                        'customer_email' => $customerEmail,
-                        'total' => $freshOrder->total,
-                        'items_count' => $freshOrder->items->count(),
-                        'items' => $itemsAudit,
-                    ]);
-                    Mail::to($customerEmail)->send(new OrderConfirmation($freshOrder));
-                    Log::info("Order confirmation email successfully sent to {$customerEmail} for order #{$freshOrder->order_number}");
+                    try {
+                        Log::info("Sending order confirmation email to {$customerEmail} for order #{$freshOrder->order_number}", [
+                            'order_id' => $freshOrder->id,
+                            'order_number' => $freshOrder->order_number,
+                            'customer_name' => $freshOrder->customer_name,
+                            'customer_email' => $customerEmail,
+                            'total' => $freshOrder->total,
+                            'items_count' => $freshOrder->items->count(),
+                            'items' => $itemsAudit,
+                        ]);
+                        Mail::to($customerEmail)->send(new OrderConfirmation($freshOrder));
+                        Log::info("Order confirmation email successfully sent to {$customerEmail} for order #{$freshOrder->order_number}");
+                    } catch (\Throwable $e) {
+                        Log::error("Failed to send customer confirmation email for order #{$freshOrder->order_number}: " . $e->getMessage());
+                    }
                 } elseif (empty($customerEmail) || !filter_var($customerEmail, FILTER_VALIDATE_EMAIL)) {
                     Log::warning("Skipped customer confirmation email for order #{$freshOrder->order_number}: invalid or empty email '{$freshOrder->customer_email}'");
                 }
@@ -653,9 +657,13 @@ class CheckoutController extends Controller
                 if ($notificationsEnabled) {
                     $recipients = MailConfigService::getOrderNotificationRecipients();
                     if (!empty($recipients)) {
-                        Log::info("Sending admin notification to " . implode(', ', $recipients) . " for order #{$freshOrder->order_number}");
-                        Mail::to($recipients)->send(new NewOrderNotification($freshOrder));
-                        Log::info("Admin order notification successfully sent for order #{$freshOrder->order_number}");
+                        try {
+                            Log::info("Sending admin notification to " . implode(', ', $recipients) . " for order #{$freshOrder->order_number}");
+                            Mail::to($recipients)->send(new NewOrderNotification($freshOrder));
+                            Log::info("Admin order notification successfully sent for order #{$freshOrder->order_number}");
+                        } catch (\Throwable $e) {
+                            Log::error("Failed to send admin notification email for order #{$freshOrder->order_number}: " . $e->getMessage());
+                        }
                     }
                 }
             } catch (\Throwable $e) {
