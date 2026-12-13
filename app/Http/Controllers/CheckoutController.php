@@ -755,6 +755,8 @@ class CheckoutController extends Controller
                 session()->put($sessionKey, array_values(array_unique($trackedIds)));
             }
 
+            $this->sendUpdatedCustomerOrderEmail($freshOrder);
+
             return response()->json([
                 'success' => true,
                 'message' => __('Produit ajouté à votre commande avec succès !'),
@@ -828,6 +830,8 @@ class CheckoutController extends Controller
             $remainingIds = array_values(array_diff($trackedIds, [(int) $itemId]));
             session()->put($sessionKey, $remainingIds);
 
+            $this->sendUpdatedCustomerOrderEmail($freshOrder);
+
             return response()->json([
                 'success' => true,
                 'message' => __('Article retiré de votre commande.'),
@@ -846,6 +850,33 @@ class CheckoutController extends Controller
                 'success' => false,
                 'message' => __('Impossible de retirer cet article pour le moment.'),
             ], 500);
+        }
+    }
+
+    /**
+     * Re-send the updated OrderConfirmation email to the client after post-checkout upsell changes.
+     */
+    protected function sendUpdatedCustomerOrderEmail(Order $order): void
+    {
+        try {
+            $customerEmail = !empty($order->customer_email) ? trim(strtolower((string) $order->customer_email)) : null;
+            if (empty($customerEmail) || !filter_var($customerEmail, FILTER_VALIDATE_EMAIL)) {
+                return;
+            }
+
+            MailConfigService::applyConfig();
+            $adminRecipients = array_map('strtolower', MailConfigService::getOrderNotificationRecipients());
+            if (in_array($customerEmail, $adminRecipients, true)) {
+                return;
+            }
+
+            $freshOrder = Order::with(['items.product.images', 'items.product.primaryImage', 'items.variant'])
+                ->find($order->id);
+            if ($freshOrder) {
+                Mail::to($customerEmail)->send(new OrderConfirmation($freshOrder, true));
+            }
+        } catch (\Throwable $e) {
+            Log::warning("Failed to send updated order confirmation email for #{$order->order_number}: " . $e->getMessage());
         }
     }
 

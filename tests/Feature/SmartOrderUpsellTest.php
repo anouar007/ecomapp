@@ -9,6 +9,7 @@ use App\Models\OrderItem;
 use App\Models\Product;
 use App\Services\SmartOrderUpsellService;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
+use Illuminate\Support\Facades\Mail;
 use Tests\TestCase;
 
 class SmartOrderUpsellTest extends TestCase
@@ -130,6 +131,7 @@ class SmartOrderUpsellTest extends TestCase
             ->assertSee('Complétez votre équipement');
 
         // 3. One-click upsell with quantity=2 adds accessory directly to the order and returns order_item_id
+        Mail::fake();
         $chosen = $accessories[0]; // 450 DH, stock 10
         $addRes = $this->withSession(['checkout_recent_order_id' => $order->id])
             ->postJson(route('checkout.success.add-upsell', ['order' => $order->id]), [
@@ -140,6 +142,10 @@ class SmartOrderUpsellTest extends TestCase
         $addRes->assertOk()
             ->assertJsonPath('success', true)
             ->assertJsonPath('order_total', 24900);
+
+        Mail::assertSent(\App\Mail\OrderConfirmation::class, function ($mail) use ($order) {
+            return $mail->hasTo($order->customer_email) && $mail->isUpdated === true;
+        });
 
         $addedOrderItemId = (int) $addRes->json('order_item_id');
         $this->assertGreaterThan(0, $addedOrderItemId);

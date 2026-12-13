@@ -15,13 +15,15 @@ class OrderConfirmation extends Mailable
     use Queueable, SerializesModels;
 
     public $order;
+    public bool $isUpdated;
 
     /**
      * Create a new message instance.
      */
-    public function __construct(Order $order)
+    public function __construct(Order $order, bool $isUpdated = false)
     {
         $this->order = $order->loadMissing(['items.product.images', 'items.product.primaryImage', 'items.variant']);
+        $this->isUpdated = $isUpdated;
     }
 
     /**
@@ -45,7 +47,9 @@ class OrderConfirmation extends Mailable
     public function envelope(): Envelope
     {
         $isDevis = $this->order->isDevisRequest() && !$this->order->isDevisFacture();
-        $prefix = $isDevis ? 'Demande de Devis' : 'Confirmation de commande';
+        $prefix = $this->isUpdated
+            ? 'Commande mise à jour'
+            : ($isDevis ? 'Demande de Devis' : 'Confirmation de commande');
 
         return new Envelope(
             subject: $prefix . ' #' . $this->order->order_number . ' — ' . setting('app_name', 'WINA SHOP'),

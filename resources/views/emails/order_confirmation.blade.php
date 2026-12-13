@@ -8,6 +8,7 @@
 @php
     $appName = setting('app_name', 'WINA SHOP');
     $isDevis = $order->isDevisRequest() && !$order->isDevisFacture();
+    $isUpdatedOrder = !empty($isUpdated);
     $orderUrl = route('checkout.success', ['order' => $order->order_number]);
     $homeUrl = url('/');
     $waRaw = setting('social_whatsapp', setting('contact_phone', '0629035777'));
@@ -54,7 +55,7 @@
                             </a>
                             <div style="margin-top: 12px;">
                                 <span style="display: inline-block; padding: 5px 14px; border-radius: 999px; font-size: 12px; font-weight: 700; background-color: {{ $isDevis ? '#f1f5f9' : '#ecfdf5' }}; color: {{ $isDevis ? '#0f172a' : '#047857' }}; border: 1px solid {{ $isDevis ? '#cbd5e1' : '#a7f3d0' }};">
-                                    {{ $isDevis ? 'Demande de Devis enregistrée' : 'Commande confirmée avec succès' }}
+                                    {{ $isUpdatedOrder ? 'Commande mise à jour avec succès' : ($isDevis ? 'Demande de Devis enregistrée' : 'Commande confirmée avec succès') }}
                                 </span>
                             </div>
                         </td>
@@ -64,11 +65,13 @@
                     <tr>
                         <td style="padding: 26px 28px 18px;">
                             <h1 style="margin: 0 0 10px; font-size: 21px; font-weight: 800; color: #0f172a; line-height: 1.3;">
-                                {{ $isDevis ? 'Merci pour votre demande de Devis !' : 'Merci pour votre commande !' }}
+                                {{ $isUpdatedOrder ? 'Votre commande a été mise à jour !' : ($isDevis ? 'Merci pour votre demande de Devis !' : 'Merci pour votre commande !') }}
                             </h1>
                             <p style="margin: 0 0 18px; font-size: 14px; line-height: 1.6; color: #475569;">
                                 Bonjour <strong style="color: #0f172a;">{{ $order->customer_name }}</strong>,<br>
-                                @if($isDevis)
+                                @if($isUpdatedOrder)
+                                    Votre commande <strong>#{{ $order->order_number }}</strong> a été mise à jour avec vos articles ajoutés. Voici votre récapitulatif complet à jour.
+                                @elseif($isDevis)
                                     Nous avons bien reçu votre demande de Devis <strong>#{{ $order->order_number }}</strong>. Notre équipe commerciale vous contactera très rapidement.
                                 @else
                                     Nous avons bien reçu votre commande <strong>#{{ $order->order_number }}</strong>. Vous pouvez suivre son avancement et consulter vos articles à jour à tout moment.
