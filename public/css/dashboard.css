@@ -4095,7 +4095,7 @@ i.fa-sparkles:before {
     .mobile-order-card.mobile-order-status-ready:hover,
     .mobile-order-card.mobile-order-status-ready:active {
         border: 2px solid rgb(133 144 0) !important;
-        background-color: rgba(133, 144, 0, 0.55) !important;
+        background-color: rgba(133, 144, 0, 0.30) !important;
     }
 
     .mobile-order-card.mobile-order-status-shipped,
