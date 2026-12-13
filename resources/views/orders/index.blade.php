@@ -1374,7 +1374,7 @@
                                             <span>x{{ $firstItem->quantity }}</span>
                                             @php $orderTotalQty = (int) $order->items->sum('quantity'); @endphp
                                             @if($orderTotalQty > 1)
-                                                <span class="badge order-multi-items-gold-badge px-1.5 py-0 ms-1" style="font-size: 0.64rem; font-weight: bold !important;">{{ $orderTotalQty }} art.</span>
+                                                <span class="badge order-multi-items-gold-badge px-1.5 py-0 ms-1" style="font-size: 0.64rem;">{{ $orderTotalQty }} art.</span>
                                             @endif
                                         </div>
                                         @php

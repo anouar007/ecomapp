@@ -1285,7 +1285,7 @@
                             </div>
 
                             <div class="order-mobile-item-pricebar tabular-nums">
-                                <span class="badge {{ (int) $item->quantity > 1 ? 'order-multi-items-gold-badge' : 'bg-white text-dark border' }} px-2 py-1">
+                                <span class="badge {{ (int) $item->quantity > 1 ? 'order-multi-items-gold-badge' : 'bg-white text-dark border' }} px-2 py-1" style="font-weight: 500 !importat;">
                                     @if($item->original_price && (float) $item->original_price > (float) $item->price)
                                         <del class="text-muted me-1">{{ currency($item->original_price) }}</del>
                                         <span class="text-success order-money-strong">{{ currency($item->price) }}</span> &times; {{ $item->quantity }}
