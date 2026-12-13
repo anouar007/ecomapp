@@ -865,10 +865,6 @@ class CheckoutController extends Controller
             }
 
             MailConfigService::applyConfig();
-            $adminRecipients = array_map('strtolower', MailConfigService::getOrderNotificationRecipients());
-            if (in_array($customerEmail, $adminRecipients, true)) {
-                return;
-            }
 
             $freshOrder = Order::with(['items.product.images', 'items.product.primaryImage', 'items.variant'])
                 ->find($order->id);
