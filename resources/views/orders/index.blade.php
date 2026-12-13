@@ -182,13 +182,14 @@
     .kpi-theme-en-traitement.active-filter .order-kpi-icon {
         color: #0f172a !important;
     }
+
     .order-benefit-pill.is-positive {
-        background: linear-gradient(135deg, #fef08a 0%, #facc15 55%, #eab308 100%) !important;
-        color: #5c2d0c !important;
-        border: 1.5px solid #ca8a04 !important;
-        border-radius: 9999px !important;
-        font-weight: 700 !important;
-        box-shadow: 0 1px 2px rgba(202, 138, 4, 0.2) !important;
+            background: #ffe000;
+            color: black !important;
+            border: 0.5px solid #000000 !important;
+            border-radius: 9999px !important;
+            font-weight: 500;
+            box-shadow: 0 1px 2px rgba(202, 138, 4, 0.2) !important;
     }
     .orders-index-page .orders-hero-subbar {
         display: flex !important;
@@ -1373,7 +1374,7 @@
                                             <span>x{{ $firstItem->quantity }}</span>
                                             @php $orderTotalQty = (int) $order->items->sum('quantity'); @endphp
                                             @if($orderTotalQty > 1)
-                                                <span class="badge order-multi-items-gold-badge px-1.5 py-0 ms-1" style="font-size: 0.64rem;">{{ $orderTotalQty }} art.</span>
+                                                <span class="badge order-multi-items-gold-badge px-1.5 py-0 ms-1" style="font-size: 0.64rem; font-weight: bold !important;">{{ $orderTotalQty }} art.</span>
                                             @endif
                                         </div>
                                         @php
