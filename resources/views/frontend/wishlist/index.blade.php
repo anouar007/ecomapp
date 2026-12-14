@@ -1,6 +1,6 @@
 @extends('layouts.frontend')
 
-@section('meta_title', 'My Wishlist - Speed Platform')
+@section('meta_title', 'My Wishlist - ' . setting('app_name', 'SPEXON'))
 
 @section('content')
 <div class="bg-light py-5">

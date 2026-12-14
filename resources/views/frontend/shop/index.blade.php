@@ -3,8 +3,8 @@
 @php
     $activeCategory = $categories->where('slug', request('category'))->first();
     $pageTitle = $activeCategory
-        ? ($activeCategory->name . ' — ' . setting('app_name', 'Speed Platform'))
-        : (request('q') ? 'Résultats pour "' . request('q') . '" — ' . setting('app_name') : 'Boutique — ' . setting('app_name', 'Speed Platform'));
+        ? ($activeCategory->name . ' — ' . setting('app_name', 'SPEXON'))
+        : (request('q') ? 'Résultats pour "' . request('q') . '" — ' . setting('app_name', 'SPEXON') : 'Boutique — ' . setting('app_name', 'SPEXON'));
     $pageDescription = $activeCategory
         ? ('Découvrez notre gamme de ' . $activeCategory->name . '. Livraison partout au Maroc, installation et SAV inclus. ' . $activeCategory->products_count . ' produits disponibles.')
         : 'Parcourez notre catalogue complet de machines d\'impression grand format, traceurs de découpe, encres et consommables. Livraison Maroc, devis gratuit.';
@@ -75,7 +75,7 @@
 <section class="shop-hero">
     <div class="shop-hero-backdrop"></div>
     <div class="container position-relative">
-        <div class="shop-hero-content" data-aos="fade-up">
+        <div class="shop-hero-content">
             <div class="hero-eyebrow mb-3">
                 <span class="hero-eyebrow-dot"></span>
                 {{ request('q') ? 'Résultats de recherche' : (request('category') ? 'Catalogue Spécialisé' : 'Solutions d\'Impression') }}

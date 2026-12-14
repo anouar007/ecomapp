@@ -18,9 +18,9 @@
     <!-- Dynamic Theme CSS Variables -->
     <style>
         :root {
-            --primary-color: {{ setting('primary_color', '#3b82f6') }};
-            --secondary-color: {{ setting('secondary_color', '#10b981') }};
-            --accent-color: {{ setting('accent_color', '#8b5cf6') }};
+            --primary-color: {{ setting('primary_color', '#00A8A0') }};
+            --secondary-color: {{ setting('secondary_color', '#07223B') }};
+            --accent-color: {{ setting('accent_color', '#00D4C8') }};
             --success-color: {{ setting('success_color', '#10b981') }};
             --warning-color: {{ setting('warning_color', '#f59e0b') }};
             --danger-color: {{ setting('danger_color', '#ef4444') }};

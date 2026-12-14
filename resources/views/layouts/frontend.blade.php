@@ -3,14 +3,14 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>@yield('meta_title', setting('app_name', 'Speed Platform'))</title>
+    <title>@yield('meta_title', setting('app_name', 'SPEXON'))</title>
     <meta name="description" content="@yield('meta_description', setting('app_description', 'High performance e-commerce platform.'))">
     <meta name="keywords" content="@yield('meta_keywords', setting('app_name', 'boutique') . ', e-commerce, Maroc, acheter en ligne, livraison Maroc')">
     <meta name="robots" content="@yield('meta_robots', 'index, follow')">
-    <meta name="author" content="{{ setting('app_name', 'Speed Platform') }}">
+    <meta name="author" content="{{ setting('app_name', 'SPEXON') }}">
     <meta name="developer" content="Elegant Boost (https://elegantboost.com/)">
     <meta name="designer" content="Elegant Boost">
-    <meta name="theme-color" content="#1964D6">
+    <meta name="theme-color" content="#07223B">
     <meta name="csrf-token" content="{{ csrf_token() }}">
 
     <!-- Canonical URL -->
@@ -27,16 +27,17 @@
         <link rel="icon" href="{{ asset('storage/' . setting('app_logo')) }}" type="image/x-icon">
         <link rel="apple-touch-icon" href="{{ asset('storage/' . setting('app_logo')) }}">
     @else
-        <link rel="icon" href="{{ asset('favicon.ico') }}" type="image/x-icon">
+        <link rel="icon" href="{{ asset('images/favicon-64.png') }}" type="image/png">
+        <link rel="apple-touch-icon" href="{{ asset('images/apple-touch-icon.png') }}">
     @endif
 
     <!-- Open Graph / Facebook -->
     <meta property="og:type" content="@yield('meta_type', 'website')">
-    <meta property="og:site_name" content="{{ setting('app_name', 'Speed Platform') }}">
+    <meta property="og:site_name" content="{{ setting('app_name', 'SPEXON') }}">
     <meta property="og:url" content="{{ url()->current() }}">
-    <meta property="og:title" content="@yield('meta_title', setting('app_name', 'Speed Platform'))">
+    <meta property="og:title" content="@yield('meta_title', setting('app_name', 'SPEXON'))">
     <meta property="og:description" content="@yield('meta_description', setting('app_description', 'High performance e-commerce platform.'))">
-    <meta property="og:image" content="@yield('meta_image', setting('app_logo') ? asset('storage/' . setting('app_logo')) : asset('images/og-default.jpg'))">
+    <meta property="og:image" content="@yield('meta_image', setting('app_logo') ? asset('storage/' . setting('app_logo')) : asset('images/spexon-logo.png'))">
     <meta property="og:image:width" content="1200">
     <meta property="og:image:height" content="630">
     <meta property="og:locale" content="{{ setting('language', 'fr') === 'ar' ? 'ar_MA' : 'fr_MA' }}">
@@ -45,22 +46,25 @@
     <!-- Twitter Card -->
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:url" content="{{ url()->current() }}">
-    <meta name="twitter:title" content="@yield('meta_title', setting('app_name', 'Speed Platform'))">
+    <meta name="twitter:title" content="@yield('meta_title', setting('app_name', 'SPEXON'))">
     <meta name="twitter:description" content="@yield('meta_description', setting('app_description', 'High performance e-commerce platform.'))">
-    <meta name="twitter:image" content="@yield('meta_image', setting('app_logo') ? asset('storage/' . setting('app_logo')) : asset('images/og-default.jpg'))">    
-    <meta name="twitter:site" content="@yield('twitter_site', '@' . str_replace(' ', '', setting('app_name', 'SpeedPlatform')))">
+    <meta name="twitter:image" content="@yield('meta_image', setting('app_logo') ? asset('storage/' . setting('app_logo')) : asset('images/spexon-logo.png'))">    
+    <meta name="twitter:site" content="@yield('twitter_site', '@' . str_replace(' ', '', setting('app_name', 'SPEXON')))">
     
     <!-- JSON-LD Structured Data Schema -->
     @yield('json_ld')
     
-    <link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@400;500;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Exo+2:wght@500;600;700;800&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    @if(setting('frontend_enable_animations'))
     <link rel="stylesheet" href="https://unpkg.com/aos@next/dist/aos.css" />
+    @endif
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.min.css">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css"/>
     <link rel="stylesheet" href="{{ asset('css/frontend.css') }}">
     @vite(['resources/css/app.css', 'resources/js/app.js'])
+    <link rel="stylesheet" href="{{ asset('css/spexon-theme.css') }}?v={{ @filemtime(public_path('css/spexon-theme.css')) }}">
     <!-- Custom Head Codes -->
     @php
         $headCodes = \App\Models\CustomCode::where('is_active', true)
@@ -90,6 +94,24 @@
         {!! $code->content !!}
     @endforeach
 
+    <!-- Top Bar -->
+    <div class="sx-topbar d-none d-md-block">
+        <div class="container d-flex justify-content-between align-items-center">
+            <span><i class="fas fa-truck-fast"></i>Livraison partout au Maroc</span>
+            <div class="d-flex align-items-center gap-3">
+                @if(setting('company_phone'))
+                    <a href="tel:{{ setting('company_phone') }}"><i class="fas fa-phone-alt"></i>{{ setting('company_phone') }}</a>
+                @endif
+                @if(setting('company_phone') && setting('company_email'))
+                    <span class="sx-topbar-sep"></span>
+                @endif
+                @if(setting('company_email'))
+                    <a href="mailto:{{ setting('company_email') }}"><i class="fas fa-envelope"></i>{{ setting('company_email') }}</a>
+                @endif
+            </div>
+        </div>
+    </div>
+
     <!-- Main Header -->
     <div class="header-main shadow-sm w-100" style="z-index: 1040;">
         <div class="container">
@@ -98,12 +120,9 @@
                     <!-- Logo -->
                     <a class="navbar-brand me-3 me-lg-5" href="{{ url('/') }}">
                         @if(setting('app_logo'))
-                            <img src="{{ asset('storage/' . setting('app_logo')) }}" alt="{{ setting('app_name', 'Logo') }}" class="navbar-logo-img">
+                            <img src="{{ asset('storage/' . setting('app_logo')) }}" alt="{{ setting('app_name', 'SPEXON') }}" class="navbar-logo-img">
                         @else
-                            <h3 class="m-0 fw-bold text-uppercase fst-italic position-relative" style="font-family: 'Rajdhani'; letter-spacing: 1px;">
-                                Speed<span class="text-primary">Store</span>
-                                <i class="fas fa-bolt text-warning position-absolute top-0 start-100 translate-middle ms-2" style="font-size: 0.8em; transform: rotate(15deg);"></i>
-                            </h3>
+                            <img src="{{ asset('images/spexon-logo-horizontal.png') }}" alt="{{ setting('app_name', 'SPEXON') }}" class="navbar-logo-img">
                         @endif
                     </a>
 
@@ -253,7 +272,9 @@
         <div class="container">
             <div class="row g-5">
                 <div class="col-lg-6">
-                    <h5 class="fw-bold text-white mb-4 text-uppercase ls-1">{{ setting('app_name', 'Speed Print') }}</h5>
+                    <a href="{{ url('/') }}" class="d-inline-block mb-4" aria-label="{{ setting('app_name', 'SPEXON') }}">
+                        <img src="{{ asset('images/spexon-logo-horizontal-white.png') }}" alt="{{ setting('app_name', 'SPEXON') }}" class="footer-logo">
+                    </a>
                     <p class="small lh-lg mb-4">
                         Votre partenaire de confiance en solutions d'impression grand format. Machines éco-solvant, traceurs de découpe, encres et consommables — tout pour votre production.
                     </p>
@@ -328,14 +349,16 @@
             
             <div class="row align-items-center">
                 <div class="col-md-12 text-center text-md-start mb-3 mb-md-0">
-                    <p class="small text-center mb-0">&copy; {{ date('Y') }} {{ setting('app_name', 'Speed Print') }}. Tous droits réservés. Développé par <a href="https://elegantboost.com/" target="_blank" class="text-white text-decoration-none fw-bold hover-primary transition-all">Elegant Boost</a>.</p>
+                    <p class="small text-center mb-0">&copy; {{ date('Y') }} {{ setting('app_name', 'SPEXON') }}. Tous droits réservés. Développé par <a href="https://elegantboost.com/" target="_blank" class="text-white text-decoration-none fw-bold hover-primary transition-all">Elegant Boost</a>.</p>
                 </div>
             </div>
         </div>
     </footer>
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    @if(setting('frontend_enable_animations'))
     <script src="https://unpkg.com/aos@next/dist/aos.js"></script>
+    @endif
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
     <script src="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js"></script>
     <script>

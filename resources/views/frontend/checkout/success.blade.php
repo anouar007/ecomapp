@@ -1,6 +1,6 @@
 @extends('layouts.frontend')
 
-@section('meta_title', 'Commande confirmée - Speed Platform')
+@section('meta_title', 'Commande confirmée - ' . setting('app_name', 'SPEXON'))
 
 @section('content')
 <div class="bg-light py-5 min-vh-100 d-flex align-items-center">

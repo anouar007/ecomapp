@@ -10,7 +10,7 @@
   {
     "@context": "https://schema.org",
     "@type": "WebSite",
-    "name": "{{ setting('app_name', 'Speed Platform') }}",
+    "name": "{{ setting('app_name', 'SPEXON') }}",
     "url": "{{ url('/') }}",
     "potentialAction": {
       "@type": "SearchAction",
@@ -21,9 +21,9 @@
   {
     "@context": "https://schema.org",
     "@type": "Organization",
-    "name": "{{ setting('app_name', 'Speed Platform') }}",
+    "name": "{{ setting('app_name', 'SPEXON') }}",
     "url": "{{ url('/') }}",
-    "logo": "{{ setting('app_logo') ? asset('storage/' . setting('app_logo')) : asset('images/logo.png') }}",
+    "logo": "{{ setting('app_logo') ? asset('storage/' . setting('app_logo')) : asset('images/spexon-logo.png') }}",
     @if(setting('company_phone'))
     "telephone": "{{ setting('company_phone') }}",
     @endif
@@ -87,7 +87,7 @@
   {
     "@context": "https://schema.org",
     "@type": "SoftwareApplication",
-    "name": "{{ setting('app_name', 'Speed Platform') }}",
+    "name": "{{ setting('app_name', 'SPEXON') }}",
     "operatingSystem": "Web",
     "applicationCategory": "BusinessApplication, eCommerce",
     "author": {
@@ -110,25 +110,46 @@
         <div class="swiper-wrapper">
             @if(isset($heroSlides) && $heroSlides->count() > 0)
                 @foreach($heroSlides as $i => $slide)
+                @php
+                    $slideImg = $slide->image_url ?? ($slide->main_image ? Storage::url($slide->main_image) : 'https://images.unsplash.com/photo-1504384308090-c894fdcc538d?auto=format&fit=crop&q=80&w=1920');
+                @endphp
                 <div class="swiper-slide">
-                    <div class="hero-slide" style="background-image: url('{{ $slide->image_url ?? ($slide->main_image ? Storage::url($slide->main_image) : 'https://images.unsplash.com/photo-1504384308090-c894fdcc538d?auto=format&fit=crop&q=80&w=1920') }}');">
+                    <div class="hero-slide hero-slide--spexon" style="--hero-bg: url('{{ $slideImg }}');">
                         <div class="hero-slide-overlay"></div>
                         <div class="container position-relative" style="z-index:3;">
-                            <div class="row align-items-center hero-slide-row">
-                                <div class="col-lg-7 col-xl-6">
+                            <div class="row align-items-center g-5 hero-slide-row">
+                                <div class="col-lg-6">
                                     <div class="hero-slide-content">
                                         <span class="hero-badge">
                                             <i class="fas fa-bolt"></i>
-                                            {{ $slide->subtitle ?? setting('app_name', 'SpeedPub') }}
+                                            {{ $slide->subtitle ?? setting('app_name', 'SPEXON') }}
                                         </span>
                                         <h2 class="hero-slide-title">{{ $slide->title ?? $slide->name ?? 'Discover Our Products' }}</h2>
                                         <p class="hero-slide-desc">{{ $slide->description ?? $slide->short_description ?? 'Explore our catalog of professional-grade products' }}</p>
                                         <div class="hero-slide-actions">
+                                            <a href="{{ $slide->button_url ?? route('shop.index') }}" class="btn-hero-primary">
+                                                <span>{{ $slide->button_text ?? __('Shop Now') }}</span>
+                                                <i class="fas fa-arrow-right"></i>
+                                            </a>
+                                            <a href="{{ route('shop.index') }}" class="btn-hero-ghost">
+                                                <span>{{ __('Browse Catalog') }}</span>
+                                            </a>
                                         </div>
                                         <div class="hero-trust-row">
                                             <div class="hero-trust-item"><i class="fas fa-check-circle"></i> {{ __('Free Shipping') }}</div>
                                             <div class="hero-trust-item"><i class="fas fa-check-circle"></i> {{ __('Warranty Included') }}</div>
                                             <div class="hero-trust-item"><i class="fas fa-check-circle"></i> {{ __('Expert Support') }}</div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-lg-6 d-none d-lg-block">
+                                    <div class="spexon-hero-visual">
+                                        <div class="spexon-hero-frame">
+                                            <img src="{{ $slideImg }}" alt="{{ $slide->title ?? $slide->name ?? setting('app_name', 'SPEXON') }}">
+                                            <div class="spexon-hero-chip">
+                                                <span class="spexon-hero-chip-dot"></span>
+                                                <span>{{ setting('app_name', 'SPEXON') }} &bull; {{ __('Pro Quality') }}</span>
+                                            </div>
                                         </div>
                                     </div>
                                 </div>
@@ -166,11 +187,11 @@
                 @endphp
                 @foreach($defaultSlides as $i => $ds)
                 <div class="swiper-slide">
-                    <div class="hero-slide" style="background-image: url('{{ $ds['img'] }}');">
+                    <div class="hero-slide hero-slide--spexon" style="--hero-bg: url('{{ $ds['img'] }}');">
                         <div class="hero-slide-overlay"></div>
                         <div class="container position-relative" style="z-index:3;">
-                            <div class="row align-items-center hero-slide-row">
-                                <div class="col-lg-7 col-xl-6">
+                            <div class="row align-items-center g-5 hero-slide-row">
+                                <div class="col-lg-6">
                                     <div class="hero-slide-content">
                                         <span class="hero-badge">
                                             <i class="fas {{ $ds['icon'] }}"></i>
@@ -179,11 +200,29 @@
                                         <h2 class="hero-slide-title">{{ $ds['title'] }}</h2>
                                         <p class="hero-slide-desc">{{ $ds['desc'] }}</p>
                                         <div class="hero-slide-actions">
+                                            <a href="{{ route('shop.index') }}" class="btn-hero-primary">
+                                                <span>{{ __('Shop Now') }}</span>
+                                                <i class="fas fa-arrow-right"></i>
+                                            </a>
+                                            <a href="{{ route('shop.index') }}" class="btn-hero-ghost">
+                                                <span>{{ __('Browse Catalog') }}</span>
+                                            </a>
                                         </div>
                                         <div class="hero-trust-row">
                                             <div class="hero-trust-item"><i class="fas fa-check-circle"></i> {{ __('Free Shipping') }}</div>
                                             <div class="hero-trust-item"><i class="fas fa-check-circle"></i> {{ __('Warranty Included') }}</div>
                                             <div class="hero-trust-item"><i class="fas fa-check-circle"></i> {{ __('Expert Support') }}</div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-lg-6 d-none d-lg-block">
+                                    <div class="spexon-hero-visual">
+                                        <div class="spexon-hero-frame">
+                                            <img src="{{ $ds['img'] }}" alt="{{ $ds['title'] }}">
+                                            <div class="spexon-hero-chip">
+                                                <span class="spexon-hero-chip-dot"></span>
+                                                <span>{{ setting('app_name', 'SPEXON') }} &bull; {{ __('Pro Quality') }}</span>
+                                            </div>
                                         </div>
                                     </div>
                                 </div>

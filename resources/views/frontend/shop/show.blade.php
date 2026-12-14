@@ -1,6 +1,6 @@
 @extends('layouts.frontend')
 
-@section('meta_title', $product->name . ' — ' . setting('app_name', 'Speed Platform'))
+@section('meta_title', $product->name . ' — ' . setting('app_name', 'SPEXON'))
 @section('meta_description', Str::limit(strip_tags($product->description), 155))
 @section('meta_keywords', $product->name . ', ' . ($product->category_name ?? '') . ', acheter ' . $product->name . ', ' . setting('app_name', 'boutique') . ', Maroc')
 @section('meta_type', 'product')
@@ -38,7 +38,7 @@
       "availability": "{{ $product->isInStock() ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock' }}",
       "seller": {
         "@type": "Organization",
-        "name": "{{ addslashes(setting('app_name', 'Speed Platform')) }}"
+        "name": "{{ addslashes(setting('app_name', 'SPEXON')) }}"
       }
     }
     @if($reviewCount > 0)

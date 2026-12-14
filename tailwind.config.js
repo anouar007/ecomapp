@@ -17,8 +17,8 @@ export default {
             colors: {
                 danger: '#e60000',
                 warning: '#ffc107',
-                dark: '#0f172a', // Slate 900 or similar dark
-                primary: '#e60000',
+                dark: '#07223B',
+                primary: '#00A8A0',
             },
         },
     },

@@ -1,6 +1,6 @@
 @extends('layouts.frontend')
 
-@section('meta_title', 'Mon Panier - Speed Platform')
+@section('meta_title', 'Mon Panier - ' . setting('app_name', 'SPEXON'))
 
 @section('content')
 <div class="bg-light py-5">

@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta http-equiv="X-UA-Compatible" content="ie=edge">
-    <title>Create Account - Speed Store</title>
+    <title>Create Account - {{ setting('app_name', 'SPEXON') }}</title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -43,10 +43,10 @@
         <div class="auth-card">
             <div class="auth-header">
                 <div class="auth-logo">
-                    <i class="fas fa-user-plus"></i>
+                    <img src="{{ asset('images/spexon-icon.png') }}" alt="{{ setting('app_name', 'SPEXON') }}">
                 </div>
                 <h1 class="auth-title">Create Account</h1>
-                <p class="auth-subtitle">Join Speed Store and start shopping</p>
+                <p class="auth-subtitle">Join {{ setting('app_name', 'SPEXON') }} and start shopping</p>
             </div>
 
             @if ($errors->any())

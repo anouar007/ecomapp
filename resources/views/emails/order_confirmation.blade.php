@@ -5,7 +5,7 @@
         body { font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif; line-height: 1.6; color: #333; background-color: #f8f9fa; padding: 20px; }
         .container { max-width: 600px; margin: 0 auto; background: #fff; padding: 30px; border-radius: 8px; box-shadow: 0 4px 6px rgba(0,0,0,0.05); }
         .header { text-align: center; border-bottom: 2px solid #f0f0f0; padding-bottom: 20px; margin-bottom: 30px; }
-        .logo { font-size: 24px; font-weight: bold; color: #3b82f6; text-decoration: none; }
+        .logo { font-size: 24px; font-weight: bold; color: #00A8A0; text-decoration: none; }
         .order-info { background: #f8fbff; padding: 20px; border-radius: 6px; border: 1px solid #e2e8f0; margin-bottom: 30px; }
         table { width: 100%; border-collapse: collapse; margin-bottom: 30px; }
         th { text-align: left; padding: 12px; border-bottom: 2px solid #eee; color: #666; font-size: 14px; }
@@ -18,7 +18,7 @@
 <body>
     <div class="container">
         <div class="header">
-            <a href="{{ url('/') }}" class="logo">{{ setting('app_name', 'Speed Store') }}</a>
+            <a href="{{ url('/') }}" class="logo">{{ setting('app_name', 'SPEXON') }}</a>
         </div>
 
         <h2>Thank you for your order! 🎉</h2>
