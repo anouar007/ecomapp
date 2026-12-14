@@ -28,7 +28,7 @@ class CartController extends Controller
     public function addToCart(Request $request, $id)
     {
         try {
-            $product = Product::with(['images', 'primaryImage', 'productCategory', 'variants'])->findOrFail($id);
+            $product = Product::with(['images', 'primaryImage', 'productCategory'])->findOrFail($id);
             
             // Check if product is in stock
             if (!$product->isInStock()) {
@@ -40,32 +40,13 @@ class CartController extends Controller
                 }
                 return back()->with('error', 'This product is out of stock');
             }
-
-            // Resolve variant (size & price)
-            $variant = null;
-            if ($request->filled('variant_id')) {
-                $variant = $product->variants->firstWhere('id', (int) $request->input('variant_id'));
-            }
-            if (!$variant && $product->variants->isNotEmpty()) {
-                $variant = $product->variants->firstWhere('is_default', true) ?? $product->variants->first();
-            }
-
-            $unitPrice = $variant ? (float) $variant->price : (float) $product->price;
-            $sizeLabel = $variant ? $variant->size : ($product->size ?: $product->volume);
-            $cartKey = $variant ? "{$product->id}_{$variant->id}" : (string) $product->id;
-            $displayName = $sizeLabel ? "{$product->name} ({$sizeLabel})" : $product->name;
-
-            $cart = session()->get('cart', []);
-            $quantity = max(1, $request->integer('quantity', 1));
             
-            // Check if requested quantity across all sizes of this product exceeds available stock
-            $currentProductQty = 0;
-            foreach ($cart as $key => $item) {
-                if ((int) ($item['product_id'] ?? $key) === (int) $product->id) {
-                    $currentProductQty += (int) $item['quantity'];
-                }
-            }
-            if (($currentProductQty + $quantity) > $product->stock) {
+            $cart = session()->get('cart', []);
+            $quantity = $request->integer('quantity', 1);
+            
+            // Check if requested quantity exceeds available stock
+            $currentQty = isset($cart[$id]) ? $cart[$id]['quantity'] : 0;
+            if (($currentQty + $quantity) > $product->stock) {
                 if ($request->wantsJson()) {
                     return response()->json([
                         'success' => false,
@@ -75,18 +56,14 @@ class CartController extends Controller
                 return back()->with('error', "Only {$product->stock} items available in stock");
             }
 
-            if (isset($cart[$cartKey])) {
-                $cart[$cartKey]['quantity'] += $quantity;
+            if (isset($cart[$id])) {
+                $cart[$id]['quantity'] += $quantity;
             } else {
-                $cart[$cartKey] = [
-                    'product_id' => $product->id,
-                    'variant_id' => $variant?->id,
-                    'size' => $sizeLabel,
-                    'name' => $displayName,
+                $cart[$id] = [
+                    'name' => $product->name,
                     'quantity' => $quantity,
-                    'price' => $unitPrice,
-                    'image' => $product->main_image,
-                    'category_name' => $product->category_name,
+                    'price' => $product->price,
+                    'image' => $product->main_image
                 ];
             }
 
@@ -94,16 +71,10 @@ class CartController extends Controller
 
             if ($request->wantsJson()) {
                 $cartCount = array_sum(array_column($cart, 'quantity'));
-                $total = 0;
-                foreach ($cart as $details) {
-                    $total += $details['price'] * $details['quantity'];
-                }
                 return response()->json([
                     'success' => true, 
                     'message' => 'Product added to cart!',
-                    'cartCount' => $cartCount,
-                    'total' => $total,
-                    'formattedTotal' => currency($total)
+                    'cartCount' => $cartCount
                 ]);
             }
 

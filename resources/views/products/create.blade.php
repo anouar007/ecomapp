@@ -127,21 +127,6 @@
                 </div>
 
                 <div class="form-group">
-                    <label for="size" class="form-label">
-                        <i class="fas fa-wine-bottle text-muted"></i> Product Size / Contenance
-                    </label>
-                    <input type="text" 
-                           id="size" 
-                           name="size" 
-                           class="form-control" 
-                           value="{{ old('size') }}" 
-                           placeholder="e.g. 1 KG, 500g, 800g, 1g, 100ml">
-                    <small class="form-help">
-                        Badge shown on top-right of product card
-                    </small>
-                </div>
-
-                <div class="form-group">
                     <label for="sku" class="form-label">
                         SKU <span class="required">*</span>
                     </label>
@@ -208,8 +193,6 @@
                     <small class="form-help">Price you sell to customers</small>
                 </div>
             </div>
-
-            @include('products.partials.variants-manager')
 
             <div class="form-row">
                 <div class="form-group">

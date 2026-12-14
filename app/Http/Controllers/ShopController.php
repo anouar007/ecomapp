@@ -52,7 +52,7 @@ class ShopController extends Controller
                 break;
         }
 
-        $products = $query->with(['images', 'productCategory', 'variants'])
+        $products = $query->with(['images', 'productCategory'])
             ->withCount('reviews')
             ->withAvg('reviews', 'rating')
             ->paginate(12)->withQueryString();
@@ -72,7 +72,7 @@ class ShopController extends Controller
     public function show($id)
     {
         // For now using ID, later can switch to slug if added
-        $product = Product::with(['images', 'productCategory', 'inventoryMovements', 'variants'])->findOrFail($id);
+        $product = Product::with(['images', 'productCategory', 'inventoryMovements'])->findOrFail($id);
         
         // Paginate approved reviews separately - 5 per page
         $reviews = ProductReview::where('product_id', $product->id)
@@ -108,8 +108,7 @@ class ShopController extends Controller
             'is_on_sale' => $product->isOnSale(),
             'discount_percentage' => $product->discount_percentage,
             'category_name' => $product->category_name,
-            'size' => $product->size ?: $product->volume,
-            'main_image_url' => $product->image_url,
+            'main_image_url' => $product->main_image ? \Storage::url($product->main_image) : null,
             'url' => route('shop.show', $product->id)
         ]);
     }

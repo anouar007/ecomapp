@@ -1,25 +1,11 @@
 @extends('layouts.frontend')
 
-@section('meta_title', 'Mes Favoris — Coopérative Aït Oumdis')
+@section('meta_title', 'My Wishlist - Speed Platform')
 
 @section('content')
-<header class="sp-page-hero" style="background-image: linear-gradient(90deg, rgba(8, 26, 19, 0.93) 0%, rgba(8, 26, 19, 0.78) 45%, rgba(8, 26, 19, 0.35) 82%, rgba(8, 26, 19, 0.65) 100%), url('{{ asset('assets/images/wishlist-hero.jpg') }}'); background-size: cover; background-position: center right; background-repeat: no-repeat; padding: 130px 0 45px 0; color: #ffffff; position: relative;">
-  <div class="container">
-    <nav class="sp-breadcrumb" aria-label="Fil d'Ariane" style="margin-bottom: 14px; display: flex; align-items: center; gap: 8px; font-size: 0.84rem;">
-      <a href="{{ route('home') }}" style="color: rgba(255,255,255,0.65); text-decoration: none;">Accueil</a>
-      <span class="sep" style="color: rgba(226,173,80,0.5);">/</span>
-      <span class="current" style="color: #e2ad50; font-weight: 600;">Mes Favoris</span>
-    </nav>
-    <div style="max-width: 680px;">
-      <span style="font-size: 0.78rem; text-transform: uppercase; letter-spacing: 2px; color: #e2ad50; font-weight: 700; display: block; margin-bottom: 8px;">Votre Sélection Coup de Cœur</span>
-      <h1 style="font-family: 'Playfair Display', Georgia, serif; font-size: clamp(2rem, 3.2vw, 2.7rem); font-weight: 600; color: #ffffff; margin: 0 0 10px 0;">Mes Favoris</h1>
-      <p style="font-size: 0.95rem; line-height: 1.6; color: rgba(255,255,255,0.85); margin: 0;">Retrouvez vos miels purs, votre Amlou et vos produits du terroir préférés et ajoutez-les à votre panier en un clic.</p>
-    </div>
-  </div>
-</header>
-
-<div class="py-5" style="background-color: #ffffff; min-height: 70vh;">
+<div class="bg-light py-5">
     <div class="container">
+        <h2 class="fw-bold mb-4">My Wishlist</h2>
 
         @if($wishlistItems->count() > 0)
         <div class="row g-4">
@@ -28,7 +14,13 @@
                 <div class="card h-100 border-0 shadow-sm rounded-4 product-card overflow-hidden">
                     <div class="position-relative">
                         <a href="{{ route('shop.show', $item->product->id) }}">
-                            <img src="{{ $item->product->image_url }}" class="card-img-top" alt="{{ $item->product->name }}" style="height: 250px; object-fit: cover;">
+                            @if($item->product->main_image)
+                            <img src="{{ Storage::url($item->product->main_image) }}" class="card-img-top" alt="{{ $item->product->name }}" style="height: 250px; object-fit: cover;">
+                            @else
+                            <div class="bg-light d-flex align-items-center justify-content-center" style="height: 250px;">
+                                <i class="fas fa-image fa-3x text-muted opacity-25"></i>
+                            </div>
+                            @endif
                         </a>
                         <button class="btn btn-light shadow-sm rounded-circle position-absolute top-0 end-0 m-3 wishlist-btn text-danger" 
                                 onclick="removeFromWishlist(event, {{ $item->product->id }}, this)"
@@ -53,8 +45,8 @@
         @else
         <div class="text-center py-5">
             <i class="far fa-heart fa-3x text-muted opacity-25 mb-3"></i>
-            <h4 class="fw-bold text-muted">Votre liste de favoris est vide</h4>
-            <a href="{{ route('shop.index') }}" class="btn btn-primary rounded-pill mt-3">Découvrir la boutique</a>
+            <h4 class="fw-bold text-muted">Your wishlist is empty</h4>
+            <a href="{{ route('shop.index') }}" class="btn btn-primary rounded-pill mt-3">Start Shopping</a>
         </div>
         @endif
     </div>
@@ -62,7 +54,7 @@
 
 <script>
 function removeFromWishlist(e, productId, btn) {
-    if(!confirm('Retirer de vos favoris ?')) return;
+    if(!confirm('Remove from wishlist?')) return;
     
     fetch("{{ route('wishlist.toggle') }}", {
         method: 'POST',

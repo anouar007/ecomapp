@@ -194,32 +194,15 @@ function displayProducts(products) {
     }).join('');
 }
 
-// Add to cart (supports optional variantId)
-window.addToCart = function (productId, variantId = null) {
+// Add to cart
+window.addToCart = function (productId) {
     const product = products.find(p => p.id === productId);
     if (!product) return;
 
-    const variants = Array.isArray(product.variants) ? product.variants : [];
-    let selectedVariant = null;
-    if (variants.length > 0) {
-        selectedVariant = variantId
-            ? variants.find(v => String(v.id) === String(variantId))
-            : (variants.find(v => v.is_default) || variants[0]);
-    }
-
-    const activeVariantId = selectedVariant ? selectedVariant.id : null;
-    const activeSize = selectedVariant ? selectedVariant.size : null;
-    const unitPrice = selectedVariant ? parseFloat(selectedVariant.price) : parseFloat(product.price);
-    const displayName = activeSize ? `${product.name} (${activeSize})` : product.name;
-    const cartKey = activeVariantId ? `${productId}_v${activeVariantId}` : `${productId}`;
-
-    const existingItem = cart.find(item => (item.cart_key || `${item.product_id}`) === cartKey);
+    const existingItem = cart.find(item => item.product_id === productId);
 
     if (existingItem) {
-        const totalProductQty = cart
-            .filter(i => i.product_id === productId)
-            .reduce((sum, i) => sum + i.quantity, 0);
-        if (totalProductQty < product.stock) {
+        if (existingItem.quantity < product.stock) {
             existingItem.quantity++;
         } else {
             showStockLimit(product.name, product.stock);
@@ -227,13 +210,9 @@ window.addToCart = function (productId, variantId = null) {
         }
     } else {
         cart.push({
-            cart_key: cartKey,
             product_id: productId,
-            variant_id: activeVariantId,
-            base_name: product.name,
-            size: activeSize,
-            name: displayName,
-            price: unitPrice,
+            name: product.name,
+            price: product.price,
             quantity: 1,
             stock: product.stock
         });
@@ -242,28 +221,23 @@ window.addToCart = function (productId, variantId = null) {
     updateCart();
 }
 
-// Remove from cart (accepts cartKey or numeric productId)
-window.removeFromCart = function (cartKey) {
-    const keyStr = String(cartKey);
-    cart = cart.filter(item => (item.cart_key || `${item.product_id}`) !== keyStr);
+// Remove from cart
+window.removeFromCart = function (productId) {
+    cart = cart.filter(item => item.product_id !== productId);
     updateCart();
 }
 
-// Update quantity (accepts cartKey or numeric productId)
-window.updateQuantity = function (cartKey, delta) {
-    const keyStr = String(cartKey);
-    const item = cart.find(item => (item.cart_key || `${item.product_id}`) === keyStr);
+// Update quantity
+window.updateQuantity = function (productId, delta) {
+    const item = cart.find(item => item.product_id === productId);
     if (!item) return;
 
     const newQuantity = item.quantity + delta;
 
     if (newQuantity <= 0) {
-        removeFromCart(keyStr);
+        removeFromCart(productId);
     } else if (newQuantity <= item.stock) {
-        const totalProductQty = cart
-            .filter(i => i.product_id === item.product_id)
-            .reduce((sum, i) => sum + i.quantity, 0);
-        if (delta > 0 && totalProductQty >= item.stock) {
+        if (delta > 0 && item.quantity >= item.stock) { // Check for stock limit when increasing
             showStockLimit(item.name, item.stock);
             return;
         }
@@ -272,36 +246,6 @@ window.updateQuantity = function (cartKey, delta) {
     } else {
         showStockLimit(item.name, item.stock);
     }
-}
-
-// Switch variant/size directly inside POS cart
-window.changeCartItemVariant = function (cartKey, newVariantId) {
-    const keyStr = String(cartKey);
-    const itemIndex = cart.findIndex(item => (item.cart_key || `${item.product_id}`) === keyStr);
-    if (itemIndex === -1) return;
-
-    const item = cart[itemIndex];
-    const product = products.find(p => p.id === item.product_id);
-    if (!product || !Array.isArray(product.variants)) return;
-
-    const variant = product.variants.find(v => String(v.id) === String(newVariantId));
-    if (!variant) return;
-
-    const newKey = `${product.id}_v${variant.id}`;
-    const existingTarget = cart.find((i, idx) => idx !== itemIndex && (i.cart_key || `${i.product_id}`) === newKey);
-
-    if (existingTarget) {
-        existingTarget.quantity += item.quantity;
-        cart.splice(itemIndex, 1);
-    } else {
-        item.cart_key = newKey;
-        item.variant_id = variant.id;
-        item.size = variant.size;
-        item.name = `${product.name} (${variant.size})`;
-        item.price = parseFloat(variant.price);
-    }
-
-    updateCart();
 }
 
 // Update cart display
@@ -403,8 +347,8 @@ function updateTotals() {
 
     // Update charge button text
     const checkoutBtn = document.getElementById('checkoutBtn');
-    if (checkoutBtn) {
-        checkoutBtn.textContent = `Charge ${formatCurrency(cart.length > 0 ? total : 0)}`;
+    if (checkoutBtn && cart.length > 0) {
+        checkoutBtn.textContent = `Charge ${formatCurrency(total)}`;
     }
 }
 
@@ -483,8 +427,6 @@ window.checkout = function () {
         payment_method: paymentMethod,
         items: cart.map(item => ({
             product_id: item.product_id,
-            variant_id: item.variant_id || null,
-            size: item.size || null,
             quantity: item.quantity,
             price: item.price
         }))

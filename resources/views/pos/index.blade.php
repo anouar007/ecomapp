@@ -270,8 +270,8 @@
 
 .pos-product-card:hover {
     transform: translateY(-4px);
-    box-shadow: 0 12px 20px -5px rgba(30, 77, 52, 0.12), 0 8px 10px -6px rgba(30, 77, 52, 0.08);
-    border-color: #2f8825;
+    box-shadow: 0 12px 20px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.1);
+    border-color: #6366f1;
 }
 
 .pos-product-card:active {
@@ -302,7 +302,7 @@
 .overlay-add {
     position: absolute;
     inset: 0;
-    background: rgba(30, 77, 52, 0.72);
+    background: rgba(99, 102, 241, 0.8);
     display: flex;
     align-items: center;
     justify-content: center;
@@ -342,7 +342,7 @@
 
 .card-price {
     font-weight: 700;
-    color: #1e4d34;
+    color: #6366f1;
     font-size: 16px;
 }
 
@@ -489,62 +489,6 @@
     border-color: #f1f5f9;
 }
 
-/* Variant / Size Pills on POS Card */
-.pos-variant-pills {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 4px;
-    margin-top: 6px;
-}
-.pos-variant-pill {
-    border: 1px solid #d1dfd5;
-    background: #f8fbf9;
-    color: #1e4d34;
-    font-size: 11px;
-    font-weight: 700;
-    padding: 2px 7px;
-    border-radius: 999px;
-    cursor: pointer;
-    transition: all 0.15s ease;
-}
-.pos-variant-pill:hover {
-    border-color: #2f8825;
-}
-.pos-variant-pill.active {
-    background: #1e4d34;
-    border-color: #1e4d34;
-    color: #ffffff;
-}
-.pos-quick-add-btn {
-    width: 28px;
-    height: 28px;
-    border-radius: 50%;
-    border: none;
-    background: #1e4d34;
-    color: #ffffff;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 11px;
-    cursor: pointer;
-    transition: background 0.15s ease, transform 0.15s ease;
-}
-.pos-quick-add-btn:hover {
-    background: #2f8825;
-    transform: scale(1.06);
-}
-.pos-cart-size-select {
-    margin-top: 4px;
-    padding: 2px 6px;
-    font-size: 11px;
-    font-weight: 700;
-    color: #1e4d34;
-    background: #f2f7f3;
-    border: 1px solid #d1dfd5;
-    border-radius: 6px;
-    cursor: pointer;
-}
-
 /* Overlay Add Icon Styling */
 .overlay-add i {
     color: white;
@@ -609,12 +553,12 @@
 }
 
 .panel-title i {
-    color: #1e4d34;
+    color: #6366f1;
     font-size: 14px;
 }
 
 .panel-badge {
-    background: #1e4d34;
+    background: #6366f1;
     color: white;
     font-size: 11px;
     font-weight: 700;
@@ -1022,26 +966,6 @@
         tax_rate: {{ setting("tax_rate", 0) }} / 100
     };
     
-    window.posSelectedVariants = window.posSelectedVariants || {};
-
-    window.selectPosVariant = function(productId, variantId) {
-        window.posSelectedVariants[productId] = variantId;
-        const card = document.querySelector(`.pos-product-card[data-product-id="${productId}"]`);
-        const product = typeof products !== 'undefined' ? products.find(p => p.id === productId) : null;
-        if (!card || !product || !Array.isArray(product.variants)) return;
-
-        const variant = product.variants.find(v => v.id === variantId);
-        if (!variant) return;
-
-        card.querySelectorAll('.pos-variant-pill').forEach(btn => {
-            btn.classList.toggle('active', Number(btn.dataset.variantId) === variantId);
-        });
-        const priceEl = card.querySelector('.card-price');
-        if (priceEl) {
-            priceEl.textContent = formatCurrency(parseFloat(variant.price));
-        }
-    };
-
     // Override default POS display function to match new UI
     window.customDisplayProducts = function(products) {
         const grid = document.getElementById('productsGrid');
@@ -1058,29 +982,13 @@
         }
 
         grid.innerHTML = products.map(product => {
-            const variants = Array.isArray(product.variants) ? product.variants : [];
-            let activeVariant = null;
-            if (variants.length > 0) {
-                const chosenId = window.posSelectedVariants[product.id];
-                activeVariant = chosenId
-                    ? variants.find(v => v.id === chosenId)
-                    : (variants.find(v => v.is_default) || variants[0]);
-                if (activeVariant) {
-                    window.posSelectedVariants[product.id] = activeVariant.id;
-                }
-            }
-
-            const totalInCart = cart
-                .filter(item => item.product_id === product.id)
-                .reduce((sum, item) => sum + item.quantity, 0);
-            const quantityBadge = totalInCart > 0 ? `<div class="qty-badge">${totalInCart}</div>` : '';
+            const cartItem = cart.find(item => item.product_id === product.id);
+            const quantityBadge = cartItem ? `<div class="qty-badge">${cartItem.quantity}</div>` : '';
             
-            // Image URL (already resolved by POSController::search via $product->image_url)
+            // Build image path correctly
             let imageSrc = '';
             if (product.image) {
-                imageSrc = product.image.startsWith('http') || product.image.startsWith('/')
-                    ? product.image
-                    : `/storage/${product.image}`;
+                imageSrc = product.image.startsWith('http') ? product.image : `/storage/${product.image}`;
             }
             
             const imageHtml = imageSrc 
@@ -1098,13 +1006,14 @@
                 stockBadgeHtml = `<div class="stock-badge in-stock"><i class="fas fa-check-circle"></i> ${product.stock}</div>`;
             }
             
-            const activePrice = activeVariant ? parseFloat(activeVariant.price) : parseFloat(product.price);
-            const saleBadge = (!activeVariant && product.sale_price && parseFloat(product.sale_price) < parseFloat(product.price))
+            // Sale badge if applicable
+            const saleBadge = product.sale_price && parseFloat(product.sale_price) < parseFloat(product.price) 
                 ? `<div class="sale-badge">SALE</div>` 
                 : '';
             
+            // Price display
             let priceHtml = '';
-            if (!activeVariant && product.sale_price && parseFloat(product.sale_price) < parseFloat(product.price)) {
+            if (product.sale_price && parseFloat(product.sale_price) < parseFloat(product.price)) {
                 priceHtml = `
                     <div class="card-price-wrapper">
                         <span class="card-price sale">${formatCurrency(parseFloat(product.sale_price))}</span>
@@ -1112,36 +1021,14 @@
                     </div>
                 `;
             } else {
-                priceHtml = `<div class="card-price">${formatCurrency(activePrice)}</div>`;
+                priceHtml = `<div class="card-price">${formatCurrency(parseFloat(product.price))}</div>`;
             }
-
-            const variantPillsHtml = variants.length > 0
-                ? `<div class="pos-variant-pills" onclick="event.stopPropagation()">
-                    ${variants.map(v => {
-                        const vKey = `${product.id}_v${v.id}`;
-                        const inCartItem = cart.find(i => (i.cart_key || `${i.product_id}`) === vKey);
-                        const qtyTag = inCartItem ? ` <span style="opacity:0.85;">(${inCartItem.quantity})</span>` : '';
-                        return `
-                        <button type="button"
-                                data-variant-id="${v.id}"
-                                title="${v.size} — ${formatCurrency(parseFloat(v.price))}"
-                                class="pos-variant-pill ${activeVariant && activeVariant.id === v.id ? 'active' : ''}"
-                                onclick="event.stopPropagation(); selectPosVariant(${product.id}, ${v.id})">
-                            ${v.size}${qtyTag}
-                        </button>
-                    `;
-                    }).join('')}
-                   </div>`
-                : '';
             
+            // SKU display
             const skuHtml = product.sku ? `<div class="card-sku">${product.sku}</div>` : '';
-            const quickAddBtn = !isOutOfStock
-                ? `<button type="button" class="pos-quick-add-btn" title="Ajouter" onclick="event.stopPropagation(); addToCartWithFeedback(${product.id})"><i class="fas fa-plus"></i></button>`
-                : '';
 
             return `
-                <div class="pos-product-card ${isOutOfStock ? 'out-of-stock-card' : ''}"
-                     data-product-id="${product.id}"
+                <div class="pos-product-card ${isOutOfStock ? 'out-of-stock-card' : ''}" 
                      onclick="${isOutOfStock ? '' : `addToCartWithFeedback(${product.id})`}" 
                      title="${product.name}">
                     ${quantityBadge}
@@ -1154,10 +1041,8 @@
                     <div class="card-content">
                         <div class="card-title">${product.name}</div>
                         ${skuHtml}
-                        ${variantPillsHtml}
                         <div class="card-footer">
                             ${priceHtml}
-                            ${quickAddBtn}
                         </div>
                     </div>
                 </div>
@@ -1190,46 +1075,35 @@
             document.getElementById('checkoutBtn').disabled = true;
             document.getElementById('checkoutBtn').innerHTML = `Charge ${formatCurrency(0)}`;
         } else {
-            container.innerHTML = cart.map(item => {
-                const key = item.cart_key || `${item.product_id}`;
-                const titleText = item.base_name || item.name;
-                const sizeBadge = item.size
-                    ? `<span style="display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:700;color:#1e4d34;background:#edf5ef;padding:2px 9px;border-radius:999px;border:1px solid #c7decb;">${item.size}</span>`
-                    : '';
-                const unitPrice = parseFloat(item.price);
-                const qty = parseInt(item.quantity, 10);
-                const lineTotal = unitPrice * qty;
-
-                return `
-                <div class="cart-item" style="align-items:center;gap:10px;padding:12px;margin-bottom:10px;background:#f9fbf9;border:1px solid #e3ede6;border-radius:12px;">
-                    <div class="item-details" style="flex:1;min-width:0;padding-right:0;">
-                        <h4 style="margin-bottom:5px;font-size:13.5px;font-weight:700;color:#111c16;">${titleText}</h4>
-                        <div style="display:flex;align-items:center;flex-wrap:wrap;gap:6px;">
-                            ${sizeBadge}
-                            <span style="font-size:12px;color:#556b5d;font-weight:600;">${formatCurrency(unitPrice)} × ${qty}</span>
+            container.innerHTML = cart.map(item => `
+                <div class="cart-item">
+                    <div class="item-details">
+                        <h4>${item.name}</h4>
+                        <div class="item-price">${formatCurrency(item.price)}</div>
+                    </div>
+                    <div class="item-controls">
+                        <div class="control-btn" onclick="updateQuantity(${item.product_id}, -1)">
+                            <i class="fas fa-minus" style="font-size: 10px;"></i>
+                        </div>
+                        <div class="qty-text">${item.quantity}</div>
+                        <div class="control-btn" onclick="updateQuantity(${item.product_id}, 1)">
+                            <i class="fas fa-plus" style="font-size: 10px;"></i>
                         </div>
                     </div>
-                    <div style="display:flex;flex-direction:column;align-items:flex-end;gap:6px;flex-shrink:0;">
-                        <div class="item-controls">
-                            <div class="control-btn" onclick="updateQuantity('${key}', -1)" title="Moins">
-                                <i class="fas fa-minus" style="font-size: 10px;"></i>
-                            </div>
-                            <div class="qty-text" style="min-width:22px;text-align:center;font-weight:700;">${qty}</div>
-                            <div class="control-btn" onclick="updateQuantity('${key}', 1)" title="Plus">
-                                <i class="fas fa-plus" style="font-size: 10px;"></i>
-                            </div>
-                            <div class="control-btn" onclick="removeFromCart('${key}')" title="Supprimer" style="color:#dc2626;border-color:#fecaca;">
-                                <i class="fas fa-times" style="font-size: 10px;"></i>
-                            </div>
-                        </div>
-                        <div style="font-weight: 800; color: #1e4d34; font-size: 13.5px;">
-                            ${formatCurrency(lineTotal)}
-                        </div>
+                    <div style="font-weight: 600; color: #334155; min-width: 70px; text-align: right;">
+                        ${formatCurrency(item.price * item.quantity)}
                     </div>
                 </div>
-            `;
-            }).join('');
+            `).join('');
             document.getElementById('checkoutBtn').disabled = false;
+        }
+        
+        // Update Total Button Text
+        const subtotal = cart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+        const total = subtotal; // Total is now equal to subtotal as prices are tax-inclusive
+        
+        if(cart.length > 0) {
+            document.getElementById('checkoutBtn').innerHTML = `Charge ${formatCurrency(total)}`;
         }
     };
 
@@ -1237,8 +1111,7 @@
     window.addToCartWithFeedback = function(id) {
         const product = products.find(p => p.id === id);
         if (product && product.stock > 0) {
-            const chosenVariantId = window.posSelectedVariants ? (window.posSelectedVariants[id] || null) : null;
-            addToCart(id, chosenVariantId);
+            addToCart(id);
             
             // Simple visual feedback if Toast isn't available
             if(typeof Toast !== 'undefined') {
@@ -1261,8 +1134,8 @@
         return config.position === 'before' ? config.symbol + formatted : formatted + ' ' + config.symbol;
     };
 </script>
-<script src="{{ asset('js/pos.js') }}?v={{ filemtime(public_path('js/pos.js')) }}"></script>
-<script src="{{ asset('js/pos-customer.js') }}?v={{ filemtime(public_path('js/pos-customer.js')) }}"></script>
+<script src="{{ asset('js/pos.js') }}"></script>
+<script src="{{ asset('js/pos-customer.js') }}"></script>
 <script>
     // Monkey Patch the display functions from pos.js after it loads
     document.addEventListener('DOMContentLoaded', function() {

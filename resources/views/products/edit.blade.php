@@ -110,7 +110,7 @@
                 <div class="multi-image-upload" id="imagePreviewContainer">
                     @foreach($product->images as $image)
                     <div class="image-upload-box">
-                        <img src="{{ product_image_url($image->image_path) }}" alt="Product image">
+                        <img src="{{ asset('storage/' . $image->image_path) }}" alt="Product image">
                         @if($image->is_primary)
                             <span class="primary-badge">PRIMARY</span>
                         @endif
@@ -149,21 +149,6 @@
                 </div>
 
                 <div class="form-group">
-                    <label for="size" class="form-label">
-                        <i class="fas fa-wine-bottle text-muted"></i> Product Size / Contenance
-                    </label>
-                    <input type="text" 
-                           id="size" 
-                           name="size" 
-                           class="form-control" 
-                           value="{{ old('size', $product->size ?? $product->volume) }}" 
-                           placeholder="e.g. 1 KG, 500g, 800g, 1g, 100ml">
-                    <small class="form-help">
-                        Badge shown on top-right of product card
-                    </small>
-                </div>
-
-                <div class="form-group">
                     <label for="sku" class="form-label">
                         SKU <span class="required">*</span>
                     </label>
@@ -190,7 +175,7 @@
             <div class="form-row">
                 <div class="form-group">
                     <label for="cost_price" class="form-label">
-                        <i class="fas fa-coins"></i> Cost Price (DH)
+                        <i class="fas fa-dollar-sign"></i> Cost Price ($)
                     </label>
                     <input type="number" 
                            id="cost_price" 
@@ -205,7 +190,7 @@
 
                 <div class="form-group">
                     <label for="price" class="form-label">
-                        <i class="fas fa-tag"></i> Selling Price (DH) <span class="required">*</span>
+                        <i class="fas fa-tag"></i> Selling Price ($) <span class="required">*</span>
                     </label>
                     <input type="number" 
                            id="price" 
@@ -219,8 +204,6 @@
                     <small class="form-help">Price you sell to customers</small>
                 </div>
             </div>
-
-            @include('products.partials.variants-manager', ['product' => $product])
 
             @if($product->cost_price)
             <div class="alert alert-info" style="margin-bottom: 24px;">
