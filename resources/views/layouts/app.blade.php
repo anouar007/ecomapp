@@ -5,7 +5,9 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta http-equiv="X-UA-Compatible" content="ie=edge">
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <title>@yield('title', 'Dashboard') - {{ setting('app_name', 'E-commerce') }}</title>
+    <title>@yield('title', 'Dashboard') - {{ setting('app_name', 'SPEXON') }}</title>
+    <link rel="icon" href="{{ asset('images/favicon-64.png') }}" type="image/png">
+    <link rel="apple-touch-icon" href="{{ asset('images/apple-touch-icon.png') }}">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -46,11 +48,11 @@
         </button>
         <a href="{{ route('dashboard') }}" class="navbar-brand">
             @if(setting('app_logo'))
-                <img src="{{ asset('storage/' . setting('app_logo')) }}" alt="{{ setting('app_name') }}" style="height: 32px; margin-right: 8px;">
+                <img src="{{ asset('storage/' . setting('app_logo')) }}" alt="{{ setting('app_name', 'SPEXON') }}" style="height: 36px; margin-right: 8px;">
             @else
-                <i class="fas fa-shopping-cart" style="margin-right: 8px;"></i>
+                <img src="{{ asset('images/spexon-icon.png') }}" alt="{{ setting('app_name', 'SPEXON') }}" style="height: 36px; margin-right: 8px;">
             @endif
-            {{ setting('app_name', 'E-commerce') }}
+            {{ setting('app_name', 'SPEXON') }}
         </a>
         
         <div class="navbar-user">

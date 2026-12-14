@@ -1,20 +1,49 @@
+@php
+    $seoLocale = strtolower(substr((string) (app()->getLocale() ?: setting('language', 'fr')), 0, 2));
+    if (!in_array($seoLocale, ['fr', 'en', 'ar'], true)) {
+        $seoLocale = 'fr';
+    }
+    $seoDir = $seoLocale === 'ar' ? 'rtl' : setting('text_direction', 'ltr');
+    $brandName = setting('app_name', 'SPEXON');
+    $seoDefaultDesc = [
+        'fr' => $brandName . ' — Boutique en ligne au Maroc. Découvrez nos produits professionnels avec livraison rapide partout au Maroc, garantie et support client réactif.',
+        'en' => $brandName . ' — Online store in Morocco. Discover professional-grade products with fast nationwide delivery, warranty, and dedicated customer support.',
+        'ar' => $brandName . ' — متجر إلكتروني في المغرب. اكتشف منتجاتنا الاحترافية مع توصيل سريع لجميع المدن المغربية وضمان وخدمة عملاء متميزة.',
+    ][$seoLocale];
+    $seoDefaultKeywords = [
+        'fr' => $brandName . ', boutique en ligne, e-commerce Maroc, acheter en ligne Maroc, livraison Maroc',
+        'en' => $brandName . ', online store Morocco, e-commerce Morocco, buy online Morocco, fast delivery',
+        'ar' => $brandName . ', متجر إلكتروني المغرب, التسوق عبر الإنترنت, توصيل سريع المغرب',
+    ][$seoLocale];
+    $ogLocaleMap = ['fr' => 'fr_MA', 'en' => 'en_US', 'ar' => 'ar_MA'];
+    $seoOgLocale = $ogLocaleMap[$seoLocale];
+    $seoIcon64 = setting('app_logo') ? asset('storage/' . setting('app_logo')) : asset('images/favicon-64.png');
+    $seoIcon512 = setting('app_logo') ? asset('storage/' . setting('app_logo')) : asset('images/spexon-favicon.png');
+    $seoAppleIcon = setting('app_logo') ? asset('storage/' . setting('app_logo')) : asset('images/apple-touch-icon.png');
+    $seoShareImage = setting('app_logo') ? asset('storage/' . setting('app_logo')) : asset('images/spexon-logo.png');
+@endphp
 <!DOCTYPE html>
-<html lang="{{ setting('language', 'fr') }}" dir="{{ setting('text_direction', 'ltr') }}">
+<html lang="{{ $seoLocale }}" dir="{{ $seoDir }}">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>@yield('meta_title', setting('app_name', 'SPEXON'))</title>
-    <meta name="description" content="@yield('meta_description', setting('app_description', 'High performance e-commerce platform.'))">
-    <meta name="keywords" content="@yield('meta_keywords', setting('app_name', 'boutique') . ', e-commerce, Maroc, acheter en ligne, livraison Maroc')">
-    <meta name="robots" content="@yield('meta_robots', 'index, follow')">
-    <meta name="author" content="{{ setting('app_name', 'SPEXON') }}">
+    <title>@yield('meta_title', $brandName)</title>
+    <meta name="description" content="@yield('meta_description', setting('app_description') ?: $seoDefaultDesc)">
+    <meta name="keywords" content="@yield('meta_keywords', $seoDefaultKeywords)">
+    <meta name="robots" content="@yield('meta_robots', 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1')">
+    <meta name="author" content="{{ $brandName }}">
     <meta name="developer" content="Elegant Boost (https://elegantboost.com/)">
     <meta name="designer" content="Elegant Boost">
-    <meta name="theme-color" content="#07223B">
+    <meta name="theme-color" content="#002442">
+    <meta name="format-detection" content="telephone=no">
     <meta name="csrf-token" content="{{ csrf_token() }}">
 
-    <!-- Canonical URL -->
+    <!-- Canonical & Multilingual Hreflang -->
     <link rel="canonical" href="{{ url()->current() }}">
+    <link rel="alternate" hreflang="fr" href="{{ url()->current() }}">
+    <link rel="alternate" hreflang="en" href="{{ url()->current() }}">
+    <link rel="alternate" hreflang="ar" href="{{ url()->current() }}">
+    <link rel="alternate" hreflang="x-default" href="{{ url()->current() }}">
 
     <!-- Preconnect to external resources for faster loading -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -22,34 +51,37 @@
     <link rel="preconnect" href="https://cdn.jsdelivr.net">
     <link rel="preconnect" href="https://cdnjs.cloudflare.com">
 
-    <!-- Favicon -->
-    @if(setting('app_logo'))
-        <link rel="icon" href="{{ asset('storage/' . setting('app_logo')) }}" type="image/x-icon">
-        <link rel="apple-touch-icon" href="{{ asset('storage/' . setting('app_logo')) }}">
-    @else
-        <link rel="icon" href="{{ asset('images/favicon-64.png') }}" type="image/png">
-        <link rel="apple-touch-icon" href="{{ asset('images/apple-touch-icon.png') }}">
-    @endif
+    <!-- Favicon / App Icons -->
+    <link rel="icon" type="image/png" sizes="64x64" href="{{ $seoIcon64 }}">
+    <link rel="icon" type="image/png" sizes="512x512" href="{{ $seoIcon512 }}">
+    <link rel="shortcut icon" href="{{ $seoIcon64 }}">
+    <link rel="apple-touch-icon" sizes="180x180" href="{{ $seoAppleIcon }}">
 
     <!-- Open Graph / Facebook -->
     <meta property="og:type" content="@yield('meta_type', 'website')">
-    <meta property="og:site_name" content="{{ setting('app_name', 'SPEXON') }}">
+    <meta property="og:site_name" content="{{ $brandName }}">
     <meta property="og:url" content="{{ url()->current() }}">
-    <meta property="og:title" content="@yield('meta_title', setting('app_name', 'SPEXON'))">
-    <meta property="og:description" content="@yield('meta_description', setting('app_description', 'High performance e-commerce platform.'))">
-    <meta property="og:image" content="@yield('meta_image', setting('app_logo') ? asset('storage/' . setting('app_logo')) : asset('images/spexon-logo.png'))">
+    <meta property="og:title" content="@yield('meta_title', $brandName)">
+    <meta property="og:description" content="@yield('meta_description', setting('app_description') ?: $seoDefaultDesc)">
+    <meta property="og:image" content="@yield('meta_image', $seoShareImage)">
+    <meta property="og:image:alt" content="{{ $brandName }}">
     <meta property="og:image:width" content="1200">
     <meta property="og:image:height" content="630">
-    <meta property="og:locale" content="{{ setting('language', 'fr') === 'ar' ? 'ar_MA' : 'fr_MA' }}">
+    <meta property="og:locale" content="{{ $seoOgLocale }}">
+    @foreach($ogLocaleMap as $locKey => $locCode)
+        @if($locKey !== $seoLocale)
+    <meta property="og:locale:alternate" content="{{ $locCode }}">
+        @endif
+    @endforeach
     <meta property="og:updated_time" content="{{ now()->toIso8601String() }}">
 
     <!-- Twitter Card -->
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:url" content="{{ url()->current() }}">
-    <meta name="twitter:title" content="@yield('meta_title', setting('app_name', 'SPEXON'))">
-    <meta name="twitter:description" content="@yield('meta_description', setting('app_description', 'High performance e-commerce platform.'))">
-    <meta name="twitter:image" content="@yield('meta_image', setting('app_logo') ? asset('storage/' . setting('app_logo')) : asset('images/spexon-logo.png'))">    
-    <meta name="twitter:site" content="@yield('twitter_site', '@' . str_replace(' ', '', setting('app_name', 'SPEXON')))">
+    <meta name="twitter:title" content="@yield('meta_title', $brandName)">
+    <meta name="twitter:description" content="@yield('meta_description', setting('app_description') ?: $seoDefaultDesc)">
+    <meta name="twitter:image" content="@yield('meta_image', $seoShareImage)">
+    <meta name="twitter:site" content="@yield('twitter_site', '@' . str_replace(' ', '', $brandName))">
     
     <!-- JSON-LD Structured Data Schema -->
     @yield('json_ld')

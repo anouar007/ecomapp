@@ -100,8 +100,8 @@ a:hover { color: var(--sx-navy); }
     background: var(--sx-grad);
     opacity: .9;
 }
-.navbar-logo-img { height: 40px; width: auto; }
-@media (max-width: 991px) { .navbar-logo-img { height: 32px; } }
+.navbar-logo-img { height: 58px; width: auto; }
+@media (max-width: 991px) { .navbar-logo-img { height: 44px; } }
 
 .nav-link-custom {
     font-family: var(--font-heading);
@@ -450,7 +450,7 @@ a:hover { color: var(--sx-navy); }
     position: absolute; left: 0; right: 0; top: 0; height: 4px;
     background: var(--sx-grad);
 }
-.footer-logo { height: 42px; width: auto; display: block; }
+.footer-logo { height: 56px; width: auto; display: block; }
 .footer-modern h6 { font-family: var(--font-heading); letter-spacing: 1.2px; position: relative; padding-bottom: 12px; }
 .footer-modern h6::after {
     content: ''; position: absolute; left: 0; bottom: 0;
