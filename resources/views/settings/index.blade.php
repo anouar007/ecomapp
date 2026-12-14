@@ -448,6 +448,30 @@ ashed #cbd5e1;
                             <label class="form-label">Address</label>
                             <textarea name="settings[company_address]" class="form-input" rows="3" style="resize: vertical;">{{ $companySettings->where('key', 'company_address')->first()->value ?? '' }}</textarea>
                         </div>
+
+                        <div style="display: grid; grid-template-columns: 1fr 2fr; gap: 20px; margin-top: 16px;">
+                            <div class="form-group">
+                                <label class="form-label">Show Store Map on Home Page</label>
+                                <select name="settings[store_map_enabled]" class="form-input">
+                                    <option value="1" {{ setting('store_map_enabled', '1') == '1' ? 'selected' : '' }}>Enabled</option>
+                                    <option value="0" {{ setting('store_map_enabled', '1') == '0' ? 'selected' : '' }}>Disabled</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Map Section Title</label>
+                                <input type="text" name="settings[store_map_title]" class="form-input"
+                                       value="{{ setting('store_map_title', 'Visit Our Store') }}"
+                                       placeholder="Visit Our Store">
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label">Store Map Address / Coordinates</label>
+                            <input type="text" name="settings[store_map_address]" class="form-input"
+                                   value="{{ setting('store_map_address') }}"
+                                   placeholder="e.g., Bd Zerktouni, Casablanca, Morocco (leave blank to use Company Address above)">
+                            <small style="color: #64748b; display: block; margin-top: 6px;">This address is displayed on the interactive map at the bottom of the home page.</small>
+                        </div>
                     </div>
 
                     <div class="settings-section">

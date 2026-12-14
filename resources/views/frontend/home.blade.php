@@ -124,6 +124,12 @@
                                         <h2 class="hero-slide-title">{{ $slide->title ?? $slide->name ?? 'Discover Our Products' }}</h2>
                                         <p class="hero-slide-desc">{{ $slide->description ?? $slide->short_description ?? 'Explore our catalog of professional-grade products' }}</p>
                                         <div class="hero-slide-actions">
+                                            @if(!empty($slide->button_text) || !empty($slide->link))
+                                                <a href="{{ $slide->link ?? route('shop.index') }}" class="btn-hero-primary">
+                                                    <span>{{ $slide->button_text ?? __('Shop Now') }}</span>
+                                                    <i class="fas fa-arrow-right"></i>
+                                                </a>
+                                            @endif
                                         </div>
                                         <div class="hero-trust-row">
                                             <div class="hero-trust-item"><i class="fas fa-check-circle"></i> {{ __('Free Shipping') }}</div>
@@ -179,6 +185,12 @@
                                         <h2 class="hero-slide-title">{{ $ds['title'] }}</h2>
                                         <p class="hero-slide-desc">{{ $ds['desc'] }}</p>
                                         <div class="hero-slide-actions">
+                                            @if(!empty($slide->button_text) || !empty($slide->link))
+                                                <a href="{{ $slide->link ?? route('shop.index') }}" class="btn-hero-primary">
+                                                    <span>{{ $slide->button_text ?? __('Shop Now') }}</span>
+                                                    <i class="fas fa-arrow-right"></i>
+                                                </a>
+                                            @endif
                                         </div>
                                         <div class="hero-trust-row">
                                             <div class="hero-trust-item"><i class="fas fa-check-circle"></i> {{ __('Free Shipping') }}</div>
@@ -539,6 +551,10 @@
 </section>
 @endif
 
+{{-- =============================================
+     STORE LOCATION MAP
+     ============================================= --}}
+@include('frontend.partials.store-map')
 
 {{-- =============================================
      WHATSAPP FLOATING BUTTON

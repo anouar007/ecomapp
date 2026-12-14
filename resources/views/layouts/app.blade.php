@@ -264,6 +264,15 @@
             </li>
             @endcan
 
+            @if(auth()->user()->can('manage_content') || auth()->user()->can('manage_settings'))
+            <li class="sidebar-menu-item">
+                <a href="{{ route('hero-slides.index') }}" class="sidebar-menu-link {{ request()->routeIs('hero-slides.*') ? 'active' : '' }}">
+                    <i class="fas fa-images"></i>
+                    <span>Hero Slider</span>
+                </a>
+            </li>
+            @endif
+
             @can('manage_content')
             <li class="sidebar-menu-item">
                 <a href="{{ route('pages.index') }}" class="sidebar-menu-link">
