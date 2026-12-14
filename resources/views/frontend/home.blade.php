@@ -578,6 +578,10 @@
 </section>
 @endif
 
+{{-- =============================================
+     STORE LOCATION MAP
+     ============================================= --}}
+@include('frontend.partials.store-map')
 
 {{-- =============================================
      WHATSAPP FLOATING BUTTON

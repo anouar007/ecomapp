@@ -181,6 +181,14 @@ Route::middleware('auth')->group(function () {
         Route::resource('custom-codes', \App\Http\Controllers\CustomCodeController::class);
     });
 
+    // Hero Slider Management
+    Route::middleware('permission:manage_content|manage_settings')->group(function () {
+        Route::get('/hero-slides', [\App\Http\Controllers\HeroSliderController::class, 'index'])->name('hero-slides.index');
+        Route::post('/hero-slides', [\App\Http\Controllers\HeroSliderController::class, 'store'])->name('hero-slides.store');
+        Route::put('/hero-slides/{banner}', [\App\Http\Controllers\HeroSliderController::class, 'update'])->name('hero-slides.update');
+        Route::delete('/hero-slides/{banner}', [\App\Http\Controllers\HeroSliderController::class, 'destroy'])->name('hero-slides.destroy');
+    });
+
     // Page & Navigation Management
     Route::middleware('permission:manage_content')->group(function () {
         Route::resource('pages', \App\Http\Controllers\PageController::class);
