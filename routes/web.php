@@ -186,6 +186,7 @@ Route::middleware('auth')->group(function () {
         Route::get('/hero-slides', [\App\Http\Controllers\HeroSliderController::class, 'index'])->name('hero-slides.index');
         Route::post('/hero-slides', [\App\Http\Controllers\HeroSliderController::class, 'store'])->name('hero-slides.store');
         Route::put('/hero-slides/{banner}', [\App\Http\Controllers\HeroSliderController::class, 'update'])->name('hero-slides.update');
+        Route::patch('/hero-slides/{banner}/toggle', [\App\Http\Controllers\HeroSliderController::class, 'toggle'])->name('hero-slides.toggle');
         Route::delete('/hero-slides/{banner}', [\App\Http\Controllers\HeroSliderController::class, 'destroy'])->name('hero-slides.destroy');
     });
 

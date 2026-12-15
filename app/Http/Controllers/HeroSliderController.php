@@ -98,6 +98,15 @@ class HeroSliderController extends Controller
         return back()->with('success', 'Hero slide deleted.');
     }
 
+    public function toggle(Banner $banner)
+    {
+        $banner->update([
+            'status' => $banner->status === 'active' ? 'inactive' : 'active',
+        ]);
+
+        return back()->with('success', 'Slide status updated.');
+    }
+
     private function deleteLocalImage(?string $path): void
     {
         if ($path && !Str::startsWith($path, ['http://', 'https://']) && Storage::disk('public')->exists($path)) {
