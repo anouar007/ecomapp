@@ -85,6 +85,8 @@ class CheckoutUpsellController extends Controller
             ? ProductSearchService::getSearchProductIds($q, true)
             : [];
 
+        $orderMap = $q !== '' && !empty($matchedIds) ? array_flip($matchedIds) : [];
+
         $products = Product::where('status', 'active')
             ->when($q !== '', function ($query) use ($matchedIds) {
                 if (empty($matchedIds)) {
@@ -95,8 +97,9 @@ class CheckoutUpsellController extends Controller
             })
             ->when($q === '', fn ($query) => $query->orderByDesc('stock')->orderBy('name'))
             ->with(['images', 'primaryImage', 'brand', 'productCategory'])
-            ->limit(24)
             ->get()
+            ->when($q !== '' && !empty($orderMap), fn ($collection) => $collection->sortBy(fn (Product $p) => $orderMap[$p->id] ?? 999999))
+            ->take(24)
             ->map(function (Product $p) {
                 return [
                     'id' => (int) $p->id,
