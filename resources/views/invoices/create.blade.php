@@ -300,6 +300,156 @@
         margin-top: 2px;
     }
 
+    .invoice-items-wrap {
+        overflow: visible !important;
+    }
+    .invoice-product-picker {
+        position: relative;
+        flex: 1;
+        min-width: 0;
+    }
+    .invoice-product-search-wrap {
+        position: relative;
+        display: flex;
+        align-items: center;
+    }
+    .invoice-product-search-wrap .search-icon {
+        position: absolute;
+        left: 11px;
+        color: #94a3b8;
+        font-size: 0.8rem;
+        pointer-events: none;
+        z-index: 2;
+    }
+    .invoice-product-search-input {
+        padding-left: 32px !important;
+        padding-right: 52px !important;
+        font-size: 0.86rem;
+    }
+    .invoice-product-clear-btn {
+        position: absolute;
+        right: 26px;
+        background: none;
+        border: none;
+        color: #94a3b8;
+        padding: 2px 6px;
+        cursor: pointer;
+        font-size: 0.8rem;
+        z-index: 2;
+    }
+    .invoice-product-clear-btn:hover {
+        color: #ef4444;
+    }
+    .invoice-product-chevron {
+        position: absolute;
+        right: 10px;
+        color: #64748b;
+        font-size: 0.72rem;
+        pointer-events: none;
+        transition: transform 0.15s ease;
+    }
+    .invoice-product-picker.is-open .invoice-product-chevron {
+        transform: rotate(180deg);
+    }
+    .invoice-product-dropdown {
+        display: none;
+        position: absolute;
+        top: calc(100% + 4px);
+        left: 0;
+        right: 0;
+        min-width: 280px;
+        max-height: 290px;
+        overflow-y: auto;
+        background: #ffffff;
+        border: 1px solid #cbd5e1;
+        border-radius: 12px;
+        box-shadow: 0 12px 30px -6px rgba(15, 23, 42, 0.18);
+        z-index: 1060;
+        padding: 5px;
+    }
+    .invoice-product-picker.is-open .invoice-product-dropdown {
+        display: block;
+    }
+    .invoice-product-custom-btn {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        width: 100%;
+        padding: 8px 10px;
+        border: none;
+        background: #f8fafc;
+        color: #2563eb;
+        font-size: 0.82rem;
+        font-weight: 600;
+        border-radius: 8px;
+        cursor: pointer;
+        text-align: left;
+        margin-bottom: 4px;
+    }
+    .invoice-product-custom-btn:hover {
+        background: #eff6ff;
+    }
+    .invoice-product-option {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 8px 10px;
+        border-radius: 8px;
+        cursor: pointer;
+        transition: background 0.12s ease;
+        border-bottom: 1px solid #f8fafc;
+    }
+    .invoice-product-option:hover,
+    .invoice-product-option.is-highlighted {
+        background: #f1f5f9;
+    }
+    .invoice-product-option.is-selected {
+        background: #eff6ff;
+    }
+    .invoice-product-option img {
+        width: 34px;
+        height: 34px;
+        object-fit: contain;
+        border-radius: 6px;
+        border: 1px solid #e2e8f0;
+        background: #ffffff;
+        padding: 2px;
+        flex-shrink: 0;
+    }
+    .invoice-product-option-meta {
+        flex: 1;
+        min-width: 0;
+    }
+    .invoice-product-option-title {
+        font-size: 0.83rem;
+        font-weight: 600;
+        color: #0f172a;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+    .invoice-product-option-sub {
+        font-size: 0.72rem;
+        color: #64748b;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        flex-wrap: wrap;
+    }
+    .invoice-product-option-price {
+        font-size: 0.8rem;
+        font-weight: 700;
+        color: #0f172a;
+        white-space: nowrap;
+        text-align: right;
+    }
+    .invoice-product-empty {
+        padding: 14px 10px;
+        text-align: center;
+        font-size: 0.82rem;
+        color: #64748b;
+    }
+
     @media (max-width: 767.98px) {
         .manual-fields-grid {
             flex-direction: column;
@@ -307,6 +457,80 @@
         }
         .manual-sku-wrapper {
             width: 100%;
+        }
+        .invoice-items-wrap {
+            border: none !important;
+            overflow: visible !important;
+            background: transparent !important;
+        }
+        #itemsTable {
+            display: block;
+            width: 100%;
+        }
+        #itemsTable thead {
+            display: none;
+        }
+        #itemsTable tbody {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        #itemsTable tbody tr.item-row {
+            display: grid;
+            grid-template-columns: 1fr 90px;
+            gap: 8px;
+            padding: 12px;
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+            box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+        }
+        #itemsTable tbody tr.item-row td {
+            display: block;
+            width: 100% !important;
+            padding: 0 !important;
+            border: none !important;
+        }
+        #itemsTable tbody tr.item-row td:nth-child(1) {
+            grid-column: 1 / -1;
+        }
+        #itemsTable tbody tr.item-row td:nth-child(2)::before {
+            content: 'Prix unitaire';
+            display: block;
+            font-size: 11px;
+            font-weight: 700;
+            color: #64748b;
+            margin-bottom: 3px;
+        }
+        #itemsTable tbody tr.item-row td:nth-child(3)::before {
+            content: 'Qté';
+            display: block;
+            font-size: 11px;
+            font-weight: 700;
+            color: #64748b;
+            margin-bottom: 3px;
+            text-align: center;
+        }
+        #itemsTable tbody tr.item-row td:nth-child(4) {
+            grid-column: 1 / 2;
+            text-align: left !important;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            padding-top: 6px !important;
+            border-top: 1px dashed #e2e8f0 !important;
+        }
+        #itemsTable tbody tr.item-row td:nth-child(4)::before {
+            content: 'Total :';
+            font-size: 12px;
+            font-weight: 600;
+            color: #64748b;
+        }
+        #itemsTable tbody tr.item-row td:nth-child(5) {
+            grid-column: 2 / 3;
+            text-align: right !important;
+            padding-top: 6px !important;
+            border-top: 1px dashed #e2e8f0 !important;
         }
     }
 </style>
@@ -480,7 +704,7 @@
                         </div>
                     </div>
 
-                    <div class="table-responsive border rounded-3 overflow-hidden mb-3 invoice-items-wrap">
+                    <div class="table-responsive border rounded-3 mb-3 invoice-items-wrap">
                         <table class="table table-hover align-middle mb-0" id="itemsTable">
                             <thead class="invoice-table-head">
                                 <tr>
@@ -611,12 +835,22 @@
                         </div>
 
                         <!-- Cachet officiel -->
-                        <div class="p-3 bg-light rounded-3 border">
+                        <div class="p-3 bg-light rounded-3 border mb-2.5">
                             <div class="form-check form-switch m-0 d-flex align-items-center justify-content-between p-0">
                                 <label class="form-check-label fw-semibold text-dark small d-flex align-items-center gap-2 cursor-pointer" for="withStampSwitch">
                                     <i class="fas fa-stamp text-primary"></i> Cachet & Signature officiel
                                 </label>
                                 <input class="form-check-input ms-0 cursor-pointer" type="checkbox" name="with_stamp" value="1" id="withStampSwitch" {{ old('with_stamp', 1) ? 'checked' : '' }} style="width: 2.2rem; height: 1.2rem;">
+                            </div>
+                        </div>
+
+                        <!-- Format sans TVA -->
+                        <div class="p-3 bg-light rounded-3 border">
+                            <div class="form-check form-switch m-0 d-flex align-items-center justify-content-between p-0">
+                                <label class="form-check-label fw-semibold text-dark small d-flex align-items-center gap-2 cursor-pointer" for="hideTvaSwitch">
+                                    <i class="fas fa-list-alt text-secondary"></i> Format simple (sans HT / TVA / TTC)
+                                </label>
+                                <input class="form-check-input ms-0 cursor-pointer" type="checkbox" name="hide_tva" value="1" id="hideTvaSwitch" {{ old('hide_tva', 0) ? 'checked' : '' }} style="width: 2.2rem; height: 1.2rem;">
                             </div>
                         </div>
                     </div>
@@ -682,7 +916,7 @@
                                      style="width: 36px; height: 36px; object-fit: contain; background: #ffffff; padding: 2px;"
                                      onerror="this.closest('.invoice-row-thumb').classList.add('d-none');">
                             </div>
-                            <select name="items[{index}][product_id]" class="form-select invoice-custom-select product-select" style="min-width: 0; flex: 1;" onchange="updateItem(this)">
+                            <select name="items[{index}][product_id]" class="form-select invoice-custom-select product-select d-none" onchange="updateItem(this)">
                                 <option value="">-- Sélectionner un produit du catalogue --</option>
                                 <option value="custom" class="fw-bold text-primary">➕ Saisie libre / Article personnalisé...</option>
                                 @foreach($products as $product)
@@ -691,11 +925,31 @@
                                         $pSellingPrice = $product->active_price;
                                         $pPriceHt = $taxRateVal > 0 ? ($pSellingPrice / (1 + $taxRateVal)) : $pSellingPrice;
                                     @endphp
-                                    <option value="{{ $product->id }}" data-price="{{ $pSellingPrice }}" data-price-ht="{{ round($pPriceHt, 2) }}" data-thumb="{{ $product->thumbnail }}">
+                                    <option value="{{ $product->id }}"
+                                            data-name="{{ $product->name }}"
+                                            data-sku="{{ $product->sku }}"
+                                            data-stock="{{ (int) $product->stock }}"
+                                            data-price="{{ $pSellingPrice }}"
+                                            data-price-ht="{{ round($pPriceHt, 2) }}"
+                                            data-thumb="{{ $product->thumbnail }}">
                                         {{ $product->name }} • {{ number_format(round($pPriceHt, 2), 2) }} DH HT
                                     </option>
                                 @endforeach
                             </select>
+                            <div class="invoice-product-picker">
+                                <div class="invoice-product-search-wrap">
+                                    <i class="fas fa-search search-icon"></i>
+                                    <input type="text"
+                                           class="form-control invoice-custom-input invoice-product-search-input"
+                                           placeholder="Rechercher un produit (nom, SKU)..."
+                                           autocomplete="off">
+                                    <button type="button" class="invoice-product-clear-btn d-none" title="Effacer">
+                                        <i class="fas fa-times"></i>
+                                    </button>
+                                    <i class="fas fa-chevron-down invoice-product-chevron"></i>
+                                </div>
+                                <div class="invoice-product-dropdown"></div>
+                            </div>
                         </div>
                     </div>
 
@@ -868,11 +1122,178 @@
         tbody.insertAdjacentHTML('beforeend', rowHtml);
 
         const newRow = tbody.lastElementChild;
+        initProductPicker(newRow);
         if (mode === 'manual') {
             switchRowToManual(newRow.querySelector('.manual-mode-box'));
         }
         updateTotals();
         return newRow;
+    }
+
+    function initProductPicker(row) {
+        const picker = row.querySelector('.invoice-product-picker');
+        const select = row.querySelector('.product-select');
+        const input = row.querySelector('.invoice-product-search-input');
+        const clearBtn = row.querySelector('.invoice-product-clear-btn');
+        const dropdown = row.querySelector('.invoice-product-dropdown');
+        if (!picker || !select || !input || !dropdown || picker.dataset.init === '1') return;
+        picker.dataset.init = '1';
+
+        let highlightedIdx = -1;
+
+        function getCatalogItems() {
+            const list = [];
+            Array.from(select.options).forEach(opt => {
+                if (!opt.value || opt.value === 'custom') return;
+                list.push({
+                    value: opt.value,
+                    name: opt.dataset.name || opt.textContent.trim(),
+                    sku: opt.dataset.sku || '',
+                    stock: parseInt(opt.dataset.stock || '0', 10),
+                    price: parseFloat(opt.dataset.price || '0'),
+                    priceHt: parseFloat(opt.dataset.priceHt || '0'),
+                    thumb: opt.dataset.thumb || ''
+                });
+            });
+            return list;
+        }
+
+        function escapeHtml(str) {
+            return String(str || '').replace(/[&<>"']/g, function(m) {
+                return ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[m];
+            });
+        }
+
+        function renderDropdown(queryText) {
+            const q = (queryText || '').trim().toLowerCase();
+            const tokens = q ? q.split(/\s+/).filter(Boolean) : [];
+            const items = getCatalogItems().filter(item => {
+                if (tokens.length === 0) return true;
+                const haystack = (item.name + ' ' + item.sku).toLowerCase();
+                return tokens.every(t => haystack.includes(t));
+            });
+
+            highlightedIdx = -1;
+            let html = '<button type="button" class="invoice-product-custom-btn"><i class="fas fa-plus-circle"></i><span>Saisie libre / Article personnalisé...</span></button>';
+
+            if (items.length === 0) {
+                html += '<div class="invoice-product-empty"><i class="fas fa-search me-1"></i>Aucun produit trouvé</div>';
+            } else {
+                items.slice(0, 60).forEach(item => {
+                    const isSelected = select.value === item.value ? ' is-selected' : '';
+                    const stockBadge = item.stock > 0
+                        ? '<span class="text-success fw-semibold">Stock: ' + item.stock + '</span>'
+                        : '<span class="text-danger fw-semibold">Rupture</span>';
+                    const imgHtml = item.thumb
+                        ? '<img src="' + escapeHtml(item.thumb) + '" alt="" onerror="this.style.display=\'none\'">'
+                        : '<div style="width:34px;height:34px;border-radius:6px;border:1px solid #e2e8f0;background:#f8fafc;display:flex;align-items:center;justify-content:center;color:#94a3b8;flex-shrink:0;"><i class="fas fa-box"></i></div>';
+
+                    html += '<div class="invoice-product-option' + isSelected + '" data-value="' + escapeHtml(item.value) + '">'
+                        + imgHtml
+                        + '<div class="invoice-product-option-meta">'
+                        + '<div class="invoice-product-option-title">' + escapeHtml(item.name) + '</div>'
+                        + '<div class="invoice-product-option-sub">'
+                        + (item.sku ? '<span class="font-monospace">' + escapeHtml(item.sku) + '</span><span>•</span>' : '')
+                        + stockBadge
+                        + '</div>'
+                        + '</div>'
+                        + '<div class="invoice-product-option-price">'
+                        + '<div>' + item.priceHt.toFixed(2) + ' DH <span class="text-muted fw-normal" style="font-size:10px;">HT</span></div>'
+                        + '<div class="text-muted fw-normal" style="font-size:10px;">' + item.price.toFixed(2) + ' DH TTC</div>'
+                        + '</div>'
+                        + '</div>';
+                });
+            }
+
+            dropdown.innerHTML = html;
+
+            const customBtn = dropdown.querySelector('.invoice-product-custom-btn');
+            if (customBtn) {
+                customBtn.addEventListener('mousedown', function(e) {
+                    e.preventDefault();
+                    picker.classList.remove('is-open');
+                    switchRowToManual(select);
+                });
+            }
+
+            dropdown.querySelectorAll('.invoice-product-option').forEach(el => {
+                el.addEventListener('mousedown', function(e) {
+                    e.preventDefault();
+                    select.value = el.dataset.value;
+                    picker.classList.remove('is-open');
+                    updateItem(select);
+                });
+            });
+        }
+
+        function openDropdown() {
+            document.querySelectorAll('.invoice-product-picker.is-open').forEach(p => {
+                if (p !== picker) p.classList.remove('is-open');
+            });
+            renderDropdown(input.value);
+            picker.classList.add('is-open');
+        }
+
+        input.addEventListener('focus', function() {
+            openDropdown();
+        });
+
+        input.addEventListener('click', function() {
+            openDropdown();
+        });
+
+        input.addEventListener('input', function() {
+            if (clearBtn) clearBtn.classList.toggle('d-none', !input.value);
+            renderDropdown(input.value);
+            picker.classList.add('is-open');
+        });
+
+        input.addEventListener('keydown', function(e) {
+            const opts = dropdown.querySelectorAll('.invoice-product-option');
+            if (e.key === 'ArrowDown') {
+                e.preventDefault();
+                if (!picker.classList.contains('is-open')) openDropdown();
+                if (opts.length > 0) {
+                    highlightedIdx = (highlightedIdx + 1) % opts.length;
+                    opts.forEach((o, i) => o.classList.toggle('is-highlighted', i === highlightedIdx));
+                    opts[highlightedIdx].scrollIntoView({ block: 'nearest' });
+                }
+            } else if (e.key === 'ArrowUp') {
+                e.preventDefault();
+                if (opts.length > 0) {
+                    highlightedIdx = highlightedIdx <= 0 ? opts.length - 1 : highlightedIdx - 1;
+                    opts.forEach((o, i) => o.classList.toggle('is-highlighted', i === highlightedIdx));
+                    opts[highlightedIdx].scrollIntoView({ block: 'nearest' });
+                }
+            } else if (e.key === 'Enter') {
+                if (picker.classList.contains('is-open') && highlightedIdx >= 0 && opts[highlightedIdx]) {
+                    e.preventDefault();
+                    select.value = opts[highlightedIdx].dataset.value;
+                    picker.classList.remove('is-open');
+                    updateItem(select);
+                }
+            } else if (e.key === 'Escape') {
+                picker.classList.remove('is-open');
+            }
+        });
+
+        if (clearBtn) {
+            clearBtn.addEventListener('mousedown', function(e) {
+                e.preventDefault();
+                input.value = '';
+                clearBtn.classList.add('d-none');
+                select.value = '';
+                updateItem(select);
+                openDropdown();
+                input.focus();
+            });
+        }
+
+        document.addEventListener('click', function(e) {
+            if (!picker.contains(e.target)) {
+                picker.classList.remove('is-open');
+            }
+        });
     }
 
     function removeItem(btn) {
@@ -936,6 +1357,13 @@
         }
 
         const opt = select.selectedOptions[0];
+        const searchInput = row.querySelector('.invoice-product-search-input');
+        const clearBtn = row.querySelector('.invoice-product-clear-btn');
+        if (searchInput) {
+            const label = select.value ? (opt?.dataset?.name || opt?.textContent?.trim() || '') : '';
+            searchInput.value = label;
+            if (clearBtn) clearBtn.classList.toggle('d-none', !label);
+        }
         const taxPercent = {{ floatval(setting('tax_rate', 20)) }};
         const taxRate = taxPercent / 100;
         let priceHt = 0;

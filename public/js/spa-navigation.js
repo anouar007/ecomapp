@@ -154,6 +154,7 @@
             const path = url.pathname.toLowerCase();
             const bypassedPatterns = [
                 '/export',
+                '/download',
                 '.csv',
                 '.xlsx',
                 '.xls',

@@ -1,7 +1,10 @@
 @extends('layouts.app')
 
 @section('content')
-@php $withStamp = $withStamp ?? ($invoice->with_stamp ?? true); @endphp
+@php
+    $withStamp = $withStamp ?? ($invoice->with_stamp ?? true);
+    $hideTva = $hideTva ?? (bool) ($invoice->hide_tva ?? false);
+@endphp
 <style>
     @import url('https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&display=swap');
 
@@ -907,13 +910,34 @@
         .invoice-top-bar {
             flex-direction: column !important;
             align-items: stretch !important;
-            gap: 14px !important;
+            gap: 12px !important;
+        }
+        .invoice-preview-controls-bar {
+            display: flex !important;
+            flex-wrap: wrap !important;
+            align-items: center !important;
+            gap: 6px !important;
+            padding: 8px 10px !important;
+            width: 100% !important;
+        }
+        .invoice-preview-controls-bar .preview-mode-tag {
+            width: 100% !important;
+            margin-bottom: 2px !important;
+        }
+        .invoice-preview-controls-bar .segmented-btn,
+        .invoice-preview-controls-bar .stamp-pill-toggle {
+            font-size: 11.5px !important;
+            padding: 5px 10px !important;
         }
         .invoice-top-actions {
             display: grid !important;
             grid-template-columns: 1fr 1fr !important;
             gap: 8px !important;
             width: 100% !important;
+        }
+        .invoice-top-actions .pro-dropdown-menu {
+            min-width: 240px !important;
+            max-width: calc(100vw - 24px) !important;
         }
         .invoice-top-actions .btn-pro,
         .invoice-top-actions .btn-action,
@@ -957,7 +981,30 @@
             gap: 8px !important;
         }
         .items-table {
-            min-width: 520px !important;
+            min-width: 0 !important;
+            width: 100% !important;
+            table-layout: auto !important;
+        }
+        .items-table th,
+        .items-table td {
+            padding: 7px 4px !important;
+            font-size: 11px !important;
+        }
+        .items-table th:first-child,
+        .items-table td:first-child {
+            width: 22px !important;
+            padding-left: 2px !important;
+        }
+        .items-table td img {
+            width: 24px !important;
+            height: 24px !important;
+        }
+        .items-table .item-name {
+            font-size: 11.5px !important;
+            line-height: 1.25 !important;
+        }
+        .items-table .item-sku {
+            font-size: 9.5px !important;
         }
         .summary-row {
             flex-direction: column-reverse !important;
@@ -1005,13 +1052,13 @@
 
                     {{-- Segmented Facture / Devis switcher --}}
                     <div class="segmented-control" role="group" aria-label="Type de document">
-                        <a href="{{ route('invoices.show', [$invoice, 'as' => 'facture', 'with_stamp' => $withStamp ? 1 : 0]) }}" 
+                        <a href="{{ route('invoices.show', [$invoice, 'as' => 'facture', 'with_stamp' => $withStamp ? 1 : 0, 'hide_tva' => $hideTva ? 1 : 0]) }}" 
                            class="segmented-btn {{ !$invoice->isQuote() ? 'active' : '' }}"
                            title="Afficher comme Facture">
                             <i class="fas fa-file-invoice"></i>
                             <span>Facture</span>
                         </a>
-                        <a href="{{ route('invoices.show', [$invoice, 'as' => 'devis', 'with_stamp' => $withStamp ? 1 : 0]) }}" 
+                        <a href="{{ route('invoices.show', [$invoice, 'as' => 'devis', 'with_stamp' => $withStamp ? 1 : 0, 'hide_tva' => $hideTva ? 1 : 0]) }}" 
                            class="segmented-btn {{ $invoice->isQuote() ? 'active' : '' }}"
                            title="Afficher comme Devis">
                             <i class="fas fa-file-signature"></i>
@@ -1019,8 +1066,24 @@
                         </a>
                     </div>
 
+                    {{-- Segmented Standard (HT/TVA) / Simple (Sans TVA) switcher --}}
+                    <div class="segmented-control" role="group" aria-label="Format d'affichage des prix">
+                        <a href="{{ route('invoices.show', [$invoice, 'as' => $invoice->isQuote() ? 'devis' : 'facture', 'with_stamp' => $withStamp ? 1 : 0, 'hide_tva' => 0]) }}"
+                           class="segmented-btn {{ !$hideTva ? 'active' : '' }}"
+                           title="Afficher avec HT, TVA et TTC">
+                            <i class="fas fa-percent"></i>
+                            <span>HT / TVA</span>
+                        </a>
+                        <a href="{{ route('invoices.show', [$invoice, 'as' => $invoice->isQuote() ? 'devis' : 'facture', 'with_stamp' => $withStamp ? 1 : 0, 'hide_tva' => 1]) }}"
+                           class="segmented-btn {{ $hideTva ? 'active' : '' }}"
+                           title="Afficher Prix unitaire, Qté et Total uniquement (sans HT/TVA/TTC)">
+                            <i class="fas fa-list-alt"></i>
+                            <span>Sans TVA</span>
+                        </a>
+                    </div>
+
                     {{-- Toggle Stamp Pill --}}
-                    <a href="{{ route('invoices.show', [$invoice, 'as' => $invoice->isQuote() ? 'devis' : 'facture', 'with_stamp' => $withStamp ? 0 : 1]) }}"
+                    <a href="{{ route('invoices.show', [$invoice, 'as' => $invoice->isQuote() ? 'devis' : 'facture', 'with_stamp' => $withStamp ? 0 : 1, 'hide_tva' => $hideTva ? 1 : 0]) }}"
                        class="stamp-pill-toggle {{ $withStamp ? 'stamp-on' : 'stamp-off' }}"
                        title="{{ $withStamp ? 'Désactiver le cachet officiel' : 'Activer le cachet officiel' }}">
                         <span class="stamp-indicator-dot"></span>
@@ -1040,10 +1103,10 @@
                     </button>
                     <ul class="dropdown-menu dropdown-menu-end pro-dropdown-menu">
                         <li class="pro-dropdown-header">
-                            <i class="fas fa-file-invoice text-dark"></i> Facture
+                            <i class="fas fa-file-invoice text-dark"></i> Facture ({{ $hideTva ? 'Sans TVA' : 'HT / TVA' }})
                         </li>
                         <li>
-                            <a class="pro-dropdown-item" href="{{ route('invoices.download', [$invoice, 'as' => 'facture', 'with_stamp' => 1]) }}">
+                            <a class="pro-dropdown-item" data-no-spa="true" href="{{ route('invoices.download', [$invoice, 'as' => 'facture', 'with_stamp' => 1, 'hide_tva' => $hideTva ? 1 : 0]) }}">
                                 <span class="pro-icon-box emerald"><i class="fas fa-stamp"></i></span>
                                 <div class="d-flex flex-column">
                                     <span class="fw-semibold">Facture avec Cachet</span>
@@ -1052,7 +1115,7 @@
                             </a>
                         </li>
                         <li>
-                            <a class="pro-dropdown-item" href="{{ route('invoices.download', [$invoice, 'as' => 'facture', 'with_stamp' => 0]) }}">
+                            <a class="pro-dropdown-item" data-no-spa="true" href="{{ route('invoices.download', [$invoice, 'as' => 'facture', 'with_stamp' => 0, 'hide_tva' => $hideTva ? 1 : 0]) }}">
                                 <span class="pro-icon-box slate"><i class="far fa-file-pdf"></i></span>
                                 <div class="d-flex flex-column">
                                     <span class="fw-semibold">Facture sans Cachet</span>
@@ -1062,10 +1125,10 @@
                         </li>
                         <li class="pro-dropdown-divider"></li>
                         <li class="pro-dropdown-header">
-                            <i class="fas fa-file-signature text-danger"></i> Devis
+                            <i class="fas fa-file-signature text-danger"></i> Devis ({{ $hideTva ? 'Sans TVA' : 'HT / TVA' }})
                         </li>
                         <li>
-                            <a class="pro-dropdown-item" href="{{ route('invoices.download', [$invoice, 'as' => 'devis', 'with_stamp' => 1]) }}">
+                            <a class="pro-dropdown-item" data-no-spa="true" href="{{ route('invoices.download', [$invoice, 'as' => 'devis', 'with_stamp' => 1, 'hide_tva' => $hideTva ? 1 : 0]) }}">
                                 <span class="pro-icon-box emerald"><i class="fas fa-stamp"></i></span>
                                 <div class="d-flex flex-column">
                                     <span class="fw-semibold">Devis avec Cachet</span>
@@ -1074,7 +1137,7 @@
                             </a>
                         </li>
                         <li>
-                            <a class="pro-dropdown-item" href="{{ route('invoices.download', [$invoice, 'as' => 'devis', 'with_stamp' => 0]) }}">
+                            <a class="pro-dropdown-item" data-no-spa="true" href="{{ route('invoices.download', [$invoice, 'as' => 'devis', 'with_stamp' => 0, 'hide_tva' => $hideTva ? 1 : 0]) }}">
                                 <span class="pro-icon-box slate"><i class="far fa-file-pdf"></i></span>
                                 <div class="d-flex flex-column">
                                     <span class="fw-semibold">Devis sans Cachet</span>
@@ -1094,10 +1157,10 @@
                     </button>
                     <ul class="dropdown-menu dropdown-menu-end pro-dropdown-menu">
                         <li class="pro-dropdown-header">
-                            <i class="fas fa-file-invoice text-dark"></i> Facture
+                            <i class="fas fa-file-invoice text-dark"></i> Facture ({{ $hideTva ? 'Sans TVA' : 'HT / TVA' }})
                         </li>
                         <li>
-                            <a class="pro-dropdown-item" target="_blank" href="{{ route('invoices.print', [$invoice, 'as' => 'facture', 'with_stamp' => 1]) }}">
+                            <a class="pro-dropdown-item" target="_blank" href="{{ route('invoices.print', [$invoice, 'as' => 'facture', 'with_stamp' => 1, 'hide_tva' => $hideTva ? 1 : 0]) }}">
                                 <span class="pro-icon-box emerald"><i class="fas fa-stamp"></i></span>
                                 <div class="d-flex flex-column">
                                     <span class="fw-semibold">Imprimer Facture (Cachet)</span>
@@ -1106,7 +1169,7 @@
                             </a>
                         </li>
                         <li>
-                            <a class="pro-dropdown-item" target="_blank" href="{{ route('invoices.print', [$invoice, 'as' => 'facture', 'with_stamp' => 0]) }}">
+                            <a class="pro-dropdown-item" target="_blank" href="{{ route('invoices.print', [$invoice, 'as' => 'facture', 'with_stamp' => 0, 'hide_tva' => $hideTva ? 1 : 0]) }}">
                                 <span class="pro-icon-box slate"><i class="fas fa-print"></i></span>
                                 <div class="d-flex flex-column">
                                     <span class="fw-semibold">Imprimer Facture (Standard)</span>
@@ -1116,10 +1179,10 @@
                         </li>
                         <li class="pro-dropdown-divider"></li>
                         <li class="pro-dropdown-header">
-                            <i class="fas fa-file-signature text-danger"></i> Devis
+                            <i class="fas fa-file-signature text-danger"></i> Devis ({{ $hideTva ? 'Sans TVA' : 'HT / TVA' }})
                         </li>
                         <li>
-                            <a class="pro-dropdown-item" target="_blank" href="{{ route('invoices.print', [$invoice, 'as' => 'devis', 'with_stamp' => 1]) }}">
+                            <a class="pro-dropdown-item" target="_blank" href="{{ route('invoices.print', [$invoice, 'as' => 'devis', 'with_stamp' => 1, 'hide_tva' => $hideTva ? 1 : 0]) }}">
                                 <span class="pro-icon-box emerald"><i class="fas fa-stamp"></i></span>
                                 <div class="d-flex flex-column">
                                     <span class="fw-semibold">Imprimer Devis (Cachet)</span>
@@ -1128,7 +1191,7 @@
                             </a>
                         </li>
                         <li>
-                            <a class="pro-dropdown-item" target="_blank" href="{{ route('invoices.print', [$invoice, 'as' => 'devis', 'with_stamp' => 0]) }}">
+                            <a class="pro-dropdown-item" target="_blank" href="{{ route('invoices.print', [$invoice, 'as' => 'devis', 'with_stamp' => 0, 'hide_tva' => $hideTva ? 1 : 0]) }}">
                                 <span class="pro-icon-box slate"><i class="fas fa-print"></i></span>
                                 <div class="d-flex flex-column">
                                     <span class="fw-semibold">Imprimer Devis (Standard)</span>
@@ -1402,9 +1465,9 @@
                         <tr>
                             <th style="width:5%; text-align:center;">N°</th>
                             <th style="width:47%;">Désignation / Description</th>
-                            <th style="width:18%; text-align:right;">P.U. HT</th>
+                            <th style="width:18%; text-align:right;">{{ $hideTva ? 'Prix Unitaire' : 'P.U. HT' }}</th>
                             <th style="width:10%; text-align:center;">Qté</th>
-                            <th style="width:20%; text-align:right;">Total HT</th>
+                            <th style="width:20%; text-align:right;">{{ $hideTva ? 'Total' : 'Total HT' }}</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -1434,9 +1497,9 @@
                                     </div>
                                 </div>
                             </td>
-                            <td style="text-align:right; font-size:12.5px;">{{ $item->formatted_unit_price_ht }}</td>
+                            <td style="text-align:right; font-size:12.5px;">{{ $hideTva ? currency($item->unit_price) : $item->formatted_unit_price_ht }}</td>
                             <td style="text-align:center; font-weight:700; font-size:13px;">{{ $item->quantity }}</td>
-                            <td style="text-align:right; font-weight:800; font-size:13px; color:#0f172a;">{{ $item->formatted_total_price_ht }}</td>
+                            <td style="text-align:right; font-weight:800; font-size:13px; color:#0f172a;">{{ $hideTva ? currency($item->total_price ?? ($item->unit_price * $item->quantity)) : $item->formatted_total_price_ht }}</td>
                         </tr>
                         @endforeach
                     </tbody>
@@ -1451,7 +1514,7 @@
                         <div class="words-label"><i class="fas fa-file-contract" style="margin-right:4px;"></i>Montant en Lettres</div>
                         <div class="words-text">
                             {{ $isQuote ? 'Arrêté le présent devis à la somme de :' : 'Arrêtée la présente facture à la somme de :' }}
-                            <span class="words-highlight">{{ $invoice->total_in_words }} {{ setting('currency_code', 'MAD') }} TTC</span>
+                            <span class="words-highlight">{{ $invoice->total_in_words }} {{ setting('currency_code', 'MAD') }}{{ $hideTva ? '' : ' TTC' }}</span>
                         </div>
                     </div>
 
@@ -1478,6 +1541,7 @@
                 {{-- Right: Totals Card --}}
                 <div class="summary-right">
                     <div class="totals-card">
+                        @if(!$hideTva)
                         <div class="total-row">
                             <span class="total-row-label">Sous-total HT</span>
                             <span class="total-row-val">{{ $invoice->formatted_subtotal }}</span>
@@ -1486,6 +1550,7 @@
                             <span class="total-row-label">{{ $invoice->tax_label }} ({{ $invoice->formatted_tax_rate }})</span>
                             <span class="total-row-val">{{ $invoice->formatted_tax_amount }}</span>
                         </div>
+                        @endif
                         @if($invoice->shipping_cost > 0)
                         <div class="total-row">
                             <span class="total-row-label">Frais de livraison</span>
@@ -1498,9 +1563,11 @@
                             <span class="total-row-val" style="color:#059669;">- {{ $invoice->formatted_discount_amount }}</span>
                         </div>
                         @endif
+                        @if(!$hideTva || $invoice->shipping_cost > 0 || $invoice->discount_amount > 0)
                         <hr class="totals-divider">
+                        @endif
                         <div class="grand-total-row">
-                            <span class="grand-label">Total TTC</span>
+                            <span class="grand-label">{{ $hideTva ? 'Total' : 'Total TTC' }}</span>
                             <span class="grand-value">{{ $invoice->formatted_total_amount }}</span>
                         </div>
                     </div>

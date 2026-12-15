@@ -199,12 +199,12 @@
                         <i class="fas fa-file-invoice text-primary me-1"></i> Facture
                     </li>
                     <li>
-                        <a class="dropdown-item rounded-2 py-1.5 px-2" href="{{ route('invoices.download', [$invoice, 'as' => 'facture', 'with_stamp' => 1]) }}">
+                        <a class="dropdown-item rounded-2 py-1.5 px-2" data-no-spa="true" href="{{ route('invoices.download', [$invoice, 'as' => 'facture', 'with_stamp' => 1, 'hide_tva' => $invoice->hide_tva ? 1 : 0]) }}">
                             <i class="fas fa-stamp text-indigo me-1.5" style="color: #6366f1;"></i> Facture avec Cachet
                         </a>
                     </li>
                     <li>
-                        <a class="dropdown-item rounded-2 py-1.5 px-2" href="{{ route('invoices.download', [$invoice, 'as' => 'facture', 'with_stamp' => 0]) }}">
+                        <a class="dropdown-item rounded-2 py-1.5 px-2" data-no-spa="true" href="{{ route('invoices.download', [$invoice, 'as' => 'facture', 'with_stamp' => 0, 'hide_tva' => $invoice->hide_tva ? 1 : 0]) }}">
                             <i class="far fa-file-pdf text-muted me-1.5"></i> Facture standard
                         </a>
                     </li>
@@ -213,12 +213,12 @@
                         <i class="fas fa-file-signature text-warning me-1"></i> Devis
                     </li>
                     <li>
-                        <a class="dropdown-item rounded-2 py-1.5 px-2" href="{{ route('invoices.download', [$invoice, 'as' => 'devis', 'with_stamp' => 1]) }}">
+                        <a class="dropdown-item rounded-2 py-1.5 px-2" data-no-spa="true" href="{{ route('invoices.download', [$invoice, 'as' => 'devis', 'with_stamp' => 1, 'hide_tva' => $invoice->hide_tva ? 1 : 0]) }}">
                             <i class="fas fa-stamp text-warning me-1.5"></i> Devis avec Cachet
                         </a>
                     </li>
                     <li>
-                        <a class="dropdown-item rounded-2 py-1.5 px-2" href="{{ route('invoices.download', [$invoice, 'as' => 'devis', 'with_stamp' => 0]) }}">
+                        <a class="dropdown-item rounded-2 py-1.5 px-2" data-no-spa="true" href="{{ route('invoices.download', [$invoice, 'as' => 'devis', 'with_stamp' => 0, 'hide_tva' => $invoice->hide_tva ? 1 : 0]) }}">
                             <i class="far fa-file-pdf text-muted me-1.5"></i> Devis standard
                         </a>
                     </li>
@@ -232,7 +232,7 @@
                         </a>
                     </li>
                     <li>
-                        <a class="dropdown-item rounded-2 py-1.5 px-2" href="{{ route('invoices.delivery-note.download', [$invoice, 'with_stamp' => 1]) }}">
+                        <a class="dropdown-item rounded-2 py-1.5 px-2" data-no-spa="true" href="{{ route('invoices.delivery-note.download', [$invoice, 'with_stamp' => 1]) }}">
                             <i class="fas fa-stamp text-primary me-1.5"></i> BL avec Cachet
                         </a>
                     </li>

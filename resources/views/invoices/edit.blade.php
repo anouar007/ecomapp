@@ -200,12 +200,22 @@
                         </div>
 
                         <!-- Cachet -->
-                        <div class="p-3 bg-light rounded-3 border">
+                        <div class="p-3 bg-light rounded-3 border mb-2.5">
                             <div class="form-check form-switch m-0 d-flex align-items-center justify-content-between p-0">
                                 <label class="form-check-label fw-semibold text-dark small d-flex align-items-center gap-2 cursor-pointer" for="withStampSwitchEdit">
                                     <i class="fas fa-stamp text-primary"></i> Cachet & Signature officiel
                                 </label>
                                 <input class="form-check-input ms-0 cursor-pointer" type="checkbox" name="with_stamp" value="1" id="withStampSwitchEdit" {{ old('with_stamp', $invoice->with_stamp) ? 'checked' : '' }} style="width: 2.2rem; height: 1.2rem;">
+                            </div>
+                        </div>
+
+                        <!-- Format sans TVA -->
+                        <div class="p-3 bg-light rounded-3 border">
+                            <div class="form-check form-switch m-0 d-flex align-items-center justify-content-between p-0">
+                                <label class="form-check-label fw-semibold text-dark small d-flex align-items-center gap-2 cursor-pointer" for="hideTvaSwitchEdit">
+                                    <i class="fas fa-list-alt text-secondary"></i> Format simple (sans HT / TVA / TTC)
+                                </label>
+                                <input class="form-check-input ms-0 cursor-pointer" type="checkbox" name="hide_tva" value="1" id="hideTvaSwitchEdit" {{ old('hide_tva', $invoice->hide_tva) ? 'checked' : '' }} style="width: 2.2rem; height: 1.2rem;">
                             </div>
                         </div>
                     </div>

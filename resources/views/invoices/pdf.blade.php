@@ -435,14 +435,15 @@
         </div>
 
         {{-- ══════════ ITEMS TABLE ══════════ --}}
+        @php $hideTva = $hideTva ?? (bool) ($invoice->hide_tva ?? false); @endphp
         <table class="items-table">
             <thead>
                 <tr>
                     <th style="width:5%; text-align:center;">N°</th>
                     <th style="width:47%; text-align:left;">Désignation / Description</th>
-                    <th style="width:18%; text-align:right;">P.U. HT</th>
+                    <th style="width:18%; text-align:right;">{{ $hideTva ? 'Prix Unitaire' : 'P.U. HT' }}</th>
                     <th style="width:10%; text-align:center;">Qté</th>
-                    <th style="width:20%; text-align:right;">Total HT</th>
+                    <th style="width:20%; text-align:right;">{{ $hideTva ? 'Total' : 'Total HT' }}</th>
                 </tr>
             </thead>
             <tbody>
@@ -471,9 +472,9 @@
                             @endif
                         @endif
                     </td>
-                    <td style="text-align:right;">{{ $item->formatted_unit_price_ht }}</td>
+                    <td style="text-align:right;">{{ $hideTva ? currency($item->unit_price) : $item->formatted_unit_price_ht }}</td>
                     <td style="text-align:center; font-weight:bold;">{{ $item->quantity }}</td>
-                    <td style="text-align:right; font-weight:bold; color:#0f172a;">{{ $item->formatted_total_price_ht }}</td>
+                    <td style="text-align:right; font-weight:bold; color:#0f172a;">{{ $hideTva ? currency($item->total_price ?? ($item->unit_price * $item->quantity)) : $item->formatted_total_price_ht }}</td>
                 </tr>
                 @endforeach
             </tbody>
@@ -489,7 +490,7 @@
                         <div class="words-text">
                             {{ $invoice->isQuote() ? 'Arrêté le présent devis à la somme de :' : 'Arrêtée la présente facture à la somme de :' }}<br>
                             <strong style="color:#0f172a; font-size:10px;">
-                                {{ $invoice->total_in_words }} {{ setting('currency_code', 'MAD') }} TTC
+                                {{ $invoice->total_in_words }} {{ setting('currency_code', 'MAD') }}{{ $hideTva ? '' : ' TTC' }}
                             </strong>
                         </div>
                     </div>
@@ -514,6 +515,7 @@
                 {{-- Right: Totals Card + Stamp --}}
                 <td style="width:45%; vertical-align:top;">
                     <div class="totals-card">
+                        @if(!$hideTva)
                         <div class="total-row">
                             <span class="total-label">Sous-total HT</span>
                             <span class="total-val">{{ $invoice->formatted_subtotal }}</span>
@@ -522,6 +524,7 @@
                             <span class="total-label">{{ $invoice->tax_label }} ({{ $invoice->formatted_tax_rate }})</span>
                             <span class="total-val">{{ $invoice->formatted_tax_amount }}</span>
                         </div>
+                        @endif
                         @if($invoice->shipping_cost > 0)
                         <div class="total-row">
                             <span class="total-label">Frais de livraison</span>
@@ -534,8 +537,10 @@
                             <span class="total-val">- {{ $invoice->formatted_discount_amount }}</span>
                         </div>
                         @endif
+                        @if(!$hideTva || $invoice->shipping_cost > 0 || $invoice->discount_amount > 0)
                         <hr class="total-divider">
-                        <div class="grand-label">Total TTC</div>
+                        @endif
+                        <div class="grand-label">{{ $hideTva ? 'Total' : 'Total TTC' }}</div>
                         <div class="grand-value">{{ $invoice->formatted_total_amount }}</div>
                     </div>
 

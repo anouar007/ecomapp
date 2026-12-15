@@ -76,9 +76,11 @@ class InvoiceEmail extends Mailable
         $this->invoice->view_as = $isQuote ? 'quote' : 'invoice';
 
         $withStamp = $this->withStamp;
+        $hideTva = (bool) ($this->invoice->hide_tva ?? false);
         $pdf = Pdf::loadView('invoices.pdf', [
             'invoice' => $this->invoice,
             'withStamp' => $withStamp,
+            'hideTva' => $hideTva,
         ])->setPaper('a4', 'portrait');
 
         $prefix = $isQuote ? 'Devis-' : 'Facture-';

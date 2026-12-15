@@ -104,6 +104,7 @@ class InvoiceController extends Controller
             'payment_method' => 'required|in:cash,card,bank_transfer,cod,other',
             'payment_status' => 'required|in:paid,unpaid,partial,cancelled',
             'with_stamp' => 'nullable',
+            'hide_tva' => 'nullable',
             'notes' => 'nullable|string',
             'due_date' => 'nullable|date',
             'shipping_cost' => 'nullable|numeric|min:0',
@@ -203,6 +204,7 @@ class InvoiceController extends Controller
                 'payment_method' => $validated['payment_method'],
                 'payment_status' => $validated['payment_status'],
                 'with_stamp' => $request->has('with_stamp') ? $request->boolean('with_stamp') : true,
+                'hide_tva' => $request->boolean('hide_tva'),
                 'notes' => $validated['notes'] ?? null,
                 'issued_at' => now(),
                 'due_date' => $validated['due_date'] ?? null,
@@ -271,7 +273,8 @@ class InvoiceController extends Controller
         }
 
         $withStamp = $request->has('with_stamp') ? $request->boolean('with_stamp') : ($invoice->with_stamp ?? true);
-        return view('invoices.show', compact('invoice', 'withStamp'));
+        $hideTva = $request->has('hide_tva') ? $request->boolean('hide_tva') : (bool) ($invoice->hide_tva ?? false);
+        return view('invoices.show', compact('invoice', 'withStamp', 'hideTva'));
     }
 
     /**
@@ -309,12 +312,14 @@ class InvoiceController extends Controller
             'payment_method' => 'required|in:cash,card,bank_transfer,cod,other',
             'payment_status' => 'required|in:paid,unpaid,partial,cancelled',
             'with_stamp' => 'nullable',
+            'hide_tva' => 'nullable',
             'notes' => 'nullable|string',
             'due_date' => 'nullable|date',
             'shipping_cost' => 'nullable|numeric|min:0',
         ]);
 
         $validated['with_stamp'] = $request->has('with_stamp') ? $request->boolean('with_stamp') : false;
+        $validated['hide_tva'] = $request->boolean('hide_tva');
 
         if ($request->has('shipping_cost')) {
             $oldShipping = floatval($invoice->shipping_cost ?? 0);
@@ -464,6 +469,7 @@ class InvoiceController extends Controller
         }
 
         $withStamp = $request->has('with_stamp') ? $request->boolean('with_stamp') : ($invoice->with_stamp ?? true);
+        $hideTva = $request->has('hide_tva') ? $request->boolean('hide_tva') : (bool) ($invoice->hide_tva ?? false);
 
         try {
             // Clean any existing output buffers to prevent PDF corruption
@@ -471,7 +477,7 @@ class InvoiceController extends Controller
                 ob_end_clean();
             }
 
-            $pdf = Pdf::loadView('invoices.pdf', compact('invoice', 'withStamp'))
+            $pdf = Pdf::loadView('invoices.pdf', compact('invoice', 'withStamp', 'hideTva'))
                 ->setPaper('a4', 'portrait');
 
             $prefix = $invoice->isQuote() ? 'Devis-' : 'Facture-';
@@ -500,7 +506,8 @@ class InvoiceController extends Controller
         }
 
         $withStamp = $request->has('with_stamp') ? $request->boolean('with_stamp') : ($invoice->with_stamp ?? true);
-        return view('invoices.print', compact('invoice', 'withStamp'));
+        $hideTva = $request->has('hide_tva') ? $request->boolean('hide_tva') : (bool) ($invoice->hide_tva ?? false);
+        return view('invoices.print', compact('invoice', 'withStamp', 'hideTva'));
     }
 
     /**
