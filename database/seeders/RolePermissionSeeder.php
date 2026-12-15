@@ -79,10 +79,17 @@ class RolePermissionSeeder extends Seeder
             'manage_products', // Maybe read-only? But standard permission is manage
         ]);
 
-        // Ensure Admin User has Admin Role (if exists)
+        // Ensure all admin users have the Admin role
+        if (\Illuminate\Support\Facades\Schema::hasColumn('users', 'role')) {
+            \App\Models\User::where('role', 'admin')->each(function ($user) {
+                $user->assignRole('Admin');
+            });
+        }
         $adminUser = \App\Models\User::where('email', 'admin@speed.com')->first();
         if ($adminUser) {
             $adminUser->assignRole('Admin');
         }
+
+        app()[\Spatie\Permission\PermissionRegistrar::class]->forgetCachedPermissions();
     }
 }
