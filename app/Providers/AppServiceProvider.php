@@ -21,6 +21,10 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        \Illuminate\Support\Facades\Gate::before(function ($user, $ability) {
+            return ($user->hasRole('Admin') || ($user->role ?? null) === 'admin') ? true : null;
+        });
+
         Paginator::useBootstrapFive();
         \App\Models\Order::observe(\App\Observers\OrderObserver::class);
 
