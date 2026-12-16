@@ -63,7 +63,7 @@ class CartController extends Controller
                     'name' => $product->name,
                     'quantity' => $quantity,
                     'price' => $product->isOnSale() ? (float)$product->sale_price : (float)$product->price,
-                    'image' => $product->thumbnail,
+                    'image' => $product->card_image ?? $product->thumbnail,
                     'category_name' => $product->category_name ?? 'Matériel Pro'
                 ];
             }

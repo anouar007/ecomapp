@@ -73,7 +73,7 @@
                 {{-- IMAGE PANEL --}}
                 <div class="col-lg-6 pdp-image-panel">
                     <div class="pdp-main-image-wrap" id="zoomWrap" onmousemove="pdpZoom(event)">
-                        <img id="mainImage" src="{{ $product->thumbnail }}"
+                        <img id="mainImage" src="{{ $product->large_image }}"
                              alt="{{ $product->name }}" class="pdp-main-image">
 
                         <div class="pdp-badges">
@@ -89,13 +89,13 @@
 
                     @if($product->images->count() > 0)
                     <div class="pdp-thumbs">
-                        <div class="pdp-thumb active" onclick="pdpChangeImage('{{ $product->thumbnail }}', this)">
-                            <img src="{{ $product->thumbnail }}" alt="{{ __('Product') }}" onerror="this.onerror=null; this.src='{{ asset('images/camera/cat_cameras.jpg') }}';">
+                        <div class="pdp-thumb active" onclick="pdpChangeImage('{{ $product->large_image }}', this)">
+                            <img src="{{ $product->card_image ?? $product->thumbnail }}" alt="{{ __('Product') }}" onerror="this.onerror=null; this.src='{{ asset('images/camera/cat_cameras.jpg') }}';">
                         </div>
                         @foreach($product->images as $img)
                             @if($img->url !== $product->thumbnail)
-                            <div class="pdp-thumb" onclick="pdpChangeImage('{{ $img->url }}', this)">
-                                <img src="{{ $img->url }}" alt="{{ __('View') }} {{ $loop->iteration }}" onerror="this.onerror=null; this.src='{{ asset('images/camera/cat_cameras.jpg') }}';">
+                            <div class="pdp-thumb" onclick="pdpChangeImage('{{ $img->large_url }}', this)">
+                                <img src="{{ $img->large_url }}" loading="lazy" alt="{{ __('View') }} {{ $loop->iteration }}" onerror="this.onerror=null; this.src='{{ asset('images/camera/cat_cameras.jpg') }}';">
                             </div>
                             @endif
                         @endforeach

@@ -31,6 +31,12 @@ class ProductImage extends Model
     /**
      * Get the resolved URL for the product image.
      */
+    /** The photo at a size suited to the product page. */
+    public function getLargeUrlAttribute(): string
+    {
+        return \App\Support\CardImage::fit($this->image_path, 1400) ?? $this->url;
+    }
+
     public function getUrlAttribute(): string
     {
         $path = $this->image_path;

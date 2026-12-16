@@ -43,7 +43,7 @@
                 @foreach($heroSlides as $i => $slide)
                 @php
                     $product = $slide['product'];
-                    $slideImg = $slide['image'] ? asset($slide['image']) : $product->thumbnail;
+                    $slideImg = $slide['image'] ? (\App\Support\CardImage::fit($slide['image'], 1200) ?? asset($slide['image'])) : $product->large_image;
                     $slidePrice = $product->isOnSale() ? $product->formatted_sale_price : $product->formatted_price;
                 @endphp
                 <div class="ffh-slide {{ $i === 0 ? 'is-active' : '' }}" role="group" aria-roledescription="{{ __('slide') }}" aria-label="{{ ($i + 1) . ' / ' . count($heroSlides) }}">
@@ -87,7 +87,7 @@
             @foreach($heroSlides as $i => $slide)
             @php $product = $slide['product']; @endphp
             <button type="button" data-hero-go="{{ $i }}" @if($i === 0) aria-current="true" @endif>
-                <img src="{{ $slide['image'] ? asset($slide['image']) : $product->thumbnail }}" alt="" onerror="this.onerror=null; this.src='{{ $fallbackImg }}';">
+                <img src="{{ $slide['image'] ? (\App\Support\CardImage::fit($slide['image'], 600) ?? asset($slide['image'])) : ($product->card_image ?? $product->thumbnail) }}" alt="" onerror="this.onerror=null; this.src='{{ $fallbackImg }}';">
                 <span class="ffh-hero-tab-text">
                     <span>{{ $slide['name'] }}</span>
                     <span><bdi>{{ $product->isOnSale() ? $product->formatted_sale_price : $product->formatted_price }}</bdi></span>
@@ -115,7 +115,7 @@
         <div class="ffh-cats">
             @foreach($homeCategories as $category)
             <a href="{{ route('shop.index', ['category' => $category->slug]) }}" class="ffh-cat">
-                <img src="{{ $category->thumbnail }}" alt="" loading="lazy" onerror="this.onerror=null; this.src='{{ $fallbackImg }}';">
+                <img src="{{ $category->tile_image }}" alt="" loading="lazy" onerror="this.onerror=null; this.src='{{ $fallbackImg }}';">
                 <span class="ffh-cat-text">
                     <span class="ffh-cat-name">{{ $category->short_name }}</span>
                     <span class="ffh-cat-count">{{ trans_choice('{1} :count product|[0,*] :count products', $category->products_count) }}</span>

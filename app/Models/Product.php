@@ -42,6 +42,16 @@ class Product extends Model
      */
     protected static function booted(): void
     {
+        // Make the copies for a new photo once the page has been sent.
+        static::saved(function (Product $product) {
+            if ($product->wasRecentlyCreated || $product->wasChanged('main_image')) {
+                app()->terminating(function () use ($product) {
+                    $product->card_image;
+                    $product->large_image;
+                });
+            }
+        });
+
         static::saved(function () {
             \Illuminate\Support\Facades\Cache::forget('frontend_home_data');
             \Illuminate\Support\Facades\Cache::forget('frontend_nav_categories');
@@ -436,6 +446,22 @@ class Product extends Model
         }
 
         return null;
+    }
+
+    /**
+     * Square copy of the main photo for product cards, or null when there is none.
+     */
+    public function getCardImageAttribute(): ?string
+    {
+        return \App\Support\CardImage::url($this->main_image);
+    }
+
+    /**
+     * Main photo at a size suited to the product page.
+     */
+    public function getLargeImageAttribute(): string
+    {
+        return \App\Support\CardImage::fit($this->main_image, 1400) ?? $this->thumbnail;
     }
 
     /**

@@ -14,7 +14,7 @@
                 <div class="card h-100 border-0 shadow-sm rounded-4 product-card overflow-hidden">
                     <div class="position-relative">
                         <a href="{{ route('shop.show', $item->product->id) }}">
-                            <img src="{{ $item->product->thumbnail }}" class="card-img-top" alt="{{ $item->product->name }}" style="height: 250px; object-fit: cover;" onerror="this.onerror=null; this.src='{{ asset('images/camera/cat_cameras.jpg') }}';">
+                            <img src="{{ $item->product->card_image ?? $item->product->thumbnail }}" class="card-img-top" alt="{{ $item->product->name }}" style="height: 250px; object-fit: contain; padding: 4%; background: #fff;" onerror="this.onerror=null; this.src='{{ asset('images/camera/cat_cameras.jpg') }}';">
                         </a>
                         <button class="btn btn-light shadow-sm rounded-circle position-absolute top-0 end-0 m-3 wishlist-btn text-danger" 
                                 onclick="removeFromWishlist(event, {{ $item->product->id }}, this)"

@@ -236,7 +236,7 @@
                             <a href="{{ route('shop.index', ['category' => $cat->slug]) }}" class="pro-cat-card">
                                 <span class="pro-cat-card-icon" style="overflow: hidden; display: flex; align-items: center; justify-content: center;">
                                     @if($cat->image)
-                                        <img src="{{ $cat->thumbnail }}" alt="{{ __($cat->name) }}" style="width: 100%; height: 100%; object-fit: cover; border-radius: 6px;" onerror="this.style.display='none'; this.nextElementSibling.style.display='inline-block';">
+                                        <img src="{{ $cat->tile_image }}" loading="lazy" alt="{{ __($cat->name) }}" style="width: 100%; height: 100%; object-fit: cover; border-radius: 6px;" onerror="this.style.display='none'; this.nextElementSibling.style.display='inline-block';">
                                         <i class="fas {{ $icon }}" style="display: none;"></i>
                                     @else
                                         <i class="fas {{ $icon }}"></i>

@@ -2,10 +2,11 @@
 @php
     $inStock = $product->isInStock();
     $hasPrice = (float) $product->price > 0;
+    $cardImage = $product->card_image;
 @endphp
 <article class="ffh-card {{ $inStock ? '' : 'is-out' }}">
     <div class="ffh-card-media">
-        <img src="{{ $product->thumbnail }}" alt="" loading="lazy" onerror="this.onerror=null; this.src='{{ asset('images/camera/cat_cameras.jpg') }}';">
+        <img src="{{ $cardImage ?? $product->thumbnail }}" @if($cardImage) class="is-fitted" @endif alt="" loading="lazy" onerror="this.onerror=null; this.classList.remove('is-fitted'); this.src='{{ asset('images/camera/cat_cameras.jpg') }}';">
         @if($product->isOnSale())
             <span class="ffh-card-badge is-sale" dir="ltr">-{{ $product->discount_percentage }}%</span>
         @elseif($product->created_at && $product->created_at->gt(now()->subDays(14)))

@@ -172,6 +172,12 @@ class Category extends Model
     /**
      * Get guaranteed thumbnail URL with fallback.
      */
+    /** Light copy of the photo for category tiles and the menu. */
+    public function getTileImageAttribute(): string
+    {
+        return \App\Support\CardImage::fit($this->image, 600) ?? $this->thumbnail;
+    }
+
     public function getThumbnailAttribute(): string
     {
         return $this->image_url ?? asset('images/camera/cat_cameras.jpg');

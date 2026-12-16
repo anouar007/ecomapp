@@ -275,7 +275,7 @@ class ShopController extends Controller
                     'sale_price' => $product->isOnSale() ? $product->formatted_sale_price : null,
                     'discount' => $product->discount_percentage,
                     'in_stock' => $product->isInStock(),
-                    'image' => $product->thumbnail,
+                    'image' => $product->card_image ?? $product->thumbnail,
                     'url' => route('shop.show', $product->id, false),
                 ];
             });
