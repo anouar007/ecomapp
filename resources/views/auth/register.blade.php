@@ -8,8 +8,8 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="{{ asset('css/auth.css') }}">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ asset('css/auth.css') }}?v={{ filemtime(public_path('css/auth.css')) }}">
     <style>
         .auth-footer {
             text-align: center;
@@ -22,13 +22,13 @@
             font-size: 14px;
         }
         .auth-footer a {
-            color: #667eea;
+            color: #B8322C;
             text-decoration: none;
             font-weight: 600;
             transition: color 0.2s;
         }
         .auth-footer a:hover {
-            color: #764ba2;
+            color: #9A2822;
             text-decoration: underline;
         }
         .password-requirements {
@@ -47,9 +47,9 @@
     <div class="auth-wrapper">
         <div class="auth-card">
             <div class="auth-header">
-                <div class="auth-logo">
-                    <i class="fas fa-user-plus"></i>
-                </div>
+                <a class="auth-logo" href="{{ route('home') }}">
+                    <img src="{{ asset('images/brand/logo.png') }}" alt="{{ setting('app_name', 'Full Frame House') }}">
+                </a>
                 <h1 class="auth-title">{{ __('Create Account') }}</h1>
                 <p class="auth-subtitle">{{ __('Join Speed Store and start shopping') }}</p>
             </div>
@@ -138,5 +138,8 @@
             </div>
         </div>
     </div>
+    @if(app()->getLocale() === 'ar')
+        @include('partials.validation-i18n')
+    @endif
 </body>
 </html>

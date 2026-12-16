@@ -1,7 +1,7 @@
 @extends('layouts.frontend')
 
 @section('meta_title', __('About') . ' — ' . setting('app_name', 'Full Frame House'))
-@section('meta_description', setting('app_description', 'Distributeur agréé de caméras cinéma, objectifs professionnels et matériel de tournage à Casablanca, Maroc.'))
+@section('meta_description', __(setting('app_description', 'Distributeur agréé de caméras cinéma, objectifs professionnels et matériel de tournage à Casablanca, Maroc.')))
 
 @section('json_ld')
 <script type="application/ld+json">
@@ -46,7 +46,7 @@
         <div class="row align-items-center g-5">
             <div class="col-lg-6" data-aos="fade-right">
                 <div class="about-image-wrapper">
-                    <img src="{{ asset('images/camera/about_showroom.jpg') }}" alt="Showroom {{ setting('app_name', 'Full Frame House') }} Casablanca" class="about-main-img img-fluid shadow-lg">
+                    <img src="{{ asset('images/camera/about_showroom.jpg') }}" alt="{{ __('Cameras on display') }}" class="about-main-img img-fluid shadow-lg">
                     <div class="about-badge-card">
                         <div class="about-badge-icon"><i class="fas fa-award"></i></div>
                         <div>
@@ -107,7 +107,7 @@
         <div class="text-center mb-5" data-aos="fade-up">
             <span class="section-eyebrow-cine"><i class="fas fa-gem"></i> {{ __('Our Core Values') }}</span>
             <h2 class="section-title">
-                @if(setting('app_name') && setting('app_name') !== 'Notre Showroom' && setting('app_name') !== 'Notre Boutique' && setting('app_name') !== 'Speed Platform')
+                @if(setting('app_name') && setting('app_name') !== 'Notre Showroom' && setting('app_name') !== 'Notre Boutique' && setting('app_name') !== 'Full Frame House')
                     {{ __('Why Choose') }} {{ setting('app_name') }}
                 @else
                     {{ __('Why Choose Our Showroom') }}

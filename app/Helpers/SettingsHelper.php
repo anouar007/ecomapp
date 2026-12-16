@@ -80,3 +80,22 @@ if (!function_exists('formatDateTime')) {
         return $datetime->format($dateFormat . ' ' . $timeFormat);
     }
 }
+
+if (!function_exists('phone_display')) {
+    /**
+     * Format a Moroccan phone number for display: +212661987654 becomes 06 61 98 76 54.
+     * Any other number is returned unchanged.
+     */
+    function phone_display(?string $phone): string
+    {
+        $digits = preg_replace('/\D/', '', (string) $phone);
+
+        if (preg_match('/^(?:00)?212(\d{9})$/', $digits, $m)) {
+            $digits = '0' . $m[1];
+        }
+
+        return preg_match('/^0\d{9}$/', $digits)
+            ? trim(chunk_split($digits, 2, ' '))
+            : (string) $phone;
+    }
+}

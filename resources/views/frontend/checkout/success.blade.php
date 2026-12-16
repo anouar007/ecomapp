@@ -1,6 +1,6 @@
 @extends('layouts.frontend')
 
-@section('meta_title', __('Order confirmed') . ' - ' . setting('app_name', 'Speed Platform'))
+@section('meta_title', __('Order confirmed') . ' - ' . setting('app_name', 'Full Frame House'))
 
 @section('content')
 <div class="bg-light py-5 min-vh-100 d-flex align-items-center">
@@ -24,7 +24,7 @@
                         </div>
                         <div class="d-flex justify-content-between mb-2">
                             <span class="text-muted fw-bold small">{{ __('DATE') }}</span>
-                            <span class="fw-bold text-dark">{{ $order->created_at->format('d M Y') }}</span>
+                            <span class="fw-bold text-dark">{{ $order->created_at->translatedFormat('d M Y') }}</span>
                         </div>
                         <div class="d-flex justify-content-between mb-2 border-top pt-2 mt-2">
                             <span class="text-muted fw-bold small">{{ __('TOTAL') }}</span>

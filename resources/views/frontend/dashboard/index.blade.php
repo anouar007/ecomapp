@@ -46,8 +46,8 @@
                 @forelse($recentOrders as $order)
                 <tr>
                     <td class="ps-4 fw-bold">#{{ $order->order_number }}</td>
-                    <td class="text-muted">{{ $order->created_at->format('d M Y') }}</td>
-                    <td><span class="badge {{ $order->status_badge_class }}">{{ ucfirst($order->status) }}</span></td>
+                    <td class="text-muted">{{ $order->created_at->translatedFormat('d M Y') }}</td>
+                    <td><span class="badge {{ $order->status_badge_class }}">{{ __(ucfirst($order->status)) }}</span></td>
                     <td class="fw-bold">{{ $order->formatted_total }}</td>
                     <td class="pe-4 text-end">
                         <a href="{{ route('customer.orders.show', $order) }}" class="btn btn-light btn-sm rounded-circle">

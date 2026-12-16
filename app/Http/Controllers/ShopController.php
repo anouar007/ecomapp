@@ -4,114 +4,151 @@ namespace App\Http\Controllers;
 
 use App\Models\Product;
 use App\Models\Category;
-use App\Models\ProductReview;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
 
 class ShopController extends Controller
 {
     /**
+     * Steps of the price slider. The last position means "no maximum".
+     */
+    private const PRICE_STOPS = [0, 100, 250, 500, 1000, 2000, 5000, 10000, 20000, 40000];
+
+    /**
      * Display a listing of products.
      */
     public function index(Request $request)
     {
-        $query = Product::where('status', 'active');
-
-        // Filter by category
-        if ($request->filled('category')) {
-            $query->whereHas('productCategory', function ($q) use ($request) {
-                $q->where('slug', $request->category);
-            });
-        }
-
-        // Search across name, sku, description, and category (supports ?q= or ?search= or ?brand=)
-        $searchParam = $request->input('q') ?? $request->input('search') ?? $request->input('brand');
-        if (!empty($searchParam)) {
-            $search = trim($searchParam);
-            $query->where(function ($b) use ($search) {
-                $b->where('name', 'like', '%' . $search . '%')
-                  ->orWhere('sku', 'like', '%' . $search . '%')
-                  ->orWhere('description', 'like', '%' . $search . '%')
-                  ->orWhereHas('productCategory', function ($cat) use ($search) {
-                      $cat->where('name', 'like', '%' . $search . '%');
-                  });
-            });
-        }
-
-        // Price Filter
-        if ($request->has('min_price') && $request->min_price != '') {
-            $query->where('price', '>=', $request->min_price);
-        }
-        if ($request->has('max_price') && $request->max_price != '') {
-            $query->where('price', '<=', $request->max_price);
-        }
-
-        // Sort: default to 'price_desc' (sort from the most expensive)
-        $sort = $request->get('sort', 'price_desc');
-        switch ($sort) {
-            case 'price_asc':
-                $query->orderBy('price', 'asc');
-                break;
-            case 'newest':
-                $query->orderBy('created_at', 'desc');
-                break;
-            case 'price_desc':
-            default:
-                $query->orderBy('price', 'desc');
-                break;
-        }
-
-        // Check if we should display grouped categories (3 products of each category sorted from most expensive)
-        $isGroupedByCategory = !$request->filled('category')
-            && !$request->filled('q')
-            && !$request->filled('min_price')
-            && !$request->filled('max_price')
-            && (!$request->filled('sort') || $request->sort === 'price_desc')
-            && !$request->filled('page');
-
-        $groupedCategories = [];
-        if ($isGroupedByCategory) {
-            $rawCategories = Category::where('status', 'active')
-                ->where('slug', '!=', 'general')
-                ->withCount(['products' => function($q) {
-                    $q->where('status', 'active');
-                }])
-                ->orderBy('sort_order', 'asc')
-                ->get();
-
-            foreach ($rawCategories as $cat) {
-                if ($cat->products_count > 0) {
-                    $catProducts = Product::where('category_id', $cat->id)
-                        ->where('status', 'active')
-                        ->with(['primaryImage', 'images', 'productCategory'])
-                        ->withCount('reviews')
-                        ->withAvg('reviews', 'rating')
-                        ->orderBy('price', 'desc')
-                        ->take(3)
-                        ->get();
-
-                    $groupedCategories[] = [
-                        'category' => $cat,
-                        'products' => $catProducts,
-                    ];
-                }
+        // Every filter is plain text: ignore hand-written lists such as ?q[]=x
+        foreach ($request->query() as $key => $value) {
+            if (is_array($value)) {
+                $request->query->remove($key);
             }
         }
 
-        $products = $query->with(['images', 'productCategory'])
-            ->withCount('reviews')
-            ->withAvg('reviews', 'rating')
-            ->paginate(12)->withQueryString();
+        // Products that can be bought come first, whatever the order
+        $query = $this->filtered($request)->orderByRaw('stock > 0 DESC');
 
-        if ($request->ajax()) {
-            return view('frontend.shop.partials.product-grid', compact('products', 'isGroupedByCategory', 'groupedCategories'))->render();
-        }
+        match ($request->get('sort')) {
+            // Products without a price ("on request") go last
+            'price_asc' => $query->orderByRaw('price <= 0')->orderBy('price'),
+            'newest' => $query->orderByDesc('created_at'),
+            default => $query->orderByDesc('price'),
+        };
+
+        // Same price or date: keep a fixed order, so that no product is repeated or skipped between pages
+        $products = $query->orderByDesc('id')
+            ->with(['primaryImage', 'images', 'productCategory'])
+            ->paginate(12)->withQueryString();
 
         $categories = Cache::remember('shop_catalog_categories', 3600, function () {
             return Category::withCount('products')->get();
         });
 
-        return view('frontend.shop.index', compact('products', 'categories', 'isGroupedByCategory', 'groupedCategories'));
+        $search = $this->search($request);
+        $brands = $this->brands($request);
+        $category = $categories->firstWhere('slug', $request->category);
+        $title = match (true) {
+            $search !== '' => __('Results for') . ' « ' . $search . ' »',
+            $category !== null => $category->short_name,
+            $request->boolean('sale') => __('Promotions'),
+            count($brands) === 1 => $brands[0],
+            default => __('All products'),
+        };
+
+        $data = compact('products', 'categories', 'title') + [
+            'facets' => $this->facets($request, $categories),
+            'priceStops' => self::PRICE_STOPS,
+        ];
+
+        return $request->ajax()
+            ? view('frontend.shop.partials.product-grid', $data)
+            : view('frontend.shop.index', $data);
+    }
+
+    /**
+     * Active products matching the filters of the request, except the one named in $except.
+     */
+    private function filtered(Request $request, ?string $except = null)
+    {
+        $query = Product::where('status', 'active');
+
+        if ($request->filled('category') && $except !== 'category') {
+            $query->whereHas('productCategory', fn ($q) => $q->where('slug', $request->category));
+        }
+
+        $search = $this->search($request);
+        if ($search !== '') {
+            $query->where(function ($q) use ($search) {
+                $q->where('name', 'like', '%' . $search . '%')
+                  ->orWhere('sku', 'like', '%' . $search . '%')
+                  ->orWhere('description', 'like', '%' . $search . '%')
+                  ->orWhereHas('productCategory', fn ($cat) => $cat->where('name', 'like', '%' . $search . '%'));
+            });
+        }
+
+        $brands = $this->brands($request);
+        if ($brands && $except !== 'brands') {
+            $query->whereIn('id', array_merge(...array_values(array_intersect_key(Product::idsByBrand(), array_flip($brands))) ?: [[]]));
+        }
+
+        if ($request->boolean('stock') && $except !== 'stock') {
+            $query->where('stock', '>', 0);
+        }
+
+        if ($request->boolean('sale')) {
+            $query->onSale();
+        }
+
+        if ($request->filled('min_price')) {
+            $query->where('price', '>=', (float) $request->min_price);
+        }
+        if ($request->filled('max_price')) {
+            $query->where('price', '<=', (float) $request->max_price)->where('price', '>', 0);
+        }
+
+        return $query;
+    }
+
+    /**
+     * Search words (?q=, or the older ?search= and ?brand=).
+     */
+    private function search(Request $request): string
+    {
+        $search = $request->input('q') ?? $request->input('search') ?? $request->input('brand');
+
+        return is_string($search) ? trim($search) : '';
+    }
+
+    /**
+     * Brands ticked in the filters (?brands=Sony,Canon).
+     *
+     * @return string[]
+     */
+    private function brands(Request $request): array
+    {
+        $brands = $request->input('brands');
+
+        return is_string($brands) ? array_values(array_filter(array_map('trim', explode(',', $brands)))) : [];
+    }
+
+    /**
+     * Number of products behind each filter option, given the other filters.
+     */
+    private function facets(Request $request, $categories): array
+    {
+        $byCategory = $this->filtered($request, 'category')
+            ->selectRaw('category_id, COUNT(*) AS total')
+            ->groupBy('category_id')
+            ->pluck('total', 'category_id');
+
+        $found = $this->filtered($request, 'brands')->pluck('id')->flip();
+
+        return [
+            'categories' => $categories->mapWithKeys(fn ($category) => [$category->slug => (int) ($byCategory[$category->id] ?? 0)])->all(),
+            'brands' => array_map(fn ($ids) => $found->only($ids)->count(), Product::idsByBrand()),
+            'stock' => $this->filtered($request, 'stock')->where('stock', '>', 0)->count(),
+        ];
     }
 
     /**
@@ -122,21 +159,16 @@ class ShopController extends Controller
         // For now using ID, later can switch to slug if added
         $product = Product::with(['images', 'productCategory', 'inventoryMovements'])->findOrFail($id);
         
-        // Paginate approved reviews separately - 5 per page
-        $reviews = ProductReview::where('product_id', $product->id)
-            ->where('status', 'approved')
-            ->orderBy('created_at', 'desc')
-            ->paginate(5);
-        
         // Related products — eager-load images so main_image accessor works in view
-        $relatedProducts = Product::with('images')
+        $relatedProducts = Product::with(['images', 'productCategory'])
             ->where('status', 'active')
             ->where('category_id', $product->category_id)
             ->where('id', '!=', $product->id)
+            ->orderByRaw('stock > 0 DESC')
             ->take(4)
             ->get();
 
-        return view('frontend.shop.show', compact('product', 'relatedProducts', 'reviews'));
+        return view('frontend.shop.show', compact('product', 'relatedProducts'));
     }
 
     /**
@@ -193,7 +225,7 @@ class ShopController extends Controller
                 ->get()
                 ->map(function($cat) {
                     return [
-                        'name' => $cat->name,
+                        'name' => __($cat->name),
                         'slug' => $cat->slug,
                         'count' => $cat->products_count,
                         'url' => route('shop.index', ['category' => $cat->slug], false),
@@ -237,7 +269,7 @@ class ShopController extends Controller
                 return [
                     'id' => $product->id,
                     'name' => $product->name,
-                    'category' => $product->category_name ?? 'Matériel Caméra',
+                    'category' => __($product->category_name ?? 'Matériel Caméra'),
                     'price' => $product->formatted_price,
                     'is_sale' => $product->isOnSale(),
                     'sale_price' => $product->isOnSale() ? $product->formatted_sale_price : null,

@@ -3,11 +3,11 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>@yield('meta_title', setting('app_name', 'Speed Platform'))</title>
+    <title>@yield('meta_title', setting('app_name', 'Full Frame House'))</title>
     <meta name="description" content="@yield('meta_description', setting('app_description', 'High performance e-commerce platform.'))">
     <meta name="keywords" content="@yield('meta_keywords', setting('app_name', 'boutique') . ', e-commerce, Maroc, acheter en ligne, livraison Maroc')">
     <meta name="robots" content="@yield('meta_robots', 'index, follow')">
-    <meta name="author" content="{{ setting('app_name', 'Speed Platform') }}">
+    <meta name="author" content="{{ setting('app_name', 'Full Frame House') }}">
     <meta name="developer" content="Elegant Boost (https://elegantboost.com/)">
     <meta name="designer" content="Elegant Boost">
     <meta name="theme-color" content="#ffffff">
@@ -23,12 +23,8 @@
     <link rel="preconnect" href="https://cdnjs.cloudflare.com">
 
     <!-- Favicon -->
-    @if(setting('app_logo'))
-        <link rel="icon" href="{{ asset('storage/' . setting('app_logo')) }}" type="image/x-icon">
-        <link rel="apple-touch-icon" href="{{ asset('storage/' . setting('app_logo')) }}">
-    @else
-        <link rel="icon" href="{{ asset('favicon.ico') }}" type="image/x-icon">
-    @endif
+    <link rel="icon" href="{{ $customLogo ?? asset('images/brand/mark.png') }}">
+    <link rel="apple-touch-icon" href="{{ $customLogo ?? asset('images/brand/mark.png') }}">
 
     <!-- Open Graph / Facebook -->
     <meta property="og:type" content="@yield('meta_type', 'website')">
@@ -64,8 +60,8 @@
       "@type": "Organization",
       "name": "{{ setting('company_name', setting('app_name', 'Full Frame House')) }}",
       "url": "{{ url('/') }}",
-      "logo": "{{ setting('app_logo') ? asset('storage/' . setting('app_logo')) : asset('images/camera/logo.png') }}",
-      "description": "{{ addslashes(setting('app_description', 'Votre référence au Maroc pour les caméras cinéma, boîtiers hybrides, optiques et éclairage studio.')) }}",
+      "logo": "{{ setting('app_logo') ? asset('storage/' . setting('app_logo')) : asset('images/brand/logo.png') }}",
+      "description": "{{ addslashes(__(setting('app_description', 'Votre référence au Maroc pour les caméras cinéma, boîtiers hybrides, optiques et éclairage studio.'))) }}",
       @if(setting('company_phone'))
       "telephone": "{{ setting('company_phone') }}",
       @endif
@@ -114,7 +110,7 @@
     </script>
     @endif
     
-    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800;900&family=Space+Grotesk:wght@500;600;700&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&family=Cairo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&family=Cairo:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/lipis/flag-icons@7.0.0/css/flag-icons.min.css">
@@ -124,6 +120,7 @@
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     <link rel="stylesheet" href="{{ asset('css/frontend.css') }}?v={{ file_exists(public_path('css/frontend.css')) ? filemtime(public_path('css/frontend.css')) : time() }}">
     <link rel="stylesheet" href="{{ asset('css/camera-theme.css') }}?v={{ file_exists(public_path('css/camera-theme.css')) ? filemtime(public_path('css/camera-theme.css')) : time() }}">
+    <link rel="stylesheet" href="{{ asset('css/storefront.css') }}?v={{ file_exists(public_path('css/storefront.css')) ? filemtime(public_path('css/storefront.css')) : time() }}">
     <!-- Custom Head Codes -->
     @php
         $headCodes = \App\Models\CustomCode::where('is_active', true)
@@ -153,279 +150,18 @@
         {!! $code->content !!}
     @endforeach
 
-    <!-- Main Header -->
-    <div class="header-main shadow-sm w-100" style="z-index: 1040;">
-        <div class="container">
-            <nav class="navbar navbar-expand-lg navbar-light py-2">
-                <div class="container-fluid px-0">
-                    @php
-                        $navCategories = \Illuminate\Support\Facades\Cache::remember('frontend_nav_categories', 3600, function() {
-                            return \App\Models\Category::where('status', 'active')
-                                ->where('slug', '!=', 'general')
-                                ->withCount(['products' => function($q) {
-                                    $q->where('status', 'active');
-                                }])
-                                ->orderBy('sort_order', 'asc')
-                                ->get();
-                        });
+    @php
+        $catIcons = [
+            'cameras-hybrides'       => 'fa-camera',
+            'objectifs-optiques'     => 'fa-circle-notch',
+            'stabilisateurs-gimbals' => 'fa-video',
+            'eclairage-studio'       => 'fa-lightbulb',
+            'audio-micros-sans-fil'  => 'fa-microphone',
+            'drones-cine'            => 'fa-helicopter',
+        ];
+    @endphp
 
-                        $catIcons = [
-                            'cameras-hybrides'       => 'fa-camera',
-                            'objectifs-optiques'     => 'fa-circle-notch',
-                            'stabilisateurs-gimbals' => 'fa-video',
-                            'eclairage-studio'       => 'fa-lightbulb',
-                            'audio-micros-sans-fil'  => 'fa-microphone',
-                            'drones-cine'            => 'fa-helicopter',
-                        ];
-                    @endphp
-
-                    <!-- Logo -->
-                    <a class="navbar-brand me-3 me-lg-5" href="{{ url('/') }}">
-                        @php
-                            $appName = setting('app_name', 'LUMINA Optics');
-                            $logoSetting = setting('app_logo');
-                            $logoSrc = ($logoSetting && (str_starts_with($logoSetting, 'http') || str_starts_with($logoSetting, 'images/'))) 
-                                ? asset($logoSetting) 
-                                : ($logoSetting ? asset('storage/' . $logoSetting) : asset('images/camera/logo.png'));
-
-                            $words = explode(' ', trim($appName));
-                            if (count($words) > 1) {
-                                $lastWord = array_pop($words);
-                                $firstPart = implode(' ', $words);
-                            } else {
-                                $firstPart = $appName;
-                                $lastWord = '';
-                            }
-                        @endphp
-                        <div class="brand-logo-wrap">
-                            <img src="{{ $logoSrc }}" alt="{{ $appName }}" class="brand-logo-img">
-                        </div>
-                        <div class="brand-text-wrap d-none d-sm-flex">
-                            <span class="brand-title">
-                                {{ $firstPart }} @if($lastWord)<span class="glow-red">{{ $lastWord }}</span>@endif
-                            </span>
-                            <span class="brand-subtitle"><span class="tally-dot"></span> {{ setting('app_tagline', 'CINE & CAMÉRAS MAROC') }}</span>
-                        </div>
-                    </a>
-
-                    <!-- Mobile: always-visible actions (search + cart + user) + toggler -->
-                    <div class="d-flex align-items-center gap-2 ms-auto d-lg-none">
-                        <button class="action-btn-circle bg-transparent" type="button" id="mobileSearchTriggerBtn" title="{{ __('Search') }}" aria-label="{{ __('Search') }}">
-                            <i class="fas fa-search"></i>
-                        </button>
-                        @auth
-                            <a href="{{ route('dashboard') }}" class="action-btn-circle text-decoration-none" title="{{ __('My Account') }}">
-                                <i class="far fa-user"></i>
-                            </a>
-                        @endauth
-                        <div class="position-relative">
-                            <button class="action-btn-circle bg-transparent" type="button" data-bs-toggle="offcanvas" data-bs-target="#miniCart">
-                                <i class="fas fa-shopping-bag"></i>
-                            </button>
-                            <span id="header-cart-count-mobile" class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger border border-white" style="font-size: 0.6rem;">
-                                {{ array_sum(array_column(session('cart', []), 'quantity')) }}
-                            </span>
-                        </div>
-                        <button class="navbar-toggler border-0 p-0 navbar-toggler-custom" type="button" data-bs-toggle="collapse" data-bs-target="#navbarMain" aria-expanded="false" aria-label="Menu" id="navbarMainToggler">
-                            <span class="toggler-icon-wrap">
-                                <span class="toggler-bar bar-1"></span>
-                                <span class="toggler-bar bar-2"></span>
-                                <span class="toggler-bar bar-3"></span>
-                            </span>
-                        </button>
-                    </div>
-
-                    <!-- Collapsible section -->
-                    <div class="collapse navbar-collapse" id="navbarMain">
-                        <div class="navbar-collapse-inner">
-                            <!-- Navigation links -->
-                            <ul class="navbar-nav me-auto mb-0 gap-1 mb-3 mb-lg-0 align-items-lg-center">
-                            <li class="nav-item">
-                                <a class="nav-link-custom {{ request()->routeIs('home') ? 'active' : '' }}" href="{{ route('home') }}">{{ __('Home') }}</a>
-                            </li>
-                            {{-- Boutique with Categories Hover Dropdown --}}
-                            <li class="nav-item nav-item-dropdown position-relative">
-                                <a class="nav-link-custom {{ request()->routeIs('shop.*') ? 'active' : '' }}" href="{{ route('shop.index') }}" id="boutiqueNavLink">
-                                    <span>{{ __('Shop') }}</span>
-                                    <i class="fas fa-chevron-down nav-chevron-icon"></i>
-                                </a>
-
-                                {{-- Category Hover Dropdown --}}
-                                <div class="nav-categories-dropdown">
-                                    <div class="nav-dropdown-header">
-                                        <div class="d-flex align-items-center gap-2">
-                                            <span class="tally-dot"></span>
-                                            <span class="nav-dropdown-title">{{ strtoupper(__('Sections & Equipment')) }}</span>
-                                        </div>
-                                        <a href="{{ route('shop.index') }}" class="nav-dropdown-viewall">{{ __('View All') }}</a>
-                                    </div>
-
-                                    <div class="nav-dropdown-grid">
-                                        @foreach($navCategories as $navCat)
-                                            @php
-                                                $icon = $catIcons[$navCat->slug] ?? 'fa-camera';
-                                                $isCurrentCat = request('category') === $navCat->slug;
-                                            @endphp
-                                            <a href="{{ route('shop.index', ['category' => $navCat->slug]) }}" class="nav-cat-item {{ $isCurrentCat ? 'active' : '' }}">
-                                                <div class="nav-cat-icon-box" style="overflow: hidden; display: flex; align-items: center; justify-content: center;">
-                                                    @if($navCat->image)
-                                                        <img src="{{ $navCat->thumbnail }}" alt="{{ $navCat->name }}" style="width: 100%; height: 100%; object-fit: cover; border-radius: 6px;" onerror="this.style.display='none'; this.nextElementSibling.style.display='inline-block';">
-                                                        <i class="fas {{ $icon }}" style="display: none;"></i>
-                                                    @else
-                                                        <i class="fas {{ $icon }}"></i>
-                                                    @endif
-                                                </div>
-                                                <div class="nav-cat-text">
-                                                    <span class="nav-cat-name">{{ $navCat->name }}</span>
-                                                    <span class="nav-cat-count">{{ $navCat->products_count }} {{ __('refs.') }}</span>
-                                                </div>
-                                            </a>
-                                        @endforeach
-                                    </div>
-
-                                    <div class="nav-dropdown-footer">
-                                        <a href="{{ route('shop.index') }}" class="nav-dropdown-footer-link">
-                                            <span>{{ __('Browse all categories') }}</span>
-                                            <i class="fas {{ app()->getLocale() === 'ar' ? 'fa-arrow-left' : 'fa-arrow-right' }}"></i>
-                                        </a>
-                                    </div>
-                                </div>
-                            </li>
-                            <li class="nav-item">
-                                <a class="nav-link-custom {{ request()->routeIs('about') ? 'active' : '' }}" href="{{ route('about') }}">{{ __('About') }}</a>
-                            </li>
-                            <li class="nav-item">
-                                <a class="nav-link-custom {{ request()->routeIs('contact') ? 'active' : '' }}" href="{{ route('contact') }}">{{ __('Contact') }}</a>
-                            </li>
-                        </ul>
-
-                        <!-- Mobile in-menu search button + language switcher -->
-                        <div class="d-lg-none mt-2 mb-3">
-                            <button type="button" class="btn-search-mobile-bar w-100" id="inMenuSearchTrigger">
-                                <i class="fas fa-search text-danger"></i>
-                                <span>{{ __('Search equipment...') }}</span>
-                            </button>
-                            {{-- Mobile Language Switcher --}}
-                            <div class="d-flex justify-content-center gap-2 mt-3">
-                                <a href="{{ route('lang.switch', 'fr') }}"
-                                   class="lang-btn {{ app()->getLocale() === 'fr' ? 'lang-btn-active' : '' }}"
-                                   style="padding: 6px 16px; font-size: 0.82rem;">
-                                    🇫🇷 Français
-                                </a>
-                                <a href="{{ route('lang.switch', 'ar') }}"
-                                   class="lang-btn {{ app()->getLocale() === 'ar' ? 'lang-btn-active' : '' }}"
-                                   style="padding: 6px 16px; font-size: 0.82rem;">
-                                    🇲🇦 العربية
-                                </a>
-                            </div>
-                        </div>
-
-                        <!-- Search Form with Dynamic Live Search (Desktop) -->
-                        <form action="{{ route('shop.index') }}" method="GET" class="header-search-wrap mx-lg-4 flex-grow-1 flex-lg-grow-0 mb-3 mb-lg-0 d-none d-lg-block" style="max-width: 420px;" id="headerSearchForm" autocomplete="off">
-                            <div class="input-group search-input-group">
-                                <span class="input-group-text {{ app()->getLocale() === 'ar' ? 'pe-3' : 'ps-3' }} search-icon-slot">
-                                    <i class="fas fa-search search-icon-default"></i>
-                                    <span class="spinner-border spinner-border-sm text-danger search-spinner d-none" role="status" aria-hidden="true"></span>
-                                </span>
-                                <input class="form-control {{ app()->getLocale() === 'ar' ? 'pe-2' : 'ps-2' }} header-search-input" 
-                                       type="search" 
-                                       name="q" 
-                                       id="headerSearchInput" 
-                                       placeholder="{{ __('Search cameras, lenses, mics...') }}" 
-                                       aria-label="{{ __('Search') }}" 
-                                       value="{{ request('q') }}" 
-                                       autocomplete="off" 
-                                       spellcheck="false">
-                                <button class="btn btn-search-clear d-none" type="button" id="headerSearchClear" aria-label="{{ __('Clear') }}">
-                                    <i class="fas fa-times"></i>
-                                </button>
-                                <button class="btn btn-search-submit d-none d-sm-inline-flex" type="submit" aria-label="{{ __('Search') }}" title="{{ __('Search') }}">
-                                    <i class="fas {{ app()->getLocale() === 'ar' ? 'fa-arrow-left' : 'fa-arrow-right' }}"></i>
-                                </button>
-                            </div>
-
-                            <!-- Live Search Floating Dropdown -->
-                            <div class="header-search-dropdown shadow-lg d-none" id="headerSearchDropdown" role="region" aria-label="{{ __('Search Results') }}">
-                                <!-- Frequent Searches Chips (Shown on focus when input is empty) -->
-                                <div class="search-quick-tags p-3 border-bottom" id="headerSearchTags">
-                                    <div class="search-section-label">
-                                        <i class="fas fa-fire me-1 text-danger"></i> {{ strtoupper(__('Frequent Searches')) }}
-                                    </div>
-                                    <div class="d-flex flex-wrap gap-2 mt-2">
-                                        <button type="button" class="search-tag-chip" data-search="Sony Alpha">Sony Alpha</button>
-                                        <button type="button" class="search-tag-chip" data-search="Blackmagic">Blackmagic</button>
-                                        <button type="button" class="search-tag-chip" data-search="{{ app()->getLocale() === 'ar' ? 'عدسات' : 'Objectif' }}">{{ app()->getLocale() === 'ar' ? 'عدسات' : 'Objectifs' }}</button>
-                                        <button type="button" class="search-tag-chip" data-search="{{ app()->getLocale() === 'ar' ? 'أجهزة الاستقرار' : 'Stabilisateur' }}">{{ app()->getLocale() === 'ar' ? 'أجهزة الاستقرار' : 'Stabilisateurs' }}</button>
-                                        <button type="button" class="search-tag-chip" data-search="{{ app()->getLocale() === 'ar' ? 'ميكروفون' : 'Micro sans fil' }}">{{ app()->getLocale() === 'ar' ? 'ميكروفونات' : 'Micros sans fil' }}</button>
-                                        <button type="button" class="search-tag-chip" data-search="Drone">{{ app()->getLocale() === 'ar' ? 'طائرات' : 'Drones' }}</button>
-                                    </div>
-                                </div>
-
-                                <!-- Dynamic Results List -->
-                                <div class="search-results-list" id="headerSearchResultsList"></div>
-
-                                <!-- Empty State -->
-                                <div class="search-empty-state text-center py-4 px-3 d-none" id="headerSearchEmpty">
-                                    <div class="search-empty-icon mb-2">
-                                        <i class="fas fa-search-minus fa-2x text-muted opacity-50"></i>
-                                    </div>
-                                    <div class="fw-bold text-dark mb-1">{{ __('No product found') }}</div>
-                                    <div class="small text-muted mb-2">{{ __('No results match') }} « <span class="empty-query-text text-danger fw-semibold"></span> »</div>
-                                    <div class="small text-muted">{{ __('Try model name, brand or category') }}</div>
-                                </div>
-
-                                <!-- View All Footer -->
-                                <div class="search-dropdown-footer p-2 text-center border-top d-none" id="headerSearchFooter">
-                                    <a href="#" class="search-view-all-link" id="headerSearchViewAll">
-                                        <span>{{ __('View all results') }}</span>
-                                        <span class="search-count-pill badge bg-danger ms-1" id="headerSearchCountBadge">0</span>
-                                        <i class="fas {{ app()->getLocale() === 'ar' ? 'fa-arrow-left' : 'fa-arrow-right' }} ms-1"></i>
-                                    </a>
-                                </div>
-                            </div>
-                        </form>
-
-                        <!-- Desktop-only actions -->
-                        <div class="d-none d-lg-flex align-items-center gap-3 ms-3">
-                            @auth
-                                <a href="{{ route('dashboard') }}" class="action-btn-circle text-decoration-none" title="{{ __('My Account') }}">
-                                    <i class="far fa-user"></i>
-                                </a>
-                            @endauth
-
-                            <div class="position-relative">
-                                <button class="action-btn-circle bg-transparent" type="button" data-bs-toggle="offcanvas" data-bs-target="#miniCart">
-                                    <i class="fas fa-shopping-bag"></i>
-                                </button>
-                                <span id="header-cart-count" class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger border border-white" style="font-size: 0.6rem;">
-                                    {{ array_sum(array_column(session('cart', []), 'quantity')) }}
-                                </span>
-                            </div>
-
-                            {{-- Language Switcher --}}
-                            <div class="lang-switcher d-flex align-items-center gap-1">
-                                <a href="{{ route('lang.switch', 'fr') }}"
-                                   class="lang-btn {{ app()->getLocale() === 'fr' ? 'lang-btn-active' : '' }}"
-                                   title="Français">
-                                    <span class="fi fi-fr"></span>
-                                    <span class="lang-label">FR</span>
-                                </a>
-                                <span class="lang-divider">|</span>
-                                <a href="{{ route('lang.switch', 'ar') }}"
-                                   class="lang-btn {{ app()->getLocale() === 'ar' ? 'lang-btn-active' : '' }}"
-                                   title="العربية">
-                                    <span class="fi fi-ma"></span>
-                                    <span class="lang-label">AR</span>
-                                </a>
-                            </div>
-                        </div>
-                        </div>{{-- /.navbar-collapse-inner --}}
-                    </div>{{-- /#navbarMain --}}
-                </div>
-            </nav>
-        </div>
-    </div>
-
+    @include('frontend.partials.header')
 
     <main>
         @yield('content')
@@ -500,14 +236,14 @@
                             <a href="{{ route('shop.index', ['category' => $cat->slug]) }}" class="pro-cat-card">
                                 <span class="pro-cat-card-icon" style="overflow: hidden; display: flex; align-items: center; justify-content: center;">
                                     @if($cat->image)
-                                        <img src="{{ $cat->thumbnail }}" alt="{{ $cat->name }}" style="width: 100%; height: 100%; object-fit: cover; border-radius: 6px;" onerror="this.style.display='none'; this.nextElementSibling.style.display='inline-block';">
+                                        <img src="{{ $cat->thumbnail }}" alt="{{ __($cat->name) }}" style="width: 100%; height: 100%; object-fit: cover; border-radius: 6px;" onerror="this.style.display='none'; this.nextElementSibling.style.display='inline-block';">
                                         <i class="fas {{ $icon }}" style="display: none;"></i>
                                     @else
                                         <i class="fas {{ $icon }}"></i>
                                     @endif
                                 </span>
                                 <div class="pro-cat-card-info">
-                                    <span class="pro-cat-card-name">{{ $cat->name }}</span>
+                                    <span class="pro-cat-card-name">{{ __($cat->name) }}</span>
                                     <span class="pro-cat-card-count">{{ $cat->products_count }} {{ __('refs.') }}</span>
                                 </div>
                             </a>
@@ -551,12 +287,12 @@
     </div>
 
     <!-- Offcanvas Mini Cart -->
-    <div class="offcanvas offcanvas-end border-0 shadow-lg" tabindex="-1" id="miniCart" aria-labelledby="miniCartLabel" style="width: 450px; background: #f8fafc;">
+    <div class="offcanvas offcanvas-end border-0 shadow-lg" tabindex="-1" id="miniCart" aria-labelledby="miniCartLabel" style="width: 450px; background: #FAFAFA;">
         <div class="offcanvas-header bg-white border-bottom py-3">
             <h5 class="offcanvas-title fw-bold font-heading" id="miniCartLabel">
                 <i class="fas fa-shopping-bag me-2 text-primary"></i>{{ __('My Cart') }}
             </h5>
-            <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Close"></button>
+            <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="{{ __('Close') }}"></button>
         </div>
         <div class="offcanvas-body p-0 d-flex flex-column h-100">
             <div class="flex-grow-1 overflow-auto p-4" id="mini-cart-items">
@@ -576,7 +312,7 @@
                             </div>
                             <div class="flex-grow-1 min-w-0">
                                 <h6 class="fw-bold mb-1 text-truncate {{ app()->getLocale() === 'ar' ? 'ps-4' : 'pe-4' }}" title="{{ $details['name'] }}">{{ $details['name'] }}</h6>
-                                <p class="mb-2 text-muted small">{{ $details['category_name'] ?? __('Product') }}</p>
+                                <p class="mb-2 text-muted small">{{ __($details['category_name'] ?? 'Product') }}</p>
                                 
                                 <div class="d-flex align-items-center justify-content-between mt-2">
                                     <span class="text-primary fw-bold" style="font-size: 1.1rem;">{{ currency($details['price']) }}</span>
@@ -724,7 +460,7 @@
             .floating-checkout-btn {
                 padding: 10px 16px 10px 12px !important;
                 gap: 10px !important;
-                box-shadow: 0 10px 28px rgba(0, 0, 0, 0.55), 0 0 18px rgba(220, 38, 38, 0.45) !important;
+                box-shadow: 0 10px 28px rgba(0, 0, 0, 0.55), 0 0 18px rgba(184, 50, 44, 0.45) !important;
             }
             .floating-checkout-label {
                 font-size: 0.88rem !important;
@@ -746,95 +482,7 @@
     </div>
     @endif
 
-    <footer class="footer-modern">
-        <div class="container">
-            <div class="row g-5">
-                <div class="col-lg-6">
-                    <h5 class="fw-bold text-white mb-3 text-uppercase ls-1 d-flex align-items-center gap-2">
-                        <span class="tally-dot"></span> {{ setting('app_name', 'LUMINA Cine & Optics') }}
-                    </h5>
-                    <p class="small lh-lg mb-4 text-slate-400">
-                        @if(app()->getLocale() === 'ar')
-                            شريكك المرجعي في المعدات الصوتية البصرية، كاميرات السينما، عدسات البث، أجهزة الاستقرار وإضاءة الاستوديو في المغرب. معرض، عروض توضيحية وتوصيل آمن في جميع أنحاء المملكة.
-                        @else
-                            Votre partenaire de référence en équipement audiovisuel, caméras de cinéma, objectifs broadcast, stabilisateurs et éclairage studio au Maroc. Showroom, démonstrations et livraison sécurisée dans tout le Royaume.
-                        @endif
-                    </p>
-                    @php
-                        $sfb  = setting('social_facebook',  '');
-                        $stw  = setting('social_twitter',   '');
-                        $sig  = setting('social_instagram', '');
-                        $sli  = setting('social_linkedin',  '');
-                        $swa  = setting('social_whatsapp',  '');
-                        // Only treat as valid if it's a real URL (not empty or bare '#')
-                        $validUrl = fn($v) => $v && $v !== '#' && $v !== '/#';
-                    @endphp
-                    <div class="d-flex gap-3 flex-wrap">
-                        @if($validUrl($sfb))
-                        <a href="{{ $sfb }}" target="_blank" rel="noopener" class="footer-social-btn" title="Facebook">
-                            <i class="fab fa-facebook-f"></i>
-                        </a>
-                        @endif
-                        @if($validUrl($stw))
-                        <a href="{{ $stw }}" target="_blank" rel="noopener" class="footer-social-btn" title="Twitter / X">
-                            <i class="fab fa-twitter"></i>
-                        </a>
-                        @endif
-                        @if($validUrl($sig))
-                        <a href="{{ $sig }}" target="_blank" rel="noopener" class="footer-social-btn" title="Instagram">
-                            <i class="fab fa-instagram"></i>
-                        </a>
-                        @endif
-                        @if($validUrl($sli))
-                        <a href="{{ $sli }}" target="_blank" rel="noopener" class="footer-social-btn" title="LinkedIn">
-                            <i class="fab fa-linkedin-in"></i>
-                        </a>
-                        @endif
-                        @if($validUrl($swa))
-                        @php
-                            $waFooterLink = 'https://wa.me/' . preg_replace('/[^0-9]/', '', $swa);
-                        @endphp
-                        <a href="{{ $waFooterLink }}" target="_blank" rel="noopener" class="footer-social-btn footer-social-btn--wa" title="WhatsApp">
-                            <i class="fab fa-whatsapp"></i>
-                        </a>
-                        @endif
-                        {{-- If none configured, show placeholder text --}}
-                        @if(!$validUrl($sfb) && !$validUrl($stw) && !$validUrl($sig) && !$validUrl($sli) && !$validUrl($swa))
-                        <span class="text-muted small fst-italic">{{ __('Follow us') }}</span>
-                        @endif
-                    </div>
-                </div>
-                
-                <div class="col-lg-3 col-6">
-                    <h6 class="fw-bold text-white mb-4 text-uppercase ls-1">{{ __('Shop') }}</h6>
-                    <ul class="list-unstyled">
-                        <li><a href="{{ route('shop.index') }}" class="footer-link small">{{ __('Featured Products') }}</a></li>
-                        <li><a href="{{ route('about') }}" class="footer-link small">{{ __('About') }} {{ setting('app_name', 'LUMINA') }}</a></li>
-                        <li><a href="{{ route('contact') }}" class="footer-link small">{{ __('Contact & Showroom') }}</a></li>
-                    </ul>
-                </div>
-
-                <div class="col-lg-3 col-6">
-                    <h6 class="fw-bold text-white mb-4 text-uppercase ls-1">{{ __('Customer Service') }}</h6>
-                    <ul class="list-unstyled">
-                        <li><a href="{{ route('contact') }}" class="footer-link small">{{ __('Request a Quote') }}</a></li>
-                        <li><a href="{{ route('customer.orders') }}" class="footer-link small">{{ __('Track Order') }}</a></li>
-                        <li><a href="{{ route('about') }}#garantie" class="footer-link small">{{ __('Warranty') }}</a></li>
-                        <li><a href="{{ route('contact') }}#faq" class="footer-link small">{{ __('FAQ') }}</a></li>
-                    </ul>
-                </div>
-
-            </div>
-            
-            <hr class="border-secondary opacity-25 my-5">
-            
-            <div class="row align-items-center">
-                <div class="col-md-12 text-center text-md-start mb-3 mb-md-0">
-                    <p class="small text-center mb-0">&copy; {{ date('Y') }} {{ setting('app_name', 'Full Frame House') }}. {{ __('All rights reserved') }}.</p>
-                </div>
-            </div>
-        </div>
-    </footer>
+    @include('frontend.partials.footer')
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
     <script src="https://unpkg.com/aos@next/dist/aos.js"></script>
@@ -1006,7 +654,7 @@
                     title: data.message || '{{ __('Equipment added to cart!') }}',
                     showConfirmButton: false,
                     timer: 2200,
-                    background: '#1a1a2e',
+                    background: '#1A1A1A',
                     color: '#ffffff'
                 });
 
@@ -1059,7 +707,7 @@
             })
             .then(response => {
                 if (!response.ok) {
-                    return response.json().then(err => { throw new Error(err.message || 'Erreur mise à jour'); });
+                    return response.json().then(err => { throw new Error(err.message || @json(__('Update error'))); });
                 }
                 return response.json();
             })
@@ -1114,7 +762,7 @@
                 text: "{{ __('Do you want to remove this item?') }}",
                 icon: 'warning',
                 showCancelButton: true,
-                confirmButtonColor: '#ef4444',
+                confirmButtonColor: '#B8322C',
                 cancelButtonColor: '#6b7280',
                 confirmButtonText: '{{ __('Yes, remove!') }}',
                 cancelButtonText: '{{ __('Cancel') }}'
@@ -1175,7 +823,7 @@
                             title: '{{ __('Item removed!') }}',
                             showConfirmButton: false,
                             timer: 2000,
-                            background: '#1a1a2e',
+                            background: '#1A1A1A',
                             color: '#fff'
                         });
                     })
@@ -1900,5 +1548,8 @@
             {!! $code->content !!}
         @endif
     @endforeach
+    @if(app()->getLocale() === 'ar')
+        @include('partials.validation-i18n')
+    @endif
 </body>
 </html>

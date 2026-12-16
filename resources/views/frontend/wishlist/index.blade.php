@@ -1,6 +1,6 @@
 @extends('layouts.frontend')
 
-@section('meta_title', __('My Wishlist') . ' - ' . setting('app_name', 'Speed Platform'))
+@section('meta_title', __('My Wishlist') . ' - ' . setting('app_name', 'Full Frame House'))
 
 @section('content')
 <div class="bg-light py-5">

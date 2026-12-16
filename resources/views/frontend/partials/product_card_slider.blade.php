@@ -21,7 +21,7 @@
     </div>
     
     <div class="card-body p-3 pt-2 text-center border-top border-light">
-        <div class="mb-1 text-muted small text-uppercase fw-bold ls-1" style="font-size: 10px">{{ $product->category_name }}</div>
+        <div class="mb-1 text-muted small text-uppercase fw-bold ls-1" style="font-size: 10px">{{ __($product->category_name) }}</div>
         <h6 class="card-title fw-bold mb-2 text-truncate">
             <a href="{{ route('shop.show', $product->id) }}" class="text-decoration-none text-dark stretched-link hover-text-primary" style="font-size: 14px">{{ $product->name }}</a>
         </h6>

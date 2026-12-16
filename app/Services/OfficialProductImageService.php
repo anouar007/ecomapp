@@ -14,6 +14,8 @@ use Throwable;
 
 class OfficialProductImageService
 {
+    private const SYSTEM_CURL = '/usr/bin/curl';
+
     protected ?PDO $sqlite = null;
     protected string $catalogDbPath;
 
@@ -717,62 +719,33 @@ class OfficialProductImageService
                 $imageUrl = str_replace('/small/', '/public/', $imageUrl);
             }
 
-            $parsedHost = parse_url($imageUrl, PHP_URL_HOST);
-            $res = Http::withHeaders([
-                'User-Agent' => 'Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:125.0) Gecko/20100101 Firefox/125.0',
-                'Accept' => 'image/avif,image/webp,image/apng,image/svg+xml,image/*,*/*;q=0.8',
-                'Referer' => $parsedHost ? ('https://' . $parsedHost . '/') : '',
-            ])->timeout(45)->get($imageUrl);
+            if (!$this->isPublicUrl($imageUrl)) {
+                Log::warning("Refused image address {$imageUrl} for product #{$product->id}");
+                return null;
+            }
 
-            // If upgraded URL failed, fallback to original /large/
-            if (!$res->successful() && str_contains($imageUrl, '/images/produits/big/')) {
-                $fallbackUrl = str_replace('/images/produits/big/', '/images/produits/large/', $imageUrl);
-                $res = Http::withHeaders([
-                    'User-Agent' => 'Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:125.0) Gecko/20100101 Firefox/125.0',
-                ])->timeout(15)->get($fallbackUrl);
+            $sources = [$imageUrl];
+            if (str_contains($imageUrl, '/images/produits/big/')) {
+                $sources[] = str_replace('/images/produits/big/', '/images/produits/large/', $imageUrl);
             }
 
             $body = null;
-            if ($res->successful()) {
-                $body = $res->body();
-            } elseif (function_exists('curl_init')) {
-                // Fallback via curl if HTTP client encountered CDN/WAF restrictions
-                $ch = curl_init();
-                curl_setopt_array($ch, [
-                    CURLOPT_URL => $imageUrl,
-                    CURLOPT_RETURNTRANSFER => true,
-                    CURLOPT_FOLLOWLOCATION => true,
-                    CURLOPT_TIMEOUT => 30,
-                    CURLOPT_USERAGENT => 'Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:125.0) Gecko/20100101 Firefox/125.0',
-                    CURLOPT_HTTPHEADER => [
-                        'Referer: ' . ($parsedHost ? ('https://' . $parsedHost . '/') : ''),
-                        'Accept: image/avif,image/webp,image/apng,image/svg+xml,image/*,*/*;q=0.8',
-                    ],
-                ]);
-                $curlBody = curl_exec($ch);
-                $curlCode = curl_getinfo($ch, CURLINFO_HTTP_CODE);
-                if ($curlCode === 200 && is_string($curlBody) && strlen($curlBody) >= 3000) {
-                    $body = $curlBody;
+            $info = false;
+            foreach ($sources as $source) {
+                $body = $this->fetchMany([$source], 30)[0];
+                $info = $body === null ? false : @getimagesizefromstring($body);
+                if ($info) {
+                    break;
                 }
             }
 
-            if (empty($body)) {
-                Log::warning("Failed to download image from {$imageUrl} for product #{$product->id} (HTTP {$res->status()})");
-                return null;
-            }
+            $extensions = ['image/jpeg' => 'jpg', 'image/png' => 'png', 'image/webp' => 'webp', 'image/gif' => 'gif'];
+            $ext = $info ? ($extensions[$info['mime']] ?? null) : null;
 
-            if (strlen($body) < 3000) {
-                // Reject tiny tracking pixels or empty responses
+            // An error page or a tracking pixel is not a product photo.
+            if (!$ext || strlen($body) < 3000) {
+                Log::warning("Not a usable image at {$imageUrl} for product #{$product->id}");
                 return null;
-            }
-
-            // Detect extension from content-type or URL
-            $ext = 'jpg';
-            $contentType = strtolower($res->header('Content-Type') ?? '');
-            if (str_contains($contentType, 'webp') || str_ends_with(strtolower($imageUrl), '.webp')) {
-                $ext = 'webp';
-            } elseif (str_contains($contentType, 'png') || str_ends_with(strtolower($imageUrl), '.png')) {
-                $ext = 'png';
             }
 
             $uniqueSuffix = time() . '_' . Str::random(6);
@@ -799,6 +772,11 @@ class OfficialProductImageService
                 $quality = 'fhd';
             } elseif ($width < 600 && $height < 600) {
                 $quality = 'low';
+            }
+
+            // The shared stock pictures make way for the product's first real photo.
+            if ($isPrimary) {
+                ProductImage::where('product_id', $product->id)->where('image_path', 'like', 'images/camera/%')->delete();
             }
 
             if ($isPrimary) {
@@ -839,6 +817,8 @@ class OfficialProductImageService
                         'image_height' => $height,
                         'image_quality' => $quality,
                     ]);
+                    ProductImage::where('product_id', $product->id)->where('image_path', 'like', 'images/camera/%')->delete();
+                    ProductImage::where('product_id', $product->id)->update(['is_primary' => false]);
                     $productImage->update(['is_primary' => true]);
                 }
             }
@@ -1312,94 +1292,285 @@ class OfficialProductImageService
     }
 
     /**
-     * Search 4K / Ultra-HD studio master images for a product.
-     * Searches official manufacturer databases AND open-web distributors / retailers.
+     * Search images for a product. Every result returned has been downloaded far enough
+     * to prove it is reachable and is an image, and carries its measured size.
+     * Results that match the product name best come first, then the largest.
      */
     public function find4kCandidates(string $productName, ?string $brand = null, int $minWidth = 800, int $limit = 48): array
     {
         $brand = $brand ?: $this->detectBrand($productName);
-        $candidates = [];
-        $seenUrls = [];
+        $pool = [];
 
-        // 1. Verified Official Image (Shopify, Miss Numérique, DJI, K&F, etc.)
+        $add = function (string $url, string $title, string $source, bool $official, ?string $thumb = null) use (&$pool) {
+            $url = $this->safeUrl($url);
+            if (!isset($pool[$url])) {
+                $pool[$url] = [
+                    'url' => $url,
+                    'thumbnail' => $thumb ? $this->safeUrl($thumb) : $url,
+                    'title' => $this->plainText($title),
+                    'source' => $this->plainText($source),
+                    'is_official' => $official,
+                ];
+            }
+        };
+
         $officialUrl = $this->findOfficialImageUrl($productName, $brand);
         if ($officialUrl) {
-            $upgradedCat = $this->findOfficial4kMaster($productName, $brand, $officialUrl);
-            $info = @getimagesize($upgradedCat);
-            $w = $info[0] ?? 2000;
-            $h = $info[1] ?? 2000;
-            $is4k = ($w >= 2000 || $h >= 2000);
-            $candidates[] = [
-                'url' => $upgradedCat,
-                'thumbnail' => $upgradedCat,
-                'width' => $w,
-                'height' => $h,
-                'title' => $productName,
-                'quality' => $is4k ? "4K Ultra-HD ({$w}×{$h})" : "Full HD ({$w}×{$h})",
-                'source' => 'Catalogue Officiel Fabricant',
-                'is_official' => true,
-                'is_4k' => $is4k,
-                'is_fhd' => ($w >= 1200 || $h >= 1200),
-                'score' => 100,
-            ];
-            $seenUrls[$upgradedCat] = true;
-            $seenUrls[$officialUrl] = true;
+            $add($this->findOfficial4kMaster($productName, $brand, $officialUrl), $productName, 'Catalogue Officiel Fabricant', true);
         }
 
-        // 2. Search local SQLite catalog for additional matching views/accessories
-        $catalogMatches = $this->searchCatalogCandidates($productName, $brand, 12);
-        foreach ($catalogMatches as $cm) {
-            if (!isset($seenUrls[$cm['url']])) {
-                $seenUrls[$cm['url']] = true;
-                $candidates[] = $cm;
+        foreach ($this->searchCatalogCandidates($productName, $brand, 12) as $match) {
+            $add($match['url'], $match['title'], $match['source'], true);
+        }
+
+        $wikiUrl = $this->searchWikimediaCommons($productName, $brand);
+        if ($wikiUrl) {
+            $add($wikiUrl, rawurldecode(basename(parse_url($wikiUrl, PHP_URL_PATH))), 'Wikimedia Commons', false);
+        }
+
+        foreach ($this->searchWebCandidates($productName, $brand, max($limit, 48) + 16) as $web) {
+            $add($web['url'], $web['title'], $web['source'], str_starts_with($web['source'], 'Site Marque '), $web['thumbnail']);
+        }
+
+        $candidates = $this->verifyCandidates(array_values($pool), $minWidth);
+
+        foreach ($candidates as &$candidate) {
+            [$candidate['relevance'], $candidate['exact_model']] = $this->relevance(
+                $productName,
+                $candidate['title'] . ' ' . rawurldecode($candidate['url'])
+            );
+        }
+        unset($candidate);
+
+        usort($candidates, fn ($a, $b) =>
+            [$b['exact_model'], $b['relevance'], $b['is_official'], $b['width'] * $b['height']]
+            <=> [$a['exact_model'], $a['relevance'], $a['is_official'], $a['width'] * $a['height']]);
+
+        return array_slice($candidates, 0, $limit);
+    }
+
+    /**
+     * Download the start of every candidate in parallel. Keep the ones that are
+     * really images of at least $minWidth on their longer side.
+     */
+    protected function verifyCandidates(array $candidates, int $minWidth): array
+    {
+        $verified = [];
+
+        foreach (array_chunk($candidates, 16) as $chunk) {
+            $requests = [];
+            foreach ($chunk as $i => $candidate) {
+                $requests[$i] = $candidate['url'];
+            }
+
+            foreach ($this->fetchMany($requests, 7, '0-262143') as $i => $data) {
+                $info = $data === null ? false : @getimagesizefromstring($data);
+                if (!$info || max($info[0], $info[1]) < $minWidth) {
+                    continue;
+                }
+                [$w, $h] = $info;
+                $is4k = max($w, $h) >= 2000;
+                $verified[] = $chunk[$i] + [
+                    'width' => $w,
+                    'height' => $h,
+                    'is_4k' => $is4k,
+                    'is_fhd' => max($w, $h) >= 1200,
+                    'quality' => ($is4k ? '4K Ultra-HD' : (max($w, $h) >= 1200 ? 'Full HD' : 'HD')) . " ({$w}×{$h})",
+                    'score' => $is4k ? 90 : 80,
+                ];
             }
         }
 
-        // 3. Wikimedia Commons high-res studio equipment asset
-        $wikiUrl = $this->searchWikimediaCommons($productName, $brand);
-        if ($wikiUrl && !isset($seenUrls[$wikiUrl])) {
-            $info = @getimagesize($wikiUrl);
-            $w = $info[0] ?? 2000;
-            $h = $info[1] ?? 2000;
-            $is4k = ($w >= 2000 || $h >= 2000);
-            $candidates[] = [
-                'url' => $wikiUrl,
-                'thumbnail' => $wikiUrl,
-                'width' => $w,
-                'height' => $h,
-                'title' => $productName,
-                'quality' => $is4k ? "4K Ultra-HD ({$w}×{$h})" : "Full HD ({$w}×{$h})",
-                'source' => 'Wikimedia Commons Studio Archive',
-                'is_official' => true,
-                'is_4k' => $is4k,
-                'is_fhd' => ($w >= 1200 || $h >= 1200),
-                'score' => 95,
-            ];
-            $seenUrls[$wikiUrl] = true;
+        return $verified;
+    }
+
+    /**
+     * GET several URLs at once. Returns the body per key, or null when the request failed.
+     */
+    protected function fetchMany(array $urls, int $timeout, ?string $range = null): array
+    {
+        // Some PHP builds (XAMPP on macOS) look host names up one at a time, so
+        // dozens of sites queue behind each other. The system's curl does not.
+        if (!(curl_version()['features'] & CURL_VERSION_ASYNCHDNS) && is_executable(self::SYSTEM_CURL) && function_exists('proc_open')) {
+            return $this->fetchManyWithSystemCurl($urls, $timeout, $range);
         }
 
-        // 4. Open Web, Retailers, Distributors & Camera Shops
-        $webLimit = $limit - count($candidates);
-        if ($webLimit > 0) {
-            $webCandidates = $this->searchWebCandidates($productName, $brand, $limit);
-            foreach ($webCandidates as $wc) {
-                if (!isset($seenUrls[$wc['url']])) {
-                    $seenUrls[$wc['url']] = true;
-                    $candidates[] = $wc;
+        $multi = curl_multi_init();
+        $handles = [];
+
+        foreach ($urls as $key => $url) {
+            $handle = curl_init($url);
+            curl_setopt_array($handle, $this->curlOptions($url, $timeout));
+            if ($range) {
+                curl_setopt($handle, CURLOPT_RANGE, $range);
+            }
+            curl_multi_add_handle($multi, $handle);
+            $handles[$key] = $handle;
+        }
+
+        do {
+            $status = curl_multi_exec($multi, $running);
+            if ($running) {
+                curl_multi_select($multi, 0.2);
+            }
+        } while ($running && $status === CURLM_OK);
+
+        $bodies = [];
+        foreach ($handles as $key => $handle) {
+            $code = curl_getinfo($handle, CURLINFO_HTTP_CODE);
+            // Nothing that was answered by this machine or the local network is used.
+            $public = filter_var(curl_getinfo($handle, CURLINFO_PRIMARY_IP), FILTER_VALIDATE_IP, FILTER_FLAG_NO_PRIV_RANGE | FILTER_FLAG_NO_RES_RANGE);
+            $bodies[$key] = ($code >= 200 && $code < 300 && $public) ? curl_multi_getcontent($handle) : null;
+            curl_multi_remove_handle($multi, $handle);
+        }
+        curl_multi_close($multi);
+
+        return $bodies;
+    }
+
+    /**
+     * Same contract as fetchMany, using one parallel run of the system's curl.
+     * Arguments are passed as a list, so no shell ever reads the addresses.
+     */
+    protected function fetchManyWithSystemCurl(array $urls, int $timeout, ?string $range): array
+    {
+        $bodies = array_fill_keys(array_keys($urls), null);
+        if (!$urls) {
+            return $bodies;
+        }
+
+        $directory = sys_get_temp_dir() . '/images-' . bin2hex(random_bytes(8));
+        mkdir($directory, 0700);
+
+        $command = [self::SYSTEM_CURL, '--parallel', '--parallel-max', '32', '--silent'];
+        $files = [];
+        foreach (array_values($urls) as $n => $url) {
+            $files[$n] = $directory . '/' . $n;
+            $options = $this->curlOptions($url, $timeout);
+            if ($n > 0) {
+                $command[] = '--next';
+            }
+            array_push($command,
+                '--globoff', '--location', '--max-redirs', '5',
+                '--proto', '=http,https', '--proto-redir', '=http,https',
+                '--connect-timeout', (string) $options[CURLOPT_CONNECTTIMEOUT] * 2,
+                '--max-time', (string) $timeout,
+                '--user-agent', $options[CURLOPT_USERAGENT],
+                '--write-out', '%{filename_effective}\t%{http_code}\t%{remote_ip}\n',
+                '--output', $files[$n]
+            );
+            foreach ($options[CURLOPT_HTTPHEADER] as $header) {
+                array_push($command, '--header', $header);
+            }
+            if ($range) {
+                array_push($command, '--range', $range);
+            }
+            array_push($command, '--url', $url);
+        }
+
+        $process = proc_open($command, [1 => ['pipe', 'w'], 2 => ['file', '/dev/null', 'w']], $pipes);
+        if (is_resource($process)) {
+            $report = stream_get_contents($pipes[1]);
+            fclose($pipes[1]);
+            proc_close($process);
+
+            $keys = array_keys($urls);
+            foreach (explode("\n", trim($report)) as $line) {
+                [$file, $code, $ip] = array_pad(explode("\t", $line), 3, '');
+                $n = array_search($file, $files, true);
+                $public = filter_var($ip, FILTER_VALIDATE_IP, FILTER_FLAG_NO_PRIV_RANGE | FILTER_FLAG_NO_RES_RANGE);
+                if ($n !== false && $code >= 200 && $code < 300 && $public && is_file($file)) {
+                    $bodies[$keys[$n]] = file_get_contents($file);
                 }
             }
         }
 
-        // Probe real dimensions for top candidates if estimated
-        $this->probeCandidateDimensions($candidates);
+        array_map('unlink', glob($directory . '/*'));
+        rmdir($directory);
 
-        usort($candidates, function($a, $b) {
-            $scoreA = ($a['score'] ?? 0) + (($a['is_4k'] ?? false) ? 20 : 0) + (($a['is_fhd'] ?? false) ? 10 : 0);
-            $scoreB = ($b['score'] ?? 0) + (($b['is_4k'] ?? false) ? 20 : 0) + (($b['is_fhd'] ?? false) ? 10 : 0);
-            return $scoreB <=> $scoreA;
-        });
+        return $bodies;
+    }
 
-        return array_slice($candidates, 0, $limit);
+    /**
+     * The search and the download use the same request, so what is shown can be saved.
+     */
+    protected function curlOptions(string $url, int $timeout): array
+    {
+        $host = parse_url($url, PHP_URL_HOST);
+
+        return [
+            CURLOPT_RETURNTRANSFER => true,
+            CURLOPT_FOLLOWLOCATION => true,
+            CURLOPT_MAXREDIRS => 5,
+            CURLOPT_PROTOCOLS => CURLPROTO_HTTP | CURLPROTO_HTTPS,
+            CURLOPT_REDIR_PROTOCOLS => CURLPROTO_HTTP | CURLPROTO_HTTPS,
+            CURLOPT_CONNECTTIMEOUT => 5,
+            CURLOPT_TIMEOUT => $timeout,
+            CURLOPT_USERAGENT => 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/122.0.0.0 Safari/537.36',
+            CURLOPT_HTTPHEADER => [
+                'Accept: image/webp,image/png,image/jpeg,text/html;q=0.8,*/*;q=0.5',
+                'Accept-Language: fr-FR,fr;q=0.9,en-US;q=0.8,en;q=0.7',
+                'Referer: https://' . $host . '/',
+            ],
+        ];
+    }
+
+    /**
+     * Only web addresses on the public internet: never this machine or the local network.
+     */
+    protected function isPublicUrl(string $url): bool
+    {
+        static $hosts = [];
+
+        $scheme = strtolower((string) parse_url($url, PHP_URL_SCHEME));
+        $host = (string) parse_url($url, PHP_URL_HOST);
+        if (!in_array($scheme, ['http', 'https'], true) || $host === '') {
+            return false;
+        }
+
+        return $hosts[$host] ??= (bool) filter_var(
+            gethostbyname(trim($host, '[]')),
+            FILTER_VALIDATE_IP,
+            FILTER_FLAG_NO_PRIV_RANGE | FILTER_FLAG_NO_RES_RANGE
+        );
+    }
+
+    /** Titles come from other websites and are shown in the admin page. */
+    protected function plainText(string $text): string
+    {
+        $text = html_entity_decode(strip_tags($text), ENT_QUOTES | ENT_HTML5, 'UTF-8');
+
+        return trim(str_replace(['<', '>', '"', "'", '`', '\\'], [' ', ' ', '’', '’', '’', ' '], $text));
+    }
+
+    protected function safeUrl(string $url): string
+    {
+        return str_replace([' ', '"', "'", '<', '>', '`', '\\'], ['%20', '%22', '%27', '%3C', '%3E', '%60', '%5C'], $url);
+    }
+
+    /**
+     * How well a title or address matches the product: [share of words found,
+     * whether the model names (words with digits, or short codes such as "ZR") are all there].
+     */
+    protected function relevance(string $productName, string $text): array
+    {
+        $generic = ['camera', 'cinema', 'plein', 'format', 'full', 'frame', 'avec', 'pour', 'with', 'for', 'and', 'the',
+            'de', 'la', 'le', 'du', 'des', 'kit', 'combo', 'pro', 'boitier', 'nu', 'body', 'objectif', 'lens', 'mirrorless',
+            'digital', 'appareil', 'photo', 'standard', 'uniquement'];
+
+        $words = array_values(array_diff(array_unique(explode(' ', $this->cleanText($productName))), $generic));
+        if (!$words) {
+            return [0.0, false];
+        }
+
+        $haystack = ' ' . $this->cleanText($text) . ' ';
+        $found = array_filter($words, fn ($word) => str_contains($haystack, ' ' . $word . ' '));
+        $models = array_filter($words, fn ($word) => preg_match('/\d/', $word) || strlen($word) <= 2);
+
+        return [
+            count($found) / count($words),
+            $models ? !array_diff($models, $found) : count($found) === count($words),
+        ];
     }
 
     /**
@@ -1488,26 +1659,18 @@ class OfficialProductImageService
         $candidates = [];
         $seenUrls = [];
 
-        foreach ($queries as $searchQuery) {
+        $pages = $this->fetchMany(array_map(
+            fn ($query) => 'https://www.bing.com/images/search?q=' . urlencode($query) . '&qft=+filterui:imagesize-large&form=HDRSC2',
+            $queries
+        ), 8);
+
+        foreach ($pages as $index => $html) {
+            $searchQuery = $queries[$index];
             if (count($candidates) >= $limit) {
                 break;
             }
 
             try {
-                $searchUrl = "https://www.bing.com/images/search?q=" . urlencode($searchQuery) . "&qft=+filterui:imagesize-large&form=HDRSC2";
-
-                $ch = curl_init($searchUrl);
-                curl_setopt_array($ch, [
-                    CURLOPT_RETURNTRANSFER => true,
-                    CURLOPT_FOLLOWLOCATION => true,
-                    CURLOPT_TIMEOUT => 6,
-                    CURLOPT_USERAGENT => 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/122.0.0.0 Safari/537.36',
-                    CURLOPT_HTTPHEADER => [
-                        'Accept-Language: fr-FR,fr;q=0.9,en-US;q=0.8,en;q=0.7',
-                    ],
-                ]);
-                $html = curl_exec($ch);
-
                 if (!$html || strlen($html) < 2000) {
                     continue;
                 }
@@ -1610,56 +1773,6 @@ class OfficialProductImageService
     }
 
     /**
-     * Fast parallel inspection of top candidate image dimensions.
-     */
-    protected function probeCandidateDimensions(array &$candidates): void
-    {
-        if (empty($candidates)) return;
-
-        $topCandidates = array_slice($candidates, 0, 6, true);
-        $mh = curl_multi_init();
-        $handles = [];
-
-        foreach ($topCandidates as $idx => $cand) {
-            $ch = curl_init($cand['url']);
-            curl_setopt_array($ch, [
-                CURLOPT_RETURNTRANSFER => true,
-                CURLOPT_FOLLOWLOCATION => true,
-                CURLOPT_TIMEOUT => 2,
-                CURLOPT_USERAGENT => 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36',
-                CURLOPT_RANGE => '0-65536', // first 64KB contains image header
-            ]);
-            curl_multi_add_handle($mh, $ch);
-            $handles[$idx] = $ch;
-        }
-
-        $running = null;
-        do {
-            curl_multi_exec($mh, $running);
-            curl_multi_select($mh, 0.2);
-        } while ($running > 0);
-
-        foreach ($handles as $idx => $ch) {
-            $data = curl_multi_getcontent($ch);
-            $httpCode = curl_getinfo($ch, CURLINFO_HTTP_CODE);
-            if ($httpCode >= 200 && $httpCode < 400 && !empty($data)) {
-                $info = @getimagesizefromstring($data);
-                if ($info && $info[0] > 0 && $info[1] > 0) {
-                    $candidates[$idx]['width'] = $info[0];
-                    $candidates[$idx]['height'] = $info[1];
-                    $is4k = ($info[0] >= 2000 || $info[1] >= 2000);
-                    $candidates[$idx]['is_4k'] = $is4k;
-                    $candidates[$idx]['is_fhd'] = ($info[0] >= 1200 || $info[1] >= 1200);
-                    $candidates[$idx]['quality'] = $is4k ? "4K Ultra-HD ({$info[0]}×{$info[1]})" : "Full HD ({$info[0]}×{$info[1]})";
-                }
-            }
-            curl_multi_remove_handle($mh, $ch);
-        }
-
-        curl_multi_close($mh);
-    }
-
-    /**
      * Apply a specific 4K image directly to a product (primary or gallery).
      */
     public function apply4kImage(Product $product, string $imageUrl, bool $isPrimary = true): ?array
@@ -1678,7 +1791,14 @@ class OfficialProductImageService
         $details = [];
 
         foreach ($products as $product) {
-            $candidates = $this->find4kCandidates($product->name, $product->category_name, $minWidth, 1);
+            set_time_limit(90);
+            $candidates = array_values(array_filter(
+                $this->find4kCandidates($product->name, null, $minWidth, 48),
+                fn ($candidate) => $candidate['exact_model'] && $candidate['relevance'] >= 0.6
+                    // A main product picture, not a wide banner or a tall strip.
+                    && $candidate['width'] / $candidate['height'] >= 0.75
+                    && $candidate['width'] / $candidate['height'] <= 1.6
+            ));
             if (!empty($candidates)) {
                 $oldWidth = $product->image_width ?? 0;
                 $saved = $this->apply4kImage($product, $candidates[0]['url'], true);

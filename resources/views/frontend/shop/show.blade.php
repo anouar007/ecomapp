@@ -14,10 +14,6 @@
 @endsection
 
 @section('json_ld')
-@php
-    $avgRating = $product->reviews()->avg('rating') ?? 0;
-    $reviewCount = $product->reviews()->count();
-@endphp
 <script type="application/ld+json">
 [
   {
@@ -35,16 +31,6 @@
       "itemCondition": "https://schema.org/NewCondition",
       "availability": "{{ $product->isInStock() ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock' }}"
     }
-    @if($reviewCount > 0)
-    ,
-    "aggregateRating": {
-      "@type": "AggregateRating",
-      "ratingValue": "{{ number_format($avgRating, 1) }}",
-      "reviewCount": "{{ $reviewCount }}",
-      "bestRating": "5",
-      "worstRating": "1"
-    }
-    @endif
   }
 ]
 </script>
@@ -55,13 +41,13 @@
 {{-- BREADCRUMB --}}
 <section class="pdp-breadcrumb-bar">
     <div class="container">
-        <nav class="pdp-breadcrumb" aria-label="breadcrumb">
+        <nav class="pdp-breadcrumb" aria-label="{{ __('Breadcrumb') }}">
             <a href="{{ url('/') }}"><i class="fas fa-home"></i></a>
             <span class="pdp-bc-sep">/</span>
             <a href="{{ route('shop.index') }}">{{ __('Catalogue') }}</a>
             @if($product->category_name)
                 <span class="pdp-bc-sep">/</span>
-                <a href="{{ route('shop.index', ['category' => optional($product->category)->slug]) }}">{{ $product->category_name }}</a>
+                <a href="{{ route('shop.index', ['category' => optional($product->category)->slug]) }}">{{ __($product->category_name) }}</a>
             @endif
             <span class="pdp-bc-sep">/</span>
             <span class="pdp-bc-current">{{ Str::limit($product->name, 40) }}</span>
@@ -70,6 +56,7 @@
 </section>
 
 {{-- MAIN PRODUCT LAYOUT --}}
+@php $description = $product->descriptionParts(); @endphp
 <section class="pdp-body">
     <div class="container">
 
@@ -119,22 +106,10 @@
                 {{-- INFO PANEL --}}
                 <div class="col-lg-6 pdp-info-panel">
                     @if($product->category_name)
-                    <div class="pdp-cat-label">{{ $product->category_name }}</div>
+                    <div class="pdp-cat-label">{{ __($product->category_name) }}</div>
                     @endif
 
                     <h1 class="pdp-title">{{ $product->name }}</h1>
-
-                    @if($reviews->total() > 0)
-                    <div class="pdp-rating-row">
-                        <div class="pdp-stars">
-                            @php $avg = $product->reviews()->avg('rating') ?? 0; @endphp
-                            @for($i = 0; $i < 5; $i++)
-                                <i class="fa{{ $i < round($avg) ? 's' : 'r' }} fa-star"></i>
-                            @endfor
-                        </div>
-                        <span class="pdp-rating-count">{{ number_format($avg, 1) }} ({{ $reviews->total() }} {{ __('reviews') }})</span>
-                    </div>
-                    @endif
 
                     <div class="pdp-price-row">
                         @if($product->isOnSale())
@@ -155,9 +130,12 @@
                         @endif
                     </div>
 
-                    @if($product->description)
-                    <div class="pdp-description">
-                        {!! nl2br(e($product->description)) !!}
+                    @if($description['text'] || $description['specs'])
+                    <div class="ffh-pdp-intro">
+                        @if($description['text'])
+                        <p dir="auto">{{ $description['text'] }}</p>
+                        @endif
+                        <a href="#description" class="ffh-link">{{ __('See the full description') }}</a>
                     </div>
                     @endif
 
@@ -196,102 +174,30 @@
             </div>
         </div>
 
-        {{-- REVIEWS --}}
-        <div class="row g-4 mt-4">
-            <div class="col-lg-8">
-                <div class="pdp-section-card">
-                    <h3 class="pdp-section-title">
-                        <i class="fas fa-star me-2 text-accent"></i>
-                        {{ __('Customer reviews') }} <span class="pdp-section-count">({{ $reviews->total() }})</span>
-                    </h3>
-
-                    @forelse($reviews as $review)
-                    <div class="pdp-review">
-                        <div class="pdp-review-header">
-                            <span class="pdp-review-title">{{ $review->title }}</span>
-                            <div class="pdp-review-stars">
-                                @for($i = 0; $i < 5; $i++)
-                                    <i class="fa{{ $i < $review->rating ? 's' : 'r' }} fa-star"></i>
-                                @endfor
-                            </div>
-                        </div>
-                        <p class="pdp-review-body">{{ $review->comment }}</p>
-                        <div class="pdp-review-meta">
-                            {{ __('By') }} <strong>{{ $review->customer_name }}</strong> · {{ $review->created_at->format('d M Y') }}
-                        </div>
-                    </div>
-                    @empty
-                    <div class="pdp-review-empty">
-                        <i class="far fa-comment-dots"></i>
-                        <p>{{ __('No reviews yet. Be the first!') }}</p>
-                    </div>
-                    @endforelse
-
-                    @if($reviews->hasPages())
-                    <div class="mt-4 d-flex justify-content-center">
-                        {{ $reviews->links() }}
-                    </div>
-                    @endif
-                </div>
+        {{-- DESCRIPTION --}}
+        @if($description['text'] || $description['specs'])
+        <section class="ffh-pdp-description" id="description">
+            @if($description['text'])
+            <div>
+                <h2>{{ __('Description') }}</h2>
+                <p dir="auto">{!! nl2br(e($description['text'])) !!}</p>
             </div>
-
-            {{-- Write Review --}}
-            <div class="col-lg-4">
-                <div class="pdp-section-card">
-                    <h3 class="pdp-section-title">
-                        <i class="fas fa-pen me-2 text-accent"></i>{{ __('Write a review') }}
-                    </h3>
-                    <form action="{{ route('reviews.store') }}" method="POST" class="pdp-review-form">
-                        @csrf
-                        <input type="hidden" name="product_id" value="{{ $product->id }}">
-
-                        @guest
-                        <div class="pdp-form-group">
-                            <label class="pdp-form-label">{{ __('Your name') }}</label>
-                            <input type="text" name="customer_name" class="pdp-form-input"
-                                   placeholder="{{ app()->getLocale() === 'ar' ? 'مثال: محمد الأمين' : 'ex. Jean Dupont' }}" value="{{ old('customer_name') }}" required>
-                            @error('customer_name')<span class="pdp-form-error">{{ $message }}</span>@enderror
-                        </div>
-                        <div class="pdp-form-group">
-                            <label class="pdp-form-label">{{ __('Your email') }}</label>
-                            <input type="email" name="customer_email" class="pdp-form-input"
-                                   placeholder="email@exemple.com" value="{{ old('customer_email') }}" required>
-                            @error('customer_email')<span class="pdp-form-error">{{ $message }}</span>@enderror
-                        </div>
-                        @endguest
-
-                        <div class="pdp-form-group">
-                            <label class="pdp-form-label">{{ __('Rating') }}</label>
-                            <select name="rating" class="pdp-form-select" required>
-                                <option value="5">★★★★★ {{ __('Excellent (5/5)') }}</option>
-                                <option value="4">★★★★☆ {{ __('Very good (4/5)') }}</option>
-                                <option value="3">★★★☆☆ {{ __('Good (3/5)') }}</option>
-                                <option value="2">★★☆☆☆ {{ __('Average (2/5)') }}</option>
-                                <option value="1">★☆☆☆☆ {{ __('Bad (1/5)') }}</option>
-                            </select>
-                        </div>
-
-                        <div class="pdp-form-group">
-                            <label class="pdp-form-label">{{ __('Title') }}</label>
-                            <input type="text" name="title" class="pdp-form-input"
-                                   placeholder="{{ __('Summary of your experience') }}" value="{{ old('title') }}" required>
-                            @error('title')<span class="pdp-form-error">{{ $message }}</span>@enderror
-                        </div>
-
-                        <div class="pdp-form-group">
-                            <label class="pdp-form-label">{{ __('Comment') }}</label>
-                            <textarea name="comment" class="pdp-form-input" rows="4"
-                                      placeholder="{{ __('How did you find this product?') }}" required>{{ old('comment') }}</textarea>
-                            @error('comment')<span class="pdp-form-error">{{ $message }}</span>@enderror
-                        </div>
-
-                        <button type="submit" class="pdp-submit-btn w-100">
-                            <i class="fas fa-paper-plane me-2"></i>{{ __('Publish review') }}
-                        </button>
-                    </form>
-                </div>
+            @endif
+            @if($description['specs'])
+            <div>
+                <h2>{{ __('Technical specifications') }}</h2>
+                <table>
+                    @foreach($description['specs'] as $spec)
+                    <tr>
+                        <th scope="row"><bdi>{{ __($spec['label']) }}</bdi></th>
+                        <td><bdi>{{ $spec['value'] }}</bdi></td>
+                    </tr>
+                    @endforeach
+                </table>
             </div>
-        </div>
+            @endif
+        </section>
+        @endif
 
         {{-- RELATED PRODUCTS --}}
         @if($relatedProducts->count() > 0)
@@ -305,35 +211,7 @@
             <div class="row g-4">
                 @foreach($relatedProducts as $related)
                 <div class="col-6 col-md-3">
-                    <div class="pcard">
-                        <div class="pcard-img">
-                            <a href="{{ route('shop.show', $related->id) }}">
-                                <img src="{{ $related->thumbnail }}"
-                                     alt="{{ $related->name }}" loading="lazy" onerror="this.onerror=null; this.src='{{ asset('images/camera/cat_cameras.jpg') }}';">
-                            </a>
-                            @if(!$related->isInStock())
-                                <div class="pcard-badges"><span class="pcard-badge pcard-badge--oos">{{ __('Out of Stock (badge)') }}</span></div>
-                            @elseif($related->isOnSale())
-                                <div class="pcard-badges"><span class="pcard-badge pcard-badge--sale">−{{ $related->discount_percentage }}%</span></div>
-                            @endif
-                        </div>
-                        <div class="pcard-body">
-                            @if($related->category_name)
-                                <div class="pcard-cat">{{ $related->category_name }}</div>
-                            @endif
-                            <h4 class="pcard-name">
-                                <a href="{{ route('shop.show', $related->id) }}">{{ Str::limit($related->name, 42) }}</a>
-                            </h4>
-                            <div class="pcard-price">
-                                @if($related->isOnSale())
-                                    <span class="pcard-price-current">{{ $related->formatted_sale_price }}</span>
-                                    <span class="pcard-price-old">{{ $related->formatted_price }}</span>
-                                @else
-                                    <span class="pcard-price-current">{{ $related->formatted_price }}</span>
-                                @endif
-                            </div>
-                        </div>
-                    </div>
+                    @include('frontend.partials.product-card', ['product' => $related])
                 </div>
                 @endforeach
             </div>
@@ -420,7 +298,7 @@ function pdpAddToCart(event) {
     .catch(err => {
         btn.disabled = false;
         btnText.innerHTML = orig;
-        Swal.fire({ icon:'error', title:'{{ __('Error') }}', text: err.message || '{{ __('Cannot add to cart.') }}' });
+        Swal.fire({ icon:'error', title:'{{ __('Error') }}', text: err.message || '{{ __('Cannot add to cart.') }}', confirmButtonText: '{{ __('OK') }}' });
     });
 }
 </script>

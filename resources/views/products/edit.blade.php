@@ -660,7 +660,7 @@ function importSelected4kImages() {
     const btnBulk = document.getElementById('btnBulkImport4k');
     const origHtml = btnBulk.innerHTML;
     btnBulk.disabled = true;
-    btnBulk.innerHTML = `<i class="fas fa-spinner fa-spin"></i> Downloading ${urls.length} images in 4K...`;
+    btnBulk.innerHTML = `<i class="fas fa-spinner fa-spin"></i> Downloading ${urls.length} images...`;
 
     const token = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || document.querySelector('input[name="_token"]')?.value;
 
@@ -687,7 +687,7 @@ function importSelected4kImages() {
                 appendOrUpdatePreviewImage(imgData);
             });
 
-            show4kToast(`🎉 ${data.count} 4K images imported successfully into product gallery!`);
+            show4kToast(`🎉 ${data.count} images added to the product gallery!`);
             selectedCandidateUrls.clear();
             renderCandidateCards();
             updateSelectedCountUI();

@@ -60,8 +60,8 @@
             <div class="card-body p-4">
                 <h6 class="fw-bold text-muted mb-3">{{ __('SHIPPING ADDRESS') }}</h6>
                 <p class="mb-0 fw-bold">{{ $order->shipping_address }}</p>
-                <p class="mb-0">{{ $order->shipping_city }}, {{ $order->shipping_state }} {{ $order->shipping_zip }}</p>
-                <p class="mb-0 text-muted">{{ $order->shipping_country }}</p>
+                <p class="mb-0">{{ collect([$order->shipping_city, trim(($order->shipping_state !== 'N/A' ? $order->shipping_state : '') . ' ' . ($order->shipping_zip !== 'N/A' ? $order->shipping_zip : ''))])->filter()->implode(__(', ')) }}</p>
+                <p class="mb-0 text-muted">{{ __($order->shipping_country) }}</p>
             </div>
         </div>
 
@@ -70,15 +70,15 @@
                 <h6 class="fw-bold text-muted mb-3">{{ __('ORDER INFO') }}</h6>
                 <div class="d-flex justify-content-between mb-2">
                     <span>{{ __('Status') }}</span>
-                    <span class="badge {{ $order->status_badge_class }}">{{ ucfirst($order->status) }}</span>
+                    <span class="badge {{ $order->status_badge_class }}">{{ __(ucfirst($order->status)) }}</span>
                 </div>
                 <div class="d-flex justify-content-between mb-2">
                     <span>{{ __('Payment') }}</span>
-                    <span class="badge {{ $order->payment_status_badge_class }}">{{ ucfirst($order->payment_status) }}</span>
+                    <span class="badge {{ $order->payment_status_badge_class }}">{{ __(ucfirst($order->payment_status)) }}</span>
                 </div>
                 <div class="d-flex justify-content-between">
                     <span>{{ __('Date') }}</span>
-                    <span class="fw-bold">{{ $order->created_at->format('d M Y') }}</span>
+                    <span class="fw-bold">{{ $order->created_at->translatedFormat('d M Y') }}</span>
                 </div>
             </div>
         </div>

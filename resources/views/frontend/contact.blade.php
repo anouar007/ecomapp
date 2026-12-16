@@ -46,8 +46,8 @@
                         <div>
                             <h5 class="contact-card-title">{{ __('Showroom & Technical Workshop') }}</h5>
                             <p class="contact-card-desc mb-2">
-                                {{ setting('company_address', '45 Boulevard d\'Anfa, Quartier Racine') }}<br>
-                                {{ setting('company_city', 'Casablanca') }}, Maroc
+                                {{ __(setting('company_address', '45 Boulevard d\'Anfa, Quartier Racine')) }}<br>
+                                {{ __(setting('company_city', 'Casablanca')) }}{{ __(', ') }}{{ __('Morocco') }}
                             </p>
                             <span class="contact-badge-sub">{{ __('Hands-on & On-site Tests') }}</span>
                         </div>

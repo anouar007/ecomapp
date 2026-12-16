@@ -14,7 +14,7 @@
             </div>
             <div class="flex-grow-1 min-w-0">
                 <h6 class="fw-bold mb-1 text-truncate {{ app()->getLocale() === 'ar' ? 'ps-4' : 'pe-4' }}" title="{{ $details['name'] }}">{{ $details['name'] }}</h6>
-                <p class="mb-2 text-muted small">{{ $details['category_name'] ?? __('Product') }}</p>
+                <p class="mb-2 text-muted small">{{ __($details['category_name'] ?? 'Product') }}</p>
                 
                 <div class="d-flex align-items-center justify-content-between mt-2">
                     <span class="text-primary fw-bold" style="font-size: 1.1rem;">{{ currency($details['price']) }}</span>

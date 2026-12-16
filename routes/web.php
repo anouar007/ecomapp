@@ -9,6 +9,7 @@ use App\Http\Controllers\LanguageController;
 
 // Language Switcher
 Route::get('/lang/{locale}', [LanguageController::class, 'switch'])->name('lang.switch');
+Route::view('/photo-credits', 'frontend.photo-credits')->name('photo.credits');
 
 // Guest routes
 Route::middleware('guest')->group(function () {

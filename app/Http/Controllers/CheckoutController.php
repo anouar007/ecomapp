@@ -18,7 +18,7 @@ class CheckoutController extends Controller
         $cart = session()->get('cart', []);
         
         if (empty($cart)) {
-            return redirect()->route('shop.index')->with('error', 'Your cart is empty.');
+            return redirect()->route('shop.index')->with('error', __('Your cart is empty.'));
         }
 
         $total = 0;
@@ -36,28 +36,26 @@ class CheckoutController extends Controller
      */
     public function store(Request $request)
     {
+        // Accept 0612345678, +212 612 345 678, 06-12-34-56-78... and store one form
+        $phone = preg_replace('/[\s().-]+/', '', (string) $request->input('customer_phone'));
+        $request->merge(['customer_phone' => preg_replace('/^(?:\+212|00212|212|0)?(?=[5-7]\d{8}$)/', '0', $phone)]);
+
         $request->validate([
             'customer_name' => 'required|string|max:255',
-            'customer_email' => 'nullable|email|max:255',
-            'customer_phone' => 'required|string|max:20',
-            'shipping_address' => 'required|string|max:255',
+            'customer_phone' => ['required', 'regex:/^0[5-7]\d{8}$/'],
             'shipping_city' => 'required|string|max:255',
-            'shipping_city_custom' => 'nullable|string|max:255',
+            'shipping_address' => 'required|string|max:255',
+        ], [
+            'required' => __('This field is required.'),
+            'customer_phone.regex' => __('Enter a Moroccan number, for example 0612345678.'),
         ]);
 
-        // Determine actual city name (support manual entry if city is not in the list)
         $cityName = trim($request->shipping_city);
-        if ($cityName === '__other__' || empty($cityName)) {
-            $cityName = trim($request->shipping_city_custom ?? '');
-            if (empty($cityName)) {
-                return back()->withInput()->withErrors(['shipping_city_custom' => 'Veuillez saisir le nom de votre ville.']);
-            }
-        }
 
         $cart = session()->get('cart', []);
         
         if (empty($cart)) {
-            return redirect()->route('shop.index')->with('error', 'Your cart is empty.');
+            return redirect()->route('shop.index')->with('error', __('Your cart is empty.'));
         }
 
         $subtotal = 0;
@@ -75,12 +73,10 @@ class CheckoutController extends Controller
             'order_number' => 'ORD-' . strtoupper(Str::random(10)),
             'user_id' => auth()->id(), // Link to user if logged in
             'customer_name' => $request->customer_name,
-            'customer_email' => $request->customer_email,
+            'customer_email' => auth()->user()?->email,
             'customer_phone' => $request->customer_phone,
-            'ice' => $request->ice,
             'shipping_address' => $request->shipping_address,
             'shipping_city' => $cityName,
-            'shipping_state' => $request->shipping_state,
             'shipping_zip'   => 'N/A',
             'shipping_country' => 'Morocco',
             'subtotal' => $subtotal,
@@ -92,7 +88,6 @@ class CheckoutController extends Controller
             'payment_method' => 'cod',
         ]);
 
-        // Create Order Items and Update Stock
         // Create Order Items and Update Stock
         foreach ($cart as $id => $details) {
             $product = \App\Models\Product::find($id);
@@ -114,11 +109,18 @@ class CheckoutController extends Controller
         }
 
         // Send Emails
+        // Separately: a failed or missing customer email must not stop the notification to the shop
+        if ($order->customer_email) {
+            try {
+                \Illuminate\Support\Facades\Mail::to($order->customer_email)->send(new \App\Mail\OrderConfirmation($order));
+            } catch (\Exception $e) {
+                \Log::error('Failed to send the order confirmation: ' . $e->getMessage());
+            }
+        }
         try {
-            \Illuminate\Support\Facades\Mail::to($order->customer_email)->send(new \App\Mail\OrderConfirmation($order));
             \Illuminate\Support\Facades\Mail::to(setting('contact_email', 'admin@speed.com'))->send(new \App\Mail\NewOrderNotification($order));
         } catch (\Exception $e) {
-            \Log::error('Failed to send checkout emails: ' . $e->getMessage());
+            \Log::error('Failed to send the new order notification: ' . $e->getMessage());
         }
 
         // Clear Cart

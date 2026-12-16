@@ -15,542 +15,10 @@
 @endsection
 
 @section('content')
-
-{{-- HERO SLIDER --}}
-<section class="hero-slider-section">
-    <div class="swiper hero-swiper">
-        <div class="swiper-wrapper">
-            @php
-            $isAr = app()->getLocale() === 'ar';
-            $cameraSlides = [
-                [
-                    'brand'      => 'Sony',
-                    'title'      => 'Sony',
-                    'desc'       => $isAr
-                        ? 'كاميرات سينمائية ألفا ومجموعة عدسات G-Master الاحترافية.'
-                        : 'Caméras cinéma FX, hybrides Alpha et optiques professionnelles G-Master.',
-                    'img'        => asset('images/camera/hero_brand_sony.jpg'),
-                    'shop_url'   => route('shop.index', ['brand' => 'Sony']),
-                ],
-                [
-                    'brand'      => 'Canon',
-                    'title'      => 'Canon',
-                    'desc'       => $isAr
-                        ? 'أنظمة EOS R الهجينة والسينمائية مع عدسات RF المرموقة.'
-                        : 'Système EOS R, caméras cinéma et objectifs RF Série L de haute précision.',
-                    'img'        => asset('images/camera/hero_brand_canon.jpg'),
-                    'shop_url'   => route('shop.index', ['brand' => 'Canon']),
-                ],
-                [
-                    'brand'      => 'Insta360',
-                    'title'      => 'Insta360',
-                    'desc'       => $isAr
-                        ? 'كاميرات الأكشن وتقنية التصوير 360 درجة بدقة 8K مع ثبات FlowState.'
-                        : 'Caméras d\'action et 360° en 8K ultra-stabilisées avec optiques Leica.',
-                    'img'        => asset('images/camera/hero_brand_insta360.jpg'),
-                    'shop_url'   => route('shop.index', ['brand' => 'Insta360']),
-                ],
-                [
-                    'brand'      => 'DJI',
-                    'title'      => 'DJI',
-                    'desc'       => $isAr
-                        ? 'مثبتات رونين الاحترافية والدرونز الجوية المزودة بعدسات هاسيلبلاد.'
-                        : 'Stabilisateurs Ronin RS, drones professionnels et audio sans fil DJI Mic.',
-                    'img'        => asset('images/camera/hero_brand_dji.jpg'),
-                    'shop_url'   => route('shop.index', ['brand' => 'DJI']),
-                ],
-                [
-                    'brand'      => 'Godox',
-                    'title'      => 'Godox',
-                    'desc'       => $isAr
-                        ? 'حلول إضاءة الاستوديو المتطورة وفلاشات التصوير الاحترافي.'
-                        : 'Flashs autonomes, projecteurs LED COB et éclairage professionnel de studio.',
-                    'img'        => asset('images/camera/hero_brand_godox.jpg'),
-                    'shop_url'   => route('shop.index', ['brand' => 'Godox']),
-                ],
-            ];
-            @endphp
-
-            @foreach($cameraSlides as $slide)
-            <div class="swiper-slide">
-                <div class="hero-slide" style="background-image: url('{{ $slide['img'] }}');">
-                    <div class="hero-slide-overlay"></div>
-
-                    <div class="container position-relative" style="z-index: 4;">
-                        <div class="hero-slide-content">
-                            <span class="hero-badge-tag">
-                                {{ $slide['brand'] }}
-                            </span>
-                            @if($loop->first)
-                            <h1 class="hero-slide-title">{{ $slide['title'] }}</h1>
-                            @else
-                            <h2 class="hero-slide-title">{{ $slide['title'] }}</h2>
-                            @endif
-                            <p class="hero-slide-desc">{{ $slide['desc'] }}</p>
-
-                            <div class="hero-actions-wrap">
-                                <a href="{{ $slide['shop_url'] }}" class="hero-btn-primary">
-                                    <span>{{ __('Découvrir') }} {{ $slide['brand'] }}</span>
-                                    <i class="fas fa-arrow-{{ $isAr ? 'left' : 'right' }} ms-1"></i>
-                                </a>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-            @endforeach
-        </div>
-
-        <div class="hero-pagination-wrap mt-3">
-            <div class="container text-center">
-                <div class="swiper-pagination hero-dots d-inline-block"></div>
-            </div>
-        </div>
-    </div>
-</section>
-
-{{-- TRUST BAR --}}
-<section class="trust-bar-section">
-    <div class="container">
-        <div class="trust-card-grid">
-            <div class="row g-3">
-                <div class="col-6 col-lg-3">
-                    <div class="trust-item-camera">
-                        <div class="trust-icon-box"><i class="fas fa-shield-alt"></i></div>
-                        <div>
-                            <div class="trust-title">{{ __('2-Year Warranty') }}</div>
-                            <div class="trust-desc">{{ __('Official products 100% certified') }}</div>
-                        </div>
-                    </div>
-                </div>
-                <div class="col-6 col-lg-3">
-                    <div class="trust-item-camera">
-                        <div class="trust-icon-box"><i class="fas fa-truck-fast"></i></div>
-                        <div>
-                            <div class="trust-title">{{ __('Secure Delivery') }}</div>
-                            <div class="trust-desc">{{ __('Express shipping 24/48h insured') }}</div>
-                        </div>
-                    </div>
-                </div>
-                <div class="col-6 col-lg-3">
-                    <div class="trust-item-camera">
-                        <div class="trust-icon-box"><i class="fas fa-video"></i></div>
-                        <div>
-                            <div class="trust-title">{{ __('Showroom & Demo') }}</div>
-                            <div class="trust-desc">{{ __('Live test in Casablanca') }}</div>
-                        </div>
-                    </div>
-                </div>
-                <div class="col-6 col-lg-3">
-                    <div class="trust-item-camera">
-                        <div class="trust-icon-box"><i class="fas fa-file-invoice-dollar"></i></div>
-                        <div>
-                            <div class="trust-title">{{ __('Billing & Quotes') }}</div>
-                            <div class="trust-desc">{{ __('ICE compliant for productions') }}</div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
-</section>
-
-{{-- BRANDS TICKER STRIP --}}
-<section class="brands-ticker-section">
-    <div class="container">
-        <div class="brands-ticker-header">
-            <h6 class="brands-ticker-title">
-                <i class="fas fa-certificate"></i> {{ __('Distributeur Agréé & Marques Professionnelles') }}
-            </h6>
-        </div>
-        <div class="brands-grid-wrap">
-            @php
-            $proBrands = [
-                ['name' => 'Sony Cine', 'tag' => 'FX Series', 'q' => 'Sony'],
-                ['name' => 'Canon EOS', 'tag' => 'Cinema & RF', 'q' => 'Canon'],
-                ['name' => 'DJI Pro', 'tag' => 'Ronin & RS', 'q' => 'DJI'],
-                ['name' => 'Nikon Z', 'tag' => 'Full-Frame', 'q' => 'Nikon'],
-                ['name' => 'Blackmagic', 'tag' => 'Pocket 6K', 'q' => 'Blackmagic'],
-                ['name' => 'RED Digital', 'tag' => 'Cinema Raw', 'q' => 'RED'],
-                ['name' => 'RØDE Pro', 'tag' => 'Broadcast Mic', 'q' => 'RODE'],
-                ['name' => 'Hollyland', 'tag' => 'Wireless HF', 'q' => 'Hollyland'],
-                ['name' => 'SmallRig', 'tag' => 'Rigs & Cage', 'q' => 'SmallRig'],
-                ['name' => 'Peak Design', 'tag' => 'Carbon Tripods', 'q' => 'Peak Design'],
-            ];
-            @endphp
-            @foreach($proBrands as $b)
-                <a href="{{ route('shop.index', ['search' => $b['q']]) }}" class="brand-pill" title="{{ $b['name'] }} au Maroc">
-                    <span>{{ $b['name'] }}</span>
-                    <span class="brand-tag">{{ $b['tag'] }}</span>
-                </a>
-            @endforeach
-        </div>
-    </div>
-</section>
-<section id="categories" class="section-py">
-    <div class="container">
-        <div class="d-flex justify-content-between align-items-end mb-4">
-            <div>
-                <span class="section-eyebrow-cine"><i class="fas fa-sliders"></i> {{ __('Professional Range') }}</span>
-                <h2 class="section-title mb-1">{{ __('Browse by Category') }}</h2>
-                <p class="section-desc">{{ __('The entire ecosystem from optics to stabilizers') }}</p>
-            </div>
-            <a href="{{ route('shop.index') }}" class="btn-link-arrow d-none d-md-inline-flex">
-                <span>{{ __('View All Equipment') }}</span> <i class="fas {{ app()->getLocale() === 'ar' ? 'fa-arrow-left' : 'fa-arrow-right' }}"></i>
-            </a>
-        </div>
-
-        @if($allCategories->count() > 0)
-        <div class="row g-3">
-            @foreach($allCategories->where('slug', '!=', 'general')->take(6) as $category)
-            <div class="col-6 col-md-4 col-lg-2">
-                <a href="{{ route('shop.index', ['category' => $category->slug]) }}" class="cat-card-v2">
-                    <div class="cat-card-img">
-                        <img src="{{ $category->thumbnail }}" alt="{{ $category->name }}" onerror="this.onerror=null; this.src='{{ asset('images/camera/cat_cameras.jpg') }}';">
-                    </div>
-                    <div class="cat-card-body">
-                        <h3 class="cat-card-name">{{ $category->name }}</h3>
-                        <span class="cat-card-count">{{ $category->products_count ?? $category->products()->count() }} {{ __('refs.') }}</span>
-                    </div>
-                </a>
-            </div>
-            @endforeach
-        </div>
-        @endif
-    </div>
-</section>
-
-{{-- CATEGORY SHOWCASES (Camera, Objectifs, Son, Stabilisateurs, Trépieds) --}}
 @php
-    $categoryMetaConfig = [
-        'camera' => [
-            'icon' => 'fa-video',
-            'badge' => __('Caméras'),
-            'title' => __('Caméras & Boîtiers Cinéma'),
-            'desc' => __('Les modèles professionnels les plus performants pour tournages 4K, 6K et 8K.'),
-            'btn' => __('Voir toutes les caméras'),
-        ],
-        'objectifs' => [
-            'icon' => 'fa-circle-notch',
-            'badge' => __('Objectifs & Optiques'),
-            'title' => __('Objectifs Prime & Zooms Pro'),
-            'desc' => __('Optiques haut de gamme de très haute précision, focales fixes et zooms lumineux.'),
-            'btn' => __('Voir tous les objectifs'),
-        ],
-        'son' => [
-            'icon' => 'fa-microphone',
-            'badge' => __('Son & Audio Broadcast'),
-            'title' => __('Prise de Son & Systèmes HF'),
-            'desc' => __('Micros HF sans fil, capsules cinéma et enregistreurs studio 32-bit float.'),
-            'btn' => __('Voir tout le matériel son'),
-        ],
-        'stabilisateurs' => [
-            'icon' => 'fa-crosshairs',
-            'badge' => __('Stabilisation & Gimbals'),
-            'title' => __('Stabilisateurs & Rigs'),
-            'desc' => __('Systèmes de stabilisation gyroscopique avancés pour des plans d’une fluidité absolue.'),
-            'btn' => __('Voir tous les stabilisateurs'),
-        ],
-        'trepieds' => [
-            'icon' => 'fa-layer-group',
-            'badge' => __('Trépieds & Supports'),
-            'title' => __('Trépieds Carbone & Têtes Fluides'),
-            'desc' => __('Supports haute charge robustes et rotules fluides pour cadrages stables et précis.'),
-            'btn' => __('Voir tous les trépieds'),
-        ],
-    ];
-@endphp
-
-@if(isset($categoryShowcases) && count($categoryShowcases) > 0)
-    @foreach($categoryShowcases as $showcaseIndex => $showcase)
-        @php
-            $cat = $showcase['category'];
-            $products = $showcase['products'];
-            $meta = $categoryMetaConfig[$cat->slug] ?? [
-                'icon' => 'fa-tag',
-                'badge' => $cat->name,
-                'title' => $cat->name,
-                'desc' => __('Équipements professionnels de la catégorie :name', ['name' => $cat->name]),
-                'btn' => __('Voir tous les produits'),
-            ];
-            $bgClass = ($showcaseIndex % 2 === 0) ? 'bg-surface' : 'bg-white';
-        @endphp
-        @if($products->count() > 0)
-        <section id="category-{{ $cat->slug }}" class="section-py {{ $bgClass }} border-bottom border-light">
-            <div class="container">
-                <div class="d-flex flex-column flex-md-row justify-content-between align-items-start align-items-md-end gap-3 mb-4">
-                    <div class="showcase-header-wrap">
-                        <span class="showcase-eyebrow"><i class="fas {{ $meta['icon'] }}"></i> {{ $meta['badge'] }}</span>
-                        <h2 class="showcase-title mb-1">{{ $meta['title'] }}</h2>
-                        <p class="showcase-desc mb-0">{{ $meta['desc'] }}</p>
-                    </div>
-                    <a href="{{ route('shop.index', ['category' => $cat->slug]) }}" class="btn-link-arrow d-none d-md-inline-flex flex-shrink-0">
-                        <span>{{ __('Explorer tout le rayon (:count)', ['count' => $cat->products_count]) }}</span>
-                        <i class="fas {{ app()->getLocale() === 'ar' ? 'fa-arrow-left' : 'fa-arrow-right' }}"></i>
-                    </a>
-                </div>
-
-                {{-- ONE ROW: Responsive product count per screen size --}}
-                <div class="row g-2 g-sm-3 g-lg-4">
-                    @foreach($products as $index => $product)
-                    @php
-                        // Exactly ONE row on every screen:
-                        // - Mobile (< 768px): 2 products (col-6)
-                        // - Tablet (768px - 991px): 3 products (col-md-4)
-                        // - Desktop (>= 992px): 4 products (col-lg-3)
-                        $colClass = 'col-6 col-md-4 col-lg-3';
-                        if ($index === 2) {
-                            $colClass .= ' d-none d-md-block';
-                        } elseif ($index >= 3) {
-                            $colClass = 'col-lg-3 d-none d-lg-block';
-                        }
-                    @endphp
-                    <div class="{{ $colClass }}" data-aos="fade-up" data-aos-delay="{{ ($index % 4) * 80 }}">
-                        <div class="product-card-v2">
-                            <div class="product-v2-image">
-                                <a href="{{ route('shop.show', $product->id) }}" class="product-v2-img-link d-block w-100 h-100">
-                                    <img src="{{ $product->thumbnail }}" alt="{{ $product->name }}" loading="lazy" onerror="this.onerror=null; this.src='{{ asset('images/camera/cat_cameras.jpg') }}';">
-                                </a>
-                                <div class="product-v2-badges">
-                                    @if($product->created_at && $product->created_at->diffInDays(now()) < 14)
-                                        <span class="badge-v2 badge-new">{{ __('New') }}</span>
-                                    @endif
-                                    @if($product->isOnSale())
-                                        <span class="badge-v2 badge-sale">-{{ $product->discount_percentage }}%</span>
-                                    @endif
-                                </div>
-                            </div>
-                            <div class="product-v2-body">
-                                <div class="d-flex align-items-center justify-content-between mb-1">
-                                    @if($product->productCategory)
-                                        <span class="product-v2-cat text-truncate mb-0">{{ $product->productCategory->name }}</span>
-                                    @endif
-                                    <span class="pro-stock-indicator">
-                                        <span class="pulse-dot"></span> {{ __('En stock') }}
-                                    </span>
-                                </div>
-                                <h4 class="product-v2-name">
-                                    <a href="{{ route('shop.show', $product->id) }}" class="product-v2-name-link" title="{{ $product->name }}">
-                                        {{ Str::limit($product->name, 45) }}
-                                    </a>
-                                </h4>
-                                <div class="product-v2-price-row">
-                                    <div class="product-v2-price mb-0">
-                                        @if($product->isOnSale())
-                                            <span class="price-sale text-nowrap">{{ $product->formatted_sale_price }}</span>
-                                            <span class="price-old text-nowrap">{{ $product->formatted_price }}</span>
-                                        @else
-                                            <span class="price-sale text-nowrap">{{ $product->formatted_price }}</span>
-                                        @endif
-                                    </div>
-                                    <button type="button" class="btn-price-cart" onclick="addToCart({{ $product->id }})" title="{{ __('Ajouter au panier') }}">
-                                        <i class="fas fa-cart-plus"></i>
-                                    </button>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                    @endforeach
-                </div>
-
-                {{-- Action button to view all products in category --}}
-                <div class="text-center mt-4 mt-md-5">
-                    <a href="{{ route('shop.index', ['category' => $cat->slug]) }}" class="hero-btn-primary w-sm-auto">
-                        <i class="fas {{ $meta['icon'] }} me-2"></i>
-                        <span>{{ $meta['btn'] }}</span>
-                        <span class="badge bg-white text-danger rounded-pill ms-2 px-2 py-1 fw-bold">{{ $cat->products_count }}</span>
-                        <i class="fas {{ app()->getLocale() === 'ar' ? 'fa-arrow-left' : 'fa-arrow-right' }} ms-1"></i>
-                    </a>
-                </div>
-            </div>
-        </section>
-        @endif
-    @endforeach
-@endif
-
-{{-- SHOWROOM LIVE DEMO & TEST BENCH --}}
-<section class="section-py bg-surface border-bottom border-light">
-    <div class="container">
-        <div class="showroom-spotlight">
-            <div class="row align-items-center">
-                <div class="col-lg-8">
-                    <span class="spotlight-pill">
-                        <i class="fas fa-video me-1"></i> {{ __('Showroom & Banc d\'Essai Technique') }}
-                    </span>
-                    <h2 class="h1 fw-bold text-white mb-2" style="font-family: var(--font-heading); letter-spacing: -0.02em;">
-                        {{ __('Testez vos caméras et optiques avant achat') }}
-                    </h2>
-                    <p class="text-white-50 mb-4" style="font-size: 1.02rem; max-width: 650px; line-height: 1.6;">
-                        {{ __('Notre showroom technique à Casablanca vous accueille pour tester boîtiers 8K, objectifs cinéma, stabilisateurs et micros sans fil. Équilibrage de gimbals et calibration offerts.') }}
-                    </p>
-                    <div class="d-flex flex-wrap gap-2">
-                        <a href="{{ route('contact') }}" class="hero-btn-primary">
-                            <i class="fas fa-calendar-check"></i>
-                            <span>{{ __('Prendre RDV au Showroom') }}</span>
-                        </a>
-                        <a href="tel:{{ setting('company_phone', '+212661987654') }}" class="hero-btn-secondary">
-                            <i class="fas fa-phone-alt"></i>
-                            <span>{{ __('Conseiller Technique') }}</span>
-                        </a>
-                    </div>
-                </div>
-                <div class="col-lg-4 text-center text-lg-end mt-4 mt-lg-0">
-                    <div class="p-3 rounded-4 text-start" style="background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.12); backdrop-filter: blur(12px);">
-                        <div class="d-flex align-items-center justify-content-between p-2 border-bottom border-secondary border-opacity-25 mb-2">
-                            <span class="text-white-50 small"><i class="fas fa-clock text-danger me-2"></i>{{ __('Horaires Showroom') }}</span>
-                            <span class="text-white fw-bold small">Lun - Sam : 09h - 19h</span>
-                        </div>
-                        <div class="d-flex align-items-center justify-content-between p-2 border-bottom border-secondary border-opacity-25 mb-2">
-                            <span class="text-white-50 small"><i class="fas fa-location-dot text-danger me-2"></i>{{ __('Localisation') }}</span>
-                            <span class="text-white fw-bold small">Casablanca, Maroc</span>
-                        </div>
-                        <div class="d-flex align-items-center justify-content-between p-2">
-                            <span class="text-white-50 small"><i class="fas fa-file-invoice text-danger me-2"></i>{{ __('Facturation') }}</span>
-                            <span class="text-white fw-bold small">TVA 20% & ICE officiel</span>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
-</section>
-
-{{-- PRODUCTION REVIEWS & TESTIMONIALS --}}
-<section class="section-py bg-white border-bottom border-light">
-    <div class="container">
-        <div class="text-center mb-5">
-            <span class="showcase-eyebrow"><i class="fas fa-star"></i> {{ __('Avis & Références Pro') }}</span>
-            <h2 class="showcase-title">{{ __('Ils tournent avec notre matériel') }}</h2>
-            <p class="showcase-desc mx-auto">{{ __('Directeurs de la photographie, sociétés de production et créateurs au Maroc nous font confiance.') }}</p>
-        </div>
-
-        <div class="row g-4">
-            <div class="col-md-4">
-                <div class="testimonial-card-pro">
-                    <div>
-                        <div class="d-flex align-items-center text-warning mb-3">
-                            <i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i>
-                        </div>
-                        <p class="testimonial-quote">
-                            "Matériel 100% neuf scellé avec facture ICE officielle et garantie constructeur. Nous avons reçu notre pack Sony FX6 et optiques GM en moins de 24h sur Marrakech."
-                        </p>
-                    </div>
-                    <div class="testimonial-author">
-                        <div class="testimonial-avatar">KO</div>
-                        <div>
-                            <h6 class="fw-bold mb-0 text-dark">Karim Ouazzani</h6>
-                            <small class="text-muted">Directeur de la Photographie (DP)</small>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <div class="col-md-4">
-                <div class="testimonial-card-pro">
-                    <div>
-                        <div class="d-flex align-items-center text-warning mb-3">
-                            <i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i>
-                        </div>
-                        <p class="testimonial-quote">
-                            "Le support technique a calibré et équilibré notre gimbal DJI RS 4 Pro avec notre boîtier et matte box avant l'envoi. Un gain de temps inestimable pour notre tournage."
-                        </p>
-                    </div>
-                    <div class="testimonial-author">
-                        <div class="testimonial-avatar">SM</div>
-                        <div>
-                            <h6 class="fw-bold mb-0 text-dark">Studio Motion Atlas</h6>
-                            <small class="text-muted">Agence Média & Publicité, Casablanca</small>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <div class="col-md-4">
-                <div class="testimonial-card-pro">
-                    <div>
-                        <div class="d-flex align-items-center text-warning mb-3">
-                            <i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i>
-                        </div>
-                        <p class="testimonial-quote">
-                            "Les systèmes micro sans fil HF Hollyland et les trépieds carbone SmallRig sont parfaits pour nos documentaires. Qualité irréprochable et conseils sur mesure."
-                        </p>
-                    </div>
-                    <div class="testimonial-author">
-                        <div class="testimonial-avatar">YB</div>
-                        <div>
-                            <h6 class="fw-bold mb-0 text-dark">Yassine Benali</h6>
-                            <small class="text-muted">Réalisateur & Documentariste</small>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
-</section>
-
-{{-- PROMO CTA --}}
-<section class="promo-cta-section">
-    <div class="container">
-        <div class="promo-cta-card">
-            <div class="row align-items-center">
-                <div class="col-lg-7">
-                    <span class="section-eyebrow-cine"><i class="fas fa-headset"></i> {{ __('Support & Studio Config') }}</span>
-                    <h2 class="promo-cta-title">{{ __('Planning a shoot or video project?') }}</h2>
-                    <p class="promo-cta-desc">{{ __('Our technicians advise you...') }}</p>
-                </div>
-                <div class="col-lg-5 text-lg-end mt-4 mt-lg-0">
-                    <div class="d-flex flex-column flex-sm-row justify-content-lg-end gap-2">
-                        <a href="tel:{{ setting('company_phone', '+212661987654') }}" class="btn-hero-shop">
-                            <i class="fas fa-phone-alt"></i> {{ __('Call an Expert') }}
-                        </a>
-                        <a href="mailto:{{ setting('company_email', 'contact@lumina-optics.ma') }}" class="btn-hero-outline">
-                            <i class="fas fa-envelope"></i> {{ __('Request a Quote') }}
-                        </a>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
-</section>
-
-{{-- SERVICES --}}
-<section class="section-py">
-    <div class="container">
-        <div class="text-center mb-5">
-            <span class="section-eyebrow-cine"><i class="fas fa-award"></i> {{ __('Our Commitments') }}</span>
-            <h2 class="section-title">
-                @if(setting('app_name') && setting('app_name') !== 'Notre Boutique' && setting('app_name') !== 'Notre Showroom' && setting('app_name') !== 'Speed Platform')
-                    {{ __('Why Choose') }} {{ setting('app_name') }}
-                @else
-                    {{ __('Why Choose Our Store') }}
-                @endif
-            </h2>
-            <p class="section-desc">{{ __('A service designed by image professionals') }}</p>
-        </div>
-        <div class="row g-4">
-            @php
-            $cameraServices = [
-                ['icon' => 'fa-certificate',  'title' => __('100% Official Equipment'),   'desc' => __('New sealed manufacturer-certified products with 2-year legal warranty.')],
-                ['icon' => 'fa-truck-fast',   'title' => __('Express Morocco Delivery'),   'desc' => __('Secure insured shipping 24h Casa/Rabat, 48h all Morocco.')],
-                ['icon' => 'fa-screwdriver-wrench', 'title' => __('Workshop & Rig Setup'),   'desc' => __('Gimbal balancing, firmware updates and lens calibration included.')],
-                ['icon' => 'fa-file-invoice-dollar', 'title' => __('Billing & Pro Quotes'), 'desc' => __('ICE quotes and invoices for companies and production houses.')],
-            ];
-            @endphp
-            @foreach($cameraServices as $svc)
-            <div class="col-6 col-md-3">
-                <div class="service-card text-center">
-                    <div class="service-icon"><i class="fas {{ $svc['icon'] }}"></i></div>
-                    <h5 class="service-title">{{ $svc['title'] }}</h5>
-                    <p class="service-desc">{{ $svc['desc'] }}</p>
-                </div>
-            </div>
-            @endforeach
-        </div>
-    </div>
-</section>
-
-{{-- WHATSAPP --}}
-@php
+    $fallbackImg = asset('images/camera/cat_cameras.jpg');
+    $address = trim((string) setting('company_address', ''));
+    $mapsUrl = 'https://www.google.com/maps/search/?api=1&query=' . urlencode($storeName . ' ' . ($address ?: 'Casablanca'));
     $waNumber = setting('social_whatsapp', '+212661987654');
     $waLink = $waNumber ? 'https://wa.me/' . preg_replace('/[^0-9]/', '', $waNumber) : '';
     $waText = app()->getLocale() === 'ar'
@@ -558,6 +26,247 @@
         : urlencode('Bonjour, je suis intéressé par vos caméras et matériel audiovisuel.');
 @endphp
 
+{{-- Mobile category shortcuts --}}
+<nav class="ffh-pills" aria-label="{{ __('Categories') }}">
+    @foreach($mainCategories as $navCat)
+        <a href="{{ route('shop.index', ['category' => $navCat->slug]) }}">{{ $navCat->short_name }}</a>
+    @endforeach
+</nav>
+
+<div class="ffh-wrap ffh-home">
+
+    {{-- FEATURED PRODUCTS --}}
+    @if(count($heroSlides))
+    <section class="ffh-hero" id="ffhHero" aria-roledescription="{{ __('carousel') }}" aria-label="{{ __('Featured products') }}">
+        <div class="ffh-hero-stage">
+            <div class="ffh-slides">
+                @foreach($heroSlides as $i => $slide)
+                @php
+                    $product = $slide['product'];
+                    $slideImg = $slide['image'] ? asset($slide['image']) : $product->thumbnail;
+                    $slidePrice = $product->isOnSale() ? $product->formatted_sale_price : $product->formatted_price;
+                @endphp
+                <div class="ffh-slide {{ $i === 0 ? 'is-active' : '' }}" role="group" aria-roledescription="{{ __('slide') }}" aria-label="{{ ($i + 1) . ' / ' . count($heroSlides) }}">
+                    <div class="ffh-slide-copy">
+                        <p class="ffh-slide-tag">{{ __($slide['tag']) }}</p>
+                        <{{ $i === 0 ? 'h1' : 'h2' }} class="ffh-slide-title">{{ __($slide['title']) }}</{{ $i === 0 ? 'h1' : 'h2' }}>
+                        <ul class="ffh-slide-points">
+                            @foreach($slide['points'] as $point)
+                            <li><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true"><path d="M5 12l5 5L20 7"></path></svg>{{ __($point) }}</li>
+                            @endforeach
+                        </ul>
+                        <p class="ffh-slide-price"><strong><bdi>{{ $slidePrice }}</bdi></strong> <span>{{ __('incl. VAT') }}</span></p>
+                        <div class="ffh-slide-actions">
+                            <button type="button" class="ffh-btn ffh-btn-red" onclick="addToCart({{ $product->id }}, 1, this)">@include('frontend.partials.icon-cart'){{ __('Add to cart') }}</button>
+                            <a href="{{ route('shop.show', $product->id) }}" class="ffh-btn ffh-btn-ghost">{{ __('View product') }}</a>
+                        </div>
+                    </div>
+                    <a class="ffh-slide-media" href="{{ route('shop.show', $product->id) }}" tabindex="-1" aria-hidden="true">
+                        <img src="{{ $slideImg }}" alt="" @if($i > 0) loading="lazy" @else fetchpriority="high" @endif onerror="this.onerror=null; this.src='{{ $fallbackImg }}';">
+                    </a>
+                </div>
+                @endforeach
+            </div>
+
+            @if(count($heroSlides) > 1)
+            <div class="ffh-hero-arrows">
+                <span id="ffhHeroCounter" dir="ltr">1 / {{ count($heroSlides) }}</span>
+                <button type="button" data-hero-step="-1" aria-label="{{ __('Previous product') }}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M15 5l-7 7 7 7"></path></svg></button>
+                <button type="button" data-hero-step="1" class="is-next" aria-label="{{ __('Next product') }}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M9 5l7 7-7 7"></path></svg></button>
+            </div>
+            <div class="ffh-hero-dots">
+                @foreach($heroSlides as $i => $slide)
+                <button type="button" data-hero-go="{{ $i }}" aria-label="{{ __('Show :name', ['name' => $slide['name']]) }}" @if($i === 0) aria-current="true" @endif><span><span class="ffh-progress"></span></span></button>
+                @endforeach
+            </div>
+            @endif
+        </div>
+
+        @if(count($heroSlides) > 1)
+        <div class="ffh-hero-tabs">
+            @foreach($heroSlides as $i => $slide)
+            @php $product = $slide['product']; @endphp
+            <button type="button" data-hero-go="{{ $i }}" @if($i === 0) aria-current="true" @endif>
+                <img src="{{ $slide['image'] ? asset($slide['image']) : $product->thumbnail }}" alt="" onerror="this.onerror=null; this.src='{{ $fallbackImg }}';">
+                <span class="ffh-hero-tab-text">
+                    <span>{{ $slide['name'] }}</span>
+                    <span><bdi>{{ $product->isOnSale() ? $product->formatted_sale_price : $product->formatted_price }}</bdi></span>
+                </span>
+                <span class="ffh-progress"></span>
+            </button>
+            @endforeach
+        </div>
+        @endif
+    </section>
+    @endif
+
+    {{-- COMMITMENTS --}}
+    <section class="ffh-facts" aria-label="{{ __('Our Commitments') }}">
+        <span><strong>{{ __('Delivery in 24 to 48 h') }}</strong> {{ __('across Morocco') }}</span>
+        <span><strong>{{ __('2-Year Warranty') }}</strong> {{ __('on new equipment') }}</span>
+        <span><strong>{{ __('Invoices with ICE') }}</strong> {{ __('for companies') }}</span>
+        <span><strong>{{ __('Showroom') }}</strong> {{ __('Monday to Saturday') }}</span>
+    </section>
+
+    {{-- CATEGORIES --}}
+    @if($homeCategories->isNotEmpty())
+    <section class="ffh-section" id="categories">
+        <h2 class="ffh-h2">{{ __('Shop by category') }}</h2>
+        <div class="ffh-cats">
+            @foreach($homeCategories as $category)
+            <a href="{{ route('shop.index', ['category' => $category->slug]) }}" class="ffh-cat">
+                <img src="{{ $category->thumbnail }}" alt="" loading="lazy" onerror="this.onerror=null; this.src='{{ $fallbackImg }}';">
+                <span class="ffh-cat-text">
+                    <span class="ffh-cat-name">{{ $category->short_name }}</span>
+                    <span class="ffh-cat-count">{{ trans_choice('{1} :count product|[0,*] :count products', $category->products_count) }}</span>
+                </span>
+                <span class="ffh-cat-arrow"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></span>
+            </a>
+            @endforeach
+        </div>
+    </section>
+    @endif
+
+    {{-- NEW ARRIVALS --}}
+    @if(count($newArrivals))
+    <section class="ffh-section" id="ffhArrivals">
+        <div class="ffh-arrivals-head">
+            <h2 class="ffh-h2">{{ __('New arrivals') }}</h2>
+            <div class="ffh-tabs" role="tablist" aria-label="{{ __('New arrivals') }}">
+                @foreach($newArrivals as $i => $tab)
+                <button type="button" role="tab" id="arrivals-tab-{{ $i }}" aria-controls="arrivals-{{ $i }}" aria-selected="{{ $i === 0 ? 'true' : 'false' }}" @if($i > 0) tabindex="-1" @endif>{{ $tab['category']->short_name }}</button>
+                @endforeach
+            </div>
+            @foreach($newArrivals as $i => $tab)
+            <a class="ffh-arrivals-all" data-arrivals-link="{{ $i }}" href="{{ route('shop.index', ['category' => $tab['category']->slug]) }}" @if($i > 0) hidden @endif>{{ __('See all: :name (:count)', ['name' => $tab['category']->short_name, 'count' => $tab['category']->products_count]) }}</a>
+            @endforeach
+        </div>
+
+        @foreach($newArrivals as $i => $tab)
+        <div class="ffh-products" role="tabpanel" id="arrivals-{{ $i }}" aria-labelledby="arrivals-tab-{{ $i }}" @if($i > 0) hidden @endif>
+            @foreach($tab['products'] as $product)
+                @include('frontend.partials.product-card')
+            @endforeach
+        </div>
+        @endforeach
+    </section>
+    @endif
+
+    {{-- PODCAST --}}
+    @isset($features['podcast'])
+        @include('frontend.partials.home-feature', ['feature' => $features['podcast']])
+    @endisset
+
+    {{-- COMPLETE YOUR KIT --}}
+    @if(count($kitCategories))
+    <section class="ffh-section">
+        <h2 class="ffh-h2">{{ __('Complete your kit') }}</h2>
+        <div class="ffh-kit">
+            @foreach($kitCategories as $item)
+            <a href="{{ route('shop.index', ['category' => $item['category']->slug]) }}">
+                <i class="fas {{ $item['icon'] }}" aria-hidden="true"></i>
+                <span>
+                    <strong>{{ $item['category']->short_name }}</strong>
+                    <span>{{ __('From') }} <bdi>{{ currency($item['category']->lowest_price) }}</bdi></span>
+                </span>
+            </a>
+            @endforeach
+        </div>
+    </section>
+    @endif
+
+    {{-- LIGHTING --}}
+    @isset($features['lighting'])
+        @include('frontend.partials.home-feature', ['feature' => $features['lighting']])
+    @endisset
+
+    {{-- BRANDS --}}
+    <section class="ffh-section">
+        <h2 class="ffh-h2">{{ __('Shop by brand') }}</h2>
+        <div class="ffh-brand-tiles">
+            @foreach([
+                ['Sony', 'images/brands/sony.jpg', 'Full-frame and cinema cameras'],
+                ['Canon', 'images/brands/canon.jpg', 'EOS cameras and RF lenses'],
+                ['DJI', 'images/slides/dji-rs.jpg', 'Stabilizers and Osmo cameras'],
+                ['Godox', 'images/brands/godox.jpg', 'Flashes and LED lights'],
+                ['Insta360', 'images/brands/insta360.jpg', '360° and action cameras'],
+            ] as [$brand, $image, $text])
+            <a href="{{ route('shop.index', ['q' => $brand]) }}" class="ffh-cat">
+                <img src="{{ asset($image) }}" alt="" loading="lazy">
+                <span class="ffh-cat-text">
+                    <span class="ffh-cat-name">{{ $brand }}</span>
+                    <span class="ffh-cat-count">{{ __($text) }}</span>
+                </span>
+                <span class="ffh-cat-arrow"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></span>
+            </a>
+            @endforeach
+        </div>
+        <p class="ffh-brands">
+            <span>{{ __('Also in the shop') }}</span>
+            @foreach(['SmallRig' => 'SmallRig', 'RØDE' => 'Rode', 'Nikon' => 'Nikon', 'Hollyland' => 'Hollyland', 'Blackmagic' => 'Blackmagic'] as $brand => $query)
+            <a href="{{ route('shop.index', ['q' => $query]) }}">{{ $brand }}</a>
+            @endforeach
+        </p>
+    </section>
+
+    {{-- SHOWROOM --}}
+    <section class="ffh-showroom">
+        <img src="{{ asset('images/camera/about_showroom.jpg') }}" alt="{{ __('Cameras on display') }}" loading="lazy">
+        <div>
+            <h2>{{ __('Visit the showroom before you buy') }}</h2>
+            <p>{{ __('Bring your camera body: we mount the lens, balance the gimbal and test the microphone. Balancing and firmware updates are free.') }}</p>
+            <dl>
+                @if($address)
+                <div><dt>{{ __('Address') }}</dt><dd>{{ $address }}</dd></div>
+                @else
+                <div><dt>{{ __('City') }}</dt><dd>{{ __('Casablanca') }}</dd></div>
+                @endif
+                <div><dt>{{ __('Opening hours') }}</dt><dd>{{ __('Monday to Saturday, 9am to 7pm') }}</dd></div>
+                <div><dt>{{ __('Phone') }}</dt><dd><a href="{{ $storePhoneHref }}"><bdi dir="ltr">{{ phone_display($storePhone) }}</bdi></a></dd></div>
+            </dl>
+            <div class="ffh-showroom-actions">
+                <a href="{{ $mapsUrl }}" class="ffh-btn ffh-btn-red" target="_blank" rel="noopener">{{ __('Directions') }}</a>
+            </div>
+        </div>
+    </section>
+
+    {{-- BUSINESS --}}
+    <section class="ffh-business">
+        <div>
+            <h2>{{ __('Production company, agency or institution?') }}</h2>
+            <p>{{ __('Send us your equipment list: we reply with a quote within 2 business hours, and invoice with your ICE.') }}</p>
+        </div>
+        <div class="ffh-business-actions">
+            <a href="{{ route('contact') }}" class="ffh-btn ffh-btn-white">{{ __('Request a quote') }}</a>
+            @if($waLink)
+            <a href="{{ $waLink }}?text={{ $waText }}" class="ffh-btn ffh-btn-ghost" target="_blank" rel="noopener">WhatsApp</a>
+            @endif
+        </div>
+    </section>
+
+    {{-- FAQ --}}
+    <section class="ffh-faq">
+        <div>
+            <h2>{{ __('Frequently Asked Questions') }}</h2>
+            <p>{{ __('Another question?') }} <a href="{{ route('contact') }}" class="ffh-link">{{ __('Contact Us') }}</a></p>
+        </div>
+        <div>
+            @foreach([
+                'What are the delivery times and terms across Morocco?' => 'We ship in 24h on the Casablanca-Rabat-Marrakech axis...',
+                'How does the 2-year manufacturer warranty work?' => 'As an authorized reseller, our products benefit from the official manufacturer warranty...',
+                'Can we test cameras and lenses at the showroom?' => 'Yes, our Casablanca showroom has a dedicated testing area...',
+                'Do you issue official ICE invoices for companies?' => 'Absolutely. All our sales include a legal invoice with ICE, IF, RC...',
+            ] as $question => $answer)
+            <details @if($loop->first) open @endif>
+                <summary>{{ __($question) }}</summary>
+                <p>{{ __($answer) }}</p>
+            </details>
+            @endforeach
+        </div>
+    </section>
+</div>
+
+{{-- WHATSAPP --}}
 @if($waLink)
 <a href="{{ $waLink }}?text={{ $waText }}"
    class="whatsapp-float"
@@ -574,56 +283,64 @@
 
 @push('scripts')
 <script>
-const heroSwiper = new Swiper('.hero-swiper', {
-    loop: true,
-    autoplay: { delay: 5500, disableOnInteraction: false },
-    effect: 'fade',
-    fadeEffect: { crossFade: true },
-    speed: 1000,
-    pagination: { el: '.hero-dots', clickable: true }
-});
+// Featured products: the progress bar of the active product drives the slider,
+// so pausing the bar (hover, focus, hidden tab) pauses the slider too.
+(function () {
+    const hero = document.getElementById('ffhHero');
+    if (!hero) return;
 
-function addToCart(productId) {
-    fetch(`{{ url('/cart/add') }}/${productId}`, {
-        method: 'POST',
-        headers: {
-            'Content-Type': 'application/json',
-            'X-CSRF-TOKEN': '{{ csrf_token() }}',
-            'Accept': 'application/json'
-        },
-        body: JSON.stringify({ quantity: 1 })
-    })
-    .then(async response => {
-        const isJson = response.headers.get('content-type')?.includes('application/json');
-        const data = isJson ? await response.json() : null;
-        if (!response.ok) throw new Error((data && data.message) || `Error: ${response.status}`);
+    const slides = hero.querySelectorAll('.ffh-slide');
+    const counter = document.getElementById('ffhHeroCounter');
+    let current = 0;
+    if (slides.length < 2) return;
 
-        ['header-cart-count', 'header-cart-count-mobile'].forEach(id => {
-            const countEl = document.getElementById(id);
-            if(countEl && data.cartCount !== undefined) countEl.textContent = data.cartCount;
+    function go(index) {
+        current = (index + slides.length) % slides.length;
+        slides.forEach((slide, i) => slide.classList.toggle('is-active', i === current));
+        hero.querySelectorAll('[data-hero-go]').forEach(btn => {
+            if (Number(btn.dataset.heroGo) === current) btn.setAttribute('aria-current', 'true');
+            else btn.removeAttribute('aria-current');
         });
+        if (counter) counter.textContent = (current + 1) + ' / ' + slides.length;
+    }
 
-        if (typeof window.updateFloatingCheckout === 'function') {
-            window.updateFloatingCheckout(data.cartCount, data.cartTotal);
-        }
+    hero.addEventListener('click', e => {
+        const tab = e.target.closest('[data-hero-go]');
+        const arrow = e.target.closest('[data-hero-step]');
+        if (tab) go(Number(tab.dataset.heroGo));
+        else if (arrow) go(current + Number(arrow.dataset.heroStep));
+    });
+    hero.addEventListener('animationend', e => {
+        if (e.animationName === 'ffh-progress') go(current + 1);
+    });
+    document.addEventListener('visibilitychange', () => hero.classList.toggle('is-paused', document.hidden));
+})();
 
-        if (typeof refreshMiniCart === 'function') refreshMiniCart();
+// New arrivals tabs
+(function () {
+    const root = document.getElementById('ffhArrivals');
+    if (!root) return;
 
-        Swal.fire({
-            toast: true, position: 'top-end', icon: 'success',
-            title: '{{ __("Equipment added to cart!") }}',
-            showConfirmButton: false, timer: 2500,
-            background: '#ffffff', color: '#0f172a', iconColor: '#dc2626'
+    const tabs = [...root.querySelectorAll('[role="tab"]')];
+    function select(index, focus) {
+        tabs.forEach((tab, i) => {
+            const on = i === index;
+            tab.setAttribute('aria-selected', on);
+            tab.tabIndex = on ? 0 : -1;
+            document.getElementById(tab.getAttribute('aria-controls')).hidden = !on;
+            root.querySelector(`[data-arrivals-link="${i}"]`).hidden = !on;
         });
-    })
-    .catch(error => {
-        Swal.fire({
-            toast: true, position: 'top-end', icon: 'error',
-            title: error.message || '{{ __("Error") }}',
-            showConfirmButton: false, timer: 3000,
-            background: '#ffffff', color: '#0f172a', iconColor: '#dc2626'
+        if (focus) tabs[index].focus();
+    }
+    tabs.forEach((tab, i) => {
+        tab.addEventListener('click', () => select(i));
+        tab.addEventListener('keydown', e => {
+            if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+            e.preventDefault();
+            const forward = (e.key === 'ArrowRight') !== (document.dir === 'rtl');
+            select((i + (forward ? 1 : -1) + tabs.length) % tabs.length, true);
         });
     });
-}
+})();
 </script>
 @endpush

@@ -9,7 +9,7 @@
        ==================================================== */
     .cart-page-wrapper {
         min-height: 65vh;
-        background-color: #f8fafc;
+        background-color: #FAFAFA;
     }
 
     .text-truncate-2 {
@@ -22,15 +22,15 @@
     /* Mobile Cart Cards */
     .cart-mobile-card {
         background: #ffffff;
-        border: 1px solid #e2e8f0 !important;
+        border: 1px solid #EAEAEA !important;
         border-radius: 18px !important;
         padding: 16px;
         position: relative;
-        box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04) !important;
+        box-shadow: 0 2px 8px rgba(26, 26, 26, 0.04) !important;
         transition: transform 0.2s ease, box-shadow 0.2s ease;
     }
     .cart-mobile-card:hover {
-        box-shadow: 0 4px 14px rgba(15, 23, 42, 0.07) !important;
+        box-shadow: 0 4px 14px rgba(26, 26, 26, 0.07) !important;
     }
 
     /* Delete Button on Mobile Card */
@@ -41,9 +41,9 @@
         display: flex;
         align-items: center;
         justify-content: center;
-        background: #f8fafc;
-        border: 1px solid #e2e8f0;
-        color: #94a3b8;
+        background: #FAFAFA;
+        border: 1px solid #EAEAEA;
+        color: #767676;
         font-size: 0.82rem;
         cursor: pointer;
         transition: all 0.2s ease;
@@ -60,7 +60,7 @@
     .btn-cart-delete-card:hover {
         background: #fee2e2;
         border-color: #fca5a5;
-        color: #dc2626;
+        color: #B8322C;
         transform: scale(1.06);
     }
     .btn-cart-delete-card:active {
@@ -71,8 +71,8 @@
     .cart-qty-stepper {
         width: 104px;
         height: 36px;
-        background: #f8fafc;
-        border: 1.5px solid #e2e8f0;
+        background: #FAFAFA;
+        border: 1.5px solid #EAEAEA;
         border-radius: 9999px;
         display: inline-flex;
         align-items: center;
@@ -87,7 +87,7 @@
         display: flex;
         align-items: center;
         justify-content: center;
-        color: #0f172a;
+        color: #1A1A1A;
         font-size: 0.85rem;
         font-weight: 700;
         border-radius: 50%;
@@ -96,7 +96,7 @@
     }
     .cart-qty-btn:active {
         transform: scale(0.9);
-        background: #e2e8f0;
+        background: #EAEAEA;
     }
     .cart-qty-input {
         width: 34px;
@@ -105,7 +105,7 @@
         text-align: center;
         font-weight: 700;
         font-size: 0.95rem;
-        color: #0f172a;
+        color: #1A1A1A;
         padding: 0;
         outline: none;
     }
@@ -120,7 +120,7 @@
         backdrop-filter: blur(16px);
         -webkit-backdrop-filter: blur(16px);
         background: rgba(255, 255, 255, 0.96) !important;
-        border-top: 1px solid #e2e8f0;
+        border-top: 1px solid #EAEAEA;
         box-shadow: 0 -6px 22px rgba(0, 0, 0, 0.08) !important;
         padding: 12px 18px calc(14px + env(safe-area-inset-bottom, 0px)) 18px;
     }
@@ -138,7 +138,7 @@
     /* Trust items */
     .cart-trust-box {
         background: #ffffff;
-        border: 1px solid #e2e8f0;
+        border: 1px solid #EAEAEA;
         border-radius: 18px;
         padding: 16px 20px;
     }
@@ -149,7 +149,7 @@
         
         <!-- Breadcrumb Navigation -->
         <div class="mb-3">
-            <nav aria-label="breadcrumb">
+            <nav aria-label="{{ __('Breadcrumb') }}">
                 <ol class="breadcrumb mb-0 small">
                     <li class="breadcrumb-item"><a href="{{ route('home') }}" class="text-decoration-none text-muted">{{ __('Home') }}</a></li>
                     <li class="breadcrumb-item"><a href="{{ route('shop.index') }}" class="text-decoration-none text-muted">{{ __('Catalogue') }}</a></li>
@@ -192,7 +192,7 @@
             <div class="col-lg-8">
                 
                 {{-- ── 1. DESKTOP VIEW (Visible on tablet & desktop >= 768px) ── --}}
-                <div class="card border-0 shadow-sm rounded-4 mb-4 overflow-hidden d-none d-md-block bg-white" style="border: 1px solid #e2e8f0 !important;">
+                <div class="card border-0 shadow-sm rounded-4 mb-4 overflow-hidden d-none d-md-block bg-white" style="border: 1px solid #EAEAEA !important;">
                     <div class="card-body p-0">
                         <div class="table-responsive">
                             <table class="table table-borderless align-middle mb-0">
@@ -226,7 +226,7 @@
                                                     <h6 class="fw-bold mb-1">
                                                         <a href="{{ route('shop.show', $id) }}" class="text-decoration-none text-dark hover-text-primary text-truncate-2">{{ $details['name'] }}</a>
                                                     </h6>
-                                                    <span class="badge bg-light text-muted border small fw-normal">{{ $details['category_name'] ?? __('Product') }}</span>
+                                                    <span class="badge bg-light text-muted border small fw-normal">{{ __($details['category_name'] ?? 'Product') }}</span>
                                                 </div>
                                             </div>
                                         </td>
@@ -276,7 +276,7 @@
                             <div class="d-flex align-items-start gap-3">
                                 <!-- Product Image -->
                                 <a href="{{ route('shop.show', $id) }}" class="flex-shrink-0 text-decoration-none">
-                                    <img src="{{ $cartImg }}" alt="{{ $details['name'] }}" class="rounded-3 border object-fit-cover shadow-xs" style="width: 78px; height: 78px; border-color: #f1f5f9 !important;">
+                                    <img src="{{ $cartImg }}" alt="{{ $details['name'] }}" class="rounded-3 border object-fit-cover shadow-xs" style="width: 78px; height: 78px; border-color: #F4F4F4 !important;">
                                 </a>
 
                                 <!-- Product Info (Padded on the right to leave space for delete button) -->
@@ -285,7 +285,7 @@
                                         <h6 class="fw-bold mb-1 fs-6 text-truncate-2 lh-sm text-dark">{{ $details['name'] }}</h6>
                                     </a>
                                     <div class="d-flex align-items-center gap-2 mb-1 flex-wrap">
-                                        <span class="badge bg-light text-muted border small fw-normal">{{ $details['category_name'] ?? __('Product') }}</span>
+                                        <span class="badge bg-light text-muted border small fw-normal">{{ __($details['category_name'] ?? 'Product') }}</span>
                                         <span class="text-muted small fw-semibold">{{ currency($details['price']) }}</span>
                                     </div>
                                 </div>
@@ -322,7 +322,7 @@
                  ORDER SUMMARY (COL-LG-4)
                  ══════════════════════════════════════════════ --}}
             <div class="col-lg-4">
-                <div class="card border-0 shadow-sm rounded-4 sticky-top bg-white mb-4" style="top: 100px; z-index: 10; border: 1px solid #e2e8f0 !important;">
+                <div class="card border-0 shadow-sm rounded-4 sticky-top bg-white mb-4" style="top: 100px; z-index: 10; border: 1px solid #EAEAEA !important;">
                     <div class="card-body p-4">
                         <h5 class="fw-bold mb-4 font-heading d-flex align-items-center gap-2 text-dark">
                             <i class="fas fa-receipt text-primary"></i>
@@ -422,7 +422,7 @@
              EMPTY CART STATE
              ══════════════════════════════════════════════ --}}
         <div class="text-center py-5 my-4">
-            <div class="mb-4 bg-white rounded-circle d-inline-flex align-items-center justify-content-center shadow-sm" style="width: 120px; height: 120px; border: 1px solid #e2e8f0;">
+            <div class="mb-4 bg-white rounded-circle d-inline-flex align-items-center justify-content-center shadow-sm" style="width: 120px; height: 120px; border: 1px solid #EAEAEA;">
                 <i class="fas fa-shopping-bag fa-4x text-muted opacity-25"></i>
             </div>
             <h3 class="fw-bold text-dark mb-2">{{ __('Your cart is empty') }}</h3>

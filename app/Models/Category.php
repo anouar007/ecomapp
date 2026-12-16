@@ -58,6 +58,22 @@ class Category extends Model
     }
 
     /**
+     * Short, translated label used in the storefront menus and tiles.
+     */
+    public function getShortNameAttribute(): string
+    {
+        return __([
+            'camera' => 'Cameras',
+            'lumieres-materiel-de-studio' => 'Lighting',
+            'sacs-de-camera' => 'Bags',
+            'objectifs' => 'Lenses',
+            'son' => 'Sound',
+            'stabilisateurs' => 'Stabilizers',
+            'trepieds' => 'Tripods',
+        ][$this->slug] ?? $this->name);
+    }
+
+    /**
      * Get the parent category.
      */
     public function parent()

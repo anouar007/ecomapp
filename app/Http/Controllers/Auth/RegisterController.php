@@ -39,6 +39,6 @@ class RegisterController extends Controller
         // Log the user in
         Auth::login($user);
 
-        return redirect()->route('home')->with('success', 'Welcome! Your account has been created.');
+        return redirect()->route('home')->with('success', __('Welcome! Your account has been created.'));
     }
 }

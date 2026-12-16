@@ -35,10 +35,10 @@ class CartController extends Controller
                 if ($request->wantsJson()) {
                     return response()->json([
                         'success' => false,
-                        'message' => 'This product is out of stock'
+                        'message' => __('This product is out of stock')
                     ], 400);
                 }
-                return back()->with('error', 'This product is out of stock');
+                return back()->with('error', __('This product is out of stock'));
             }
             
             $cart = session()->get('cart', []);
@@ -50,10 +50,10 @@ class CartController extends Controller
                 if ($request->wantsJson()) {
                     return response()->json([
                         'success' => false,
-                        'message' => "Only {$product->stock} items available in stock"
+                        'message' => __('Only :count items available in stock', ['count' => $product->stock])
                     ], 400);
                 }
-                return back()->with('error', "Only {$product->stock} items available in stock");
+                return back()->with('error', __('Only :count items available in stock', ['count' => $product->stock]));
             }
 
             if (isset($cart[$id])) {
@@ -85,12 +85,12 @@ class CartController extends Controller
                 ]);
             }
 
-            return redirect()->back()->with('success', 'Product added to cart!');
+            return redirect()->back()->with('success', __('Product added to cart!'));
         } catch (\Exception $e) {
             if ($request->wantsJson()) {
-                return response()->json(['success' => false, 'message' => $e->getMessage()], 500);
+                return response()->json(['success' => false, 'message' => __('Error adding to cart')], 500);
             }
-            return redirect()->back()->with('error', 'Error adding to cart: ' . $e->getMessage());
+            return redirect()->back()->with('error', __('Error adding to cart'));
         }
     }
 
@@ -109,7 +109,7 @@ class CartController extends Controller
                 if ($product && $product->stock < $quantity) {
                     return response()->json([
                         'success' => false,
-                        'message' => "Seulement {$product->stock} article(s) disponible(s) en stock"
+                        'message' => __('Only :count items available in stock', ['count' => $product->stock])
                     ], 400);
                 }
 
@@ -134,7 +134,7 @@ class CartController extends Controller
             }
         }
 
-        return response()->json(['success' => false, 'message' => 'Article introuvable dans le panier'], 400);
+        return response()->json(['success' => false, 'message' => __('Item not found in the cart')], 400);
     }
 
     /**

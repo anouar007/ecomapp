@@ -46,11 +46,13 @@ class Product extends Model
             \Illuminate\Support\Facades\Cache::forget('frontend_home_data');
             \Illuminate\Support\Facades\Cache::forget('frontend_nav_categories');
             \Illuminate\Support\Facades\Cache::forget('shop_catalog_categories');
+            \Illuminate\Support\Facades\Cache::forget('product_ids_by_brand');
         });
         static::deleted(function () {
             \Illuminate\Support\Facades\Cache::forget('frontend_home_data');
             \Illuminate\Support\Facades\Cache::forget('frontend_nav_categories');
             \Illuminate\Support\Facades\Cache::forget('shop_catalog_categories');
+            \Illuminate\Support\Facades\Cache::forget('product_ids_by_brand');
         });
         static::created(function (Product $product) {
             // If created without an image and no file upload in request, dynamically fetch official image
@@ -184,6 +186,89 @@ class Product extends Model
         }
         
         return null;
+    }
+
+    /**
+     * Brands looked for in product names: name shown => pattern (there is no brand column).
+     */
+    private const BRANDS = [
+        'Sony' => 'Sony', 'Canon' => 'Canon', 'Nikon' => 'Nikon', 'Fujifilm' => 'Fujifilm', 'Panasonic' => 'Panasonic',
+        'Blackmagic' => 'Blackmagic', 'DJI' => 'DJI', 'Insta360' => 'Insta360', 'GoPro' => 'GoPro',
+        'Sigma' => 'Sigma', 'Tamron' => 'Tamron', 'Viltrox' => 'Viltrox', 'Samyang' => 'Samyang', 'Olympus' => 'Olympus',
+        'RØDE' => 'R[oø]de(?:caster)?', 'Hollyland' => 'Hollyland', 'Zoom' => 'Zoom', 'Shure' => 'Shure',
+        'Sennheiser' => 'Sennheiser', 'Saramonic' => 'Saramonic',
+        'Godox' => 'Godox', 'Amaran' => 'Amaran', 'Aputure' => 'Aputure', 'Nanlite' => 'Nanlite', 'Manbily' => 'Manbily',
+        'NiceFoto' => 'NiceFoto', 'Ambitful' => 'Ambitful', 'Neewer' => 'Neewer',
+        'SmallRig' => 'SmallRig', 'Tilta' => 'Tilta', 'Ulanzi' => 'Ulanzi', 'Zhiyun' => 'Zhiyun', 'Manfrotto' => 'Manfrotto',
+        'K&F Concept' => 'K&F', 'Peak Design' => 'Peak Design', 'Lexar' => 'Lexar', 'SanDisk' => 'SanDisk',
+    ];
+
+    /**
+     * Brand of the product: the first one in its name, so that
+     * "Cage SmallRig pour Sony FX3" is a SmallRig product.
+     */
+    public function getBrandNameAttribute(): ?string
+    {
+        $brand = null;
+        $first = PHP_INT_MAX;
+
+        foreach (self::BRANDS as $name => $pattern) {
+            if (preg_match('/\b' . $pattern . '\b/iu', (string) $this->name, $match, PREG_OFFSET_CAPTURE) && $match[0][1] < $first) {
+                $brand = $name;
+                $first = $match[0][1];
+            }
+        }
+
+        return $brand;
+    }
+
+    /**
+     * Ids of the active products of each brand, the largest brands first.
+     *
+     * @return array<string, int[]>
+     */
+    public static function idsByBrand(): array
+    {
+        return \Illuminate\Support\Facades\Cache::remember('product_ids_by_brand', 3600, fn () => self::where('status', 'active')
+            ->get(['id', 'name'])
+            ->filter(fn ($product) => $product->brand_name !== null)
+            ->groupBy('brand_name')
+            ->map(fn ($products) => $products->pluck('id')->all())
+            ->sortByDesc(fn ($ids) => count($ids))
+            ->all());
+    }
+
+    /**
+     * The description split in two: its text, and its "• Label : value" lines as a table.
+     * Lines in any other format stay in the text, so nothing is lost.
+     *
+     * @return array{text: string, specs: array<int, array{label: string, value: string}>}
+     */
+    public function descriptionParts(): array
+    {
+        $text = [];
+        $specs = [];
+
+        foreach (preg_split('/\R/u', trim((string) $this->description)) as $line) {
+            if (preg_match('/^\s*[•*-]\s*([^:]{2,60}?)\s*:\s*(\S.*)$/u', $line, $match)) {
+                $specs[] = ['label' => $match[1], 'value' => trim($match[2])];
+            } elseif (!preg_match('/^\s*Spécifications techniques\s*:?\s*$/iu', $line)) {
+                $text[] = $line;
+            }
+        }
+
+        return ['text' => trim(implode("\n", $text)), 'specs' => $specs];
+    }
+
+    /**
+     * Limit the query to products that are on sale now (see isOnSale).
+     */
+    public function scopeOnSale($query)
+    {
+        return $query->whereNotNull('sale_price')
+            ->where('sale_price', '>', 0)
+            ->whereColumn('sale_price', '<', 'price')
+            ->where(fn ($q) => $q->whereNull('sale_end_date')->orWhere('sale_end_date', '>', now()));
     }
 
     /**

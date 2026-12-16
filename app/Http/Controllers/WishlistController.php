@@ -41,14 +41,14 @@ class WishlistController extends Controller
         if ($wishlist) {
             $wishlist->delete();
             $status = 'removed';
-            $message = 'Product removed from wishlist.';
+            $message = __('Product removed from wishlist.');
         } else {
             Wishlist::create([
                 'user_id' => $user->id,
                 'product_id' => $productId,
             ]);
             $status = 'added';
-            $message = 'Product added to wishlist.';
+            $message = __('Product added to wishlist.');
         }
 
         if ($request->wantsJson()) {

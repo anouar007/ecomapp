@@ -462,7 +462,9 @@ class ProductController extends Controller
         $limit = max(12, min(80, $limit));
 
         $service = app(\App\Services\OfficialProductImageService::class);
-        $candidates = $service->find4kCandidates($query, $product->category_name, 800, $limit);
+        set_time_limit(120);
+        // The brand is read from the search words; the category name is not a brand.
+        $candidates = $service->find4kCandidates($query, null, 800, $limit);
 
         return response()->json([
             'success' => true,
@@ -511,7 +513,7 @@ class ProductController extends Controller
                 'count' => count($imported),
                 'failed' => $failed,
                 'images' => $imported,
-                'message' => count($imported) . ' image(s) 4K importée(s) avec succès !',
+                'message' => count($imported) . ' image(s) importée(s) avec succès !',
                 'badge_html' => $product->image_quality_badge,
             ]);
         }
