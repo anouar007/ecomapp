@@ -186,12 +186,13 @@ class OrderController extends Controller
 
         $oldStatus = $order->status;
         $newStatus = $validated['status'] ?? $oldStatus;
+        $restockStatuses = ['no_answer', 'unreachable', 'cancelled'];
 
-        DB::transaction(function () use ($order, $validated, $oldStatus, $newStatus) {
+        DB::transaction(function () use ($order, $validated, $oldStatus, $newStatus, $restockStatuses) {
             $order->update($validated);
 
-            // Restore stock when transitioning to cancelled
-            if ($oldStatus !== 'cancelled' && $newStatus === 'cancelled') {
+            // Restore stock when transitioning to a restock status (no_answer, unreachable, cancelled)
+            if (!in_array($oldStatus, $restockStatuses) && in_array($newStatus, $restockStatuses)) {
                 foreach ($order->items()->with('product')->get() as $item) {
                     if ($item->product) {
                         $item->product->increment('stock', $item->quantity);
@@ -200,8 +201,8 @@ class OrderController extends Controller
                         $item->variant->increment('stock', $item->quantity);
                     }
                 }
-            } elseif ($oldStatus === 'cancelled' && $newStatus !== 'cancelled') {
-                // Re-deduct stock if a cancelled order is reopened
+            } elseif (in_array($oldStatus, $restockStatuses) && !in_array($newStatus, $restockStatuses)) {
+                // Re-deduct stock if an order is moved back out of a restock status
                 foreach ($order->items()->with('product')->get() as $item) {
                     if ($item->product) {
                         $item->product->decrement('stock', $item->quantity);
@@ -237,8 +238,8 @@ class OrderController extends Controller
 
         DB::beginTransaction();
         try {
-            // Restore stock for pending orders (cancelled orders already restored stock)
-            if ($order->status !== 'cancelled') {
+            // Restore stock for non-restocked orders (no_answer, unreachable, cancelled already restored stock)
+            if (!in_array($order->status, ['no_answer', 'unreachable', 'cancelled'])) {
                 foreach ($order->items as $item) {
                     if ($item->product) {
                         $item->product->increment('stock', $item->quantity);

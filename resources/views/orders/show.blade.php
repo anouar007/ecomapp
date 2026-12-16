@@ -162,7 +162,7 @@
         <div class="col-12 col-lg text-center text-lg-start">
             <div class="d-flex flex-column flex-lg-row align-items-center gap-2 mb-2">
                 <h1 class="h3 fw-bold mb-0 text-dark">#{{ $order->order_number }}</h1>
-                <select class="brand-badge-select status-update-ajax {{ $order->status === 'shipped' ? 'success' : ($order->status === 'cancelled' ? 'danger' : (in_array($order->status, ['no_answer', 'unreachable']) ? 'warning' : 'info')) }}" 
+                <select class="brand-badge-select status-update-ajax {{ $order->status === 'shipped' ? 'success' : (in_array($order->status, ['no_answer', 'unreachable', 'cancelled']) ? 'danger' : ($order->status === 'contacted' ? 'warning' : 'info')) }}" 
                         data-order-id="{{ $order->id }}"
                         data-update-url="{{ route('orders.update', $order) }}"
                         style="width: 140px;">
@@ -174,7 +174,7 @@
             <p class="text-muted small mb-0">
                 <i class="far fa-calendar-alt me-1"></i> {{ $order->created_at->format('F d, Y') }} 
                 <span class="mx-1 fs-xs opacity-50">•</span>
-                <i class="far fa-clock me-1"></i> {{ $order->created_at->format('h:i A') }}
+                <i class="far fa-clock me-1"></i> {{ $order->created_at->format('H:i') }}
             </p>
         </div>
         <div class="col-12 col-lg-auto">
@@ -516,7 +516,7 @@ document.addEventListener('DOMContentLoaded', function() {
                 // Update classes
                 el.classList.remove('info', 'success', 'warning', 'danger');
                 if (field === 'status') {
-                    el.classList.add(value === 'shipped' ? 'success' : (value === 'cancelled' ? 'danger' : (['no_answer', 'unreachable'].includes(value) ? 'warning' : 'info')));
+                    el.classList.add(value === 'shipped' ? 'success' : (['no_answer', 'unreachable', 'cancelled'].includes(value) ? 'danger' : (value === 'contacted' ? 'warning' : 'info')));
                     // Optional: auto-refresh after a delay to update the timeline
                     setTimeout(() => location.reload(), 1500);
                 } else {

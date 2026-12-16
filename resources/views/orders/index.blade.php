@@ -117,7 +117,7 @@
                     </div>
                 </div>
                 <div class="d-flex flex-column gap-2 align-items-end">
-                    <select class="brand-badge-select status-update-ajax {{ $order->status === 'shipped' ? 'success' : ($order->status === 'cancelled' ? 'danger' : (in_array($order->status, ['no_answer', 'unreachable']) ? 'warning' : 'info')) }}" 
+                    <select class="brand-badge-select status-update-ajax {{ $order->status === 'shipped' ? 'success' : (in_array($order->status, ['no_answer', 'unreachable', 'cancelled']) ? 'danger' : ($order->status === 'contacted' ? 'warning' : 'info')) }}" 
                             data-order-id="{{ $order->id }}"
                             data-update-url="{{ route('orders.update', $order) }}"
                             style="font-size: 0.65rem; width: 100px; padding: 0.25rem 0.5rem;">
@@ -204,7 +204,7 @@
                             {{ $order->formatted_total }}
                         </td>
                         <td class="text-center">
-                            <select class="brand-badge-select status-update-ajax {{ $order->status === 'shipped' ? 'success' : ($order->status === 'cancelled' ? 'danger' : (in_array($order->status, ['no_answer', 'unreachable']) ? 'warning' : 'info')) }}" 
+                            <select class="brand-badge-select status-update-ajax {{ $order->status === 'shipped' ? 'success' : (in_array($order->status, ['no_answer', 'unreachable', 'cancelled']) ? 'danger' : ($order->status === 'contacted' ? 'warning' : 'info')) }}" 
                                     data-order-id="{{ $order->id }}"
                                     data-update-url="{{ route('orders.update', $order) }}">
                                 @foreach(['pending', 'contacted', 'shipped', 'no_answer', 'unreachable', 'cancelled'] as $st)
@@ -333,7 +333,7 @@
                     // Update classes
                     el.classList.remove('info', 'success', 'warning', 'danger');
                     if (field === 'status') {
-                        el.classList.add(value === 'shipped' ? 'success' : (value === 'cancelled' ? 'danger' : (['no_answer', 'unreachable'].includes(value) ? 'warning' : 'info')));
+                        el.classList.add(value === 'shipped' ? 'success' : (['no_answer', 'unreachable', 'cancelled'].includes(value) ? 'danger' : (value === 'contacted' ? 'warning' : 'info')));
                     } else {
                         el.classList.add(value === 'paid' ? 'success' : (value === 'failed' ? 'danger' : 'warning'));
                     }
