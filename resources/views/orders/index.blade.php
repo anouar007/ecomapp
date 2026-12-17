@@ -2503,16 +2503,16 @@
         // --- Delivery Status ---
         const st = (order.status || '').toLowerCase();
         const stMap = {
-            'pending': { label: 'En attente', dot: 'amber', badgeClass: 'warning status-pill-pending', textClass: 'text-amber', mobBg: '#c06700', mobColor: '#ffffff', mobBorder: '#9e5400' },
-            'en_traitement': { label: 'En Traitement', dot: 'gold', badgeClass: 'gold status-pill-en_traitement', textClass: 'text-gold', mobBg: '#ffc708', mobColor: '#000000', mobBorder: '#d9a400' },
-            'en_demande': { label: 'Sur Commande', dot: 'indigo', badgeClass: 'indigo status-pill-en_demande', textClass: 'text-indigo', mobBg: '#c61aff', mobColor: '#ffffff', mobBorder: '#a800e0' },
-            'reserved': { label: 'Réservé', dot: 'purple', badgeClass: 'purple status-pill-reserved', textClass: 'text-purple', mobBg: '#7c3aed', mobColor: '#ffffff', mobBorder: '#6d28d9' },
-            'processing': { label: 'En cours', dot: 'blue', badgeClass: 'primary status-pill-processing', textClass: 'text-primary', mobBg: '#2563eb', mobColor: '#ffffff', mobBorder: '#1d4ed8' },
-            'ready': { label: 'Prête', dot: 'lime', badgeClass: 'lime status-pill-ready', textClass: 'text-lime', mobBg: 'rgb(133 144 0)', mobColor: '#ffffff', mobBorder: 'rgb(107 116 0)' },
-            'shipped': { label: 'Expédiée', dot: 'teal', badgeClass: 'info status-pill-shipped', textClass: 'text-teal', mobBg: '#0093ac', mobColor: '#ffffff', mobBorder: '#0e7490' },
-            'delivered': { label: 'Livrée', dot: 'green', badgeClass: 'success status-pill-delivered', textClass: 'text-delivered', mobBg: 'rgb(70 163 0)', mobColor: '#ffffff', mobBorder: 'rgb(56 130 0)' },
-            'cancelled': { label: 'Annulée', dot: 'red', badgeClass: 'danger status-pill-cancelled', textClass: 'text-danger', mobBg: '#dc2626', mobColor: '#ffffff', mobBorder: '#b91c1c' },
-            'retour': { label: 'Retour', dot: 'retour', badgeClass: 'retour status-pill-retour', textClass: 'text-warning-emphasis', mobBg: '#ea580c', mobColor: '#ffffff', mobBorder: '#c2410c' }
+            'pending': { label: 'En attente', dot: 'amber', badgeClass: 'warning status-pill-pending', textClass: 'text-amber', mobBg: '#c06700', mobColor: '#ffffff', mobBorder: '#000000' },
+            'en_traitement': { label: 'En Traitement', dot: 'gold', badgeClass: 'gold status-pill-en_traitement', textClass: 'text-gold', mobBg: '#ffc708', mobColor: '#000000', mobBorder: '#000000' },
+            'en_demande': { label: 'Sur Commande', dot: 'indigo', badgeClass: 'indigo status-pill-en_demande', textClass: 'text-indigo', mobBg: '#c61aff', mobColor: '#ffffff', mobBorder: '#000000' },
+            'reserved': { label: 'Réservé', dot: 'purple', badgeClass: 'purple status-pill-reserved', textClass: 'text-purple', mobBg: '#7c3aed', mobColor: '#ffffff', mobBorder: '#000000' },
+            'processing': { label: 'En cours', dot: 'blue', badgeClass: 'primary status-pill-processing', textClass: 'text-primary', mobBg: '#2563eb', mobColor: '#ffffff', mobBorder: '#000000' },
+            'ready': { label: 'Prête', dot: 'lime', badgeClass: 'lime status-pill-ready', textClass: 'text-lime', mobBg: 'rgb(133 144 0)', mobColor: '#ffffff', mobBorder: '#000000' },
+            'shipped': { label: 'Expédiée', dot: 'teal', badgeClass: 'info status-pill-shipped', textClass: 'text-teal', mobBg: '#0093ac', mobColor: '#ffffff', mobBorder: '#000000' },
+            'delivered': { label: 'Livrée', dot: 'green', badgeClass: 'success status-pill-delivered', textClass: 'text-delivered', mobBg: 'rgb(70 163 0)', mobColor: '#ffffff', mobBorder: '#000000' },
+            'cancelled': { label: 'Annulée', dot: 'red', badgeClass: 'danger status-pill-cancelled', textClass: 'text-danger', mobBg: '#dc2626', mobColor: '#ffffff', mobBorder: '#000000' },
+            'retour': { label: 'Retour', dot: 'retour', badgeClass: 'retour status-pill-retour', textClass: 'text-warning-emphasis', mobBg: '#ea580c', mobColor: '#ffffff', mobBorder: '#000000' }
         };
         const sInfo = stMap[st] || { label: order.status_label || st, dot: 'amber', badgeClass: 'warning status-pill-pending', textClass: 'text-amber', mobBg: '#c06700', mobColor: '#ffffff', mobBorder: '#9e5400' };
 

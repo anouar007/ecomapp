@@ -366,7 +366,7 @@
                     data-retour-reason="{{ $order->retour_reason ?? '' }}"
                     aria-expanded="false"
                     id="mob-status-pill-{{ $order->id }}"
-                    style="background: {{ $statusStyle['bg'] }}; color: {{ $statusStyle['color'] }}; border: 1px solid {{ $statusStyle['border'] }} !important; cursor: pointer;"
+                    style="background: {{ $statusStyle['bg'] }}; color: {{ $statusStyle['color'] }}; border: 1px solid #000000 !important; cursor: pointer;"
                     title="Changer le statut de livraison">
                 <span class="status-dot {{ $statusStyle['dot'] }}" id="mob-status-dot-{{ $order->id }}"></span>
                 <span id="mob-status-label-{{ $order->id }}">{{ $statusStyle['text'] }}</span>

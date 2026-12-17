@@ -5045,64 +5045,68 @@ i.fa-sparkles:before {
 }
 
 /* Solid status-colored dropdown trigger pills for Orders / POS */
+.brand-badge-btn[class*="status-pill-"] {
+    border: 1px solid #000000 !important;
+}
+
 .brand-badge-btn.status-pill-pending {
     background: #c06700 !important;
     color: #ffffff !important;
-    border-color: #9e5400 !important;
+    border-color: #000000 !important;
 }
 
 .brand-badge-btn.status-pill-en_traitement {
     background: #ffc708 !important;
     color: #000000 !important;
-    border-color: #d9a400 !important;
+    border-color: #000000 !important;
 }
 
 .brand-badge-btn.status-pill-en_demande {
     background: #c61aff !important;
     color: #ffffff !important;
-    border-color: #a800e0 !important;
+    border-color: #000000 !important;
 }
 
 .brand-badge-btn.status-pill-reserved {
     background: #7c3aed !important;
     color: #ffffff !important;
-    border-color: #6d28d9 !important;
+    border-color: #000000 !important;
 }
 
 .brand-badge-btn.status-pill-processing {
     background: #4a93ff !important;
     color: #ffffff !important;
-    border-color: #1d4ed8 !important;
+    border-color: #000000 !important;
 }
 
 .brand-badge-btn.status-pill-ready {
     background: rgb(133 144 0) !important;
     color: #ffffff !important;
-    border-color: rgb(107 116 0) !important;
+    border-color: #000000 !important;
 }
 
 .brand-badge-btn.status-pill-shipped {
     background: #0093ac !important;
     color: #ffffff !important;
-    border-color: #0e7490 !important;
+    border-color: #000000 !important;
 }
 
 .brand-badge-btn.status-pill-delivered {
     background: rgb(70 163 0) !important;
     color: #ffffff !important;
-    border-color: rgb(56 130 0) !important;
+    border-color: #000000 !important;
 }
 
 .brand-badge-btn.status-pill-cancelled {
     background: #dc2626 !important;
     color: #ffffff !important;
-    border-color: #b91c1c !important;
+    border-color: #000000 !important;
 }
 
 .brand-badge-btn.status-pill-retour {
     background: #ea580c !important;
     color: #ffffff !important;
-    border-color: #c2410c !important;
+    border-color: #000000 !important;
 }
 
 .brand-badge-btn[class*="status-pill-"] .status-dot,
