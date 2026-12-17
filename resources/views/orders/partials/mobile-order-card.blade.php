@@ -9,6 +9,7 @@
         'en_demande' => 'en_demande',
         'reserved', 'réservé' => 'reserved',
         'cancelled', 'annulée' => 'cancelled',
+        'retour' => 'retour',
         default => 'pending'
     };
     $statusStyle = match($normalizedStatus) {
@@ -20,6 +21,7 @@
         'en_demande' => ['bg' => '#c61aff', 'color' => '#ffffff', 'border' => '#a800e0', 'dot' => 'dot-indigo', 'text' => 'Sur Commande'],
         'reserved' => ['bg' => '#7c3aed', 'color' => '#ffffff', 'border' => '#6d28d9', 'dot' => 'dot-purple', 'text' => 'Réservé'],
         'cancelled' => ['bg' => '#dc2626', 'color' => '#ffffff', 'border' => '#b91c1c', 'dot' => 'dot-red', 'text' => 'Annulée'],
+        'retour' => ['bg' => '#ea580c', 'color' => '#ffffff', 'border' => '#c2410c', 'dot' => 'dot-retour', 'text' => 'Retour'],
         default => ['bg' => '#c06700', 'color' => '#ffffff', 'border' => '#9e5400', 'dot' => 'dot-amber', 'text' => 'En attente']
     };
 @endphp
@@ -361,6 +363,7 @@
                     data-current-status="{{ $normalizedStatus }}"
                     data-en-traitement-reason="{{ $order->en_traitement_reason ?? '' }}"
                     data-cancellation-reason="{{ $order->cancellation_reason ?? '' }}"
+                    data-retour-reason="{{ $order->retour_reason ?? '' }}"
                     aria-expanded="false"
                     id="mob-status-pill-{{ $order->id }}"
                     style="background: {{ $statusStyle['bg'] }}; color: {{ $statusStyle['color'] }}; border: 1px solid {{ $statusStyle['border'] }} !important; cursor: pointer;"
@@ -417,6 +420,12 @@
                     <button type="button" data-status="delivered" class="dropdown-item rounded-2 py-1.5 px-2 d-flex align-items-center justify-content-between {{ $normalizedStatus === 'delivered' ? 'active' : '' }}" onclick="quickUpdateOrder({{ $order->id }}, 'status', 'delivered')">
                         <span><span class="status-dot dot-green me-1.5"></span> Livrée</span>
                         @if($normalizedStatus === 'delivered') <i class="fas fa-check text-delivered small"></i> @endif
+                    </button>
+                </li>
+                <li>
+                    <button type="button" data-status="retour" class="dropdown-item rounded-2 py-1.5 px-2 d-flex align-items-center justify-content-between {{ $normalizedStatus === 'retour' ? 'active' : '' }}" style="color: #c2410c;" onclick="quickUpdateOrder({{ $order->id }}, 'status', 'retour')">
+                        <span><span class="status-dot dot-retour me-1.5"></span> Retour</span>
+                        @if($normalizedStatus === 'retour') <i class="fas fa-check small" style="color: #ea580c;"></i> @endif
                     </button>
                 </li>
                 <li>
@@ -514,6 +523,13 @@
          style="font-size: 0.72rem; line-height: 1.3;">
         <i class="fas fa-comment-slash me-1"></i><strong>Raison d'annulation :</strong>
         <span id="mob-cancel-reason-text-{{ $order->id }}">{{ $order->cancellation_reason }}</span>
+    </div>
+
+    <div class="mt-1.5 px-2.5 py-1.5 rounded-3 {{ ($normalizedStatus === 'retour' && $order->retour_reason) ? '' : 'd-none' }}"
+         id="mob-retour-reason-wrap-{{ $order->id }}"
+         style="font-size: 0.72rem; line-height: 1.3; background: #fff7ed; color: #9a3412; border: 1px solid #fdba74;">
+        <i class="fas fa-rotate-left me-1" style="color: #ea580c;"></i><strong>Raison du retour :</strong>
+        <span id="mob-retour-reason-text-{{ $order->id }}">{{ $order->retour_reason }}</span>
     </div>
 
     <!-- Zone 5a: Staff Attribution (Creator / First Confirmer) -->

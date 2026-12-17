@@ -2072,6 +2072,7 @@
             '.d-block.d-md-none',
             '.products-table-footer',
             '.orders-hero-metrics',
+            '.orders-kpi-grid',
         ];
 
         function findResultContainers(form) {

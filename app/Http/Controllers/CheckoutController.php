@@ -906,6 +906,7 @@ class CheckoutController extends Controller
             'shipped' => 3,
             'delivered' => 4,
             'cancelled' => -1,
+            'retour' => -1,
             default => 1,
         };
 
@@ -918,6 +919,7 @@ class CheckoutController extends Controller
             'shipped' => __('Expédiée'),
             'delivered' => __('Livrée'),
             'cancelled' => __('Annulée'),
+            'retour' => __('Retour'),
             default => ucfirst($status),
         };
 
@@ -930,6 +932,7 @@ class CheckoutController extends Controller
             'shipped' => 'bg-primary-subtle text-primary border border-primary-subtle',
             'delivered' => 'bg-success-subtle text-success border border-success-subtle',
             'cancelled' => 'bg-danger-subtle text-danger border border-danger-subtle',
+            'retour' => 'bg-danger-subtle text-danger border border-danger-subtle',
             default => 'bg-light text-dark border',
         };
 
@@ -942,6 +945,7 @@ class CheckoutController extends Controller
             'shipped' => 'fas fa-truck-fast text-primary',
             'delivered' => 'fas fa-circle-check text-success',
             'cancelled' => 'fas fa-circle-xmark text-danger',
+            'retour' => 'fas fa-rotate-left text-danger',
             default => 'fas fa-clock text-secondary',
         };
 

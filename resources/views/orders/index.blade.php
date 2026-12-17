@@ -344,6 +344,23 @@
         color: #b91c1c;
     }
 
+    .kpi-theme-retour {
+        --kpi-accent: #ea580c;
+        --kpi-active-border: #c2410c;
+        --kpi-bg: rgba(234, 88, 12, 0.12);
+        --kpi-border: #fb923c;
+        --kpi-text: #c2410c;
+        --kpi-ring: rgba(234, 88, 12, 0.28);
+    }
+    .kpi-theme-retour .order-kpi-icon {
+        background: rgba(255, 255, 255, 0.78);
+        color: #ea580c;
+    }
+    .kpi-theme-retour .order-kpi-badge {
+        background: rgba(255, 255, 255, 0.78);
+        color: #c2410c;
+    }
+
     @media (max-width: 767.98px) {
         .order-kpi-card {
             padding: 6px 7px;
@@ -556,6 +573,7 @@
         $shippedPct = $totalOrdersCount > 0 ? round(($stats['shipped'] / $totalOrdersCount) * 100, 1) : 0;
         $deliveredPct = $totalOrdersCount > 0 ? round(($stats['delivered'] / $totalOrdersCount) * 100, 1) : 0;
         $cancelledPct = $totalOrdersCount > 0 ? round(($stats['cancelled'] / $totalOrdersCount) * 100, 1) : 0;
+        $retourPct = $totalOrdersCount > 0 ? round((($stats['retour'] ?? 0) / $totalOrdersCount) * 100, 1) : 0;
     @endphp
 
     <!-- 9 Delivery Status Cards (3 per row on Mobile & Desktop) -->
@@ -713,6 +731,23 @@
             </a>
         </div>
 
+        <!-- 6. Retour (retour) -->
+        <div class="col mb-2">
+            <a href="{{ request('status') === 'retour' ? route($indexRoute, request()->except(['status', 'page'])) : route($indexRoute, array_merge(request()->except('page'), ['status' => 'retour'])) }}" 
+               class="order-kpi-card kpi-theme-retour h-100 {{ request('status') === 'retour' ? 'active-filter' : '' }}"
+               title="Filtrer : Commandes retournées">
+                <div>
+                    <div class="order-kpi-top">
+                        <span class="order-kpi-label">Retour</span>
+                    </div>
+                    <div class="order-kpi-body">
+                        <div class="order-kpi-value" id="kpi-retour-orders">{{ number_format($stats['retour'] ?? 0, 0, ',', ' ') }}</div>
+                        <span class="order-kpi-badge" id="kpi-retour-pct">{{ $retourPct }}%</span>
+                    </div>
+                </div>
+            </a>
+        </div>
+
         <!-- 5. Annulée (cancelled) -->
         <div class="col mb-2">
             <a href="{{ request('status') === 'cancelled' ? route($indexRoute, request()->except(['status', 'page'])) : route($indexRoute, array_merge(request()->except('page'), ['status' => 'cancelled'])) }}" 
@@ -862,6 +897,7 @@
                                         'ready' => '📦 Prête',
                                         'shipped' => '🚚 Expédiée',
                                         'delivered' => '✅ Livrée',
+                                        'retour' => '↩️ Retour',
                                         'cancelled' => '❌ Annulée'
                                     ];
                                 @endphp
@@ -1482,6 +1518,7 @@
                                     'en_demande' => 'en_demande',
                                     'reserved', 'réservé' => 'reserved',
                                     'cancelled', 'annulée' => 'cancelled',
+                                    'retour' => 'retour',
                                     default => 'pending'
                                 };
                                 $statusDot = match($normalizedStatus) {
@@ -1493,11 +1530,13 @@
                                     'en_demande' => 'indigo',
                                     'reserved' => 'purple',
                                     'cancelled' => 'red',
+                                    'retour' => 'retour',
                                     default => 'amber'
                                 };
                                 $statusClass = match($normalizedStatus) {
                                     'delivered' => 'success',
                                     'cancelled' => 'danger',
+                                    'retour' => 'retour',
                                     'shipped' => 'info',
                                     'ready' => 'lime',
                                     'processing' => 'primary',
@@ -1515,6 +1554,7 @@
                                     'en_demande' => 'Sur Commande',
                                     'reserved' => 'Réservé',
                                     'cancelled' => 'Annulée',
+                                    'retour' => 'Retour',
                                     default => 'En attente'
                                 };
                             @endphp
@@ -1528,6 +1568,7 @@
                                         data-current-status="{{ $normalizedStatus }}"
                                         data-en-traitement-reason="{{ $order->en_traitement_reason ?? '' }}"
                                         data-cancellation-reason="{{ $order->cancellation_reason ?? '' }}"
+                                        data-retour-reason="{{ $order->retour_reason ?? '' }}"
                                         aria-expanded="false"
                                         id="dt-status-pill-{{ $order->id }}"
                                         title="Changer le statut de livraison">
@@ -1583,6 +1624,12 @@
                                         <button type="button" data-status="delivered" class="dropdown-item rounded-2 py-1.5 px-2 d-flex align-items-center justify-content-between {{ $normalizedStatus === 'delivered' ? 'active' : '' }}" onclick="quickUpdateOrder({{ $order->id }}, 'status', 'delivered')">
                                             <span><span class="status-dot dot-green me-1.5"></span> Livrée</span>
                                             @if($normalizedStatus === 'delivered') <i class="fas fa-check text-delivered small"></i> @endif
+                                        </button>
+                                    </li>
+                                    <li>
+                                        <button type="button" data-status="retour" class="dropdown-item rounded-2 py-1.5 px-2 d-flex align-items-center justify-content-between {{ $normalizedStatus === 'retour' ? 'active' : '' }}" style="color: #c2410c;" onclick="quickUpdateOrder({{ $order->id }}, 'status', 'retour')">
+                                            <span><span class="status-dot dot-retour me-1.5"></span> Retour</span>
+                                            @if($normalizedStatus === 'retour') <i class="fas fa-check small" style="color: #ea580c;"></i> @endif
                                         </button>
                                     </li>
                                     <li>
@@ -1663,6 +1710,14 @@
                                       id="dt-cancel-reason-text-{{ $order->id }}"
                                       title="{{ $order->cancellation_reason }}">
                                     <i class="fas fa-comment-slash me-1"></i>{{ \Illuminate\Support\Str::limit($order->cancellation_reason, 55) }}
+                                </span>
+                            </div>
+                            <div class="mt-1 {{ ($normalizedStatus === 'retour' && $order->retour_reason) ? '' : 'd-none' }}" id="dt-retour-reason-wrap-{{ $order->id }}">
+                                <span class="badge text-wrap text-start px-2 py-1"
+                                      style="font-size: 0.64rem; max-width: 170px; line-height: 1.25; background: #fff7ed; color: #9a3412; border: 1px solid #fdba74;"
+                                      id="dt-retour-reason-text-{{ $order->id }}"
+                                      title="{{ $order->retour_reason }}">
+                                    <i class="fas fa-rotate-left me-1" style="color: #ea580c;"></i>{{ \Illuminate\Support\Str::limit($order->retour_reason, 55) }}
                                 </span>
                             </div>
                         </td>
@@ -1989,6 +2044,64 @@
 
     window.ORDER_CANCELLATION_PRESETS = @json(\App\Models\Order::CANCELLATION_REASONS);
     window.ORDER_EN_TRAITEMENT_PRESETS = @json(\App\Models\Order::EN_TRAITEMENT_REASONS);
+    window.ORDER_RETOUR_PRESETS = @json(\App\Models\Order::RETOUR_REASONS);
+
+    async function promptRetourReason(existingReason = '') {
+        if (typeof Swal === 'undefined') {
+            while (true) {
+                const raw = window.prompt("Raison du retour (obligatoire) :", existingReason || '');
+                if (raw === null) return null;
+                const clean = String(raw).trim();
+                if (clean !== '') return clean;
+                alert("La raison du retour est obligatoire.");
+            }
+        }
+
+        const chipsHtml = (window.ORDER_RETOUR_PRESETS || []).map(r => {
+            const safe = String(r).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+            return `<button type="button" class="btn btn-sm rounded-pill px-2.5 py-1 fw-semibold swal-retour-preset" data-reason="${safe}" style="font-size:0.74rem; color:#c2410c; border:1px solid #fb923c; background:#fff7ed;">${safe}</button>`;
+        }).join('');
+
+        const res = await Swal.fire({
+            title: "Raison du retour (obligatoire)",
+            html: `
+                <div class="text-muted small mb-2.5">Indiquez pourquoi cette commande passe en statut Retour :</div>
+                <div class="d-flex flex-wrap justify-content-center gap-1.5 mb-3">${chipsHtml}</div>
+                <textarea id="swal-retour-reason-input" class="form-control text-start" rows="3" maxlength="1000" placeholder="Saisissez la raison du retour..."></textarea>
+            `,
+            showCancelButton: true,
+            confirmButtonText: '<i class="fas fa-rotate-left me-1"></i> Confirmer le retour',
+            cancelButtonText: 'Retour',
+            confirmButtonColor: '#ea580c',
+            focusConfirm: false,
+            didOpen: () => {
+                const inp = document.getElementById('swal-retour-reason-input');
+                if (inp) {
+                    inp.value = existingReason || '';
+                    inp.focus();
+                }
+                document.querySelectorAll('.swal-retour-preset').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        if (inp) {
+                            inp.value = btn.dataset.reason || '';
+                            inp.focus();
+                        }
+                    });
+                });
+            },
+            preConfirm: () => {
+                const inp = document.getElementById('swal-retour-reason-input');
+                const val = String(inp ? inp.value : '').trim();
+                if (!val) {
+                    Swal.showValidationMessage("Veuillez indiquer la raison du retour.");
+                    return false;
+                }
+                return val;
+            }
+        });
+
+        return res.isConfirmed ? res.value : null;
+    }
 
     async function promptEnTraitementReason(existingReason = '') {
         if (typeof Swal === 'undefined') {
@@ -2206,6 +2319,7 @@
         let shippingCostPayload = undefined;
         let cancellationReasonPayload = undefined;
         let enTraitementReasonPayload = undefined;
+        let retourReasonPayload = undefined;
         let partialPaidPayload = undefined;
         let partialDueDatePayload = undefined;
         if (field === 'status' && value === 'cancelled') {
@@ -2224,6 +2338,14 @@
                 return;
             }
             enTraitementReasonPayload = chosenReason;
+        } else if (field === 'status' && value === 'retour') {
+            const sourceStatusPill = document.getElementById(`dt-status-pill-${orderId}`) || document.getElementById(`mob-status-pill-${orderId}`);
+            const existingReason = sourceStatusPill?.dataset.retourReason || '';
+            const chosenReason = await promptRetourReason(existingReason);
+            if (chosenReason === null) {
+                return;
+            }
+            retourReasonPayload = chosenReason;
         } else if (field === 'payment_status' && value === 'partial') {
             const sourcePayPill = document.getElementById(`dt-pay-pill-${orderId}`) || document.getElementById(`mob-pay-pill-${orderId}`);
             const total = parseFloat(sourcePayPill?.dataset.total ?? '0') || 0;
@@ -2292,6 +2414,9 @@
             }
             if (enTraitementReasonPayload !== undefined) {
                 bodyPayload.en_traitement_reason = enTraitementReasonPayload;
+            }
+            if (retourReasonPayload !== undefined) {
+                bodyPayload.retour_reason = retourReasonPayload;
             }
             if (partialPaidPayload !== undefined) {
                 bodyPayload.paid_amount = partialPaidPayload;
@@ -2386,7 +2511,8 @@
             'ready': { label: 'Prête', dot: 'lime', badgeClass: 'lime status-pill-ready', textClass: 'text-lime', mobBg: 'rgb(133 144 0)', mobColor: '#ffffff', mobBorder: 'rgb(107 116 0)' },
             'shipped': { label: 'Expédiée', dot: 'teal', badgeClass: 'info status-pill-shipped', textClass: 'text-teal', mobBg: '#0093ac', mobColor: '#ffffff', mobBorder: '#0e7490' },
             'delivered': { label: 'Livrée', dot: 'green', badgeClass: 'success status-pill-delivered', textClass: 'text-delivered', mobBg: 'rgb(70 163 0)', mobColor: '#ffffff', mobBorder: 'rgb(56 130 0)' },
-            'cancelled': { label: 'Annulée', dot: 'red', badgeClass: 'danger status-pill-cancelled', textClass: 'text-danger', mobBg: '#dc2626', mobColor: '#ffffff', mobBorder: '#b91c1c' }
+            'cancelled': { label: 'Annulée', dot: 'red', badgeClass: 'danger status-pill-cancelled', textClass: 'text-danger', mobBg: '#dc2626', mobColor: '#ffffff', mobBorder: '#b91c1c' },
+            'retour': { label: 'Retour', dot: 'retour', badgeClass: 'retour status-pill-retour', textClass: 'text-warning-emphasis', mobBg: '#ea580c', mobColor: '#ffffff', mobBorder: '#c2410c' }
         };
         const sInfo = stMap[st] || { label: order.status_label || st, dot: 'amber', badgeClass: 'warning status-pill-pending', textClass: 'text-amber', mobBg: '#c06700', mobColor: '#ffffff', mobBorder: '#9e5400' };
 
@@ -2396,6 +2522,7 @@
             dtStatusPill.dataset.currentStatus = st;
             dtStatusPill.dataset.enTraitementReason = order.en_traitement_reason || '';
             dtStatusPill.dataset.cancellationReason = order.cancellation_reason || '';
+            dtStatusPill.dataset.retourReason = order.retour_reason || '';
             dtStatusPill.className = `brand-badge brand-badge-btn ${sInfo.badgeClass} dropdown-toggle`;
             const dtLabel = document.getElementById(`dt-status-label-${orderId}`);
             if (dtLabel) dtLabel.textContent = sInfo.label;
@@ -2437,7 +2564,8 @@
                 'delivered': 'delivered',
                 'livrée': 'delivered',
                 'cancelled': 'cancelled',
-                'annulée': 'cancelled'
+                'annulée': 'cancelled',
+                'retour': 'retour'
             };
             const normalizedSt = normalizedStMap[st] || 'pending';
             mobCard.classList.remove(
@@ -2449,7 +2577,8 @@
                 'mobile-order-status-ready',
                 'mobile-order-status-shipped',
                 'mobile-order-status-delivered',
-                'mobile-order-status-cancelled'
+                'mobile-order-status-cancelled',
+                'mobile-order-status-retour'
             );
             mobCard.classList.add(`mobile-order-status-${normalizedSt}`);
         }
@@ -2460,6 +2589,7 @@
             mobStatusPill.dataset.currentStatus = st;
             mobStatusPill.dataset.enTraitementReason = order.en_traitement_reason || '';
             mobStatusPill.dataset.cancellationReason = order.cancellation_reason || '';
+            mobStatusPill.dataset.retourReason = order.retour_reason || '';
             mobStatusPill.style.background = sInfo.mobBg;
             mobStatusPill.style.color = sInfo.mobColor;
             mobStatusPill.style.setProperty('border', `1px solid ${sInfo.mobBorder}`, 'important');
@@ -2509,6 +2639,23 @@
             mobTraitWrap.classList.toggle('d-none', !showEnTraitementReason);
             if (showEnTraitementReason) {
                 mobTraitText.textContent = enTraitementReason;
+            }
+        }
+
+        const dtRetourWrap = document.getElementById(`dt-retour-reason-wrap-${orderId}`);
+        const dtRetourText = document.getElementById(`dt-retour-reason-text-${orderId}`);
+        const retourReason = (order.retour_reason || '').trim();
+        const showRetourReason = st === 'retour' && retourReason !== '';
+        if (dtRetourWrap && dtRetourText) {
+            dtRetourWrap.classList.toggle('d-none', !showRetourReason);
+            if (showRetourReason) {
+                const truncatedRetour = retourReason.length > 55 ? `${retourReason.slice(0, 52)}...` : retourReason;
+                dtRetourText.title = retourReason;
+                dtRetourText.innerHTML = '';
+                const ic = document.createElement('i');
+                ic.className = 'fas fa-rotate-left me-1';
+                dtRetourText.appendChild(ic);
+                dtRetourText.appendChild(document.createTextNode(truncatedRetour));
             }
         }
 
@@ -2814,6 +2961,12 @@
             const pctEl = document.getElementById('kpi-delivered-pct');
             if (pctEl) pctEl.textContent = calcPct(stats.delivered);
         }
+        if (stats.retour !== undefined) {
+            const el = document.getElementById('kpi-retour-orders');
+            if (el) el.textContent = new Intl.NumberFormat('fr-FR').format(stats.retour);
+            const pctEl = document.getElementById('kpi-retour-pct');
+            if (pctEl) pctEl.textContent = calcPct(stats.retour);
+        }
         if (stats.cancelled !== undefined) {
             const el = document.getElementById('kpi-cancelled-orders');
             if (el) el.textContent = new Intl.NumberFormat('fr-FR').format(stats.cancelled);
@@ -2893,7 +3046,8 @@
             'ready':      { bg: 'rgb(133 144 0)', border: 'rgb(107 116 0)', color: '#ffffff' },
             'shipped':    { bg: '#0093ac', border: '#0e7490', color: '#ffffff' },
             'delivered':  { bg: 'rgb(70 163 0)', border: 'rgb(56 130 0)', color: '#ffffff' },
-            'cancelled':  { bg: '#dc2626', border: '#b91c1c', color: '#ffffff' }
+            'cancelled':  { bg: '#dc2626', border: '#b91c1c', color: '#ffffff' },
+            'retour':     { bg: '#ea580c', border: '#c2410c', color: '#ffffff' }
         };
         const theme = themeMap[sel.value] || null;
         if (theme) {

@@ -49,9 +49,10 @@ class DevisRequestController extends Controller
 
         $validated = $request->validate([
             'devis_document_type' => ['nullable', 'in:devis,facture'],
-            'status' => ['nullable', 'in:pending,en_traitement,en_demande,reserved,processing,ready,shipped,delivered,cancelled'],
+            'status' => ['nullable', 'in:pending,en_traitement,en_demande,reserved,processing,ready,shipped,delivered,cancelled,retour'],
             'en_traitement_reason' => ['nullable', 'string', 'max:1000'],
             'cancellation_reason' => ['nullable', 'string', 'max:1000'],
+            'retour_reason' => ['nullable', 'string', 'max:1000'],
         ]);
 
         $newDocType = $validated['devis_document_type'] ?? ($order->devis_document_type ?: 'devis');
@@ -75,19 +76,29 @@ class DevisRequestController extends Controller
             return back()->with('error', $msg);
         }
 
-        DB::transaction(function () use ($order, $newDocType, $newStatus, $cleanCancelReason, $cleanEnTraitementReason) {
+        $cleanRetourReason = trim((string) ($validated['retour_reason'] ?? ''));
+        if ($newStatus === 'retour' && $cleanRetourReason === '' && empty($order->retour_reason)) {
+            $msg = "Veuillez indiquer la raison du retour.";
+            if ($request->expectsJson()) {
+                return response()->json(['success' => false, 'message' => $msg], 422);
+            }
+            return back()->with('error', $msg);
+        }
+
+        DB::transaction(function () use ($order, $newDocType, $newStatus, $cleanCancelReason, $cleanEnTraitementReason, $cleanRetourReason) {
             $oldDocType = (string) ($order->devis_document_type ?: 'devis');
             $oldStatus = (string) $order->status;
             $wasStockDeducted = (bool) $order->stock_deducted;
 
-            // If reverting back to 'devis', 'pending', or 'cancelled' while stock was already deducted, restore stock BEFORE saving 'cancelled'
-            $willDeduct = ($newDocType === 'facture') && !in_array(strtolower($newStatus), ['pending', 'cancelled'], true);
+            // If reverting back to 'devis' or a non-deducted status while stock was already deducted, restore stock BEFORE saving
+            $willDeduct = ($newDocType === 'facture') && in_array(strtolower($newStatus), Order::STOCK_DEDUCTED_STATUSES, true);
             if (!$willDeduct && $wasStockDeducted) {
-                $restoreReason = $newStatus === 'cancelled'
-                    ? "Annulation Devis/Facture #{$order->order_number}" . ($cleanCancelReason !== '' ? " : {$cleanCancelReason}" : '')
-                    : ($newDocType === 'devis'
-                        ? "Retour en Devis #{$order->order_number} (restitution stock)"
-                        : "Retour statut En attente Devis/Facture #{$order->order_number}");
+                $restoreReason = match (true) {
+                    $newStatus === 'cancelled' => "Annulation Devis/Facture #{$order->order_number}" . ($cleanCancelReason !== '' ? " : {$cleanCancelReason}" : ''),
+                    $newStatus === 'retour' => "Retour Devis/Facture #{$order->order_number}" . ($cleanRetourReason !== '' ? " : {$cleanRetourReason}" : ''),
+                    $newDocType === 'devis' => "Retour en Devis #{$order->order_number} (restitution stock)",
+                    default => "Retour statut En attente Devis/Facture #{$order->order_number}",
+                };
                 $order->restoreStock(Auth::id(), $restoreReason);
             }
 
@@ -113,6 +124,22 @@ class DevisRequestController extends Controller
                 $order->cancelled_at = ($oldStatus !== 'cancelled' || !$order->cancelled_at) ? now() : $order->cancelled_at;
                 $order->cancelled_by = ($oldStatus !== 'cancelled' || !$order->cancelled_by) ? Auth::id() : $order->cancelled_by;
             } elseif ($oldStatus === 'cancelled') {
+                $order->cancellation_reason = null;
+                $order->cancelled_at = null;
+                $order->cancelled_by = null;
+            }
+
+            if ($newStatus === 'retour') {
+                if ($cleanRetourReason !== '') {
+                    $order->retour_reason = $cleanRetourReason;
+                }
+                $order->retour_at = ($oldStatus !== 'retour' || !$order->retour_at) ? now() : $order->retour_at;
+                $order->retour_by = ($oldStatus !== 'retour' || !$order->retour_by) ? Auth::id() : $order->retour_by;
+            } elseif ($oldStatus === 'retour') {
+                $order->retour_reason = null;
+                $order->retour_at = null;
+                $order->retour_by = null;
+            }
                 $order->cancellation_reason = null;
                 $order->cancelled_at = null;
                 $order->cancelled_by = null;

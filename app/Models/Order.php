@@ -51,6 +51,16 @@ class Order extends Model
         'Confirmation d\'adresse / ville de livraison',
     ];
 
+    public const RETOUR_REASONS = [
+        'Client absent / Injoignable à la livraison',
+        'Colis refusé par le client',
+        'Produit défectueux / Endommagé',
+        'Erreur de produit / Mauvaise référence',
+        'Client a changé d\'avis',
+        'Délai de livraison dépassé',
+        'Adresse incorrecte / Incomplète',
+    ];
+
     protected $fillable = [
         'order_number',
         'is_devis',
@@ -88,6 +98,9 @@ class Order extends Model
         'cancellation_reason',
         'cancelled_at',
         'cancelled_by',
+        'retour_reason',
+        'retour_at',
+        'retour_by',
         'deleted_by',
         'stock_deducted',
         'is_edited',
@@ -115,6 +128,7 @@ class Order extends Model
         'confirmed_at' => 'datetime',
         'en_traitement_at' => 'datetime',
         'cancelled_at' => 'datetime',
+        'retour_at' => 'datetime',
         'edited_at' => 'datetime',
         'stock_deducted' => 'boolean',
         'is_edited' => 'boolean',
@@ -276,6 +290,14 @@ class Order extends Model
     public function cancelledByUser()
     {
         return $this->belongsTo(User::class, 'cancelled_by');
+    }
+
+    /**
+     * Get the admin/staff user who marked the order as Retour.
+     */
+    public function retourByUser()
+    {
+        return $this->belongsTo(User::class, 'retour_by');
     }
 
     /**
@@ -534,6 +556,7 @@ class Order extends Model
             'shipped' => 'badge-primary',
             'delivered' => 'badge-success',
             'cancelled' => 'badge-danger',
+            'retour' => 'badge-retour',
             default => 'badge-secondary',
         };
     }

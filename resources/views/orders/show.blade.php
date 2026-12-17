@@ -97,6 +97,7 @@
             'en_demande' => 'en_demande',
             'reserved', 'réservé' => 'reserved',
             'cancelled', 'annulée' => 'cancelled',
+            'retour' => 'retour',
             default => 'pending',
         };
         $showStatusText = match ($normalizedShowStatus) {
@@ -108,6 +109,7 @@
             'en_demande' => 'Sur Commande',
             'reserved' => 'Réservé',
             'cancelled' => 'Annulée',
+            'retour' => 'Retour',
             default => 'En attente',
         };
         $showStatusDot = match ($normalizedShowStatus) {
@@ -119,11 +121,13 @@
             'en_demande' => 'indigo',
             'reserved' => 'purple',
             'cancelled' => 'red',
+            'retour' => 'retour',
             default => 'amber',
         };
         $showStatusClass = match ($normalizedShowStatus) {
             'delivered' => 'success',
             'cancelled' => 'danger',
+            'retour' => 'retour',
             'shipped' => 'info',
             'ready' => 'lime',
             'processing' => 'primary',
@@ -314,6 +318,7 @@
                                             data-current-status="{{ $normalizedShowStatus }}"
                                             data-en-traitement-reason="{{ $order->en_traitement_reason ?? '' }}"
                                             data-cancellation-reason="{{ $order->cancellation_reason ?? '' }}"
+                                            data-retour-reason="{{ $order->retour_reason ?? '' }}"
                                             aria-expanded="false"
                                             id="show-status-pill-{{ $order->id }}"
                                             title="Changer le statut de la commande">
@@ -369,6 +374,12 @@
                                             <button type="button" class="dropdown-item rounded-2 py-1.5 px-2 d-flex align-items-center justify-content-between {{ $normalizedShowStatus === 'delivered' ? 'active' : '' }}" onclick="quickUpdateShowStatus({{ $order->id }}, 'delivered')">
                                                 <span><span class="status-dot dot-green me-1.5"></span> Livrée</span>
                                                 @if($normalizedShowStatus === 'delivered') <i class="fas fa-check text-delivered small"></i> @endif
+                                            </button>
+                                        </li>
+                                        <li>
+                                            <button type="button" class="dropdown-item rounded-2 py-1.5 px-2 d-flex align-items-center justify-content-between {{ $normalizedShowStatus === 'retour' ? 'active' : '' }}" style="color: #c2410c;" onclick="quickUpdateShowStatus({{ $order->id }}, 'retour')">
+                                                <span><span class="status-dot dot-retour me-1.5"></span> Retour</span>
+                                                @if($normalizedShowStatus === 'retour') <i class="fas fa-check small" style="color: #ea580c;"></i> @endif
                                             </button>
                                         </li>
                                         <li>
@@ -836,6 +847,22 @@
                     @endif
                     <div class="mt-1.5 px-2.5 py-1.5 rounded-3 bg-white bg-opacity-75 border border-warning text-dark small">
                         <strong><i class="fas fa-comment-dots text-warning-emphasis me-1"></i>Raison :</strong> {{ $order->en_traitement_reason }}
+                    </div>
+                </div>
+            </div>
+        @endif
+        @if(strtolower($order->status) === 'retour' && $order->retour_reason)
+            <div class="alert rounded-3 mt-2 mb-0 py-2 px-3 d-flex align-items-start gap-2" style="font-size: 0.84rem; background: #fff7ed; border: 1px solid #fdba74; color: #9a3412;">
+                <i class="fas fa-rotate-left mt-0.5" style="color: #ea580c;"></i>
+                <div>
+                    <div class="fw-bold" style="color: #9a3412;">Commande en Retour</div>
+                    @if($order->retour_at || $order->retourByUser)
+                        <div class="small text-muted">
+                            Retour enregistré @if($order->retour_at) le {{ $order->retour_at->format('d/m/Y à H:i') }} @endif @if($order->retourByUser) par <strong>{{ $order->retourByUser->name }}</strong>@endif.
+                        </div>
+                    @endif
+                    <div class="mt-0.5 text-dark">
+                        <strong><i class="fas fa-comment-dots me-1" style="color: #ea580c;"></i>Raison :</strong> {{ $order->retour_reason }}
                     </div>
                 </div>
             </div>
@@ -2244,6 +2271,7 @@ window.quickUpdateShowStatus = async function(orderId, value) {
 
     let cancellationReasonPayload = undefined;
     let enTraitementReasonPayload = undefined;
+    let retourReasonPayload = undefined;
     if (value === 'cancelled') {
         const existingReason = pill?.dataset.cancellationReason || '';
         const presets = @json(\App\Models\Order::CANCELLATION_REASONS);
@@ -2362,6 +2390,65 @@ window.quickUpdateShowStatus = async function(orderId, value) {
                 alert("La raison de mise en traitement est obligatoire.");
             }
         }
+    } else if (value === 'retour') {
+        const existingReason = pill?.dataset.retourReason || '';
+        const presets = @json(\App\Models\Order::RETOUR_REASONS);
+        if (typeof Swal !== 'undefined') {
+            const chipsHtml = presets.map(r => {
+                const safe = String(r).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+                return `<button type="button" class="btn btn-sm rounded-pill px-2.5 py-1 fw-semibold swal-show-retour-preset" data-reason="${safe}" style="font-size:0.74rem; color:#c2410c; border:1px solid #fb923c; background:#fff7ed;">${safe}</button>`;
+            }).join('');
+            const promptRes = await Swal.fire({
+                title: "Raison du retour (obligatoire)",
+                html: `
+                    <div class="text-muted small mb-2.5">Indiquez pourquoi cette commande passe en statut Retour :</div>
+                    <div class="d-flex flex-wrap justify-content-center gap-1.5 mb-3">${chipsHtml}</div>
+                    <textarea id="swal-show-retour-reason" class="form-control text-start" rows="3" maxlength="1000" placeholder="Saisissez la raison du retour..."></textarea>
+                `,
+                showCancelButton: true,
+                confirmButtonText: '<i class="fas fa-rotate-left me-1"></i> Confirmer le retour',
+                cancelButtonText: 'Retour',
+                confirmButtonColor: '#ea580c',
+                focusConfirm: false,
+                didOpen: () => {
+                    const inp = document.getElementById('swal-show-retour-reason');
+                    if (inp) {
+                        inp.value = existingReason;
+                        inp.focus();
+                    }
+                    document.querySelectorAll('.swal-show-retour-preset').forEach(btn => {
+                        btn.addEventListener('click', () => {
+                            if (inp) {
+                                inp.value = btn.dataset.reason || '';
+                                inp.focus();
+                            }
+                        });
+                    });
+                },
+                preConfirm: () => {
+                    const inp = document.getElementById('swal-show-retour-reason');
+                    const val = String(inp ? inp.value : '').trim();
+                    if (!val) {
+                        Swal.showValidationMessage("Veuillez indiquer la raison du retour.");
+                        return false;
+                    }
+                    return val;
+                }
+            });
+            if (!promptRes.isConfirmed) return;
+            retourReasonPayload = promptRes.value;
+        } else {
+            while (true) {
+                const raw = window.prompt("Raison du retour (obligatoire) :", existingReason);
+                if (raw === null) return;
+                const clean = String(raw).trim();
+                if (clean !== '') {
+                    retourReasonPayload = clean;
+                    break;
+                }
+                alert("La raison du retour est obligatoire.");
+            }
+        }
     }
 
     if (pill) {
@@ -2375,6 +2462,9 @@ window.quickUpdateShowStatus = async function(orderId, value) {
     }
     if (enTraitementReasonPayload !== undefined) {
         bodyPayload.en_traitement_reason = enTraitementReasonPayload;
+    }
+    if (retourReasonPayload !== undefined) {
+        bodyPayload.retour_reason = retourReasonPayload;
     }
 
     const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '{{ csrf_token() }}';

@@ -4119,6 +4119,13 @@ i.fa-sparkles:before {
         background-color: rgba(220, 38, 38, 0.55) !important;
     }
 
+    .mobile-order-card.mobile-order-status-retour,
+    .mobile-order-card.mobile-order-status-retour:hover,
+    .mobile-order-card.mobile-order-status-retour:active {
+        border: 2px solid #ea580c !important;
+        background-color: rgba(234, 88, 12, 0.22) !important;
+    }
+
     .mobile-order-card[class*="mobile-order-status-"] .mobile-order-customer {
         background: rgba(255, 255, 255, 0.85);
         border-color: rgba(15, 23, 42, 0.08);
@@ -5092,6 +5099,12 @@ i.fa-sparkles:before {
     border-color: #b91c1c !important;
 }
 
+.brand-badge-btn.status-pill-retour {
+    background: #ea580c !important;
+    color: #ffffff !important;
+    border-color: #c2410c !important;
+}
+
 .brand-badge-btn[class*="status-pill-"] .status-dot,
 .mobile-order-badge.dropdown-toggle .status-dot {
     background: #ffffff !important;
@@ -5804,6 +5817,11 @@ i.fa-sparkles:before {
 .dot-red {
     background: #dc2626;
     box-shadow: 0 0 0 2.5px rgba(220, 38, 38, 0.24);
+}
+
+.dot-retour {
+    background: #ea580c;
+    box-shadow: 0 0 0 2.5px rgba(234, 88, 12, 0.26);
 }
 
 .dot-gray {

@@ -158,6 +158,7 @@
         'ready' => ['label' => 'Prête', 'class' => 'bg-success-subtle text-success border-success-subtle'],
         'shipped' => ['label' => 'Expédiée', 'class' => 'bg-primary-subtle text-primary border-primary-subtle'],
         'delivered' => ['label' => 'Livrée', 'class' => 'bg-success-subtle text-success border-success-subtle'],
+        'retour' => ['label' => 'Retour', 'class' => 'text-dark border-warning-subtle', 'style' => 'background:#fff7ed;color:#c2410c;border-color:#fb923c;'],
         'cancelled' => ['label' => 'Annulée', 'class' => 'bg-danger-subtle text-danger border-danger-subtle'],
     ];
 @endphp
@@ -503,6 +504,7 @@
 (function () {
     var EN_TRAITEMENT_PRESETS = @json(\App\Models\Order::EN_TRAITEMENT_REASONS);
     var CANCEL_PRESETS = @json(\App\Models\Order::CANCELLATION_REASONS);
+    var RETOUR_PRESETS = @json(\App\Models\Order::RETOUR_REASONS);
 
     window.updateDevisWorkflow = function (orderId, payload) {
         fetch('/devis-requests/' + orderId + '/workflow', {
@@ -606,6 +608,44 @@
             }).then(function (r) {
                 if (r.isConfirmed && r.value) {
                     window.updateDevisWorkflow(orderId, { status: 'cancelled', cancellation_reason: r.value });
+                }
+            });
+            return;
+        }
+
+        if (newStatus === 'retour' && window.Swal) {
+            var retourHtml = RETOUR_PRESETS.map(function (p) {
+                return '<button type="button" class="btn btn-sm btn-outline-danger rounded-pill m-0.5 devis-preset-chip" data-val="' + p.replace(/"/g, '&quot;') + '">' + p + '</button>';
+            }).join('');
+
+            Swal.fire({
+                title: 'Raison du retour',
+                html: '<div class="text-start small mb-2">Choisissez ou saisissez la raison du retour :</div>' +
+                      '<div class="d-flex flex-wrap gap-1 mb-2" id="devis-retour-chips">' + retourHtml + '</div>' +
+                      '<textarea id="devis-retour-input" class="form-control form-control-sm" rows="3" placeholder="Raison du retour..."></textarea>',
+                showCancelButton: true,
+                confirmButtonText: 'Confirmer le retour',
+                cancelButtonText: 'Fermer',
+                confirmButtonColor: '#ea580c',
+                didOpen: function () {
+                    document.querySelectorAll('#devis-retour-chips .devis-preset-chip').forEach(function (btn) {
+                        btn.addEventListener('click', function () {
+                            var inp = document.getElementById('devis-retour-input');
+                            if (inp) inp.value = this.getAttribute('data-val') || '';
+                        });
+                    });
+                },
+                preConfirm: function () {
+                    var val = (document.getElementById('devis-retour-input')?.value || '').trim();
+                    if (!val) {
+                        Swal.showValidationMessage('La raison du retour est obligatoire.');
+                        return false;
+                    }
+                    return val;
+                }
+            }).then(function (r) {
+                if (r.isConfirmed && r.value) {
+                    window.updateDevisWorkflow(orderId, { status: 'retour', retour_reason: r.value });
                 }
             });
             return;

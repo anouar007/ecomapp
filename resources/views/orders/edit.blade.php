@@ -280,6 +280,7 @@
                                 <option value="ready" {{ old('status', $order->status) == 'ready' ? 'selected' : '' }}>📦 Prête</option>
                                 <option value="shipped" {{ old('status', $order->status) == 'shipped' ? 'selected' : '' }}>🚚 Expédiée</option>
                                 <option value="delivered" {{ old('status', $order->status) == 'delivered' ? 'selected' : '' }}>✅ Livrée (Déduire le stock)</option>
+                                <option value="retour" {{ old('status', $order->status) == 'retour' ? 'selected' : '' }}>↩️ Retour</option>
                                 <option value="cancelled" {{ old('status', $order->status) == 'cancelled' ? 'selected' : '' }}>❌ Annulée</option>
                             </select>
                             <div class="form-text small text-muted mt-1.5">
@@ -435,6 +436,37 @@
                                           placeholder="Expliquez pourquoi cette commande est annulée..."
                                           {{ $isCancelledEdit ? 'required' : '' }}>{{ old('cancellation_reason', $order->cancellation_reason) }}</textarea>
                                 @error('cancellation_reason')
+                                    <div class="invalid-feedback d-block">{{ $message }}</div>
+                                @enderror
+                            </div>
+                        </div>
+
+                        @php
+                            $isRetourEdit = old('status', $order->status) === 'retour' || $errors->has('retour_reason');
+                        @endphp
+                        <div class="col-12 {{ $isRetourEdit ? '' : 'd-none' }}" id="retourReasonWrapper">
+                            <div class="p-3 rounded-3" style="background: #fff7ed; border: 1px solid #fdba74;">
+                                <label for="retour_reason" class="form-label fw-bold mb-1.5" style="color: #9a3412;">
+                                    <i class="fas fa-rotate-left me-1" style="color: #ea580c;"></i> Raison du retour <span class="text-danger">*</span>
+                                </label>
+                                <div class="d-flex flex-wrap gap-1.5 mb-2">
+                                    @foreach(\App\Models\Order::RETOUR_REASONS as $presetRetourReason)
+                                        <button type="button"
+                                                class="btn btn-xs rounded-pill px-2.5 py-0.5 fw-semibold bg-white edit-retour-preset-btn"
+                                                style="font-size: 0.72rem; color: #c2410c; border: 1px solid #fb923c;"
+                                                data-reason="{{ $presetRetourReason }}">
+                                            {{ $presetRetourReason }}
+                                        </button>
+                                    @endforeach
+                                </div>
+                                <textarea id="retour_reason"
+                                          name="retour_reason"
+                                          rows="2"
+                                          maxlength="1000"
+                                          class="form-control bg-white @error('retour_reason') is-invalid @enderror"
+                                          placeholder="Expliquez pourquoi cette commande est retournée..."
+                                          {{ $isRetourEdit ? 'required' : '' }}>{{ old('retour_reason', $order->retour_reason) }}</textarea>
+                                @error('retour_reason')
                                     <div class="invalid-feedback d-block">{{ $message }}</div>
                                 @enderror
                             </div>
@@ -1761,7 +1793,8 @@ function syncOrderEditStatusColor(sel) {
         'ready':      { bg: 'rgb(133 144 0)', border: 'rgb(107 116 0)', color: '#ffffff' },
         'shipped':    { bg: '#0093ac', border: '#0e7490', color: '#ffffff' },
         'delivered':  { bg: 'rgb(70 163 0)', border: 'rgb(56 130 0)', color: '#ffffff' },
-        'cancelled':  { bg: '#dc2626', border: '#b91c1c', color: '#ffffff' }
+        'cancelled':  { bg: '#dc2626', border: '#b91c1c', color: '#ffffff' },
+        'retour':     { bg: '#ea580c', border: '#c2410c', color: '#ffffff' }
     };
     const theme = themeMap[(sel.value || '').toLowerCase()] || themeMap.pending;
     sel.style.backgroundColor = theme.bg;
@@ -1803,6 +1836,8 @@ function syncOrderEditStatusColor(sel) {
         const cancelTextarea = document.getElementById('cancellation_reason');
         const enTraitementWrapper = document.getElementById('enTraitementReasonWrapper');
         const enTraitementTextarea = document.getElementById('en_traitement_reason');
+        const retourWrapper = document.getElementById('retourReasonWrapper');
+        const retourTextarea = document.getElementById('retour_reason');
         const origStatusVal = (statusSelect?.dataset.originalStatus || '').toLowerCase();
 
         function syncCancellationReasonField(shouldFocus = false) {
@@ -1824,6 +1859,25 @@ function syncOrderEditStatusColor(sel) {
                 enTraitementTextarea.focus();
             }
         }
+
+        function syncRetourReasonField(shouldFocus = false) {
+            if (!retourWrapper || !retourTextarea) return;
+            const isRetour = (statusSelect.value || '').toLowerCase() === 'retour';
+            retourWrapper.classList.toggle('d-none', !isRetour);
+            retourTextarea.required = isRetour;
+            if (isRetour && shouldFocus) {
+                retourTextarea.focus();
+            }
+        }
+
+        document.querySelectorAll('.edit-retour-preset-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                if (retourTextarea) {
+                    retourTextarea.value = btn.dataset.reason || '';
+                    retourTextarea.focus();
+                }
+            });
+        });
 
         document.querySelectorAll('.edit-traitement-preset-btn').forEach(btn => {
             btn.addEventListener('click', () => {
@@ -1882,7 +1936,13 @@ function syncOrderEditStatusColor(sel) {
         syncOrderEditStatusColor(statusSelect);
         syncCancellationReasonField(false);
         syncEnTraitementReasonField(false);
+        syncRetourReasonField(false);
         statusSelect.addEventListener('change', function() {
+            syncOrderEditStatusColor(this);
+            syncCancellationReasonField(true);
+            syncEnTraitementReasonField(true);
+            syncRetourReasonField(true);
+        });
             syncOrderEditStatusColor(this);
             syncCancellationReasonField(true);
             syncEnTraitementReasonField(true);

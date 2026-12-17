@@ -85,6 +85,7 @@ class OrderController extends Controller
             'confirmedByUser',
             'enTraitementByUser',
             'cancelledByUser',
+            'retourByUser',
             'editedByUser',
             'items.product.images',
             'items.product.primaryImage',
@@ -293,7 +294,8 @@ class OrderController extends Controller
             'shipped' => (clone $statsQuery)->where('status', 'shipped')->count(),
             'delivered' => (clone $statsQuery)->where('status', 'delivered')->count(),
             'cancelled' => (clone $statsQuery)->where('status', 'cancelled')->count(),
-            'revenue' => (float) (clone $query)->where('status', '!=', 'cancelled')->sum('total'),
+            'retour' => (clone $statsQuery)->where('status', 'retour')->count(),
+            'revenue' => (float) (clone $query)->whereNotIn('status', ['cancelled', 'retour'])->sum('total'),
             'total_items' => (int) DB::table('order_items')->whereIn('order_id', (clone $query)->reorder()->select('orders.id'))->sum('quantity'),
             'date_from' => $dateFrom,
             'date_to' => $dateTo,
@@ -518,6 +520,7 @@ class OrderController extends Controller
             'confirmedByUser',
             'enTraitementByUser',
             'cancelledByUser',
+            'retourByUser',
             'editedByUser',
             'deletedByUser',
         ]);
@@ -545,6 +548,9 @@ class OrderController extends Controller
             'cancellation_reason' => 'Raison d\'annulation',
             'cancelled_by' => 'Annulée par',
             'cancelled_at' => 'Date d\'annulation',
+            'retour_reason' => 'Raison du retour',
+            'retour_by' => 'Retour enregistré par',
+            'retour_at' => 'Date du retour',
             'payment_status' => 'Statut paiement',
             'payment_method' => 'Mode de paiement',
             'transaction_id' => 'Réf. transaction',
@@ -581,6 +587,7 @@ class OrderController extends Controller
             'shipped' => 'Expédiée',
             'delivered' => 'Livrée',
             'cancelled' => 'Annulée',
+            'retour' => 'Retour',
             'paid' => 'Payé',
             'partial' => 'Avance',
             'failed' => 'Échoué',
@@ -608,7 +615,7 @@ class OrderController extends Controller
             if ($key === 'store_id') {
                 return $storeNames->get((int) $val, "Dépôt #{$val}");
             }
-            if (in_array($key, ['confirmed_by', 'created_by', 'en_traitement_by', 'cancelled_by'], true) && is_numeric($val)) {
+            if (in_array($key, ['confirmed_by', 'created_by', 'en_traitement_by', 'cancelled_by', 'retour_by'], true) && is_numeric($val)) {
                 return User::where('id', (int) $val)->value('name') ?? "Utilisateur #{$val}";
             }
             if ($key === 'stock_deducted') {
@@ -845,7 +852,7 @@ class OrderController extends Controller
         $hasItemsSync = $request->boolean('items_sync') || $request->has('items');
 
         $validated = $request->validate([
-            'status' => ['required', 'in:pending,en_traitement,en_demande,reserved,processing,ready,shipped,delivered,cancelled'],
+            'status' => ['required', 'in:pending,en_traitement,en_demande,reserved,processing,ready,shipped,delivered,cancelled,retour'],
             'en_traitement_reason' => [
                 'required_if:status,en_traitement',
                 'nullable',
@@ -854,6 +861,12 @@ class OrderController extends Controller
             ],
             'cancellation_reason' => [
                 'required_if:status,cancelled',
+                'nullable',
+                'string',
+                'max:1000',
+            ],
+            'retour_reason' => [
+                'required_if:status,retour',
                 'nullable',
                 'string',
                 'max:1000',
@@ -880,6 +893,7 @@ class OrderController extends Controller
         ], [
             'en_traitement_reason.required_if' => "La raison de mise en traitement est obligatoire lorsque le statut est En Traitement.",
             'cancellation_reason.required_if' => "La raison d'annulation est obligatoire lorsque le statut est Annulée.",
+            'retour_reason.required_if' => "La raison du retour est obligatoire lorsque le statut est Retour.",
             'items.required' => 'La commande doit contenir au moins un produit.',
             'items.min' => 'La commande doit contenir au moins un produit.',
             'items.*.product_id.required_with' => 'Chaque ligne doit être associée à un produit valide.',
@@ -898,6 +912,13 @@ class OrderController extends Controller
         if ($validated['status'] === 'en_traitement' && $cleanEnTraitementReasonInput === '') {
             return back()->withErrors([
                 'en_traitement_reason' => "La raison de mise en traitement est obligatoire lorsque le statut est En Traitement.",
+            ])->withInput();
+        }
+
+        $cleanRetourReasonInput = trim((string) ($validated['retour_reason'] ?? ''));
+        if ($validated['status'] === 'retour' && $cleanRetourReasonInput === '') {
+            return back()->withErrors([
+                'retour_reason' => "La raison du retour est obligatoire lorsque le statut est Retour.",
             ])->withInput();
         }
 
@@ -936,6 +957,7 @@ class OrderController extends Controller
 
                 $cleanCancelReason = trim((string) ($validated['cancellation_reason'] ?? ''));
                 $cleanEnTraitementReason = trim((string) ($validated['en_traitement_reason'] ?? ''));
+                $cleanRetourReason = trim((string) ($validated['retour_reason'] ?? ''));
 
                 $orderUpdateData = [
                     'status' => $validated['status'],
@@ -975,14 +997,30 @@ class OrderController extends Controller
                     $orderUpdateData['cancelled_by'] = null;
                 }
 
-                // Restore stock BEFORE saving status='cancelled' (or reverting to pending / en_traitement) using original items
+                if ($validated['status'] === 'retour') {
+                    $orderUpdateData['retour_reason'] = $cleanRetourReason;
+                    $orderUpdateData['retour_at'] = ($originalStatus !== 'retour' || !$order->retour_at)
+                        ? now()
+                        : $order->retour_at;
+                    $orderUpdateData['retour_by'] = ($originalStatus !== 'retour' || !$order->retour_by)
+                        ? Auth::id()
+                        : $order->retour_by;
+                } elseif ($originalStatus === 'retour') {
+                    $orderUpdateData['retour_reason'] = null;
+                    $orderUpdateData['retour_at'] = null;
+                    $orderUpdateData['retour_by'] = null;
+                }
+
+                // Restore stock BEFORE saving status='cancelled' / 'retour' (or reverting to pending / en_traitement) using original items
                 $shouldRestore = $order->isDevisRequest()
                     ? !in_array(strtolower((string) $validated['status']), Order::STOCK_DEDUCTED_STATUSES, true)
                     : !in_array(strtolower((string) $validated['status']), Order::STOCK_DEDUCTED_STATUSES, true);
                 if ($shouldRestore && $order->stock_deducted) {
-                    $reason = $validated['status'] === 'cancelled'
-                        ? "Annulation " . ($order->isDevisRequest() ? 'devis' : 'commande') . " #{$order->order_number}" . ($cleanCancelReason !== '' ? " : {$cleanCancelReason}" : '')
-                        : "Retour statut " . ($order->isDevisRequest() ? 'devis' : 'commande') . " #{$order->order_number}";
+                    $reason = match ($validated['status']) {
+                        'cancelled' => "Annulation " . ($order->isDevisRequest() ? 'devis' : 'commande') . " #{$order->order_number}" . ($cleanCancelReason !== '' ? " : {$cleanCancelReason}" : ''),
+                        'retour' => "Retour " . ($order->isDevisRequest() ? 'devis' : 'commande') . " #{$order->order_number}" . ($cleanRetourReason !== '' ? " : {$cleanRetourReason}" : ''),
+                        default => "Retour statut " . ($order->isDevisRequest() ? 'devis' : 'commande') . " #{$order->order_number}",
+                    };
                     $order->restoreStock(Auth::id(), $reason);
                 }
 
@@ -1514,9 +1552,10 @@ class OrderController extends Controller
     public function quickUpdateStatus(Request $request, Order $order)
     {
         $validated = $request->validate([
-            'status' => ['nullable', 'in:pending,en_traitement,en_demande,reserved,processing,ready,shipped,delivered,cancelled'],
+            'status' => ['nullable', 'in:pending,en_traitement,en_demande,reserved,processing,ready,shipped,delivered,cancelled,retour'],
             'en_traitement_reason' => ['nullable', 'string', 'max:1000'],
             'cancellation_reason' => ['nullable', 'string', 'max:1000'],
+            'retour_reason' => ['nullable', 'string', 'max:1000'],
             'payment_status' => ['nullable', 'in:pending,partial,paid,failed,refunded'],
             'paid_amount' => ['nullable', 'numeric', 'min:0'],
             'payment_due_date' => ['nullable', 'date'],
@@ -1547,6 +1586,17 @@ class OrderController extends Controller
             ], 422);
         }
 
+        $cleanRetourReason = trim((string) ($validated['retour_reason'] ?? ''));
+        if (($validated['status'] ?? null) === 'retour' && $cleanRetourReason === '') {
+            return response()->json([
+                'success' => false,
+                'message' => "Veuillez indiquer la raison du retour de la commande.",
+                'errors' => [
+                    'retour_reason' => ["La raison du retour est obligatoire."],
+                ],
+            ], 422);
+        }
+
         $hasShippingCost = array_key_exists('shipping_cost', $validated) && $validated['shipping_cost'] !== null;
 
         if (empty($validated['status']) && empty($validated['payment_status']) && empty($validated['tax_mode']) && empty($validated['delivery_type']) && !$hasShippingCost) {
@@ -1555,17 +1605,19 @@ class OrderController extends Controller
 
         $order->load('items.product');
 
-        DB::transaction(function () use ($order, $validated, $hasShippingCost, $cleanCancelReason, $cleanEnTraitementReason) {
-            if (isset($validated['status']) && ($validated['status'] !== $order->status || in_array($validated['status'], ['cancelled', 'en_traitement'], true))) {
+        DB::transaction(function () use ($order, $validated, $hasShippingCost, $cleanCancelReason, $cleanEnTraitementReason, $cleanRetourReason) {
+            if (isset($validated['status']) && ($validated['status'] !== $order->status || in_array($validated['status'], ['cancelled', 'en_traitement', 'retour'], true))) {
                 $originalStatus = $order->status;
                 $newStatus = $validated['status'];
 
-                // Restore stock BEFORE saving status='cancelled' (or reverting to pending / en_traitement) so InventoryMovement records the full reason & staff user
+                // Restore stock BEFORE saving status='cancelled' / 'retour' (or reverting to pending / en_traitement) so InventoryMovement records the full reason & staff user
                 $shouldRestore = !in_array(strtolower((string) $newStatus), Order::STOCK_DEDUCTED_STATUSES, true);
                 if ($shouldRestore && $order->stock_deducted) {
-                    $reason = $newStatus === 'cancelled'
-                        ? "Annulation " . ($order->isDevisRequest() ? 'devis' : 'commande') . " #{$order->order_number} : {$cleanCancelReason}"
-                        : "Retour statut " . ($order->isDevisRequest() ? 'devis' : 'commande') . " #{$order->order_number}";
+                    $reason = match ($newStatus) {
+                        'cancelled' => "Annulation " . ($order->isDevisRequest() ? 'devis' : 'commande') . " #{$order->order_number} : {$cleanCancelReason}",
+                        'retour' => "Retour " . ($order->isDevisRequest() ? 'devis' : 'commande') . " #{$order->order_number} : {$cleanRetourReason}",
+                        default => "Retour statut " . ($order->isDevisRequest() ? 'devis' : 'commande') . " #{$order->order_number}",
+                    };
                     $order->restoreStock(Auth::id(), $reason);
                 }
 
@@ -1596,6 +1648,20 @@ class OrderController extends Controller
                     $order->cancellation_reason = null;
                     $order->cancelled_at = null;
                     $order->cancelled_by = null;
+                }
+
+                if ($newStatus === 'retour') {
+                    $order->retour_reason = $cleanRetourReason;
+                    $order->retour_at = ($originalStatus !== 'retour' || !$order->retour_at)
+                        ? now()
+                        : $order->retour_at;
+                    $order->retour_by = ($originalStatus !== 'retour' || !$order->retour_by)
+                        ? Auth::id()
+                        : $order->retour_by;
+                } elseif ($originalStatus === 'retour') {
+                    $order->retour_reason = null;
+                    $order->retour_at = null;
+                    $order->retour_by = null;
                 }
                 $order->save();
 
@@ -1707,7 +1773,8 @@ class OrderController extends Controller
             'shipped' => (clone $statsQuery)->where('status', 'shipped')->count(),
             'delivered' => (clone $statsQuery)->where('status', 'delivered')->count(),
             'cancelled' => (clone $statsQuery)->where('status', 'cancelled')->count(),
-            'revenue' => (float) (clone $statsQuery)->where('status', '!=', 'cancelled')->sum('total'),
+            'retour' => (clone $statsQuery)->where('status', 'retour')->count(),
+            'revenue' => (float) (clone $statsQuery)->whereNotIn('status', ['cancelled', 'retour'])->sum('total'),
             'total_items' => (int) DB::table('order_items')->whereIn('order_id', (clone $statsQuery)->reorder()->select('orders.id'))->sum('quantity'),
         ];
 
@@ -1727,6 +1794,7 @@ class OrderController extends Controller
                     'reserved' => 'Réservé',
                     'pending' => 'En attente',
                     'cancelled' => 'Annulée',
+                    'retour' => 'Retour',
                     default => ucfirst($order->status)
                 },
                 'en_traitement_reason' => $order->en_traitement_reason,
@@ -1735,6 +1803,9 @@ class OrderController extends Controller
                 'cancellation_reason' => $order->cancellation_reason,
                 'cancelled_at_formatted' => $order->cancelled_at?->format('d/m/Y à H:i'),
                 'cancelled_by_name' => $order->cancelledByUser?->name,
+                'retour_reason' => $order->retour_reason,
+                'retour_at_formatted' => $order->retour_at?->format('d/m/Y à H:i'),
+                'retour_by_name' => $order->retourByUser?->name,
                 'payment_status' => $order->payment_status,
                 'payment_status_label' => match ($order->payment_status) {
                     'paid' => 'Payé',
