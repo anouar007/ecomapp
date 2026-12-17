@@ -114,7 +114,6 @@
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/lipis/flag-icons@7.0.0/css/flag-icons.min.css">
-    <link rel="stylesheet" href="https://unpkg.com/aos@next/dist/aos.css" />
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.min.css">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css"/>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
@@ -235,7 +234,9 @@
                             @php $icon = $catIcons[$cat->slug] ?? 'fa-camera'; @endphp
                             <a href="{{ route('shop.index', ['category' => $cat->slug]) }}" class="pro-cat-card">
                                 <span class="pro-cat-card-icon" style="overflow: hidden; display: flex; align-items: center; justify-content: center;">
-                                    @if($cat->image)
+                                    @if($cat->icon_image)
+                                        <img src="{{ $cat->icon_image }}" loading="lazy" alt="" style="width: 26px; height: 26px;">
+                                    @elseif($cat->image)
                                         <img src="{{ $cat->tile_image }}" loading="lazy" alt="{{ __($cat->name) }}" style="width: 100%; height: 100%; object-fit: cover; border-radius: 6px;" onerror="this.style.display='none'; this.nextElementSibling.style.display='inline-block';">
                                         <i class="fas {{ $icon }}" style="display: none;"></i>
                                     @else
@@ -485,20 +486,9 @@
     @include('frontend.partials.footer')
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
-    <script src="https://unpkg.com/aos@next/dist/aos.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
     <script src="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js"></script>
     <script>
-        @if(setting('frontend_enable_animations'))
-        if (typeof AOS !== 'undefined') {
-            AOS.init({
-                duration: 800,
-                once: true,
-                offset: 100
-            });
-        }
-        @endif
-
         // Mini Cart & Cart Page Functions
         window.updateFloatingCheckout = function(count, total) {
             const wrap = document.getElementById('floatingCheckoutWrap');

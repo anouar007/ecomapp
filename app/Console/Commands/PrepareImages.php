@@ -22,7 +22,7 @@ class PrepareImages extends Command
             $product->large_image;
             $product->images->each->large_url;
         });
-        Category::whereNotNull('image')->get()->each->tile_image;
+        Category::whereNotNull('image')->get()->reject->icon_image->each->tile_image;
 
         $this->newLine();
         $this->info('Images are ready.');

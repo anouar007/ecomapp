@@ -197,6 +197,12 @@ Route::middleware('auth')->group(function () {
         Route::put('menus/{menu}/items', [\App\Http\Controllers\MenuController::class, 'updateItem'])->name('menus.items.update');
         Route::delete('menus/{menu}', [\App\Http\Controllers\MenuController::class, 'destroy'])->name('menus.destroy');
 
+        // Home page promo banners
+        Route::get('banners', [\App\Http\Controllers\BannerController::class, 'index'])->name('banners.index');
+        Route::post('banners', [\App\Http\Controllers\BannerController::class, 'store'])->name('banners.store');
+        Route::patch('banners/{banner}', [\App\Http\Controllers\BannerController::class, 'toggle'])->name('banners.toggle');
+        Route::delete('banners/{banner}', [\App\Http\Controllers\BannerController::class, 'destroy'])->name('banners.destroy');
+
         // Media Manager Routes
         Route::get('media/list', [\App\Http\Controllers\MediaController::class, 'index'])->name('media.index');
         Route::post('media/upload', [\App\Http\Controllers\MediaController::class, 'store'])->name('media.store');

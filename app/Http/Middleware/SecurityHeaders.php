@@ -34,9 +34,9 @@ class SecurityHeaders
             "default-src 'self'; " .
             "script-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; " .
             "style-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com https://fonts.googleapis.com https://cdn.jsdelivr.net; " .
-            "font-src 'self' https://cdnjs.cloudflare.com https://fonts.gstatic.com; " .
+            "font-src 'self' https://cdnjs.cloudflare.com https://fonts.gstatic.com data:; " .
             "img-src 'self' data: https:; " .
-            "connect-src 'self';"
+            "connect-src 'self' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com;"
         );
         
         // Permissions Policy (formerly Feature Policy)

@@ -169,15 +169,23 @@ class Category extends Model
         return asset('storage/' . ltrim($this->image, '/'));
     }
 
-    /**
-     * Get guaranteed thumbnail URL with fallback.
-     */
-    /** Light copy of the photo for category tiles and the menu. */
+    /** The drawn icon for this category, in public/images/category-icons, or null. */
+    public function getIconImageAttribute(): ?string
+    {
+        $file = 'images/category-icons/' . $this->slug . '.svg';
+
+        return is_file(public_path($file)) ? asset($file) . '?v=' . filemtime(public_path($file)) : null;
+    }
+
+    /** Light copy of the photo, for a category that has no icon. */
     public function getTileImageAttribute(): string
     {
         return \App\Support\CardImage::fit($this->image, 600) ?? $this->thumbnail;
     }
 
+    /**
+     * Get guaranteed thumbnail URL with fallback.
+     */
     public function getThumbnailAttribute(): string
     {
         return $this->image_url ?? asset('images/camera/cat_cameras.jpg');

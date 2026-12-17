@@ -129,6 +129,14 @@
                 </a>
             </li>
             @endcan
+            @can('manage_content')
+            <li class="sidebar-menu-item">
+                <a href="{{ route('banners.index') }}" class="sidebar-menu-link {{ request()->routeIs('banners.*') ? 'active' : '' }}">
+                    <i class="fas fa-images"></i>
+                    <span>Bannières promo</span>
+                </a>
+            </li>
+            @endcan
             @can('manage_orders')
             <li class="sidebar-menu-item">
                 <a href="{{ route('orders.index') }}" class="sidebar-menu-link {{ request()->routeIs('orders.*') ? 'active' : '' }}">

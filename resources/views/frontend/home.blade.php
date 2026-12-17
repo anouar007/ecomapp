@@ -35,68 +35,52 @@
 
 <div class="ffh-wrap ffh-home">
 
-    {{-- FEATURED PRODUCTS --}}
-    @if(count($heroSlides))
-    <section class="ffh-hero" id="ffhHero" aria-roledescription="{{ __('carousel') }}" aria-label="{{ __('Featured products') }}">
+    {{-- HERO: one slider, one slide per main category (uploaded promo banners come first) --}}
+    @php $slideCount = $heroBanners->count() + count($categorySlides); @endphp
+    @if($slideCount)
+    <section class="ffh-hero ffh-hero--categories" id="ffhHero" aria-roledescription="{{ __('carousel') }}" aria-label="{{ __('Categories') }}">
         <div class="ffh-hero-stage">
             <div class="ffh-slides">
-                @foreach($heroSlides as $i => $slide)
+                @foreach($heroBanners as $i => $banner)
+                <div class="ffh-slide ffh-slide--banner {{ $i === 0 ? 'is-active' : '' }}" role="group" aria-roledescription="{{ __('slide') }}" aria-label="{{ ($i + 1) . ' / ' . $slideCount }}">
+                    <a @if($banner->href) href="{{ $banner->href }}" @endif>
+                        <img src="{{ $banner->image_url }}" alt="{{ $banner->title }}" @if($i > 0) loading="lazy" @else fetchpriority="high" @endif>
+                    </a>
+                </div>
+                @endforeach
+                @foreach($categorySlides as $i => $slide)
                 @php
-                    $product = $slide['product'];
-                    $slideImg = $slide['image'] ? (\App\Support\CardImage::fit($slide['image'], 1200) ?? asset($slide['image'])) : $product->large_image;
-                    $slidePrice = $product->isOnSale() ? $product->formatted_sale_price : $product->formatted_price;
+                    $n = $heroBanners->count() + $i;
+                    $category = $slide['category'];
+                    $link = route('shop.index', ['category' => $category->slug]);
                 @endphp
-                <div class="ffh-slide {{ $i === 0 ? 'is-active' : '' }}" role="group" aria-roledescription="{{ __('slide') }}" aria-label="{{ ($i + 1) . ' / ' . count($heroSlides) }}">
+                <div class="ffh-slide {{ $n === 0 ? 'is-active' : '' }}" role="group" aria-roledescription="{{ __('slide') }}" aria-label="{{ ($n + 1) . ' / ' . $slideCount }}">
                     <div class="ffh-slide-copy">
-                        <p class="ffh-slide-tag">{{ __($slide['tag']) }}</p>
-                        <{{ $i === 0 ? 'h1' : 'h2' }} class="ffh-slide-title">{{ __($slide['title']) }}</{{ $i === 0 ? 'h1' : 'h2' }}>
-                        <ul class="ffh-slide-points">
-                            @foreach($slide['points'] as $point)
-                            <li><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true"><path d="M5 12l5 5L20 7"></path></svg>{{ __($point) }}</li>
-                            @endforeach
-                        </ul>
-                        <p class="ffh-slide-price"><strong><bdi>{{ $slidePrice }}</bdi></strong> <span>{{ __('incl. VAT') }}</span></p>
+                        <{{ $n === 0 ? 'h1' : 'h2' }} class="ffh-slide-title">{{ $category->short_name }}</{{ $n === 0 ? 'h1' : 'h2' }}>
+                        <p class="ffh-slide-text">{{ __($slide['text']) }}</p>
                         <div class="ffh-slide-actions">
-                            <button type="button" class="ffh-btn ffh-btn-red" onclick="addToCart({{ $product->id }}, 1, this)">@include('frontend.partials.icon-cart'){{ __('Add to cart') }}</button>
-                            <a href="{{ route('shop.show', $product->id) }}" class="ffh-btn ffh-btn-ghost">{{ __('View product') }}</a>
+                            <a href="{{ $link }}" class="ffh-btn ffh-btn-red">{{ __('Shop now') }}</a>
                         </div>
                     </div>
-                    <a class="ffh-slide-media" href="{{ route('shop.show', $product->id) }}" tabindex="-1" aria-hidden="true">
-                        <img src="{{ $slideImg }}" alt="" @if($i > 0) loading="lazy" @else fetchpriority="high" @endif onerror="this.onerror=null; this.src='{{ $fallbackImg }}';">
+                    <a class="ffh-slide-media" href="{{ $link }}" tabindex="-1" aria-hidden="true">
+                        <img src="{{ asset($slide['image']) }}" alt="" @if($n > 0) loading="lazy" @else fetchpriority="high" @endif onerror="this.onerror=null; this.src='{{ $fallbackImg }}';">
                     </a>
                 </div>
                 @endforeach
             </div>
 
-            @if(count($heroSlides) > 1)
+            @if($slideCount > 1)
             <div class="ffh-hero-arrows">
-                <span id="ffhHeroCounter" dir="ltr">1 / {{ count($heroSlides) }}</span>
-                <button type="button" data-hero-step="-1" aria-label="{{ __('Previous product') }}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M15 5l-7 7 7 7"></path></svg></button>
-                <button type="button" data-hero-step="1" class="is-next" aria-label="{{ __('Next product') }}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M9 5l7 7-7 7"></path></svg></button>
+                <button type="button" data-hero-step="-1" aria-label="{{ __('Previous') }}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M15 5l-7 7 7 7"></path></svg></button>
+                <button type="button" data-hero-step="1" aria-label="{{ __('Next') }}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M9 5l7 7-7 7"></path></svg></button>
             </div>
             <div class="ffh-hero-dots">
-                @foreach($heroSlides as $i => $slide)
-                <button type="button" data-hero-go="{{ $i }}" aria-label="{{ __('Show :name', ['name' => $slide['name']]) }}" @if($i === 0) aria-current="true" @endif><span><span class="ffh-progress"></span></span></button>
-                @endforeach
+                @for($i = 0; $i < $slideCount; $i++)
+                <button type="button" data-hero-go="{{ $i }}" aria-label="{{ __('Slide :number', ['number' => $i + 1]) }}" @if($i === 0) aria-current="true" @endif><span><span class="ffh-progress"></span></span></button>
+                @endfor
             </div>
             @endif
         </div>
-
-        @if(count($heroSlides) > 1)
-        <div class="ffh-hero-tabs">
-            @foreach($heroSlides as $i => $slide)
-            @php $product = $slide['product']; @endphp
-            <button type="button" data-hero-go="{{ $i }}" @if($i === 0) aria-current="true" @endif>
-                <img src="{{ $slide['image'] ? (\App\Support\CardImage::fit($slide['image'], 600) ?? asset($slide['image'])) : ($product->card_image ?? $product->thumbnail) }}" alt="" onerror="this.onerror=null; this.src='{{ $fallbackImg }}';">
-                <span class="ffh-hero-tab-text">
-                    <span>{{ $slide['name'] }}</span>
-                    <span><bdi>{{ $product->isOnSale() ? $product->formatted_sale_price : $product->formatted_price }}</bdi></span>
-                </span>
-                <span class="ffh-progress"></span>
-            </button>
-            @endforeach
-        </div>
-        @endif
     </section>
     @endif
 
@@ -111,11 +95,17 @@
     {{-- CATEGORIES --}}
     @if($homeCategories->isNotEmpty())
     <section class="ffh-section" id="categories">
-        <h2 class="ffh-h2">{{ __('Shop by category') }}</h2>
-        <div class="ffh-cats">
+        <div class="ffh-cats-head">
+            <h2 class="ffh-h2">{{ __('Shop by category') }}</h2>
+            <div class="ffh-cats-nav">
+                <button type="button" data-cats-step="-1" aria-label="{{ __('Previous') }}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M15 5l-7 7 7 7"></path></svg></button>
+                <button type="button" data-cats-step="1" aria-label="{{ __('Next') }}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M9 5l7 7-7 7"></path></svg></button>
+            </div>
+        </div>
+        <div class="ffh-cats ffh-cats-slider" id="ffhCats">
             @foreach($homeCategories as $category)
-            <a href="{{ route('shop.index', ['category' => $category->slug]) }}" class="ffh-cat">
-                <img src="{{ $category->tile_image }}" alt="" loading="lazy" onerror="this.onerror=null; this.src='{{ $fallbackImg }}';">
+            <a href="{{ route('shop.index', ['category' => $category->slug]) }}" class="ffh-cat {{ $category->icon_image ? 'ffh-cat--icon' : '' }}">
+                <img src="{{ $category->icon_image ?? $category->tile_image }}" alt="" loading="lazy" onerror="this.onerror=null; this.src='{{ $fallbackImg }}';">
                 <span class="ffh-cat-text">
                     <span class="ffh-cat-name">{{ $category->short_name }}</span>
                     <span class="ffh-cat-count">{{ trans_choice('{1} :count product|[0,*] :count products', $category->products_count) }}</span>
@@ -164,7 +154,11 @@
         <div class="ffh-kit">
             @foreach($kitCategories as $item)
             <a href="{{ route('shop.index', ['category' => $item['category']->slug]) }}">
-                <i class="fas {{ $item['icon'] }}" aria-hidden="true"></i>
+                @if($item['category']->icon_image)
+                    <img src="{{ $item['category']->icon_image }}" alt="" width="48" height="48" loading="lazy">
+                @else
+                    <i class="fas {{ $item['icon'] }}" aria-hidden="true"></i>
+                @endif
                 <span>
                     <strong>{{ $item['category']->short_name }}</strong>
                     <span>{{ __('From') }} <bdi>{{ currency($item['category']->lowest_price) }}</bdi></span>
@@ -283,6 +277,28 @@
 
 @push('scripts')
 <script>
+// Category slider: the arrows move one screen of cards.
+(function () {
+    const track = document.getElementById('ffhCats');
+    if (!track) return;
+    const buttons = document.querySelectorAll('[data-cats-step]');
+    const forward = getComputedStyle(track).direction === 'rtl' ? -1 : 1;
+
+    buttons.forEach(btn => btn.addEventListener('click', () => {
+        track.scrollBy({ left: forward * Number(btn.dataset.catsStep) * track.clientWidth, behavior: 'smooth' });
+    }));
+
+    function update() {
+        const position = Math.abs(track.scrollLeft);
+        buttons[0].disabled = position < 2;
+        buttons[1].disabled = position > track.scrollWidth - track.clientWidth - 2;
+    }
+    track.addEventListener('scroll', update, { passive: true });
+    window.addEventListener('resize', update);
+    update();
+})();
+</script>
+<script>
 // Featured products: the progress bar of the active product drives the slider,
 // so pausing the bar (hover, focus, hidden tab) pauses the slider too.
 (function () {
@@ -290,7 +306,6 @@
     if (!hero) return;
 
     const slides = hero.querySelectorAll('.ffh-slide');
-    const counter = document.getElementById('ffhHeroCounter');
     let current = 0;
     if (slides.length < 2) return;
 
@@ -301,7 +316,6 @@
             if (Number(btn.dataset.heroGo) === current) btn.setAttribute('aria-current', 'true');
             else btn.removeAttribute('aria-current');
         });
-        if (counter) counter.textContent = (current + 1) + ' / ' + slides.length;
     }
 
     hero.addEventListener('click', e => {

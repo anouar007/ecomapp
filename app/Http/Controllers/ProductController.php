@@ -138,6 +138,8 @@ class ProductController extends Controller
             'sku' => ['required', 'string', 'max:255', 'unique:products,sku'],
             'description' => ['nullable', 'string'],
             'price' => ['required', 'numeric', 'min:0'],
+            'sale_price' => ['nullable', 'numeric', 'min:0.01', 'lt:price'],
+            'sale_end_date' => ['nullable', 'date'],
             'cost_price' => ['nullable', 'numeric', 'min:0'],
             'stock' => ['required', 'integer', 'min:0'],
             'min_stock' => ['required', 'integer', 'min:0'],
@@ -145,6 +147,8 @@ class ProductController extends Controller
             'images.*' => ['nullable', 'image', 'max:2048'],
             'status' => ['required', 'in:active,inactive'],
         ]);
+
+        $validated = $this->endPromoAtEndOfDay($validated);
 
         DB::beginTransaction();
         try {
@@ -203,6 +207,8 @@ class ProductController extends Controller
             'sku' => ['required', 'string', 'max:255', 'unique:products,sku,' . $product->id],
             'description' => ['nullable', 'string'],
             'price' => ['required', 'numeric', 'min:0'],
+            'sale_price' => ['nullable', 'numeric', 'min:0.01', 'lt:price'],
+            'sale_end_date' => ['nullable', 'date'],
             'cost_price' => ['nullable', 'numeric', 'min:0'],
             'stock' => ['required', 'integer', 'min:0'],
             'min_stock' => ['required', 'integer', 'min:0'],
@@ -212,6 +218,8 @@ class ProductController extends Controller
             'remove_images' => ['nullable', 'array'],
             'remove_images.*' => ['exists:product_images,id'],
         ]);
+
+        $validated = $this->endPromoAtEndOfDay($validated);
 
         DB::beginTransaction();
         try {
@@ -809,5 +817,16 @@ class ProductController extends Controller
             'data' => $result,
         ]);
     }
-}
 
+    /**
+     * The form gives a day; the promo lasts until the end of it.
+     */
+    private function endPromoAtEndOfDay(array $data): array
+    {
+        if (!empty($data['sale_end_date'])) {
+            $data['sale_end_date'] = \Illuminate\Support\Carbon::parse($data['sale_end_date'])->endOfDay();
+        }
+
+        return $data;
+    }
+}

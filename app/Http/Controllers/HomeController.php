@@ -51,6 +51,18 @@ class HomeController extends Controller
     ];
 
     /**
+     * The hero slider: one photo (public/images/hero) and one line per category.
+     * The lines are translation keys.
+     */
+    private const HERO_CATEGORIES = [
+        'camera'                      => ['image' => 'images/hero/camera.jpg', 'text' => 'Mirrorless, cinema and action cameras for every shoot.'],
+        'objectifs'                   => ['image' => 'images/hero/objectifs.jpg', 'text' => 'Prime, zoom and cinema lenses for every mount.'],
+        'lumieres-materiel-de-studio' => ['image' => 'images/hero/lumiere.jpg', 'text' => 'Flashes, LED lights and softboxes, for the studio and on location.'],
+        'son'                         => ['image' => 'images/hero/son.jpg', 'text' => 'Microphones and recorders for clean, clear sound.'],
+        'stabilisateurs'              => ['image' => 'images/hero/stabilisateurs.jpg', 'text' => 'Gimbals and rigs for smooth, steady footage.'],
+    ];
+
+    /**
      * Products to put in the hero slider, by order of preference.
      *
      * The first three that are active and in stock are shown. Texts are translation
@@ -98,6 +110,27 @@ class HomeController extends Controller
             Cache::put('frontend_home_data', $data, 1800);
         }
 
+        // Not cached: a banner appears as soon as it is saved.
+        $banners = \App\Models\Banner::where('status', 'active')->orderBy('sort_order')->orderByDesc('id')->get();
+        $data['heroBanners'] = $banners->where('position', 'main_hero')->values();
+        $data['sideBanners'] = $banners->where('position', '!=', 'main_hero')->unique('position')->keyBy('position');
+
+        // With promo banners uploaded, the slider is for promotions only.
+        if ($data['heroBanners']->isNotEmpty()) {
+            $data['heroSlides'] = array_values(array_filter($data['heroSlides'], fn ($slide) => $slide['product']->isOnSale()));
+        }
+
+        $data['bestDiscount'] = (int) round((float) Product::where('status', 'active')->where('stock', '>', 0)->onSale()
+            ->max(\Illuminate\Support\Facades\DB::raw('(price - sale_price) / price * 100')));
+
+        // Not cached, so that a category that is renamed or switched off is followed at once.
+        $categories = Category::where('status', 'active')->whereIn('slug', array_keys(self::HERO_CATEGORIES))->get()->keyBy('slug');
+        $data['categorySlides'] = collect(self::HERO_CATEGORIES)
+            ->map(fn ($slide, $slug) => $categories->has($slug) ? $slide + ['category' => $categories->get($slug)] : null)
+            ->filter()
+            ->values()
+            ->all();
+
         return view('frontend.home', $data);
     }
 
@@ -117,8 +150,7 @@ class HomeController extends Controller
         $homeCategories = collect(self::HOME_CATEGORIES)
             ->map(fn ($slug) => $categories->get($slug))
             ->filter()
-            ->merge($categories->except(self::HOME_CATEGORIES)->values())
-            ->take(6)
+            ->merge($categories->reject(fn ($category) => in_array($category->slug, self::HOME_CATEGORIES, true))->values())
             ->values();
 
         $newArrivals = collect(self::ARRIVAL_TABS)
@@ -166,15 +198,21 @@ class HomeController extends Controller
     }
 
     /**
-     * Three products for the hero slider: the curated ones that can be bought
-     * now, completed with the highest-priced products in stock.
+     * Three products for the hero slider: promotions first (biggest discount
+     * first), then the curated products that can be bought now, completed with
+     * the highest-priced products in stock.
      */
     private function heroSlides(): array
     {
-        $slides = [];
+        $slides = $this->promoSlides();
 
         foreach (self::HERO_PRODUCTS as $slide) {
+            if (count($slides) >= 3) {
+                break;
+            }
+
             $product = $this->sellableProducts()
+                ->whereNotIn('id', array_map(fn ($taken) => $taken['product']->id, $slides))
                 ->where('name', 'like', '%' . $slide['match'] . '%')
                 ->orderByDesc('price')
                 ->first();
@@ -205,6 +243,27 @@ class HomeController extends Controller
         }
 
         return $slides;
+    }
+
+    /**
+     * Slides for the products that have a promo price now.
+     */
+    private function promoSlides(): array
+    {
+        return $this->sellableProducts()
+            ->onSale()
+            ->orderByRaw('(price - sale_price) / price desc')
+            ->take(3)
+            ->get()
+            ->map(fn (Product $product) => [
+                'name'    => $product->name,
+                'tag'     => 'Special offer',
+                'title'   => $product->name,
+                'points'  => ['Invoice and 2-year manufacturer warranty', 'Delivery in 24 to 48 h across Morocco', 'Try it at the Casablanca showroom'],
+                'image'   => null,
+                'product' => $product,
+            ])
+            ->all();
     }
 
     /**

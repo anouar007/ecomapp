@@ -196,6 +196,25 @@
 
             <div class="form-row">
                 <div class="form-group">
+                    <label for="sale_price" class="form-label">
+                        <i class="fas fa-percent"></i> Promo Price
+                    </label>
+                    <input type="number" id="sale_price" name="sale_price" class="form-control" value="{{ old('sale_price') }}" placeholder="Leave empty for no promo" step="0.01" min="0.01">
+                    @error('sale_price')<small class="form-help" style="color: #dc2626;">{{ $message }}</small>@enderror
+                    <small class="form-help">Lower than the selling price. The product then appears on the home page slides.</small>
+                </div>
+
+                <div class="form-group">
+                    <label for="sale_end_date" class="form-label">
+                        <i class="fas fa-calendar"></i> Promo Ends
+                    </label>
+                    <input type="date" id="sale_end_date" name="sale_end_date" class="form-control" value="{{ old('sale_end_date') }}">
+                    <small class="form-help">Last day of the promo. Leave empty for no end date.</small>
+                </div>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
                     <label for="stock" class="form-label">
                         <i class="fas fa-boxes"></i> Current Stock <span class="required">*</span>
                     </label>
