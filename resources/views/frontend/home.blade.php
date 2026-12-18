@@ -95,18 +95,33 @@
 {{-- =========================================================================
      1. HERO SECTION (DJI Osmo 360 + Osmo Pocket 4 + Godox AD800Pro)
      ========================================================================= --}}
+@php
+    $topImg = $heroSideTop?->image_url ?? asset('images/camera/banner_osmo_pocket.jpg');
+    $topTag = $heroSideTop?->badge ?? 'GIMBAL 4K COMPACT';
+    $topLink = $heroSideTop?->link ?? route('shop.index', ['q' => 'Osmo Pocket']);
+    $topBtn = $heroSideTop?->button_text ?? 'Acheter';
+
+    $botImg = $heroSideBottom?->image_url ?? asset('images/camera/banner_godox_ad800.jpg');
+    $botTag = $heroSideBottom?->badge ?? 'OUTDOOR FLASH 800W';
+    $botLink = $heroSideBottom?->link ?? route('shop.index', ['q' => 'Godox AD800']);
+    $botBtn = $heroSideBottom?->button_text ?? 'Découvrez la GODOX AD800 PRO';
+@endphp
 <section class="hero-winashop-section py-3">
     <div class="container">
         <h1 class="visually-hidden">{{ setting('app_name', 'WINA SHOP') }} — {{ __('Matériel Photo, Vidéo, Caméras & Drones au Maroc') }}</h1>
-        <div class="row g-3">
-            {{-- Big Hero Banner Slider on Left --}}
+        <div class="row g-3 align-items-start hero-responsive-row">
+            {{-- Big Hero Banner Slider on Left (Fixed 16:9 Ratio) --}}
             <div class="col-lg-8">
                 <div class="hero-main-card position-relative overflow-hidden">
                     <div class="swiper hero-main-swiper">
                         <div class="swiper-wrapper">
                             @forelse($heroSlides as $slide)
                             <div class="swiper-slide hero-slide-item" style="background-color: #0b0f19;">
-                                <div class="hero-main-bg" style="background-image: url('{{ $slide->image_url }}');"></div>
+                                <img src="{{ $slide->image_url }}"
+                                     alt="{{ $slide->title }}"
+                                     class="hero-main-img"
+                                     decoding="async"
+                                     @if($loop->first) fetchpriority="high" @else loading="lazy" @endif>
                                 <div class="hero-main-overlay"></div>
                                 <a href="{{ $slide->link ?: route('shop.index') }}" class="stretched-link" aria-label="{{ $slide->title }}"></a>
                                 
@@ -126,7 +141,11 @@
                             </div>
                             @empty
                             <div class="swiper-slide hero-slide-item" style="background-color: #0b0f19;">
-                                <div class="hero-main-bg" style="background-image: url('{{ asset('images/camera/hero_winashop.jpg') }}');"></div>
+                                <img src="{{ asset('images/camera/hero_winashop.jpg') }}"
+                                     alt="DJI Osmo 360 All-In-One"
+                                     class="hero-main-img"
+                                     decoding="async"
+                                     fetchpriority="high">
                                 <div class="hero-main-overlay"></div>
                                 <a href="{{ route('shop.index', ['q' => 'DJI Osmo 360']) }}" class="stretched-link" aria-label="DJI Osmo 360 All in One"></a>
                                 
@@ -157,24 +176,22 @@
                 </div>
             </div>
 
-            {{-- 2 Stacked Cards on Right (Side-by-side on tablet, stacked on desktop) --}}
+            {{-- 2 Stacked Cards on Right (Side-by-side on tablet, stacked on desktop & mobile) --}}
             <div class="col-lg-4">
-                <div class="d-flex flex-column flex-sm-row flex-lg-column gap-3 h-100">
+                <div class="hero-side-stack">
                     {{-- Top Card: e.g. DJI Osmo Pocket 4 --}}
-                    @php 
-                        $topImg = $heroSideTop?->image_url ?? asset('images/camera/banner_osmo_pocket.jpg');
-                        $topTag = $heroSideTop?->badge ?? 'GIMBAL 4K COMPACT';
-                        $topLink = $heroSideTop?->link ?? route('shop.index', ['q' => 'Osmo Pocket']);
-                        $topBtn = $heroSideTop?->button_text ?? 'Acheter';
-                    @endphp
-                    <div class="hero-side-card position-relative overflow-hidden flex-fill" style="min-height: 236px;" title="{{ $heroSideTop?->title ?? '' }}">
-                        <div class="hero-side-bg" style="background-image: url('{{ $topImg }}');"></div>
-                        <div class="position-absolute top-0 start-0 w-100 h-100" style="background: linear-gradient(180deg, rgba(15,23,42,0.15) 0%, rgba(15,23,42,0.6) 100%); pointer-events: none;"></div>
+                    <div class="hero-side-card position-relative overflow-hidden" title="{{ $heroSideTop?->title ?? '' }}">
+                        <img src="{{ $topImg }}"
+                             alt="{{ $heroSideTop?->title ?? $topTag }}"
+                             class="hero-side-img"
+                             decoding="async"
+                             fetchpriority="high">
+                        <div class="position-absolute top-0 start-0 w-100 h-100" style="background: linear-gradient(180deg, rgba(15,23,42,0.12) 0%, rgba(15,23,42,0.58) 100%); pointer-events: none;"></div>
                         <span class="hero-side-tag">{{ $topTag }}</span>
                         @if(!empty($heroSideTop?->title))
                             <span class="visually-hidden">{{ $heroSideTop->title }}</span>
                         @endif
-                        <div class="position-absolute bottom-0 start-0 m-3 z-2">
+                        <div class="position-absolute bottom-0 start-0 m-2 m-md-3 z-2">
                             <a href="{{ $topLink }}" class="btn hero-action-btn" aria-label="{{ $heroSideTop?->title ?? $topBtn }}">
                                 <span>{{ $topBtn }}</span>
                                 <i class="fas fa-arrow-right" style="font-size: 11px;"></i>
@@ -183,20 +200,18 @@
                     </div>
 
                     {{-- Bottom Card: e.g. Godox AD800Pro --}}
-                    @php 
-                        $botImg = $heroSideBottom?->image_url ?? asset('images/camera/banner_godox_ad800.jpg');
-                        $botTag = $heroSideBottom?->badge ?? 'OUTDOOR FLASH 800W';
-                        $botLink = $heroSideBottom?->link ?? route('shop.index', ['q' => 'Godox AD800']);
-                        $botBtn = $heroSideBottom?->button_text ?? 'Découvrez la GODOX AD800 PRO';
-                    @endphp
-                    <div class="hero-side-card position-relative overflow-hidden flex-fill" style="min-height: 236px;" title="{{ $heroSideBottom?->title ?? '' }}">
-                        <div class="hero-side-bg" style="background-image: url('{{ $botImg }}');"></div>
-                        <div class="position-absolute top-0 start-0 w-100 h-100" style="background: linear-gradient(180deg, rgba(15,23,42,0.15) 0%, rgba(15,23,42,0.6) 100%); pointer-events: none;"></div>
+                    <div class="hero-side-card position-relative overflow-hidden" title="{{ $heroSideBottom?->title ?? '' }}">
+                        <img src="{{ $botImg }}"
+                             alt="{{ $heroSideBottom?->title ?? $botTag }}"
+                             class="hero-side-img"
+                             decoding="async"
+                             loading="lazy">
+                        <div class="position-absolute top-0 start-0 w-100 h-100" style="background: linear-gradient(180deg, rgba(15,23,42,0.12) 0%, rgba(15,23,42,0.58) 100%); pointer-events: none;"></div>
                         <span class="hero-side-tag">{{ $botTag }}</span>
                         @if(!empty($heroSideBottom?->title))
                             <span class="visually-hidden">{{ $heroSideBottom->title }}</span>
                         @endif
-                        <div class="position-absolute bottom-0 start-0 m-3 z-2">
+                        <div class="position-absolute bottom-0 start-0 m-2 m-md-3 z-2">
                             <a href="{{ $botLink }}" class="btn hero-action-btn" aria-label="{{ $heroSideBottom?->title ?? $botBtn }}">
                                 <span>{{ $botBtn }}</span>
                                 <i class="fas fa-arrow-right" style="font-size: 11px;"></i>
@@ -1156,6 +1171,71 @@
     .btn-selection-catalogue span {
         color: #ffffff !important;
     }
+
+    /* =========================================================================
+       FIXED 16:9 ASPECT-RATIO HERO SLIDER & SIDE BANNERS (ALL DEVICES)
+       Recommended image sizes:
+       - Main Slider: 1600 x 900 px (or 1920 x 1080 px) [16:9]
+       - Side Cards:   800 x 450 px (or 1280 x 720 px)  [16:9]
+       ========================================================================= */
+    .hero-winashop-section .hero-main-card {
+        width: 100% !important;
+        height: auto !important;
+        min-height: 0 !important;
+        aspect-ratio: 16 / 9 !important;
+        background-color: #0b0f19;
+    }
+    .hero-winashop-section .hero-main-swiper,
+    .hero-winashop-section .hero-main-swiper .swiper-wrapper,
+    .hero-winashop-section .hero-slide-item {
+        width: 100% !important;
+        height: 100% !important;
+    }
+    .hero-winashop-section .hero-main-img,
+    .hero-winashop-section .hero-side-img {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        object-position: center;
+        display: block;
+        transition: transform 0.7s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .hero-winashop-section .hero-main-card:hover .hero-main-img {
+        transform: scale(1.025);
+    }
+    .hero-winashop-section .hero-side-card:hover .hero-side-img {
+        transform: scale(1.03);
+    }
+    .hero-winashop-section .hero-side-stack {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 1rem;
+        width: 100%;
+    }
+    .hero-winashop-section .hero-side-card {
+        width: 100% !important;
+        height: auto !important;
+        min-height: 0 !important;
+        aspect-ratio: 16 / 9 !important;
+        background-color: #111827;
+    }
+    @media (min-width: 576px) and (max-width: 991.98px) {
+        .hero-winashop-section .hero-side-stack {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            align-items: start;
+        }
+    }
+    @media (max-width: 575.98px) {
+        .hero-winashop-section .hero-side-stack {
+            gap: 0.75rem;
+        }
+        .hero-winashop-section .hero-action-btn {
+            font-size: 0.72rem !important;
+            padding: 5px 11px !important;
+        }
+    }
 </style>
 @endpush
 
@@ -1170,6 +1250,9 @@ document.addEventListener('DOMContentLoaded', function() {
         const heroSwiper = new Swiper('.hero-main-swiper', {
             slidesPerView: 1,
             loop: heroSlideCount > 1,
+            observer: true,
+            observeParents: true,
+            updateOnWindowResize: true,
             speed: 750,
             effect: 'fade',
             fadeEffect: {

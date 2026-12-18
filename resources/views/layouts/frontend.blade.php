@@ -5394,6 +5394,12 @@
         window.addEventListener('pagehide', function() {
             sendPresence(true);
         });
+
+        if ('serviceWorker' in navigator) {
+            navigator.serviceWorker.getRegistrations().then(function (regs) {
+                regs.forEach(function (reg) { reg.unregister(); });
+            }).catch(function () {});
+        }
     })();
     </script>
     @stack('scripts')

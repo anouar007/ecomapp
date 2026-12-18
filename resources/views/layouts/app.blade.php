@@ -2216,6 +2216,12 @@
 
         document.addEventListener('DOMContentLoaded', initLiveProductSearch);
         document.addEventListener('spa:navigated', initLiveProductSearch);
+
+        if ('serviceWorker' in navigator) {
+            navigator.serviceWorker.getRegistrations().then(function (regs) {
+                regs.forEach(function (reg) { reg.unregister(); });
+            }).catch(function () {});
+        }
     })();
     </script>
 </body>
