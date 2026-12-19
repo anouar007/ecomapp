@@ -140,10 +140,6 @@ class DevisRequestController extends Controller
                 $order->retour_at = null;
                 $order->retour_by = null;
             }
-                $order->cancellation_reason = null;
-                $order->cancelled_at = null;
-                $order->cancelled_by = null;
-            }
 
             if ($newStatus === 'delivered' && $oldStatus !== 'delivered' && $newDocType === 'facture') {
                 $order->payment_status = 'paid';
