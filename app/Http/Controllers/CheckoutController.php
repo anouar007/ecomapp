@@ -394,7 +394,7 @@ class CheckoutController extends Controller
                 'badge_class' => 'bg-primary-subtle text-primary border border-primary-subtle',
                 'badge_icon' => 'fas fa-truck-fast me-1.5',
                 'title' => __('Votre commande est en route !'),
-                'subtitle' => __('Votre colis a été remis à notre transporteur express et sera livré sous 24h à 48h.'),
+                'subtitle' => __('Votre colis a été remis à notre transporteur et vous sera livré rapidement.'),
                 'icon' => 'fas fa-truck-fast',
                 'accent' => 'linear-gradient(90deg, #3b82f6 0%, #1d4ed8 50%, #059669 100%)',
                 'icon_bg' => 'linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%)',

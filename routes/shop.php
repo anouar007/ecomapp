@@ -74,6 +74,7 @@ Route::patch('/cart/update', [\App\Http\Controllers\CartController::class, 'upda
 Route::delete('/cart/remove', [\App\Http\Controllers\CartController::class, 'remove'])->name('cart.remove');
 Route::get('/cart/mini', [\App\Http\Controllers\CartController::class, 'miniCartItems'])->name('cart.mini');
 Route::get('/cart/mini-footer', [\App\Http\Controllers\CartController::class, 'miniCartFooter'])->name('cart.miniFooter');
+Route::get('/cart/added/{id}', [\App\Http\Controllers\CartController::class, 'added'])->whereNumber('id')->name('cart.added');
 Route::post('/cart/apply-coupon', [\App\Http\Controllers\CartController::class, 'applyCoupon'])->name('cart.applyCoupon');
 Route::post('/cart/remove-coupon', [\App\Http\Controllers\CartController::class, 'removeCoupon'])->name('cart.removeCoupon');
 

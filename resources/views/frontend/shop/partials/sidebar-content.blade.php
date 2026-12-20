@@ -1,64 +1,4 @@
-{{-- Price Range Card (Budget MAD) --}}
-<div class="shop-filter-card mb-3">
-    <div class="shop-filter-header d-flex align-items-center justify-content-between mb-2.5 pb-2 border-bottom">
-        <div class="shop-filter-title m-0 d-flex align-items-center gap-2 fw-bold text-dark text-uppercase fs-xs" style="letter-spacing: 0.5px;">
-            <i class="fas fa-coins text-danger"></i>
-            <span>{{ __('Budget (MAD)') }}</span>
-        </div>
-        <button type="button" class="sidebar-reset-pill" id="sidebarPriceResetBtn" onclick="if(window.removeFilter){window.removeFilter('price');}" title="{{ __('Effacer le filtre prix') }}" style="{{ !(request('min_price') || request('max_price')) ? 'display: none;' : '' }}">
-            <i class="fas fa-times"></i>
-            <span>{{ __('Effacer') }}</span>
-        </button>
-    </div>
-
-    <form id="priceFilterForm">
-        {{-- Dual-Range Interactive Slider --}}
-        <div class="price-slider-wrap mb-3 px-1">
-            <div class="price-slider-track-container position-relative">
-                <div class="price-slider-track"></div>
-                <div class="price-slider-fill" id="priceSliderFill"></div>
-                <input type="range" class="price-range-slider" id="priceRangeMin" min="0" max="65000" step="250" value="{{ request('min_price', 0) ?: 0 }}" aria-label="{{ __('Budget minimum') }}">
-                <input type="range" class="price-range-slider" id="priceRangeMax" min="0" max="65000" step="250" value="{{ request('max_price', 65000) ?: 65000 }}" aria-label="{{ __('Budget maximum') }}">
-            </div>
-            <div class="price-slider-scale d-flex justify-content-between align-items-center mt-1">
-                <span class="price-scale-val">0 DH</span>
-                <span class="price-scale-val">65k+ DH</span>
-            </div>
-        </div>
-
-        {{-- Numeric Min & Max Input Containers --}}
-        <div class="shop-price-inputs-row mb-3">
-            <div class="shop-price-col">
-                <div class="price-field-micro-label">{{ __('Minimum') }}</div>
-                <label for="sidebarMinPrice" class="price-input-box mb-0">
-                    <input type="number" id="sidebarMinPrice" name="min_price" class="price-number-input shop-price-input"
-                           placeholder="0" value="{{ request('min_price') }}" min="0" max="65000" step="50" inputmode="numeric" autocomplete="off">
-                </label>
-            </div>
-
-            <div class="price-range-arrow">
-                <i class="fas fa-arrow-right"></i>
-            </div>
-
-            <div class="shop-price-col">
-                <div class="price-field-micro-label">{{ __('Maximum') }}</div>
-                <label for="sidebarMaxPrice" class="price-input-box mb-0">
-                    <input type="number" id="sidebarMaxPrice" name="max_price" class="price-number-input shop-price-input"
-                           placeholder="Max" value="{{ request('max_price') }}" min="0" max="65000" step="50" inputmode="numeric" autocomplete="off">
-                </label>
-            </div>
-        </div>
-
-        {{-- Preset Budget Chips (2x2 Grid Calibrated to Real Catalog Distribution) --}}
-        <div class="sidebar-budget-grid">
-            <button type="button" class="sidebar-budget-chip" data-min="0" data-max="1000">&lt; 1 000 DH</button>
-            <button type="button" class="sidebar-budget-chip" data-min="1000" data-max="5000">1k – 5k DH</button>
-            <button type="button" class="sidebar-budget-chip" data-min="5000" data-max="15000">5k – 15k DH</button>
-            <button type="button" class="sidebar-budget-chip" data-min="15000" data-max="">+ 15k DH</button>
-        </div>
-    </form>
-</div>
-
+@if(($only ?? null) !== 'budget')
 {{-- Categories Card (Rayons Pro) --}}
 @php
     $catIcons = $catIcons ?? [
@@ -88,7 +28,7 @@
     <div class="shop-filter-header d-flex align-items-center justify-content-between mb-2.5 pb-2 border-bottom">
         <div class="shop-filter-title m-0 d-flex align-items-center gap-2 fw-bold text-dark text-uppercase fs-xs" style="letter-spacing: 0.5px;">
             <i class="fas fa-layer-group text-danger"></i>
-            <span>{{ __('Rayons Pro') }}</span>
+            <span>{{ __('Rayons') }}</span>
         </div>
         <div class="d-flex align-items-center gap-2">
             <button type="button" class="sidebar-reset-pill shop-cat-link" id="sidebarCatResetBtn" data-slug="" data-name="{{ __('Tout le catalogue') }}" title="{{ __('Voir tous les rayons') }}" style="{{ !request('category') ? 'display: none;' : '' }}">
@@ -153,5 +93,65 @@
         </div>
     </div>
 </div>
+@endif
 
+{{-- Price Range Card (Budget MAD) --}}
+<div class="shop-filter-card mb-3">
+    <div class="shop-filter-header d-flex align-items-center justify-content-between mb-2.5 pb-2 border-bottom">
+        <div class="shop-filter-title m-0 d-flex align-items-center gap-2 fw-bold text-dark text-uppercase fs-xs" style="letter-spacing: 0.5px;">
+            <i class="fas fa-coins text-danger"></i>
+            <span>{{ __('Budget') }}</span>
+        </div>
+        <button type="button" class="sidebar-reset-pill" id="sidebarPriceResetBtn" onclick="if(window.removeFilter){window.removeFilter('price');}" title="{{ __('Effacer le filtre prix') }}" style="{{ !(request('min_price') || request('max_price')) ? 'display: none;' : '' }}">
+            <i class="fas fa-times"></i>
+            <span>{{ __('Effacer') }}</span>
+        </button>
+    </div>
 
+    <form id="priceFilterForm">
+        {{-- Dual-Range Interactive Slider --}}
+        <div class="price-slider-wrap mb-3 px-1">
+            <div class="price-slider-track-container position-relative">
+                <div class="price-slider-track"></div>
+                <div class="price-slider-fill" id="priceSliderFill"></div>
+                <input type="range" class="price-range-slider" id="priceRangeMin" min="0" max="65000" step="250" value="{{ request('min_price', 0) ?: 0 }}" aria-label="{{ __('Budget minimum') }}">
+                <input type="range" class="price-range-slider" id="priceRangeMax" min="0" max="65000" step="250" value="{{ request('max_price', 65000) ?: 65000 }}" aria-label="{{ __('Budget maximum') }}">
+            </div>
+            <div class="price-slider-scale d-flex justify-content-between align-items-center mt-1">
+                <span class="price-scale-val">0 DH</span>
+                <span class="price-scale-val">65k+ DH</span>
+            </div>
+        </div>
+
+        {{-- Numeric Min & Max Input Containers --}}
+        <div class="shop-price-inputs-row mb-3">
+            <div class="shop-price-col">
+                <div class="price-field-micro-label">{{ __('Minimum') }}</div>
+                <label for="sidebarMinPrice" class="price-input-box mb-0">
+                    <input type="number" id="sidebarMinPrice" name="min_price" class="price-number-input shop-price-input"
+                           placeholder="0" value="{{ request('min_price') }}" min="0" max="65000" step="50" inputmode="numeric" autocomplete="off">
+                </label>
+            </div>
+
+            <div class="price-range-arrow">
+                <i class="fas fa-arrow-right"></i>
+            </div>
+
+            <div class="shop-price-col">
+                <div class="price-field-micro-label">{{ __('Maximum') }}</div>
+                <label for="sidebarMaxPrice" class="price-input-box mb-0">
+                    <input type="number" id="sidebarMaxPrice" name="max_price" class="price-number-input shop-price-input"
+                           placeholder="Max" value="{{ request('max_price') }}" min="0" max="65000" step="50" inputmode="numeric" autocomplete="off">
+                </label>
+            </div>
+        </div>
+
+        {{-- Preset Budget Chips (2x2 Grid Calibrated to Real Catalog Distribution) --}}
+        <div class="sidebar-budget-grid">
+            <button type="button" class="sidebar-budget-chip" data-min="0" data-max="1000">&lt; 1 000 DH</button>
+            <button type="button" class="sidebar-budget-chip" data-min="1000" data-max="5000">1k – 5k DH</button>
+            <button type="button" class="sidebar-budget-chip" data-min="5000" data-max="15000">5k – 15k DH</button>
+            <button type="button" class="sidebar-budget-chip" data-min="15000" data-max="">+ 15k DH</button>
+        </div>
+    </form>
+</div>

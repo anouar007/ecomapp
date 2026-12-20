@@ -1,0 +1,3345 @@
+/* ==========================================================================
+   CAMERALIK — Clean WinaShop-Inspired "Optical Copper & Obsidian" Design
+   Clean, airy e-commerce hierarchy with a unique CameraLik identity:
+   Pure White (#FFFFFF) + Cool Stone (#F6F7F9) + Obsidian (#0B0F19) + Copper (#E85A1B).
+   ========================================================================== */
+
+:root {
+    --wina-brand: #e85a1b;
+    --wina-brand-hover: #c94810;
+    --wina-brand-soft: #fff6f1;
+    --wina-brand-border: #fbd5c2;
+    --wina-brand-glow: rgba(232, 90, 27, 0.24);
+
+    --wina-dark: #0b0f19;
+    --wina-dark-2: #141a29;
+    --wina-canvas: #f6f7f9;
+    --wina-surface: #ffffff;
+    --wina-subtle: #f8fafc;
+    --wina-ink: #0f172a;
+    --wina-ink-2: #334155;
+    --wina-muted: #64748b;
+    --wina-faint: #94a3b8;
+    --wina-border: #e5e7eb;
+    --wina-border-strong: #d1d5db;
+    --wina-ok: #059669;
+
+    /* Global bridge for Shop, PDP, Cart, Checkout */
+    --clk-ink: #0b0f19 !important;
+    --clk-ink-2: #1e293b !important;
+    --clk-muted: #64748b !important;
+    --clk-faint: #94a3b8 !important;
+    --clk-line: #e5e7eb !important;
+    --clk-line-2: #d1d5db !important;
+    --clk-soft: #f8fafc !important;
+    --clk-soft-2: #f1f5f9 !important;
+    --clk-accent: #e85a1b !important;
+    --clk-accent-ink: #c94810 !important;
+    --clk-accent-soft: #fff6f1 !important;
+    --clk-ok: #059669 !important;
+    --clk-ok-soft: #ecfdf5 !important;
+    --clk-radius: 16px !important;
+    --clk-radius-md: 12px !important;
+    --clk-radius-sm: 8px !important;
+    --clk-max: 1280px !important;
+    --clk-font: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif !important;
+    --clk-display: 'Plus Jakarta Sans', 'Inter', -apple-system, sans-serif !important;
+    --clk-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace !important;
+
+    --bs-primary: #0b0f19 !important;
+    --bs-primary-rgb: 11, 15, 25 !important;
+    --bs-danger: #e85a1b !important;
+    --bs-danger-rgb: 232, 90, 27 !important;
+    --bs-body-bg: #f6f7f9 !important;
+    --bs-body-color: #0f172a !important;
+    --bs-border-color: #e5e7eb !important;
+}
+
+html[dir="rtl"] {
+    --clk-font: 'Cairo', 'Inter', sans-serif !important;
+    --clk-display: 'Cairo', 'Plus Jakarta Sans', sans-serif !important;
+}
+
+html body {
+    background: var(--wina-canvas) !important;
+    color: var(--wina-ink) !important;
+    font-family: var(--clk-font) !important;
+    -webkit-font-smoothing: antialiased;
+}
+
+h1, h2, h3, h4, h5, h6 {
+    font-family: var(--clk-display) !important;
+    letter-spacing: -0.025em;
+}
+
+.clk-wrap,
+.container-shop {
+    max-width: 1280px !important;
+    margin-left: auto !important;
+    margin-right: auto !important;
+}
+
+.text-accent,
+.text-danger,
+.text-brand-red {
+    color: var(--wina-brand) !important;
+}
+
+.bg-danger {
+    background-color: var(--wina-brand) !important;
+}
+
+/* ── Brand Logo & Loader ───────────────────────────────────────────────── */
+.clk-brand-mark {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    text-decoration: none !important;
+}
+
+.clk-logo-emblem {
+    border-radius: 11px;
+    background: var(--wina-dark);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    box-shadow: 0 2px 8px rgba(11, 15, 25, 0.14);
+}
+
+.clk-brand-mark.is-white .clk-logo-emblem {
+    background: #1e293b;
+}
+
+.clk-logo-texts {
+    display: flex;
+    flex-direction: column;
+    line-height: 1;
+}
+
+.clk-brand-mark .clk-logo-word,
+.wina-loader .clk-loader-word {
+    font-family: var(--clk-display) !important;
+    font-weight: 800 !important;
+    font-size: 18px !important;
+    letter-spacing: -0.03em !important;
+    color: var(--wina-ink) !important;
+}
+
+.clk-brand-mark.is-white .clk-logo-word {
+    color: #ffffff !important;
+}
+
+.clk-brand-mark .clk-logo-word span,
+.wina-loader .clk-loader-word span {
+    color: var(--wina-brand) !important;
+}
+
+.clk-logo-sub {
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--wina-faint);
+    margin-top: 3px;
+}
+
+.wina-loader {
+    background: #ffffff !important;
+}
+
+.wina-loader .clk-loader-bar i {
+    background: var(--wina-brand) !important;
+}
+
+/* ── 0. Slim Top Utility Bar ───────────────────────────────────────────── */
+.clk-topbar.wina-topbar {
+    background: var(--wina-dark) !important;
+    color: #e2e8f0 !important;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08) !important;
+    padding: 7px 0 !important;
+    font-size: 12px !important;
+}
+
+.wina-topbar-inner {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 12px !important;
+}
+
+.wina-topbar-left,
+.wina-topbar-right {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.wina-topbar-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    color: #cbd5e1;
+    font-weight: 500;
+}
+
+.wina-pulse-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--wina-brand);
+    box-shadow: 0 0 8px var(--wina-brand);
+    display: inline-block;
+    flex-shrink: 0;
+}
+
+.wina-topbar-sep {
+    color: rgba(255, 255, 255, 0.22);
+}
+
+.wina-topbar-phone {
+    color: #e2e8f0 !important;
+    text-decoration: none !important;
+    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.wina-topbar-phone i {
+    color: var(--wina-brand);
+    font-size: 11px;
+}
+
+.clk-topbar-wa.wina-topbar-wa {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 3px 11px !important;
+    border-radius: 999px !important;
+    background: rgba(16, 185, 129, 0.16) !important;
+    border: 1px solid rgba(16, 185, 129, 0.35) !important;
+    color: #6ee7b7 !important;
+    font-size: 11.5px !important;
+    font-weight: 700 !important;
+    text-decoration: none !important;
+}
+
+.clk-topbar-wa.wina-topbar-wa:hover {
+    background: var(--wina-ok) !important;
+    border-color: var(--wina-ok) !important;
+    color: #ffffff !important;
+}
+
+/* ── 1. Sticky Single-Row Header ───────────────────────────────────────── */
+.clk-navbar-wrap.wina-header {
+    background: rgba(255, 255, 255, 0.96) !important;
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border-bottom: 1px solid var(--wina-border) !important;
+    height: auto !important;
+    box-shadow: 0 2px 10px rgba(15, 23, 42, 0.03) !important;
+}
+
+.clk-navbar-wrap.wina-header.is-scrolled {
+    box-shadow: 0 8px 24px rgba(15, 23, 42, 0.07) !important;
+}
+
+.wina-hdr-row {
+    height: 62px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+}
+
+.wina-hdr-left {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-shrink: 0;
+}
+
+.wina-mega {
+    position: relative;
+}
+
+.clk-mega-btn.wina-cat-btn {
+    height: 33px !important;
+    padding: 0 11px !important;
+    border-radius: 8px !important;
+    background: var(--wina-dark) !important;
+    border: 1px solid var(--wina-dark) !important;
+    color: #ffffff !important;
+    font-size: 11px !important;
+    font-weight: 800 !important;
+    letter-spacing: 0.04em;
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: 6px !important;
+    transition: all 0.18s ease !important;
+}
+
+.clk-mega-btn.wina-cat-btn svg {
+    width: 13px;
+    height: 13px;
+}
+
+.clk-mega-btn.wina-cat-btn .clk-mega-caret {
+    width: 10px;
+    height: 10px;
+}
+
+.clk-mega-btn.wina-cat-btn:hover,
+.clk-mega-btn.wina-cat-btn[aria-expanded="true"] {
+    background: var(--wina-brand) !important;
+    border-color: var(--wina-brand) !important;
+    color: #ffffff !important;
+}
+
+html body .wina-mega .clk-mega-panel.wina-mega-panel {
+    top: calc(100% + 12px) !important;
+    left: 0 !important;
+    min-width: 720px;
+    background: #ffffff !important;
+    border: 1px solid var(--wina-border) !important;
+    border-top: 2px solid var(--wina-brand) !important;
+    border-radius: 18px !important;
+    padding: 18px 20px !important;
+    box-shadow: 0 24px 52px -12px rgba(15, 23, 42, 0.16) !important;
+    z-index: 1080;
+}
+
+html body .wina-mega .wina-mega-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-bottom: 12px;
+    margin-bottom: 14px;
+    border-bottom: 1px solid #f1f5f9;
+    font-family: var(--clk-mono);
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--wina-muted);
+}
+
+html body .wina-mega .wina-mega-title {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+}
+
+html body .wina-mega .wina-mega-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--wina-brand);
+    box-shadow: 0 0 0 3px rgba(232, 90, 27, 0.16);
+}
+
+html body .wina-mega .wina-mega-head a {
+    color: var(--wina-brand) !important;
+    text-decoration: none !important;
+    font-family: var(--clk-sans);
+    text-transform: none;
+    letter-spacing: 0;
+    font-size: 12.5px;
+    font-weight: 700;
+}
+
+html body .wina-mega .wina-mega-head a:hover {
+    color: var(--wina-brand-hover) !important;
+}
+
+html body .wina-mega .clk-mega-grid.wina-mega-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+}
+
+html body .wina-mega .wina-mega-item {
+    display: flex !important;
+    align-items: center !important;
+    gap: 10px !important;
+    border-radius: 12px !important;
+    padding: 8px 10px !important;
+    background: #f8fafc !important;
+    border: 1px solid #e2e8f0 !important;
+    text-decoration: none !important;
+    transition: all 0.18s ease !important;
+}
+
+html body .wina-mega .wina-mega-item:hover,
+html body .wina-mega .wina-mega-item.active {
+    background: #fff5f0 !important;
+    border-color: rgba(232, 90, 27, 0.45) !important;
+    transform: translateY(-1px);
+}
+
+html body .wina-mega .wina-mega-item.is-occasion {
+    background: var(--wina-brand-soft) !important;
+    border-color: var(--wina-brand-border) !important;
+}
+
+html body .wina-mega .wina-mega-item .clk-mega-ico {
+    width: 38px;
+    height: 28px;
+    border-radius: 7px !important;
+    background: #0b0f19 !important;
+    border: 1px solid rgba(15, 23, 42, 0.12);
+    color: var(--wina-brand) !important;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    overflow: hidden;
+}
+
+html body .wina-mega .wina-mega-item:hover .clk-mega-ico,
+html body .wina-mega .wina-mega-item.active .clk-mega-ico {
+    background: #0b0f19 !important;
+    border-color: var(--wina-brand) !important;
+}
+
+html body .wina-mega .wina-mega-item .clk-mega-ico img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+
+html body .wina-mega .wina-mega-item .clk-mega-name {
+    color: var(--wina-ink) !important;
+    font-size: 12.5px !important;
+    font-weight: 600 !important;
+    line-height: 1.25;
+}
+
+html body .wina-mega .wina-mega-item:hover .clk-mega-name,
+html body .wina-mega .wina-mega-item.active .clk-mega-name {
+    color: var(--wina-brand) !important;
+}
+
+html body .wina-mega .wina-mega-item .clk-mega-count {
+    font-family: var(--clk-mono);
+    font-size: 10.5px;
+    font-weight: 700;
+    color: var(--wina-muted) !important;
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    padding: 2px 7px;
+    border-radius: 999px;
+    flex-shrink: 0;
+}
+
+html body .wina-mega .wina-mega-footer {
+    margin-top: 14px !important;
+    border-radius: 12px !important;
+    background: #f8fafc !important;
+    border: 1px solid #e2e8f0 !important;
+    padding: 10px 16px !important;
+    font-size: 12.5px !important;
+    font-weight: 700 !important;
+    color: var(--wina-ink) !important;
+    display: flex !important;
+    align-items: center;
+    justify-content: space-between;
+    text-decoration: none !important;
+    transition: all 0.18s ease !important;
+}
+
+html body .wina-mega .wina-mega-footer:hover {
+    background: var(--wina-brand) !important;
+    border-color: var(--wina-brand) !important;
+    color: #ffffff !important;
+}
+
+.wina-main-nav {
+    align-items: center;
+    gap: 18px;
+    margin-left: 4px;
+}
+
+.wina-nav-link {
+    font-size: 12.5px;
+    font-weight: 700;
+    letter-spacing: 0.03em;
+    color: #475569 !important;
+    text-decoration: none !important;
+    padding: 6px 0;
+    border-bottom: 2px solid transparent;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    white-space: nowrap;
+    transition: color 0.16s ease, border-color 0.16s ease;
+}
+
+.wina-nav-link:hover,
+.wina-nav-link.is-active {
+    color: var(--wina-ink) !important;
+    border-bottom-color: var(--wina-brand);
+}
+
+.wina-cert-pill {
+    font-size: 9.5px;
+    font-weight: 800;
+    padding: 2px 6px;
+    border-radius: 5px;
+    background: var(--wina-brand-soft);
+    color: var(--wina-brand);
+    border: 1px solid var(--wina-brand-border);
+}
+
+.wina-shop-btn {
+    height: 33px;
+    padding: 0 11px;
+    border-radius: 8px;
+    background: #f8fafc;
+    border: 1px solid var(--wina-border);
+    color: var(--wina-ink) !important;
+    font-size: 12px;
+    font-weight: 700;
+    align-items: center;
+    gap: 5px;
+    text-decoration: none !important;
+    white-space: nowrap;
+    transition: all 0.16s ease;
+}
+
+.wina-shop-btn svg {
+    width: 13px;
+    height: 13px;
+}
+
+.wina-shop-btn:hover,
+.wina-shop-btn.is-active {
+    background: var(--wina-brand-soft);
+    border-color: var(--wina-brand);
+    color: var(--wina-brand) !important;
+}
+
+.wina-hdr-right {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 8px;
+    flex: 1 1 auto;
+    max-width: 520px;
+}
+
+.clk-hdr-search.wina-search {
+    flex: 1 1 auto !important;
+    height: 34px !important;
+    border-radius: 999px !important;
+    background: #ffffff !important;
+    border: 1.5px solid var(--wina-brand) !important;
+    padding: 0 12px !important;
+    display: flex !important;
+    align-items: center !important;
+    gap: 6px !important;
+    box-shadow: none !important;
+    transition: all 0.16s ease !important;
+}
+
+.clk-hdr-search.wina-search:focus-within {
+    background: #ffffff !important;
+    border-color: var(--wina-brand) !important;
+    box-shadow: 0 0 0 3px rgba(232, 90, 27, 0.1) !important;
+}
+
+.wina-search-ico {
+    width: 14px;
+    height: 14px;
+    color: #94a3b8;
+    flex-shrink: 0;
+}
+
+.wina-search-input {
+    border: none !important;
+    background: transparent !important;
+    font-size: 12.5px !important;
+    color: var(--wina-ink) !important;
+    width: 100%;
+    outline: none !important;
+}
+
+/* Navbar Live Search Dropdown */
+.clk-hdr-search.wina-search {
+    position: relative;
+}
+
+.wina-search-suggest {
+    min-width: 390px;
+    max-width: min(460px, 92vw);
+    max-height: 430px;
+    overflow-y: auto;
+    border-radius: 16px !important;
+    border: 1px solid var(--wina-border) !important;
+    border-top: 2px solid var(--wina-brand) !important;
+    box-shadow: 0 22px 48px -12px rgba(15, 23, 42, 0.2) !important;
+    padding: 12px !important;
+    background: #ffffff !important;
+    z-index: 1090 !important;
+}
+
+.clk-hdr-search.wina-search.is-open .wina-search-suggest,
+.clk-hdr-search.wina-search.is-open.has-text .wina-search-suggest {
+    opacity: 1 !important;
+    visibility: visible !important;
+    transform: none !important;
+    pointer-events: auto !important;
+}
+
+.clk-shop-suggest {
+    position: absolute;
+    top: calc(100% + 8px);
+    left: 0;
+    right: 0;
+    width: 100%;
+    min-width: 320px;
+    max-width: 100%;
+    z-index: 1090 !important;
+    opacity: 1 !important;
+    visibility: visible !important;
+    transform: none !important;
+}
+
+.clk-live-results {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.clk-live-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 10px;
+    border-radius: 11px;
+    text-decoration: none !important;
+    border: 1px solid transparent;
+    transition: background 0.16s ease, border-color 0.16s ease;
+}
+
+.clk-live-item:hover {
+    background: #fff5f0;
+    border-color: rgba(232, 90, 27, 0.35);
+}
+
+.clk-live-item img {
+    width: 44px;
+    height: 44px;
+    border-radius: 8px;
+    object-fit: cover;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    flex-shrink: 0;
+}
+
+.clk-live-meta {
+    flex: 1 1 auto;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+}
+
+.clk-live-cat {
+    font-size: 10.5px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--wina-brand);
+}
+
+.clk-live-name {
+    font-size: 12.5px;
+    font-weight: 700;
+    color: var(--wina-ink);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.clk-live-price {
+    font-family: var(--clk-mono);
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--wina-ink);
+    flex-shrink: 0;
+}
+
+.clk-live-empty {
+    padding: 16px 12px;
+    text-align: center;
+    font-size: 12.5px;
+    color: var(--wina-muted);
+}
+
+.clk-live-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 8px;
+    padding: 9px 12px;
+    border-radius: 10px;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    color: var(--wina-ink) !important;
+    font-size: 12px;
+    font-weight: 700;
+    text-decoration: none !important;
+    transition: all 0.16s ease;
+}
+
+.clk-live-footer:hover {
+    background: var(--wina-brand);
+    border-color: var(--wina-brand);
+    color: #ffffff !important;
+}
+
+.clk-live-count {
+    font-family: var(--clk-mono);
+    font-size: 11px;
+    padding: 2px 7px;
+    border-radius: 999px;
+    background: var(--wina-brand-soft);
+    color: var(--wina-brand);
+}
+
+.clk-live-footer:hover .clk-live-count {
+    background: #ffffff;
+    color: var(--wina-brand);
+}
+
+.wina-icon-btn {
+    width: 34px;
+    height: 34px;
+    border-radius: 999px;
+    background: #f8fafc;
+    border: 1px solid var(--wina-border);
+    color: var(--wina-ink-2) !important;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    text-decoration: none !important;
+}
+
+.wina-icon-btn:hover {
+    border-color: var(--wina-brand);
+    color: var(--wina-brand) !important;
+}
+
+.clk-hdr-cart.wina-cart-pill {
+    height: 33px !important;
+    padding: 0 11px !important;
+    border-radius: 999px !important;
+    background: var(--wina-dark) !important;
+    border: 1px solid var(--wina-dark) !important;
+    color: #ffffff !important;
+    font-size: 12px !important;
+    font-weight: 700 !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: 6px !important;
+    flex-shrink: 0;
+}
+
+.clk-hdr-cart.wina-cart-pill svg {
+    width: 14px;
+    height: 14px;
+}
+
+.clk-hdr-cart.wina-cart-pill:hover {
+    background: var(--wina-brand) !important;
+    border-color: var(--wina-brand) !important;
+}
+
+.wina-cart-count {
+    background: var(--wina-brand) !important;
+    color: #ffffff !important;
+    border-radius: 999px !important;
+    min-width: 18px !important;
+    height: 18px !important;
+    font-family: var(--clk-mono) !important;
+    font-size: 10px !important;
+    font-weight: 700 !important;
+    padding: 0 4px !important;
+}
+
+.wina-cart-pill:hover .wina-cart-count {
+    background: #ffffff !important;
+    color: var(--wina-brand) !important;
+}
+
+.wina-mobile-rail {
+    background: #f8fafc;
+    border-top: 1px solid var(--wina-border);
+    padding: 6px 0;
+}
+
+.wina-rail-scroll {
+    display: flex;
+    gap: 6px;
+    overflow-x: auto;
+    scrollbar-width: none;
+}
+
+.wina-rail-scroll::-webkit-scrollbar {
+    display: none;
+}
+
+.wina-rail-scroll .clk-rail-link {
+    font-size: 12px !important;
+    font-weight: 600 !important;
+    padding: 5px 12px !important;
+    border-radius: 999px !important;
+    background: #ffffff !important;
+    border: 1px solid var(--wina-border) !important;
+    white-space: nowrap;
+    text-decoration: none !important;
+}
+
+.wina-rail-scroll .clk-rail-link.active {
+    background: var(--wina-brand) !important;
+    border-color: var(--wina-brand) !important;
+    color: #ffffff !important;
+}
+
+/* ── 2. Hero Section (8-Col Slider + 4-Col Side Cards) ─────────────────── */
+.wina-hero-section {
+    padding: 18px 0 12px;
+}
+
+.wina-hero-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 8fr) minmax(0, 4fr);
+    gap: 14px;
+    align-items: stretch;
+}
+
+.clk-hero-pro {
+    background: #0b0f19;
+    border-radius: 20px;
+    overflow: hidden;
+    position: relative;
+    border: 1px solid #1e293b;
+    box-shadow: 0 20px 44px -16px rgba(11, 15, 25, 0.3);
+}
+
+.clk-hero-pro .wina-hero-swiper,
+.clk-hero-pro .wina-hero-swiper .swiper-wrapper {
+    min-height: 440px;
+}
+
+.clk-hero-pro-slide {
+    position: relative;
+    min-height: 440px;
+    display: flex !important;
+    align-items: center;
+    padding: 48px 80px;
+    overflow: hidden;
+}
+
+.clk-hero-pro-bg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center;
+    transition: transform 6s ease;
+}
+
+.swiper-slide-active .clk-hero-pro-bg {
+    transform: scale(1.03);
+}
+
+.clk-hero-pro-vignette {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(90deg, rgba(11, 15, 25, 0.84) 0%, rgba(11, 15, 25, 0.48) 38%, rgba(11, 15, 25, 0) 68%);
+    pointer-events: none;
+}
+
+.clk-hero-pro-copy {
+    position: relative;
+    z-index: 2;
+    max-width: 440px;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 16px;
+}
+
+.clk-hero-pro-pill {
+    display: inline-block;
+    font-family: var(--clk-mono);
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: #ffffff;
+    background: rgba(255, 255, 255, 0.14);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    padding: 5px 12px;
+    border-radius: 999px;
+}
+
+.clk-hero-pro-copy h2 {
+    font-size: clamp(30px, 3.8vw, 48px) !important;
+    font-weight: 800 !important;
+    line-height: 1.08 !important;
+    color: #ffffff !important;
+    margin: 0 !important;
+    text-shadow: 0 2px 18px rgba(0, 0, 0, 0.38);
+}
+
+.clk-hero-pro-nav {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    z-index: 10;
+    width: 40px;
+    height: 40px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.16);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    color: #ffffff;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 13px;
+    cursor: pointer;
+    transition: all 0.18s ease;
+}
+
+.clk-hero-pro-nav:hover {
+    background: var(--wina-brand);
+    border-color: var(--wina-brand);
+}
+
+.clk-hero-pro-nav.is-prev { left: 18px; }
+.clk-hero-pro-nav.is-next { right: 18px; }
+
+@media (max-width: 767.98px) {
+    .clk-hero-pro .wina-hero-swiper,
+    .clk-hero-pro .wina-hero-swiper .swiper-wrapper,
+    .clk-hero-pro-slide {
+        min-height: 300px;
+    }
+    .clk-hero-pro-slide {
+        padding: 28px 22px 44px;
+        align-items: flex-end;
+    }
+    .clk-hero-pro-vignette {
+        background: linear-gradient(0deg, rgba(11, 15, 25, 0.88) 0%, rgba(11, 15, 25, 0.42) 55%, rgba(11, 15, 25, 0.08) 100%);
+    }
+    .clk-hero-pro-nav {
+        display: none;
+    }
+}
+
+.wina-hero-main {
+    border-radius: 18px;
+    overflow: hidden;
+    background: var(--wina-dark);
+    border: 1px solid #1e293b;
+    box-shadow: 0 12px 32px -10px rgba(11, 15, 25, 0.22);
+    min-height: 375px;
+}
+
+.wina-hero-swiper,
+.wina-hero-swiper .swiper-wrapper {
+    height: 100%;
+    min-height: 375px;
+}
+
+.wina-hero-slide {
+    position: relative;
+    min-height: 375px;
+    padding: clamp(22px, 3.2vw, 36px);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    color: #ffffff;
+    overflow: hidden;
+}
+
+.wina-hero-bg {
+    position: absolute;
+    inset: 0;
+    background-size: cover;
+    background-position: center;
+    transition: transform 6s ease;
+}
+
+.swiper-slide-active .wina-hero-bg {
+    transform: scale(1.04);
+}
+
+.wina-hero-overlay {
+    position: absolute;
+    inset: 0;
+    background:
+        radial-gradient(circle at 80% 30%, rgba(232, 90, 27, 0.2), transparent 55%),
+        linear-gradient(95deg, rgba(11, 15, 25, 0.92) 0%, rgba(11, 15, 25, 0.74) 55%, rgba(11, 15, 25, 0.32) 100%);
+}
+
+.wina-hero-top,
+.wina-hero-content {
+    position: relative;
+    z-index: 2;
+}
+
+.wina-hero-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+}
+
+.wina-glass-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 13px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.12);
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: #ffffff;
+}
+
+.wina-stock-chip {
+    padding: 5px 11px;
+    border-radius: 8px;
+    background: rgba(16, 185, 129, 0.16);
+    border: 1px solid rgba(16, 185, 129, 0.35);
+    color: #6ee7b7;
+    font-family: var(--clk-mono);
+    font-size: 11.5px;
+    font-weight: 700;
+}
+
+.wina-hero-content {
+    max-width: 540px;
+    margin-top: auto;
+    padding-bottom: 14px;
+}
+
+.wina-hero-content h2 {
+    color: #ffffff !important;
+    font-size: clamp(26px, 3.3vw, 42px) !important;
+    font-weight: 800 !important;
+    line-height: 1.08 !important;
+    margin: 0 0 10px !important;
+    text-shadow: 0 2px 16px rgba(0, 0, 0, 0.45);
+}
+
+.wina-hero-content p {
+    color: rgba(255, 255, 255, 0.82);
+    font-size: 14px;
+    line-height: 1.55;
+    margin: 0 0 18px;
+}
+
+.wina-hero-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+}
+
+.wina-btn-accent {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 11px 20px;
+    border-radius: 12px;
+    background: var(--wina-brand) !important;
+    color: #ffffff !important;
+    font-size: 13px;
+    font-weight: 700;
+    text-decoration: none !important;
+    box-shadow: 0 8px 22px var(--wina-brand-glow);
+    transition: all 0.2s ease;
+}
+
+.wina-btn-accent:hover {
+    background: var(--wina-brand-hover) !important;
+    color: #ffffff !important;
+    transform: translateY(-2px);
+}
+
+.wina-btn-accent.is-lg {
+    padding: 13px 24px;
+    font-size: 13.5px;
+}
+
+.wina-hero-spec-pill {
+    padding: 10px 14px;
+    border-radius: 12px;
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    backdrop-filter: blur(8px);
+    color: #e2e8f0;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.wina-hero-arrow {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    z-index: 10;
+    width: 36px;
+    height: 36px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.14);
+    backdrop-filter: blur(8px);
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    color: #ffffff;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+    cursor: pointer;
+    transition: all 0.18s ease;
+}
+
+.wina-hero-arrow:hover {
+    background: var(--wina-brand);
+    border-color: var(--wina-brand);
+}
+
+.wina-hero-arrow.is-prev { left: 14px; }
+.wina-hero-arrow.is-next { right: 14px; }
+
+.wina-hero-pagination {
+    position: absolute !important;
+    bottom: 14px !important;
+    left: 0 !important;
+    right: 0 !important;
+    z-index: 10;
+    display: flex;
+    justify-content: center;
+    gap: 6px;
+}
+
+.wina-hero-pagination .swiper-pagination-bullet {
+    width: 18px;
+    height: 4px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.45);
+    opacity: 1;
+    transition: all 0.25s ease;
+}
+
+.wina-hero-pagination .swiper-pagination-bullet-active {
+    width: 34px;
+    background: var(--wina-brand);
+}
+
+.wina-hero-side {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+.wina-side-banner {
+    flex: 1 1 0;
+    min-height: 180px;
+    border-radius: 18px;
+    position: relative;
+    overflow: hidden;
+    padding: 18px 20px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    text-decoration: none !important;
+    background: var(--wina-dark);
+    border: 1px solid #1e293b;
+    box-shadow: 0 8px 22px -8px rgba(11, 15, 25, 0.18);
+}
+
+.wina-side-bg {
+    position: absolute;
+    inset: 0;
+    background-size: cover;
+    background-position: center;
+    transition: transform 0.4s ease;
+}
+
+.wina-side-banner:hover .wina-side-bg {
+    transform: scale(1.06);
+}
+
+.wina-side-overlay {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, rgba(11, 15, 25, 0.3) 0%, rgba(11, 15, 25, 0.85) 100%);
+}
+
+.wina-side-top,
+.wina-side-bottom {
+    position: relative;
+    z-index: 2;
+}
+
+.wina-side-tag {
+    display: inline-block;
+    padding: 4px 10px;
+    border-radius: 6px;
+    background: rgba(255, 255, 255, 0.15);
+    backdrop-filter: blur(8px);
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    color: #ffffff;
+    font-family: var(--clk-mono);
+    font-size: 10.5px;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+}
+
+.wina-side-tag.is-accent {
+    background: var(--wina-brand-soft);
+    border-color: var(--wina-brand-border);
+    color: var(--wina-brand);
+}
+
+.wina-side-bottom h3 {
+    color: #ffffff !important;
+    font-size: 17px !important;
+    font-weight: 700 !important;
+    line-height: 1.25 !important;
+    margin: 0 0 10px !important;
+}
+
+.wina-side-cta {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 7px 14px;
+    border-radius: 9px;
+    font-size: 12px;
+    font-weight: 700;
+    transition: transform 0.18s ease;
+}
+
+.wina-side-cta.is-light {
+    background: #ffffff;
+    color: var(--wina-dark);
+}
+
+.wina-side-cta.is-accent {
+    background: var(--wina-brand);
+    color: #ffffff;
+}
+
+.wina-side-banner:hover .wina-side-cta {
+    transform: translateX(3px);
+}
+
+@media (max-width: 991.98px) {
+    .wina-hero-grid {
+        grid-template-columns: 1fr;
+    }
+    .wina-hero-side {
+        flex-direction: row;
+    }
+}
+
+@media (max-width: 575.98px) {
+    .wina-hero-side {
+        flex-direction: column;
+    }
+    .wina-hero-main,
+    .wina-hero-swiper,
+    .wina-hero-slide {
+        min-height: 300px;
+    }
+}
+
+/* ── 3. Catégories Populaires (Camera Viewfinder Filmstrip) ────────────── */
+.wina-cats-section {
+    padding: 28px 0 22px;
+}
+
+.clk-cat-eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    font-family: var(--clk-mono);
+    font-size: 10.5px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    color: var(--wina-brand);
+    margin-bottom: 4px;
+}
+
+.clk-cat-rec-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--wina-brand);
+    box-shadow: 0 0 0 3px rgba(232, 90, 27, 0.16);
+}
+
+.clk-cat-frame-readout {
+    font-family: var(--clk-mono);
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--wina-muted);
+    padding: 5px 10px;
+    border-radius: 999px;
+    background: #f8fafc;
+    border: 1px solid var(--wina-border);
+    letter-spacing: 0.04em;
+}
+
+.wina-sec-head {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 18px;
+}
+
+.wina-sec-title {
+    font-size: clamp(19px, 2.2vw, 24px) !important;
+    font-weight: 800 !important;
+    color: var(--wina-ink) !important;
+    letter-spacing: -0.02em;
+    margin: 0 0 2px !important;
+}
+
+.wina-sec-sub {
+    font-size: 13px;
+    color: var(--wina-muted);
+    margin: 0;
+}
+
+.wina-round-nav {
+    width: 34px;
+    height: 34px;
+    border-radius: 999px;
+    background: #ffffff;
+    border: 1px solid var(--wina-border);
+    color: var(--wina-ink);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 11px;
+    cursor: pointer;
+    box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
+    transition: all 0.18s ease;
+}
+
+.wina-round-nav:hover {
+    background: var(--wina-brand);
+    border-color: var(--wina-brand);
+    color: #ffffff;
+    box-shadow: 0 6px 14px -4px var(--wina-brand-glow);
+}
+
+.wina-text-link {
+    font-size: 12.5px;
+    font-weight: 700;
+    color: var(--wina-brand) !important;
+    text-decoration: none !important;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+}
+
+.wina-text-link:hover {
+    color: var(--wina-brand-hover) !important;
+}
+
+.wina-cats-swiper {
+    padding: 8px 4px 16px !important;
+    margin: -8px -4px 0 !important;
+}
+
+.wina-cat-item.clk-vf-card {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    border-radius: 12px;
+    overflow: hidden;
+    background: #0b0f19;
+    border: 1px solid rgba(15, 23, 42, 0.14);
+    box-shadow: none;
+    text-decoration: none !important;
+    transition: transform 0.24s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.22s ease;
+}
+
+.wina-cat-item.clk-vf-card:hover,
+.wina-cats-swiper .swiper-slide-active .wina-cat-item.clk-vf-card {
+    border-color: rgba(232, 90, 27, 0.72);
+    box-shadow: none;
+}
+
+.wina-cat-item.clk-vf-card:hover {
+    transform: translateY(-4px);
+}
+
+.wina-cat-item.clk-vf-card.is-highlight {
+    border-color: var(--wina-brand);
+}
+
+.clk-vf-media {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    overflow: hidden;
+    background: #0b0f19;
+}
+
+.clk-vf-media img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: right center;
+    display: block;
+    transition: transform 0.45s cubic-bezier(0.16, 1, 0.3, 1), filter 0.3s ease;
+}
+
+.wina-cats-swiper .swiper-slide-active .wina-cat-item.clk-vf-card .clk-vf-media img {
+    transform: scale(1.04);
+}
+
+.wina-cat-item.clk-vf-card:hover .clk-vf-media img {
+    transform: scale(1.07);
+}
+
+.clk-vf-scrim {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, rgba(11, 15, 25, 0.08) 0%, rgba(11, 15, 25, 0.65) 100%);
+    pointer-events: none;
+}
+
+.clk-vf-index {
+    position: absolute;
+    top: 10px;
+    left: 11px;
+    z-index: 2;
+    font-family: var(--clk-mono);
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    color: #f1f5f9;
+    background: rgba(11, 15, 25, 0.65);
+    backdrop-filter: blur(6px);
+    padding: 2px 7px;
+    border-radius: 6px;
+    border: 1px solid rgba(232, 90, 27, 0.32);
+    transition: color 0.2s ease, border-color 0.2s ease;
+}
+
+.wina-cat-item.clk-vf-card:hover .clk-vf-index,
+.wina-cats-swiper .swiper-slide-active .wina-cat-item.clk-vf-card .clk-vf-index {
+    color: #ffffff;
+    border-color: var(--wina-brand);
+}
+
+.clk-vf-corner {
+    position: absolute;
+    width: 8px;
+    height: 8px;
+    z-index: 2;
+    opacity: 0.65;
+    transition: opacity 0.22s ease, transform 0.22s ease;
+    pointer-events: none;
+}
+
+.clk-vf-corner.is-tl { top: 6px; left: 6px; border-top: 1.5px solid var(--wina-brand); border-left: 1.5px solid var(--wina-brand); }
+.clk-vf-corner.is-tr { top: 6px; right: 6px; border-top: 1.5px solid var(--wina-brand); border-right: 1.5px solid var(--wina-brand); }
+.clk-vf-corner.is-bl { bottom: 6px; left: 6px; border-bottom: 1.5px solid var(--wina-brand); border-left: 1.5px solid var(--wina-brand); }
+.clk-vf-corner.is-br { bottom: 6px; right: 6px; border-bottom: 1.5px solid var(--wina-brand); border-right: 1.5px solid var(--wina-brand); }
+
+.wina-cat-item.clk-vf-card:hover .clk-vf-corner,
+.wina-cats-swiper .swiper-slide-active .wina-cat-item.clk-vf-card .clk-vf-corner {
+    opacity: 1;
+}
+
+.wina-cat-info.clk-vf-foot {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 8px 10px 9px;
+    flex: 1 1 auto;
+    background: #0f1523;
+    border-top: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.wina-cat-label {
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    color: #f8fafc;
+    text-align: center;
+    line-height: 1.25;
+    display: -webkit-box;
+    -webkit-line-clamp: 1;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    transition: color 0.18s ease;
+}
+
+.wina-cat-item.clk-vf-card.is-highlight .wina-cat-label,
+.wina-cat-item.clk-vf-card:hover .wina-cat-label {
+    color: #ffffff;
+}
+
+.clk-vf-meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+}
+
+.wina-cat-count {
+    font-family: var(--clk-mono);
+    font-size: 11px;
+    font-weight: 600;
+    color: #94a3b8;
+    letter-spacing: 0.01em;
+}
+
+.wina-cat-item.clk-vf-card.is-highlight .wina-cat-count {
+    color: var(--wina-brand);
+}
+
+.clk-vf-arrow {
+    font-size: 13px;
+    font-weight: 700;
+    color: rgba(232, 90, 27, 0.85);
+    transition: transform 0.2s ease, color 0.2s ease;
+}
+
+.wina-cat-item.clk-vf-card:hover .clk-vf-arrow,
+.wina-cats-swiper .swiper-slide-active .wina-cat-item.clk-vf-card .clk-vf-arrow {
+    color: var(--wina-brand);
+    transform: translateX(3px);
+}
+
+.clk-cat-ruler {
+    margin-top: 6px;
+    padding: 4px 0 0;
+}
+
+.clk-cat-ruler-track {
+    position: relative;
+    width: 100%;
+    height: 3px;
+    border-radius: 999px;
+    background: rgba(15, 23, 42, 0.09);
+    overflow: hidden;
+}
+
+.clk-cat-ruler-bar {
+    height: 100%;
+    width: 18%;
+    border-radius: 999px;
+    background: linear-gradient(90deg, var(--wina-brand) 0%, #fb923c 100%);
+    transition: width 0.16s ease-out;
+}
+
+/* ── 4. Framed 5-Column Showcase & Product Grid ────────────────────────── */
+.wina-showcase-section {
+    padding: 14px 0;
+}
+
+.wina-showcase-box {
+    background: #ffffff;
+    border: 1px solid var(--wina-border);
+    border-top: 3px solid var(--wina-brand);
+    border-radius: 18px;
+    padding: clamp(16px, 2.4vw, 26px);
+    box-shadow: 0 8px 26px -12px rgba(15, 23, 42, 0.06);
+}
+
+.wina-showcase-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding-bottom: 16px;
+    margin-bottom: 18px;
+    border-bottom: 1px solid #f1f5f9;
+}
+
+.wina-accent-bar {
+    width: 8px;
+    height: 22px;
+    border-radius: 3px;
+    background: var(--wina-brand);
+    display: inline-block;
+    flex-shrink: 0;
+}
+
+.wina-filter-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+}
+
+.wina-filter-pill {
+    border: none;
+    border-radius: 9px;
+    padding: 6px 13px;
+    font-size: 12px;
+    font-weight: 600;
+    background: #f1f5f9;
+    color: #475569;
+    cursor: pointer;
+    transition: all 0.16s ease;
+}
+
+.wina-filter-pill:hover {
+    background: #e2e8f0;
+    color: var(--wina-ink);
+}
+
+.wina-filter-pill.is-active {
+    background: var(--wina-dark);
+    color: #ffffff;
+}
+
+.wina-outline-accent-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 13px;
+    border-radius: 9px;
+    border: 1.5px solid var(--wina-brand);
+    color: var(--wina-brand) !important;
+    font-size: 12px;
+    font-weight: 700;
+    text-decoration: none !important;
+    transition: all 0.16s ease;
+}
+
+.wina-outline-accent-btn:hover {
+    background: var(--wina-brand);
+    color: #ffffff !important;
+}
+
+.wina-grid-5 {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 12px;
+}
+
+.wina-grid-col {
+    display: flex;
+    flex-direction: column;
+}
+
+@media (max-width: 1199.98px) {
+    .wina-grid-5 {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 991.98px) {
+    .wina-grid-5 {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 575.98px) {
+    .wina-grid-5 {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 9px;
+    }
+}
+
+/* ── 5. Clean Product Card (wina-pcard) ────────────────────────────────── */
+.clk-af,
+.clk-iris {
+    display: none !important;
+}
+
+.clk-product.wina-pcard {
+    background: #ffffff !important;
+    border: 1px solid var(--wina-border) !important;
+    border-radius: 13px !important;
+    padding: 10px !important;
+    height: 100% !important;
+    display: flex !important;
+    flex-direction: column !important;
+    justify-content: space-between !important;
+    box-shadow: none !important;
+    transition: transform 0.22s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.22s ease, border-color 0.22s ease !important;
+}
+
+.clk-product.wina-pcard:hover {
+    transform: translateY(-4px) !important;
+    border-color: var(--wina-brand-border) !important;
+    box-shadow: 0 14px 28px -8px rgba(15, 23, 42, 0.1) !important;
+}
+
+.wina-pcard-stage {
+    position: relative !important;
+    aspect-ratio: 1 / 1 !important;
+    border-radius: 10px !important;
+    background: #f8fafc !important;
+    border: 1px solid #f1f5f9 !important;
+    padding: 12px !important;
+    margin: 0 0 10px 0 !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    overflow: hidden;
+}
+
+.wina-pcard-img-link {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.wina-pcard-stage img {
+    max-width: 100% !important;
+    max-height: 100% !important;
+    width: auto !important;
+    height: auto !important;
+    object-fit: contain !important;
+    transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1) !important;
+}
+
+.wina-pcard:hover .wina-pcard-stage img {
+    transform: scale(1.06) !important;
+}
+
+.wina-discount-badge {
+    background: var(--wina-brand) !important;
+    color: #ffffff !important;
+    border-radius: 5px !important;
+    padding: 2px 6px !important;
+    font-family: var(--clk-mono) !important;
+    font-size: 10.5px !important;
+    font-weight: 700 !important;
+    border: none !important;
+}
+
+.wina-custom-tag {
+    border-radius: 5px !important;
+    font-size: 10px !important;
+    font-weight: 700 !important;
+    padding: 2px 6px !important;
+}
+
+.wina-stock-pill {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    z-index: 3;
+    padding: 2px 7px;
+    border-radius: 5px;
+    font-size: 10px;
+    font-weight: 700;
+}
+
+.wina-stock-pill.is-in {
+    background: #ecfdf5;
+    color: #047857;
+    border: 1px solid #a7f3d0;
+}
+
+.wina-stock-pill.is-soon {
+    background: #fffbeb;
+    color: #b45309;
+    border: 1px solid #fde68a;
+}
+
+.wina-stock-pill.is-out {
+    background: #f1f5f9;
+    color: #64748b;
+    border: 1px solid #e2e8f0;
+}
+
+.wina-pcard-kicker {
+    display: block;
+    font-family: var(--clk-mono);
+    font-size: 10px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: #94a3b8;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.wina-pcard-title {
+    font-size: 13px !important;
+    font-weight: 700 !important;
+    line-height: 1.35 !important;
+    margin: 3px 0 0 !important;
+    min-height: 35px;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+
+.wina-pcard-title a {
+    color: var(--wina-ink) !important;
+    text-decoration: none !important;
+}
+
+.wina-pcard-title a:hover {
+    color: var(--wina-brand) !important;
+}
+
+.wina-pcard-bottom {
+    padding-top: 9px !important;
+    margin-top: 10px !important;
+    border-top: 1px solid #f1f5f9 !important;
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: stretch !important;
+    gap: 8px !important;
+}
+
+.wina-pcard-prices {
+    display: flex;
+    align-items: baseline;
+    gap: 6px;
+    flex-wrap: wrap;
+}
+
+html body .wina-pcard .clk-price-now.wina-price-now {
+    font-family: var(--clk-mono) !important;
+    font-size: 20px !important;
+    font-weight: 800 !important;
+    line-height: 1.15 !important;
+    color: #000000 !important;
+    letter-spacing: -0.02em;
+}
+
+@media (max-width: 479.98px) {
+    html body .wina-pcard .clk-price-now.wina-price-now {
+        font-size: 17px !important;
+    }
+}
+
+.wina-price-now.is-quote {
+    font-family: var(--clk-font) !important;
+    color: var(--wina-brand) !important;
+    font-size: 13px !important;
+}
+
+html body .wina-pcard .clk-price-old.wina-price-old {
+    font-family: var(--clk-mono) !important;
+    font-size: 14px !important;
+    font-weight: 600 !important;
+    color: #dc2626 !important;
+    text-decoration: line-through;
+}
+
+.clk-add-btn.wina-add-btn {
+    width: 100% !important;
+    height: 36px !important;
+    border-radius: 9px !important;
+    background: var(--wina-dark) !important;
+    border: 1px solid var(--wina-dark) !important;
+    color: #ffffff !important;
+    font-size: 12px !important;
+    font-weight: 700 !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    padding: 0 10px !important;
+    text-decoration: none !important;
+    transition: all 0.18s ease !important;
+}
+
+.clk-add-btn.wina-add-btn:hover {
+    background: var(--wina-brand) !important;
+    border-color: var(--wina-brand) !important;
+    color: #ffffff !important;
+}
+
+.clk-add-btn.wina-add-btn.is-in-cart {
+    background: var(--wina-ok) !important;
+    border-color: var(--wina-ok) !important;
+    color: #ffffff !important;
+}
+
+.clk-add-btn.wina-add-btn.is-view {
+    background: #f1f5f9 !important;
+    border-color: #cbd5e1 !important;
+    color: var(--wina-ink) !important;
+}
+
+/* ── 6. Wide Promo Banner, Nouvelle Arrivage & Coin Occasion ──────────── */
+.wina-mid-section {
+    padding: 14px 0;
+}
+
+/* ── Cinema Spotlight (Dashboard Slider + Split Feature Containers) ──── */
+.clk-spot-main {
+    position: relative;
+    height: clamp(320px, 38vw, 500px);
+    border-radius: 18px;
+    overflow: hidden;
+    background: #0b0f19;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.clk-dash-swiper {
+    width: 100%;
+    height: 100%;
+}
+
+.clk-dash-slide {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background: #0b0f19;
+}
+
+.clk-dash-media {
+    position: relative;
+    width: 100%;
+    height: 100%;
+}
+
+.clk-dash-bg {
+    position: absolute;
+    inset: 0;
+    background-size: cover;
+    background-repeat: no-repeat;
+    background-position: center;
+    background-color: #0b0f19;
+    transition: transform 0.65s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.clk-dash-slide:hover .clk-dash-bg {
+    transform: scale(1.04);
+}
+
+.clk-spot-overlay {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, rgba(11, 15, 25, 0.14) 0%, rgba(11, 15, 25, 0.32) 45%, rgba(11, 15, 25, 0.88) 100%);
+    pointer-events: none;
+}
+
+.clk-dash-badge {
+    position: absolute;
+    top: 20px;
+    left: 20px;
+    z-index: 2;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 5px 12px;
+    border-radius: 999px;
+    background: rgba(11, 15, 25, 0.68);
+    backdrop-filter: blur(8px);
+    border: 1px solid rgba(232, 90, 27, 0.45);
+    color: #ffffff;
+    font-family: var(--clk-mono);
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+}
+
+.clk-dash-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--wina-brand);
+    box-shadow: 0 0 0 3px rgba(232, 90, 27, 0.25);
+}
+
+.clk-spot-glass {
+    position: absolute;
+    left: 20px;
+    bottom: 20px;
+    z-index: 2;
+    max-width: 470px;
+    padding: 18px 20px;
+    border-radius: 14px;
+    background: rgba(11, 15, 25, 0.64);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.clk-dash-title {
+    font-size: clamp(20px, 2.1vw, 28px) !important;
+    font-weight: 800 !important;
+    color: #ffffff !important;
+    letter-spacing: -0.02em;
+    line-height: 1.15;
+    margin: 0 0 6px !important;
+}
+
+.clk-dash-desc {
+    font-size: 13px;
+    color: #cbd5e1;
+    margin: 0 0 12px;
+    line-height: 1.45;
+}
+
+.clk-dash-cta {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 7px 15px;
+    border-radius: 999px;
+    background: var(--wina-brand);
+    color: #ffffff;
+    font-size: 12px;
+    font-weight: 700;
+    transition: background 0.18s ease, transform 0.18s ease;
+}
+
+.clk-dash-slide:hover .clk-dash-cta {
+    background: var(--wina-brand-hover);
+    transform: translateX(2px);
+}
+
+.clk-spot-controls {
+    position: absolute;
+    right: 20px;
+    bottom: 20px;
+    z-index: 4;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.clk-dash-nav {
+    width: 34px;
+    height: 34px;
+    border-radius: 999px;
+    background: rgba(11, 15, 25, 0.65);
+    backdrop-filter: blur(8px);
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    color: #ffffff;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 11px;
+    cursor: pointer;
+    transition: all 0.18s ease;
+}
+
+.clk-dash-nav:hover {
+    background: var(--wina-brand);
+    border-color: var(--wina-brand);
+}
+
+.clk-dash-pagination {
+    position: static !important;
+    width: auto !important;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+}
+
+.clk-dash-pagination .swiper-pagination-bullet {
+    width: 14px;
+    height: 3.5px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.35);
+    opacity: 1;
+    margin: 0 !important;
+    transition: all 0.2s ease;
+}
+
+.clk-dash-pagination .swiper-pagination-bullet-active {
+    width: 26px;
+    background: var(--wina-brand);
+}
+
+/* Full-Background Feature Cards ($heroSideTop & $heroSideBottom) */
+.clk-spot-card {
+    position: relative;
+    display: flex;
+    align-items: stretch;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    border-radius: 18px;
+    overflow: hidden;
+    background: #0b0f19;
+    border: 1px solid rgba(15, 23, 42, 0.18);
+    text-decoration: none !important;
+    transition: transform 0.24s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.22s ease;
+}
+
+.clk-spot-card:hover {
+    transform: translateY(-3px);
+    border-color: var(--wina-brand);
+}
+
+.clk-spot-card-bg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    object-position: right center;
+    background: #0b0f19;
+    display: block;
+    transition: transform 0.55s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.clk-spot-card:hover .clk-spot-card-bg {
+    transform: scale(1.04);
+}
+
+.clk-spot-card-overlay {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(90deg, rgba(11, 15, 25, 0.90) 0%, rgba(11, 15, 25, 0.55) 45%, rgba(11, 15, 25, 0.08) 100%);
+    pointer-events: none;
+}
+
+.clk-spot-card-body {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    align-items: flex-start;
+    padding: clamp(14px, 2vw, 24px);
+    max-width: 64%;
+    gap: 10px;
+}
+
+.clk-spot-tag {
+    display: inline-block;
+    padding: 4px 10px;
+    border-radius: 6px;
+    background: rgba(11, 15, 25, 0.65);
+    backdrop-filter: blur(8px);
+    border: 1px solid rgba(232, 90, 27, 0.45);
+    color: #fb923c;
+    font-family: var(--clk-mono);
+    font-size: 9.5px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+}
+
+.clk-spot-card-title {
+    font-size: 18px !important;
+    font-weight: 800 !important;
+    color: #ffffff !important;
+    line-height: 1.25;
+    margin: 0 !important;
+    letter-spacing: -0.01em;
+    text-shadow: 0 2px 10px rgba(0, 0, 0, 0.6);
+}
+
+.clk-spot-card-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 7px 14px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.14);
+    backdrop-filter: blur(8px);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    color: #ffffff;
+    font-size: 12px;
+    font-weight: 700;
+    transition: all 0.2s ease;
+}
+
+.clk-spot-card:hover .clk-spot-card-link {
+    background: var(--wina-brand);
+    border-color: var(--wina-brand);
+}
+
+@media (max-width: 767.98px) {
+    .clk-spot-main {
+        height: auto;
+    }
+    .clk-dash-slide {
+        display: flex;
+        flex-direction: column;
+    }
+    .clk-dash-media {
+        height: auto;
+        aspect-ratio: 16 / 9;
+    }
+    .clk-dash-bg {
+        background-position: center;
+    }
+    .clk-spot-glass {
+        position: relative;
+        left: auto;
+        bottom: auto;
+        max-width: 100%;
+        border-radius: 0;
+        border: none;
+        border-top: 1px solid rgba(255, 255, 255, 0.08);
+        padding: 16px 16px 52px;
+    }
+    .clk-spot-controls {
+        right: 16px;
+        bottom: 12px;
+    }
+    .clk-spot-card-body {
+        max-width: 72%;
+    }
+    .clk-spot-card-title {
+        font-size: 15px !important;
+    }
+}
+
+.wina-wide-promo {
+    position: relative;
+    border-radius: 18px;
+    overflow: hidden;
+    background-color: var(--wina-dark);
+    background-size: cover;
+    background-position: center;
+    padding: clamp(24px, 3.4vw, 38px);
+    margin-bottom: 24px;
+    border: 1px solid #1e293b;
+}
+
+.wina-wide-promo-overlay {
+    position: absolute;
+    inset: 0;
+    background:
+        radial-gradient(circle at 85% 30%, rgba(232, 90, 27, 0.22), transparent 55%),
+        linear-gradient(90deg, rgba(11, 15, 25, 0.94) 0%, rgba(11, 15, 25, 0.78) 65%, rgba(11, 15, 25, 0.55) 100%);
+}
+
+.wina-wide-promo-inner {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    color: #ffffff;
+}
+
+.wina-tag-accent {
+    display: inline-block;
+    padding: 4px 10px;
+    border-radius: 6px;
+    background: var(--wina-brand);
+    color: #ffffff;
+    font-family: var(--clk-mono);
+    font-size: 10.5px;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+}
+
+.wina-tag-glass {
+    display: inline-block;
+    padding: 4px 10px;
+    border-radius: 6px;
+    background: rgba(255, 255, 255, 0.12);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    color: #e2e8f0;
+    font-family: var(--clk-mono);
+    font-size: 10.5px;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+}
+
+.wina-wide-promo-inner h3 {
+    color: #ffffff !important;
+    font-size: clamp(21px, 2.5vw, 29px) !important;
+    font-weight: 800 !important;
+    margin: 4px 0 8px !important;
+}
+
+.wina-wide-promo-inner p {
+    color: rgba(255, 255, 255, 0.76);
+    font-size: 14px;
+    max-width: 620px;
+    margin: 0 0 12px;
+}
+
+.wina-promo-checks {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+    font-size: 12px;
+    font-weight: 700;
+    color: #e2e8f0;
+}
+
+.wina-promo-checks i {
+    color: var(--wina-brand);
+    margin-right: 4px;
+}
+
+.wina-catalog-block {
+    background: #ffffff;
+    border: 1px solid var(--wina-border);
+    border-radius: 18px;
+    padding: clamp(16px, 2.2vw, 24px);
+    margin-bottom: 20px;
+}
+
+.wina-occasion-block {
+    background: #ffffff;
+    border: 1px solid var(--wina-brand-border);
+    border-radius: 18px;
+    padding: clamp(16px, 2.2vw, 24px);
+}
+
+.wina-block-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding-bottom: 14px;
+    margin-bottom: 16px;
+    border-bottom: 1px solid #f1f5f9;
+}
+
+.wina-cert-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 11px;
+    border-radius: 8px;
+    background: var(--wina-brand-soft);
+    border: 1px solid var(--wina-brand-border);
+    color: var(--wina-brand);
+    font-size: 11.5px;
+    font-weight: 800;
+}
+
+/* ── 7. Double Photography Banners ────────────────────────────────────── */
+.wina-double-section {
+    padding: 8px 0 18px;
+}
+
+.wina-double-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+}
+
+.wina-dual-card {
+    position: relative;
+    border-radius: 18px;
+    overflow: hidden;
+    min-height: 230px;
+    padding: clamp(22px, 3vw, 32px);
+    background-color: var(--wina-dark);
+    background-size: cover;
+    background-position: center;
+    display: flex;
+    align-items: center;
+    text-decoration: none !important;
+    border: 1px solid #1e293b;
+}
+
+.wina-dual-overlay {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(95deg, rgba(11, 15, 25, 0.92) 0%, rgba(11, 15, 25, 0.68) 65%, rgba(11, 15, 25, 0.35) 100%);
+}
+
+.wina-dual-body {
+    position: relative;
+    z-index: 2;
+    max-width: 380px;
+    color: #ffffff;
+}
+
+.wina-dual-body h3 {
+    color: #ffffff !important;
+    font-size: clamp(19px, 2vw, 23px) !important;
+    font-weight: 800 !important;
+    line-height: 1.3 !important;
+    margin: 10px 0 8px !important;
+}
+
+.wina-dual-body p {
+    color: rgba(255, 255, 255, 0.76);
+    font-size: 13px;
+    line-height: 1.5;
+    margin: 0 0 14px;
+}
+
+.wina-dual-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 9px 18px;
+    border-radius: 999px;
+    font-size: 12.5px;
+    font-weight: 700;
+    transition: transform 0.18s ease;
+}
+
+.wina-dual-btn.is-white {
+    background: #ffffff;
+    color: var(--wina-dark);
+}
+
+.wina-dual-btn.is-accent {
+    background: var(--wina-brand);
+    color: #ffffff;
+}
+
+.wina-dual-card:hover .wina-dual-btn {
+    transform: translateX(4px);
+}
+
+@media (max-width: 767.98px) {
+    .wina-double-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* ── 8. INDH / Financements Publics 3-Step Section ────────────────────── */
+.wina-indh-section {
+    padding: 10px 0 18px;
+}
+
+.wina-indh-card {
+    background: #ffffff;
+    border: 1px solid var(--wina-border);
+    border-radius: 20px;
+    padding: clamp(20px, 3vw, 34px);
+    box-shadow: 0 10px 30px -12px rgba(15, 23, 42, 0.06);
+}
+
+.wina-indh-hero {
+    display: grid;
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.9fr);
+    gap: 24px;
+    align-items: center;
+    padding-bottom: 24px;
+    margin-bottom: 24px;
+    border-bottom: 1px solid #f1f5f9;
+}
+
+.wina-indh-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 5px 12px;
+    border-radius: 999px;
+    background: var(--wina-brand-soft);
+    border: 1px solid var(--wina-brand-border);
+    color: var(--wina-brand);
+    font-size: 11.5px;
+    font-weight: 800;
+    margin-bottom: 12px;
+}
+
+.wina-indh-copy h2 {
+    font-size: clamp(23px, 2.8vw, 32px) !important;
+    font-weight: 800 !important;
+    line-height: 1.15 !important;
+    margin: 0 0 10px !important;
+}
+
+.wina-indh-copy p {
+    font-size: 14px;
+    color: var(--wina-muted);
+    line-height: 1.6;
+    margin: 0 0 14px;
+}
+
+.wina-indh-stamp-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 7px 13px;
+    border-radius: 10px;
+    background: #f8fafc;
+    border: 1px solid var(--wina-border);
+    font-family: var(--clk-mono);
+    font-size: 11.5px;
+    font-weight: 700;
+    color: var(--wina-ink-2);
+}
+
+.wina-indh-stamp-tag i {
+    color: var(--wina-ok);
+}
+
+.wina-indh-visual img {
+    width: 100%;
+    max-height: 230px;
+    object-fit: cover;
+    border-radius: 14px;
+}
+
+.wina-indh-steps {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 14px;
+    margin-bottom: 20px;
+}
+
+.wina-step-box {
+    border-radius: 14px;
+    border: 1px solid var(--wina-border);
+    background: #f8fafc;
+    overflow: hidden;
+    display: grid;
+    grid-template-columns: 1.3fr 0.9fr;
+}
+
+.wina-step-box.is-featured {
+    background: var(--wina-brand-soft);
+    border: 1px solid var(--wina-brand-border);
+}
+
+.wina-step-content {
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.wina-step-num {
+    width: 30px;
+    height: 30px;
+    border-radius: 8px;
+    background: var(--wina-brand);
+    color: #ffffff;
+    font-family: var(--clk-mono);
+    font-size: 12px;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 10px;
+}
+
+.wina-step-num.is-green {
+    background: var(--wina-ok);
+}
+
+.wina-step-content h3 {
+    font-size: 15px !important;
+    font-weight: 700 !important;
+    margin: 0 0 6px !important;
+}
+
+.wina-step-content p {
+    font-size: 12.5px;
+    color: var(--wina-muted);
+    line-height: 1.45;
+    margin: 0;
+}
+
+.wina-step-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--wina-brand) !important;
+    text-decoration: none !important;
+}
+
+.wina-step-link.is-wa {
+    color: var(--wina-ok) !important;
+}
+
+.wina-step-img {
+    min-height: 150px;
+    overflow: hidden;
+}
+
+.wina-step-img img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.wina-indh-urgent {
+    border-radius: 14px;
+    background: var(--wina-dark);
+    color: #ffffff;
+    padding: 20px 24px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+}
+
+.wina-urgent-kicker {
+    display: block;
+    font-family: var(--clk-mono);
+    font-size: 10.5px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    color: var(--wina-brand);
+    margin-bottom: 3px;
+}
+
+.wina-indh-urgent h3 {
+    color: #ffffff !important;
+    font-size: 17px !important;
+    font-weight: 700 !important;
+    margin: 0 0 4px !important;
+}
+
+.wina-indh-urgent p {
+    color: rgba(255, 255, 255, 0.72);
+    font-size: 13px;
+}
+
+.wina-urgent-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.wina-btn-dark-ghost {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 16px;
+    border-radius: 10px;
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    color: #ffffff !important;
+    font-size: 12.5px;
+    font-weight: 700;
+    text-decoration: none !important;
+}
+
+.wina-btn-dark-ghost:hover {
+    background: rgba(255, 255, 255, 0.16);
+}
+
+.wina-btn-wa {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 18px;
+    border-radius: 10px;
+    background: var(--wina-ok);
+    color: #ffffff !important;
+    font-size: 12.5px;
+    font-weight: 700;
+    text-decoration: none !important;
+}
+
+.wina-btn-wa:hover {
+    background: #047857;
+}
+
+@media (max-width: 991.98px) {
+    .wina-indh-hero,
+    .wina-indh-steps {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* ── 9. 4 Pillars of Reassurance ──────────────────────────────────────── */
+.wina-trust-section {
+    padding: 6px 0 28px;
+}
+
+.wina-trust-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 12px;
+}
+
+.wina-trust-card {
+    background: #ffffff;
+    border: 1px solid var(--wina-border);
+    border-radius: 14px;
+    padding: 16px;
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+}
+
+.wina-trust-ico {
+    width: 42px;
+    height: 42px;
+    border-radius: 10px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.wina-trust-ico.is-accent {
+    background: var(--wina-brand-soft);
+    color: var(--wina-brand);
+}
+
+.wina-trust-ico.is-dark {
+    background: #f1f5f9;
+    color: var(--wina-dark);
+}
+
+.wina-trust-ico.is-green {
+    background: #ecfdf5;
+    color: var(--wina-ok);
+}
+
+.wina-trust-card strong {
+    display: block;
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--wina-ink);
+    margin-bottom: 3px;
+}
+
+.wina-trust-card p {
+    font-size: 12.5px;
+    color: var(--wina-muted);
+    line-height: 1.45;
+    margin: 0;
+}
+
+@media (max-width: 991.98px) {
+    .wina-trust-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 575.98px) {
+    .wina-trust-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* ── 10. Shop, PDP, Cart, Checkout & Dark Showroom Footer ─────────────── */
+.shop-filter-card,
+.pdp-section-card,
+.checkout-card,
+.cart-summary-card,
+.cart-mobile-card,
+.card {
+    background: #ffffff !important;
+    border: 1px solid var(--wina-border) !important;
+    border-radius: 14px !important;
+}
+
+.cat-mega-item.active {
+    background: var(--wina-brand-soft) !important;
+    border-color: var(--wina-brand) !important;
+    color: var(--wina-brand) !important;
+}
+
+.cat-mega-item.active .cat-mega-name,
+.cat-mega-item.active .cat-item-check {
+    color: var(--wina-brand) !important;
+}
+
+.cat-mega-item.active .cat-mega-count {
+    background: var(--wina-brand) !important;
+    color: #ffffff !important;
+}
+
+.pdp-commander-btn,
+.pdp-desc-toggle-btn {
+    background: var(--wina-brand) !important;
+    border-color: var(--wina-brand) !important;
+    color: #ffffff !important;
+    border-radius: 10px !important;
+}
+
+.pdp-commander-btn:hover,
+.pdp-desc-toggle-btn:hover {
+    background: var(--wina-brand-hover) !important;
+    border-color: var(--wina-brand-hover) !important;
+}
+
+.pdp-add-btn,
+#addToCartBtn {
+    background: var(--wina-dark) !important;
+    border-color: var(--wina-dark) !important;
+    color: #ffffff !important;
+    border-radius: 10px !important;
+}
+
+.pdp-add-btn:hover,
+#addToCartBtn:hover {
+    background: var(--wina-brand) !important;
+    border-color: var(--wina-brand) !important;
+}
+
+/* Dark Showroom Footer */
+html body .clk-footer.wina-footer {
+    background: #090d16 !important;
+    color: #f1f5f9 !important;
+    border-top: 2px solid var(--wina-brand) !important;
+    padding: 48px 0 28px !important;
+    margin-top: 32px !important;
+}
+
+.wina-footer-newsletter {
+    position: relative;
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid rgba(255, 255, 255, 0.09);
+    border-radius: 18px;
+    padding: 24px 28px;
+    margin-bottom: 42px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+}
+
+.wina-nl-kicker {
+    font-family: var(--clk-mono);
+    font-size: 10.5px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--wina-brand);
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    margin-bottom: 6px;
+}
+
+.wina-nl-kicker::before {
+    content: "";
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--wina-brand);
+    box-shadow: 0 0 0 3px rgba(232, 90, 27, 0.22);
+}
+
+.wina-footer-nl-copy h3 {
+    color: #ffffff !important;
+    font-size: clamp(16px, 1.8vw, 19px) !important;
+    font-weight: 800 !important;
+    letter-spacing: -0.01em;
+    margin: 0 !important;
+}
+
+.wina-footer-nl-form {
+    display: flex;
+    gap: 8px;
+    flex: 1 1 320px;
+    max-width: 440px;
+}
+
+.wina-footer-nl-form input {
+    flex: 1 1 auto;
+    height: 42px;
+    padding: 0 16px;
+    border-radius: 999px;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    background: rgba(11, 15, 25, 0.75);
+    color: #ffffff;
+    font-size: 13px;
+    outline: none;
+    transition: border-color 0.18s ease, background 0.18s ease;
+}
+
+.wina-footer-nl-form input::placeholder {
+    color: rgba(255, 255, 255, 0.42);
+}
+
+.wina-footer-nl-form input:focus {
+    border-color: var(--wina-brand);
+    background: #0b0f19;
+}
+
+.wina-footer-nl-form button {
+    height: 42px;
+    padding: 0 22px;
+    border-radius: 999px;
+    border: none;
+    background: var(--wina-brand);
+    color: #ffffff;
+    font-size: 13px;
+    font-weight: 700;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: background 0.18s ease, transform 0.18s ease;
+}
+
+.wina-footer-nl-form button:hover {
+    background: var(--wina-brand-hover);
+    transform: translateY(-1px);
+}
+
+.clk-footer-top.wina-footer-grid {
+    display: grid;
+    grid-template-columns: 1.45fr 0.85fr 0.85fr 1.15fr;
+    gap: 36px;
+    padding-bottom: 0;
+    border-bottom: none;
+}
+
+html body .clk-footer.wina-footer .wina-footer-brand p {
+    font-size: 13.5px;
+    line-height: 1.6;
+    color: #cbd5e1 !important;
+    margin: 14px 0 0;
+    max-width: 340px;
+}
+
+html body .clk-footer.wina-footer .wina-socials {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 6px;
+}
+
+html body .clk-footer.wina-footer .wina-socials a {
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+    background: rgba(255, 255, 255, 0.08) !important;
+    border: 1px solid rgba(255, 255, 255, 0.16) !important;
+    color: #ffffff !important;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    text-decoration: none !important;
+    transition: all 0.18s ease;
+}
+
+html body .clk-footer.wina-footer .wina-socials a img {
+    filter: brightness(0) invert(1) !important;
+}
+
+html body .clk-footer.wina-footer .wina-socials a:hover {
+    background: var(--wina-brand) !important;
+    border-color: var(--wina-brand) !important;
+    color: #ffffff !important;
+    transform: translateY(-2px);
+}
+
+html body .clk-footer.wina-footer h2 {
+    color: #ffffff !important;
+    font-family: var(--clk-mono) !important;
+    font-size: 12px !important;
+    font-weight: 700 !important;
+    text-transform: uppercase !important;
+    letter-spacing: 0.1em !important;
+    margin: 0 0 16px !important;
+}
+
+html body .clk-footer.wina-footer nav ul {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+html body .clk-footer.wina-footer ul li a {
+    display: inline-block;
+    color: #e2e8f0 !important;
+    font-size: 13.5px !important;
+    font-weight: 500;
+    text-decoration: none !important;
+    transition: color 0.18s ease, transform 0.18s ease;
+}
+
+html body .clk-footer.wina-footer ul li a:hover {
+    color: #fb923c !important;
+    transform: translateX(4px);
+}
+
+html body .clk-footer.wina-footer .wina-footer-loc {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 7px 12px;
+    border-radius: 10px;
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    color: #f8fafc !important;
+    font-size: 12.5px;
+    margin: 14px 0;
+}
+
+html body .clk-footer.wina-footer .wina-footer-loc i,
+html body .clk-footer.wina-footer .wina-contact-item i,
+html body .clk-footer.wina-footer .wina-footer-trust i {
+    color: #fb923c !important;
+}
+
+.wina-contact-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 14px;
+    border-radius: 12px;
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    text-decoration: none !important;
+    margin-bottom: 10px;
+    transition: border-color 0.18s ease, background 0.18s ease;
+}
+
+.wina-contact-item:hover {
+    border-color: var(--wina-brand);
+    background: rgba(255, 255, 255, 0.1);
+}
+
+.wina-contact-item small {
+    display: block;
+    font-size: 11px;
+    color: #cbd5e1;
+}
+
+.wina-contact-item strong {
+    color: #ffffff;
+    font-size: 13.5px;
+}
+
+.wina-footer-wa {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    width: 100%;
+    height: 40px;
+    border-radius: 999px;
+    background: var(--wina-ok);
+    color: #ffffff !important;
+    font-size: 13px;
+    font-weight: 700;
+    text-decoration: none !important;
+    transition: filter 0.18s ease, transform 0.18s ease;
+}
+
+.wina-footer-wa:hover {
+    filter: brightness(1.06);
+    transform: translateY(-1px);
+}
+
+html body .clk-footer.wina-footer .wina-footer-bottom {
+    border-top: 1px solid rgba(255, 255, 255, 0.14) !important;
+    margin-top: 38px !important;
+    padding-top: 22px !important;
+    display: flex !important;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    font-size: 12.5px !important;
+    color: #cbd5e1 !important;
+}
+
+html body .clk-footer.wina-footer .wina-footer-trust {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+html body .clk-footer.wina-footer .wina-footer-trust span {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 11px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.08) !important;
+    border: 1px solid rgba(255, 255, 255, 0.14) !important;
+    color: #f8fafc !important;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+@media (max-width: 991.98px) {
+    .clk-footer-top.wina-footer-grid {
+        grid-template-columns: 1fr 1fr;
+        gap: 28px;
+    }
+}
+
+@media (max-width: 575.98px) {
+    .wina-footer-newsletter {
+        padding: 18px;
+    }
+    .wina-footer-nl-form {
+        flex-direction: column;
+    }
+    .clk-footer-top.wina-footer-grid {
+        grid-template-columns: 1fr;
+        gap: 24px;
+    }
+}
+
+/* ── Shop Page (/shop) — Obsidian Studio Header & Clean Catalog Grid ───── */
+html body .clk-page-head.clk-shop-head.wina-shop-head {
+    position: relative;
+    background-color: #0b0f19 !important;
+    background-size: cover;
+    background-position: right center;
+    border-bottom: 2px solid var(--wina-brand);
+    padding: 28px 0 32px !important;
+    overflow: hidden;
+}
+
+.wina-shop-head-overlay {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(90deg, rgba(11, 15, 25, 0.94) 0%, rgba(11, 15, 25, 0.78) 55%, rgba(11, 15, 25, 0.42) 100%);
+    pointer-events: none;
+}
+
+.wina-shop-kicker {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    font-family: var(--clk-mono);
+    font-size: 10.5px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    color: #fb923c;
+    margin-bottom: 6px;
+}
+
+.wina-shop-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--wina-brand);
+    box-shadow: 0 0 0 3px rgba(232, 90, 27, 0.25);
+}
+
+html body .wina-shop-head .clk-crumbs,
+html body .wina-shop-head .clk-crumbs a {
+    color: #cbd5e1 !important;
+    font-size: 12px;
+}
+
+html body .wina-shop-head .clk-crumbs a:hover {
+    color: #fb923c !important;
+}
+
+html body .wina-shop-head .clk-h1 {
+    color: #ffffff !important;
+    font-size: clamp(24px, 3vw, 34px) !important;
+    font-weight: 800 !important;
+    letter-spacing: -0.02em;
+    margin: 0 0 6px !important;
+}
+
+html body .wina-shop-head .clk-lead {
+    color: #cbd5e1 !important;
+    font-size: 14px !important;
+    margin: 0 !important;
+    max-width: 600px;
+}
+
+html body .wina-shop-head .clk-shop-head-count {
+    background: rgba(255, 255, 255, 0.08) !important;
+    border: 1px solid rgba(232, 90, 27, 0.45) !important;
+    backdrop-filter: blur(10px);
+    border-radius: 14px !important;
+    padding: 10px 18px !important;
+    color: #ffffff !important;
+    text-align: center;
+}
+
+html body .wina-shop-head .clk-shop-head-count strong {
+    color: #fb923c !important;
+    font-family: var(--clk-mono);
+    font-size: 22px !important;
+    display: block;
+    line-height: 1.1;
+}
+
+html body .wina-shop-head .clk-shop-head-count span {
+    color: #e2e8f0 !important;
+    font-size: 11px !important;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+}
+
+html body .shop-body {
+    background: var(--wina-bg);
+    padding: 22px 0 36px;
+}
+
+html body .shop-toolbar.clk-deck {
+    background: #ffffff !important;
+    border: 1px solid var(--wina-border) !important;
+    border-radius: 14px !important;
+    padding: 10px 14px !important;
+    box-shadow: 0 2px 10px rgba(15, 23, 42, 0.03) !important;
+}
+
+html body .shop-toolbar .shop-search-input {
+    height: 36px !important;
+    border-radius: 999px !important;
+    border: 1.5px solid var(--wina-brand) !important;
+    background: #ffffff !important;
+    font-size: 13px !important;
+}
+
+html body .shop-toolbar .shop-search-btn {
+    width: 28px !important;
+    height: 28px !important;
+    border-radius: 999px !important;
+    background: var(--wina-brand) !important;
+    color: #ffffff !important;
+}
+
+html body .shop-toolbar .shop-sort-select,
+html body .shop-toolbar .shop-brand-dropdown-btn {
+    height: 36px !important;
+    border-radius: 10px !important;
+    border: 1px solid var(--wina-border) !important;
+    font-size: 12.5px !important;
+    font-weight: 600 !important;
+}
+
+html body .shop-filter-tag {
+    background: var(--wina-brand-soft) !important;
+    border: 1px solid var(--wina-brand-border) !important;
+    color: var(--wina-brand) !important;
+    border-radius: 999px !important;
+    padding: 4px 12px !important;
+    font-size: 12px !important;
+    font-weight: 600 !important;
+}
+
+html body .shop-body .pagination .page-item.active .page-link {
+    background: var(--wina-brand) !important;
+    border-color: var(--wina-brand) !important;
+    color: #ffffff !important;
+}
+
+html body .shop-body .pagination .page-link {
+    border-radius: 10px !important;
+    margin: 0 3px;
+    color: var(--wina-ink);
+    border-color: var(--wina-border);
+    font-weight: 600;
+}
+
+/* ── Global Mobile & Tablet Responsive Polish ──────────────────────────── */
+html,
+body {
+    overflow-x: clip;
+    max-width: 100%;
+}
+
+@media (max-width: 767.98px) {
+    .wina-search-suggest {
+        position: fixed !important;
+        left: 12px !important;
+        right: 12px !important;
+        top: 64px !important;
+        min-width: 0 !important;
+        width: auto !important;
+        max-width: none !important;
+        max-height: 65vh !important;
+    }
+
+    .clk-hero-pro-bg {
+        object-position: 72% center;
+    }
+
+    html body .clk-page-head.clk-shop-head.wina-shop-head {
+        padding: 20px 0 24px !important;
+        background-position: center;
+    }
+
+    html body .wina-shop-head .clk-shop-head-row {
+        flex-wrap: wrap;
+        gap: 12px;
+    }
+
+    html body .wina-shop-head .clk-shop-head-count {
+        padding: 8px 14px !important;
+    }
+
+    .wina-showcase-box {
+        padding: 16px 12px !important;
+        border-radius: 14px !important;
+    }
+
+    .wina-showcase-header {
+        flex-direction: column;
+        align-items: flex-start !important;
+        gap: 10px !important;
+    }
+
+    .wina-filter-bar {
+        width: 100%;
+        overflow-x: auto;
+        flex-wrap: nowrap !important;
+        scrollbar-width: none;
+        padding-bottom: 2px;
+    }
+
+    .wina-filter-bar::-webkit-scrollbar {
+        display: none;
+    }
+}
+
+@media (max-width: 575.98px) {
+    .wina-hdr-row {
+        height: 58px;
+        gap: 8px;
+    }
+
+    .wina-hdr-right {
+        gap: 6px;
+        min-width: 0;
+    }
+
+    .clk-hdr-search.wina-search {
+        min-width: 0;
+        padding: 0 10px !important;
+    }
+
+    .wina-search-input {
+        min-width: 0;
+        font-size: 12px !important;
+    }
+
+    .clk-hdr-cart.wina-cart-pill {
+        padding: 0 9px !important;
+    }
+
+    .clk-shop-suggest {
+        min-width: 0;
+        width: 100%;
+    }
+}

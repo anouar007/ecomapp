@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta http-equiv="X-UA-Compatible" content="ie=edge">
-    <title>{{ __('Sign In') }} - {{ setting('app_name', 'WINA SHOP') }}</title>
+    <title>{{ __('Sign In') }} - {{ setting('app_name', 'cameralik') }}</title>
     <!-- Favicon -->
     <link rel="icon" href="{{ site_logo_url('favicon') }}" type="image/png">
     <link rel="icon" href="{{ site_logo_url('favicon') }}" sizes="any">
@@ -15,20 +15,8 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="{{ asset('css/auth.css') }}">
-    <style>
-        body, input, button, select, textarea, .auth-title, .auth-subtitle, .form-label, a {
-            font-family: "Roboto", sans-serif !important;
-        }
-        b, strong, .fw-bold, .fw-semibold, h1, h2, h3, h4, h5, h6, .auth-title, .form-label, .btn {
-            font-weight: 400 !important;
-        }
-        .fas, .fa-solid {
-            font-family: "Font Awesome 6 Free" !important;
-            font-weight: 900 !important;
-        }
-    </style>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Inter+Tight:wght@700;800;900&family=Cairo:wght@400;600;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ asset('css/auth.css') }}?v={{ filemtime(public_path('css/auth.css')) }}">
     @if(app()->getLocale() === 'ar')
     <style>
         .form-check { padding-right: 1.5em; padding-left: 0; }
@@ -37,12 +25,14 @@
     @endif
 </head>
 <body>
-    <div class="auth-wrapper">
+    <div class="auth-shell">
+        <main class="auth-panel">
+        <a href="{{ url('/') }}" class="auth-back"><i class="fas {{ app()->getLocale() === 'ar' ? 'fa-arrow-right' : 'fa-arrow-left' }}" aria-hidden="true"></i> {{ __('Retour à la boutique') }}</a>
         <div class="auth-card">
             <div class="auth-header">
                 <div class="auth-logo">
-                    <a href="{{ url('/') }}" title="{{ setting('app_name', 'WINA SHOP') }}">
-                        <img src="{{ site_logo_url('admin') }}" alt="{{ setting('app_name', 'WINA SHOP') }}" style="max-height: 72px; width: auto; object-fit: contain;">
+                    <a href="{{ url('/') }}" title="{{ setting('app_name', 'cameralik') }}">
+                        <img src="{{ site_logo_url('admin') }}" alt="{{ setting('app_name', 'cameralik') }}">
                     </a>
                 </div>
                 <h1 class="auth-title">{{ __('Welcome Back') }}</h1>
@@ -102,10 +92,17 @@
                 </button>
             </form>
 
-            <div class="auth-footer" style="text-align: center; margin-top: 24px; padding-top: 24px; border-top: 1px solid #e2e8f0;">
-                <p style="color: #64748b; font-size: 14px;">{{ __("Don't have an account?") }} <a href="{{ route('register') }}" style="color: #667eea; text-decoration: none; font-weight: 400;">{{ __('Create one') }}</a></p>
+            <div class="auth-footer">
+                <p>{{ __("Don't have an account?") }} <a href="{{ route('register') }}">{{ __('Create one') }}</a></p>
             </div>
         </div>
+        </main>
+        <aside class="auth-art" aria-hidden="true">
+            <div class="auth-art-copy">
+                <span class="auth-art-kicker">{{ setting('app_name', 'cameralik') }}</span>
+                <p>{{ __('Bon retour.') }}</p>
+            </div>
+        </aside>
     </div>
 </body>
 </html>

@@ -48,7 +48,7 @@
         <div class="email-container">
             <!-- Header -->
             <div class="email-header">
-                <div class="brand-title">{{ setting('app_name', 'WINA SHOP') }}</div>
+                <div class="brand-title">{{ setting('app_name', 'cameralik') }}</div>
                 <div class="alert-pill">🔔 Nouvelle Commande Reçue</div>
             </div>
 
@@ -150,7 +150,7 @@
 
             <!-- Footer -->
             <div class="email-footer">
-                Notification automatique générée par <strong>{{ setting('app_name', 'Wina Shop') }}</strong> &bull; Casablanca, Maroc<br>
+                Notification automatique générée par <strong>{{ setting('app_name', 'cameralik') }}</strong> &bull; Casablanca, Maroc<br>
                 Ce message a été envoyé à l'adresse de notification configurée dans votre tableau de bord.
             </div>
         </div>

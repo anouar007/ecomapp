@@ -170,7 +170,7 @@
     <div class="email-wrapper">
         <!-- Header -->
         <div class="email-header">
-            <h1 class="brand-name">{{ setting('company_name', setting('app_name', 'WINA SHOP')) }}</h1>
+            <h1 class="brand-name">{{ setting('company_name', setting('app_name', 'cameralik')) }}</h1>
             <p class="brand-tagline">Matériel Photo & Vidéo Professionnel — Casablanca</p>
             <div class="doc-pill {{ $isQuote ? 'doc-pill-quote' : 'doc-pill-invoice' }}">
                 {{ $docTitle }} #{{ $invoice->display_number ?? $invoice->invoice_number }}
@@ -292,7 +292,7 @@
 
         <!-- Footer -->
         <div class="email-footer">
-            <div class="footer-company">{{ setting('company_name', 'WINA SHOP') }}</div>
+            <div class="footer-company">{{ setting('company_name', 'cameralik') }}</div>
             <div>{{ setting('company_address', 'Casablanca, Maroc') }}</div>
             <div>Tél : {{ setting('company_phone', '+212 629 035 777') }} &bull; Email : {{ setting('company_email', 'contact@winashop.com') }}</div>
             @if(setting('company_ice'))

@@ -1,34 +1,34 @@
 :root {
-    --brand-black: #0f172a;
+    --brand-black: #101010;
     --brand-black-deep: #020617;
-    --brand-black-hover: #1e293b;
-    --brand-red: #dc2626;
-    --brand-red-hover: #b91c1c;
-    --brand-red-light: rgba(220, 38, 38, .08);
-    --brand-red-glow: 0 4px 20px rgba(220, 38, 38, .35);
-    --primary: #dc2626 !important;
-    --primary-mid: #b91c1c !important;
-    --accent: #dc2626 !important;
-    --accent-hover: #b91c1c !important;
-    --accent-light: rgba(220, 38, 38, .08) !important;
-    --cine-cyan: #dc2626 !important;
-    --cine-red: #dc2626 !important;
+    --brand-black-hover: #1c1c1c;
+    --brand-red: #ea5f12;
+    --brand-red-hover: #c24e0c;
+    --brand-red-light: rgba(234, 95, 18, .08);
+    --brand-red-glow: 0 4px 20px rgba(234, 95, 18, .35);
+    --primary: #ea5f12 !important;
+    --primary-mid: #c24e0c !important;
+    --accent: #ea5f12 !important;
+    --accent-hover: #c24e0c !important;
+    --accent-light: rgba(234, 95, 18, .08) !important;
+    --cine-cyan: #ea5f12 !important;
+    --cine-red: #ea5f12 !important;
     --light-bg: #ffffff;
-    --light-surface: #f8fafc;
+    --light-surface: #fafaf9;
     --light-card: #ffffff;
-    --light-border: #e2e8f0;
-    --light-border-sub: #f1f5f9;
+    --light-border: #e8e8e8;
+    --light-border-sub: #f2f2ef;
     --bg-white: #ffffff !important;
-    --bg-surface: #f8fafc !important;
+    --bg-surface: #fafaf9 !important;
     --bg-card: #ffffff !important;
-    --border: #e2e8f0 !important;
-    --border-sub: #f1f5f9 !important;
-    --text-primary: #0f172a;
-    --text-secondary: #475569;
-    --text-muted: #64748b;
-    --text-dim: #94a3b8;
-    --text-dark: #0f172a !important;
-    --text-body: #334155 !important;
+    --border: #e8e8e8 !important;
+    --border-sub: #f2f2ef !important;
+    --text-primary: #101010;
+    --text-secondary: #4a4a4a;
+    --text-muted: #6d6d6d;
+    --text-dim: #9b9b9b;
+    --text-dark: #101010 !important;
+    --text-body: #2a2a2a !important;
     --font-heading: "Roboto", sans-serif !important;
     --font-body: "Roboto", sans-serif !important;
     --font-mono: "Roboto", monospace !important;
@@ -58,7 +58,7 @@ body {
 }
 
 .text-secondary {
-    color: #475569 !important
+    color: #4a4a4a !important
 }
 
 .visually-hidden {
@@ -125,7 +125,7 @@ dt {
 
 .glow-cyan {
     color: var(--brand-red) !important;
-    text-shadow: 0 0 14px rgba(220, 38, 38, .4)
+    text-shadow: 0 0 14px rgba(234, 95, 18, .4)
 }
 
 .btn-primary {
@@ -203,7 +203,7 @@ dt {
 
 .page-link:hover {
     color: var(--brand-red);
-    background-color: #f1f5f9
+    background-color: #f2f2ef
 }
 
 .header-main {
@@ -447,7 +447,7 @@ dt {
 .nav-item-dropdown:hover .nav-link-custom,
 .nav-item-dropdown.show .nav-link-custom {
     color: var(--brand-black) !important;
-    background: #f1f5f9 !important;
+    background: #f2f2ef !important;
     border: none !important
 }
 
@@ -588,14 +588,14 @@ dt {
 }
 
 .nav-cat-item:hover {
-    background: #f8fafc;
+    background: #fafaf9;
     border-color: #dc262640;
     transform: translateY(-2px);
     box-shadow: 0 4px 15px #dc262614
 }
 
 .nav-cat-item.active {
-    background: #fef2f2;
+    background: #fdf0e7;
     border-color: var(--brand-red)
 }
 
@@ -604,7 +604,7 @@ dt {
     height: 38px;
     border-radius: 10px;
     background: var(--brand-red-light);
-    border: 1px solid rgba(220, 38, 38, .15);
+    border: 1px solid rgba(234, 95, 18, .15);
     color: var(--brand-red);
     display: flex;
     align-items: center;
@@ -661,7 +661,7 @@ dt {
     justify-content: space-between;
     padding: 10px 14px;
     border-radius: 12px;
-    background: #f8fafc;
+    background: #fafaf9;
     border: 1px solid var(--light-border);
     color: var(--brand-black);
     font-family: var(--font-heading);
@@ -742,7 +742,7 @@ dt {
 }
 
 .search-input-group {
-    background: #f1f5f9;
+    background: #f2f2ef;
     border: 1.5px solid var(--light-border);
     border-radius: 50px;
     overflow: hidden;
@@ -877,7 +877,7 @@ dt {
 }
 
 .search-tag-chip {
-    background: #f1f5f9;
+    background: #f2f2ef;
     border: 1px solid var(--light-border);
     border-radius: 50px;
     padding: 4px 12px;
@@ -897,18 +897,18 @@ dt {
     justify-content: space-between;
     padding: 7px 12px;
     border-radius: 10px;
-    background: #f8fafc;
+    background: #fafaf9;
     color: var(--brand-black) !important;
     text-decoration: none !important;
     font-size: .82rem;
     transition: all .18s ease;
     margin-bottom: 4px;
-    border: 1px solid rgba(15, 23, 42, .05)
+    border: 1px solid rgba(16, 16, 16, .05)
 }
 
 .search-cat-item:hover,
 .search-cat-item.selected {
-    background: #fee2e2;
+    background: #fdf0e7;
     border-color: #dc262640;
     color: var(--brand-red) !important;
     transform: translate(3px)
@@ -937,7 +937,7 @@ dt {
     gap: 12px;
     padding: 10px 14px;
     text-decoration: none !important;
-    border-bottom: 1px solid #f8fafc;
+    border-bottom: 1px solid #fafaf9;
     transition: all .18s ease;
     background: #fff
 }
@@ -948,7 +948,7 @@ dt {
 
 .search-result-item:hover,
 .search-result-item.selected {
-    background: #fef2f2
+    background: #fdf0e7
 }
 
 .search-result-thumb {
@@ -958,7 +958,7 @@ dt {
     object-fit: cover;
     border: 1px solid var(--light-border);
     flex-shrink: 0;
-    background: #f8fafc
+    background: #fafaf9
 }
 
 .search-result-info {
@@ -1010,7 +1010,7 @@ dt {
     font-family: var(--font-mono);
     font-weight: 800;
     font-size: .85rem;
-    color: #0f172a !important;
+    color: #101010 !important;
     line-height: 1.15
 }
 
@@ -1024,7 +1024,7 @@ dt {
 .search-result-price-old {
     font-family: var(--font-mono);
     font-size: .72rem;
-    color: #dc2626 !important;
+    color: #ea5f12 !important;
     text-decoration: line-through;
     display: block;
     line-height: 1.15;
@@ -1044,7 +1044,7 @@ dt {
 }
 
 .search-result-stock.out {
-    color: #94a3b8
+    color: #9b9b9b
 }
 
 .search-result-stock:before {
@@ -1082,7 +1082,7 @@ mark.search-highlight,
 }
 
 .search-dropdown-footer {
-    background: #f8fafc
+    background: #fafaf9
 }
 
 .search-view-all-link {
@@ -1351,7 +1351,7 @@ mark.search-highlight,
 
 .hero-slide-desc {
     font-size: 1.15rem;
-    color: #e2e8f0;
+    color: #e8e8e8;
     max-width: 580px;
     margin-bottom: 32px;
     line-height: 1.6
@@ -1430,7 +1430,7 @@ mark.search-highlight,
 }
 
 .hero-dots .swiper-pagination-bullet {
-    background: #cbd5e1;
+    background: #dcdcd8;
     opacity: 1;
     width: 10px;
     height: 10px;
@@ -1467,7 +1467,7 @@ mark.search-highlight,
 }
 
 .trust-item-camera:hover {
-    background: #f8fafc
+    background: #fafaf9
 }
 
 .trust-icon-box {
@@ -1475,7 +1475,7 @@ mark.search-highlight,
     height: 48px;
     border-radius: 12px;
     background: var(--brand-red-light);
-    border: 1px solid rgba(220, 38, 38, .2);
+    border: 1px solid rgba(234, 95, 18, .2);
     color: var(--brand-red);
     display: flex;
     align-items: center;
@@ -1581,7 +1581,7 @@ mark.search-highlight,
     border-radius: 14px;
     overflow: hidden;
     margin-bottom: 14px;
-    background: #f1f5f9;
+    background: #f2f2ef;
     position: relative
 }
 
@@ -1636,7 +1636,7 @@ mark.search-highlight,
 .product-v2-image {
     position: relative;
     aspect-ratio: 1 / 1;
-    background: #f8fafc;
+    background: #fafaf9;
     overflow: hidden
 }
 
@@ -1821,7 +1821,7 @@ mark.search-highlight,
 }
 
 .promo-cta-card {
-    background: radial-gradient(circle at 10% 20%, rgba(220, 38, 38, .25) 0%, transparent 60%), var(--brand-black) !important;
+    background: radial-gradient(circle at 10% 20%, rgba(234, 95, 18, .25) 0%, transparent 60%), var(--brand-black) !important;
     border-radius: 28px;
     padding: clamp(32px, 4.5vw, 50px) clamp(24px, 3.5vw, 40px);
     box-shadow: 0 25px 60px #0f172a40;
@@ -1837,7 +1837,7 @@ mark.search-highlight,
 
 .promo-cta-desc {
     font-size: 1.1rem;
-    color: #cbd5e1;
+    color: #dcdcd8;
     max-width: 620px;
     margin-bottom: 0
 }
@@ -1905,7 +1905,7 @@ mark.search-highlight,
     height: 60px;
     border-radius: 16px;
     background: var(--brand-red-light);
-    border: 1px solid rgba(220, 38, 38, .2);
+    border: 1px solid rgba(234, 95, 18, .2);
     color: var(--brand-red);
     display: flex;
     align-items: center;
@@ -1932,7 +1932,7 @@ mark.search-highlight,
     background: var(--brand-black-deep) !important;
     border-top: 1px solid rgba(255, 255, 255, .08);
     padding: 70px 0 30px;
-    color: #94a3b8
+    color: #9b9b9b
 }
 
 .footer-modern h5,
@@ -1970,7 +1970,7 @@ mark.search-highlight,
 }
 
 .footer-link {
-    color: #94a3b8 !important;
+    color: #9b9b9b !important;
     text-decoration: none;
     transition: all .2s ease;
     display: inline-block;
@@ -2029,7 +2029,7 @@ body:has(.offcanvas.hiding) .whatsapp-float {
 }
 
 #miniCart .offcanvas-header {
-    background: #f8fafc !important;
+    background: #fafaf9 !important;
     border-bottom: 1px solid var(--light-border) !important
 }
 
@@ -2116,7 +2116,7 @@ body:has(.offcanvas.hiding) .whatsapp-float {
     align-items: center;
     gap: 8px;
     background: #dc262626 !important;
-    border: 1px solid rgba(220, 38, 38, .35) !important;
+    border: 1px solid rgba(234, 95, 18, .35) !important;
     color: #fca5a5 !important;
     padding: 5px 14px !important;
     border-radius: 8px !important;
@@ -2131,7 +2131,7 @@ body:has(.offcanvas.hiding) .whatsapp-float {
 .shop-hero .hero-eyebrow-dot {
     width: 7px !important;
     height: 7px !important;
-    background: var(--brand-red, #dc2626) !important;
+    background: var(--brand-red, #ea5f12) !important;
     border-radius: 50% !important;
     display: inline-block;
     box-shadow: 0 0 10px #dc2626e6 !important;
@@ -2231,7 +2231,7 @@ body:has(.offcanvas.hiding) .whatsapp-float {
 
 .pcard {
     background: #fff !important;
-    border: 1px solid #e2e8f0 !important;
+    border: 1px solid #e8e8e8 !important;
     border-radius: 18px !important;
     overflow: hidden;
     transition: transform .28s cubic-bezier(.16, 1, .3, 1), box-shadow .28s cubic-bezier(.16, 1, .3, 1), border-color .28s ease !important;
@@ -2243,7 +2243,7 @@ body:has(.offcanvas.hiding) .whatsapp-float {
 
 .pcard:hover {
     transform: translateY(-5px) !important;
-    border-color: #cbd5e1 !important;
+    border-color: #dcdcd8 !important;
     box-shadow: 0 16px 32px -4px #0f172a1a !important
 }
 
@@ -2253,7 +2253,7 @@ body:has(.offcanvas.hiding) .whatsapp-float {
     aspect-ratio: 4 / 3 !important;
     min-height: 0 !important;
     overflow: hidden !important;
-    background: radial-gradient(circle at center, #fff 45%, #f8fafc) !important;
+    background: radial-gradient(circle at center, #fff 45%, #fafaf9) !important;
     display: flex !important;
     align-items: center !important;
     justify-content: center !important;
@@ -2280,7 +2280,7 @@ body:has(.offcanvas.hiding) .whatsapp-float {
 }
 
 .pcard-cat {
-    color: #64748b !important;
+    color: #6d6d6d !important;
     font-family: var(--font-mono, monospace) !important;
     font-weight: 700 !important;
     font-size: .72rem !important;
@@ -2293,7 +2293,7 @@ body:has(.offcanvas.hiding) .whatsapp-float {
 }
 
 .pcard-cat:hover {
-    color: #dc2626 !important
+    color: #ea5f12 !important
 }
 
 .pcard-name {
@@ -2313,13 +2313,13 @@ body:has(.offcanvas.hiding) .whatsapp-float {
 }
 
 .pcard-name a {
-    color: #0f172a !important;
+    color: #101010 !important;
     text-decoration: none !important;
     transition: color .16s ease !important
 }
 
 .pcard-name a:hover {
-    color: #dc2626 !important
+    color: #ea5f12 !important
 }
 
 .pcard-rating {
@@ -2337,8 +2337,8 @@ body:has(.offcanvas.hiding) .whatsapp-float {
     align-items: center !important;
     font-size: .72rem !important;
     font-weight: 600 !important;
-    color: #64748b !important;
-    background: #f8fafc !important;
+    color: #6d6d6d !important;
+    background: #fafaf9 !important;
     border: 1px solid #eef2f6 !important;
     padding: 2px 8px !important;
     border-radius: 999px !important;
@@ -2354,7 +2354,7 @@ body:has(.offcanvas.hiding) .whatsapp-float {
 }
 
 .pcard-reviews {
-    color: #94a3b8 !important;
+    color: #9b9b9b !important;
     font-size: .72rem !important;
     font-weight: 500 !important
 }
@@ -2366,7 +2366,7 @@ body:has(.offcanvas.hiding) .whatsapp-float {
     gap: 8px !important;
     margin-top: auto !important;
     padding-top: 10px !important;
-    border-top: 1px solid #f1f5f9 !important;
+    border-top: 1px solid #f2f2ef !important;
     min-height: 50px !important
 }
 
@@ -2382,7 +2382,7 @@ body:has(.offcanvas.hiding) .whatsapp-float {
 }
 
 .pcard-price-current {
-    color: #0f172a !important;
+    color: #101010 !important;
     font-weight: 800 !important;
     font-family: var(--font-mono, monospace) !important;
     font-size: 1.12rem !important;
@@ -2391,7 +2391,7 @@ body:has(.offcanvas.hiding) .whatsapp-float {
 }
 
 .pcard-price-old {
-    color: #94a3b8 !important;
+    color: #9b9b9b !important;
     font-size: .78rem !important;
     text-decoration: line-through !important;
     white-space: nowrap !important;
@@ -2404,7 +2404,7 @@ body:has(.offcanvas.hiding) .whatsapp-float {
     min-width: 38px !important;
     min-height: 38px !important;
     border-radius: 12px !important;
-    background: #0f172a !important;
+    background: #101010 !important;
     color: #fff !important;
     border: none !important;
     display: inline-flex !important;
@@ -2420,7 +2420,7 @@ body:has(.offcanvas.hiding) .whatsapp-float {
 }
 
 .pcard-quick-cart-btn:hover {
-    background: #dc2626 !important;
+    background: #ea5f12 !important;
     transform: scale(1.08) !important;
     box-shadow: 0 6px 14px #dc26264d !important
 }
@@ -2440,8 +2440,8 @@ body:has(.offcanvas.hiding) .whatsapp-float {
     min-width: 38px !important;
     min-height: 38px !important;
     border-radius: 12px !important;
-    background: #f1f5f9 !important;
-    color: #94a3b8 !important;
+    background: #f2f2ef !important;
+    color: #9b9b9b !important;
     display: inline-flex !important;
     align-items: center !important;
     justify-content: center !important;
@@ -2467,12 +2467,12 @@ body:has(.offcanvas.hiding) .whatsapp-float {
 }
 
 .pcard-badge--sale {
-    background: #dc2626 !important;
+    background: #ea5f12 !important;
     color: #fff !important
 }
 
 .pcard-badge--oos {
-    background: #64748b !important;
+    background: #6d6d6d !important;
     color: #fff !important
 }
 
@@ -2535,7 +2535,7 @@ body:has(.offcanvas.hiding) .whatsapp-float {
 
 .shop-filter-card {
     background: #fff !important;
-    border: 1px solid #e2e8f0 !important;
+    border: 1px solid #e8e8e8 !important;
     border-radius: 16px !important;
     padding: 16px 14px !important;
     box-shadow: 0 1px 4px #0f172a0a !important;
@@ -2543,12 +2543,12 @@ body:has(.offcanvas.hiding) .whatsapp-float {
 }
 
 .shop-filter-card:hover {
-    border-color: #cbd5e1 !important;
+    border-color: #dcdcd8 !important;
     box-shadow: 0 4px 16px #0f172a0f !important
 }
 
 .shop-filter-header {
-    border-bottom: 1px solid #f1f5f9 !important;
+    border-bottom: 1px solid #f2f2ef !important;
     padding-bottom: 10px !important;
     margin-bottom: 12px !important
 }
@@ -2559,7 +2559,7 @@ body:has(.offcanvas.hiding) .whatsapp-float {
     font-weight: 800 !important;
     text-transform: uppercase !important;
     letter-spacing: .5px !important;
-    color: #0f172a !important;
+    color: #101010 !important;
     margin-bottom: 0 !important;
     padding-bottom: 0 !important;
     border-bottom: none !important;
@@ -2568,7 +2568,7 @@ body:has(.offcanvas.hiding) .whatsapp-float {
 }
 
 .shop-filter-title i {
-    color: #dc2626 !important;
+    color: #ea5f12 !important;
     font-size: .85rem !important
 }
 
@@ -2582,9 +2582,9 @@ body:has(.offcanvas.hiding) .whatsapp-float {
     font-weight: 700 !important;
     line-height: 1 !important;
     letter-spacing: .2px !important;
-    color: #dc2626 !important;
-    background: #fef2f2 !important;
-    border: 1px solid rgba(220, 38, 38, .22) !important;
+    color: #ea5f12 !important;
+    background: #fdf0e7 !important;
+    border: 1px solid rgba(234, 95, 18, .22) !important;
     border-radius: 999px !important;
     text-decoration: none !important;
     cursor: pointer !important;
@@ -2599,9 +2599,9 @@ body:has(.offcanvas.hiding) .whatsapp-float {
 }
 
 .sidebar-reset-pill:hover {
-    background: #dc2626 !important;
+    background: #ea5f12 !important;
     color: #fff !important;
-    border-color: #dc2626 !important;
+    border-color: #ea5f12 !important;
     box-shadow: 0 2px 6px #dc262647 !important;
     transform: translateY(-.5px) !important
 }
@@ -2629,14 +2629,14 @@ body:has(.offcanvas.hiding) .whatsapp-float {
     position: absolute;
     width: 100%;
     height: 6px;
-    background: #e2e8f0;
+    background: #e8e8e8;
     border-radius: 999px
 }
 
 .price-slider-fill {
     position: absolute;
     height: 6px;
-    background: #dc2626;
+    background: #ea5f12;
     border-radius: 999px;
     left: 0%;
     width: 100%;
@@ -2662,7 +2662,7 @@ body:has(.offcanvas.hiding) .whatsapp-float {
     width: 18px;
     border-radius: 50%;
     background: #fff;
-    border: 2.5px solid #dc2626;
+    border: 2.5px solid #ea5f12;
     box-shadow: 0 2px 6px #0f172a38;
     cursor: pointer;
     pointer-events: auto;
@@ -2681,7 +2681,7 @@ body:has(.offcanvas.hiding) .whatsapp-float {
     width: 18px;
     border-radius: 50%;
     background: #fff;
-    border: 2.5px solid #dc2626;
+    border: 2.5px solid #ea5f12;
     box-shadow: 0 2px 6px #0f172a38;
     cursor: pointer;
     pointer-events: auto;
@@ -2696,7 +2696,7 @@ body:has(.offcanvas.hiding) .whatsapp-float {
 .price-slider-scale {
     font-size: .72rem;
     font-weight: 600;
-    color: #94a3b8;
+    color: #9b9b9b;
     user-select: none
 }
 
@@ -2719,7 +2719,7 @@ body:has(.offcanvas.hiding) .whatsapp-float {
     font-weight: 700 !important;
     text-transform: uppercase !important;
     letter-spacing: .5px !important;
-    color: #64748b !important;
+    color: #6d6d6d !important;
     margin-bottom: 4px !important;
     padding-left: 2px !important
 }
@@ -2728,9 +2728,9 @@ body:has(.offcanvas.hiding) .whatsapp-float {
     width: 26px !important;
     height: 26px !important;
     border-radius: 50% !important;
-    background: #f1f5f9 !important;
-    border: 1px solid #e2e8f0 !important;
-    color: #94a3b8 !important;
+    background: #f2f2ef !important;
+    border: 1px solid #e8e8e8 !important;
+    color: #9b9b9b !important;
     font-size: .68rem !important;
     display: flex !important;
     align-items: center !important;
@@ -2741,8 +2741,8 @@ body:has(.offcanvas.hiding) .whatsapp-float {
 
 .price-input-box {
     height: 48px !important;
-    background: #f8fafc !important;
-    border: 1.5px solid #e2e8f0 !important;
+    background: #fafaf9 !important;
+    border: 1.5px solid #e8e8e8 !important;
     border-radius: 12px !important;
     padding: 0 16px !important;
     display: flex !important;
@@ -2756,13 +2756,13 @@ body:has(.offcanvas.hiding) .whatsapp-float {
 }
 
 .price-input-box:hover {
-    border-color: #cbd5e1 !important;
+    border-color: #dcdcd8 !important;
     background: #fff !important
 }
 
 .price-input-box:focus-within {
     background: #fff !important;
-    border-color: #dc2626 !important;
+    border-color: #ea5f12 !important;
     box-shadow: 0 0 0 3.5px #dc26261f !important
 }
 
@@ -2771,9 +2771,9 @@ body:has(.offcanvas.hiding) .whatsapp-float {
     font-weight: 800 !important;
     text-transform: uppercase !important;
     letter-spacing: .4px !important;
-    color: #475569 !important;
+    color: #4a4a4a !important;
     background: #edf2f7 !important;
-    border: 1px solid #e2e8f0 !important;
+    border: 1px solid #e8e8e8 !important;
     border-radius: 6px !important;
     padding: 3px 6px !important;
     line-height: 1 !important;
@@ -2784,8 +2784,8 @@ body:has(.offcanvas.hiding) .whatsapp-float {
 }
 
 .price-input-box:focus-within .price-input-tag {
-    background: #fee2e2 !important;
-    color: #dc2626 !important;
+    background: #fdf0e7 !important;
+    color: #ea5f12 !important;
     border-color: #dc262633 !important
 }
 
@@ -2796,7 +2796,7 @@ body:has(.offcanvas.hiding) .whatsapp-float {
     box-shadow: none !important;
     font-size: 1.05rem !important;
     font-weight: 700 !important;
-    color: #0f172a !important;
+    color: #101010 !important;
     padding: 0 !important;
     width: 100% !important;
     min-width: 0 !important;
@@ -2819,14 +2819,14 @@ body:has(.offcanvas.hiding) .whatsapp-float {
 }
 
 .price-number-input::placeholder {
-    color: #94a3b8 !important;
+    color: #9b9b9b !important;
     font-weight: 500 !important
 }
 
 .price-input-clear-btn {
     border: none !important;
-    background: #e2e8f0 !important;
-    color: #64748b !important;
+    background: #e8e8e8 !important;
+    color: #6d6d6d !important;
     width: 18px !important;
     height: 18px !important;
     border-radius: 50% !important;
@@ -2841,14 +2841,14 @@ body:has(.offcanvas.hiding) .whatsapp-float {
 }
 
 .price-input-clear-btn:hover {
-    background: #dc2626 !important;
+    background: #ea5f12 !important;
     color: #fff !important
 }
 
 .price-currency {
     font-size: .78rem !important;
     font-weight: 800 !important;
-    color: #64748b !important;
+    color: #6d6d6d !important;
     flex-shrink: 0 !important;
     pointer-events: none !important;
     user-select: none !important;
@@ -2867,12 +2867,12 @@ body:has(.offcanvas.hiding) .whatsapp-float {
     display: inline-flex !important;
     align-items: center !important;
     justify-content: center !important;
-    background: #f8fafc !important;
-    border: 1.5px solid #e2e8f0 !important;
+    background: #fafaf9 !important;
+    border: 1.5px solid #e8e8e8 !important;
     border-radius: 10px !important;
     font-size: .82rem !important;
     font-weight: 600 !important;
-    color: #334155 !important;
+    color: #2a2a2a !important;
     cursor: pointer !important;
     transition: all .18s cubic-bezier(.16, 1, .3, 1) !important;
     white-space: nowrap !important;
@@ -2882,15 +2882,15 @@ body:has(.offcanvas.hiding) .whatsapp-float {
 
 .sidebar-budget-chip:hover {
     background: #fff !important;
-    color: #0f172a !important;
-    border-color: #cbd5e1 !important;
+    color: #101010 !important;
+    border-color: #dcdcd8 !important;
     transform: translateY(-1px) !important;
     box-shadow: 0 2px 6px #0f172a0d !important
 }
 
 .sidebar-budget-chip.active {
-    background: #0f172a !important;
-    border-color: #0f172a !important;
+    background: #101010 !important;
+    border-color: #101010 !important;
     color: #fff !important;
     box-shadow: 0 3px 10px #0f172a38 !important;
     font-weight: 700 !important
@@ -2899,7 +2899,7 @@ body:has(.offcanvas.hiding) .whatsapp-float {
 .shop-apply-btn {
     height: 46px !important;
     border-radius: 12px !important;
-    background: #0f172a !important;
+    background: #101010 !important;
     color: #fff !important;
     border: none !important;
     font-size: .88rem !important;
@@ -2911,7 +2911,7 @@ body:has(.offcanvas.hiding) .whatsapp-float {
 }
 
 .shop-apply-btn:hover {
-    background: #1e293b !important;
+    background: #1c1c1c !important;
     transform: translateY(-1px) !important;
     box-shadow: 0 5px 14px #0f172a38 !important
 }
@@ -2928,13 +2928,13 @@ body:has(.offcanvas.hiding) .whatsapp-float {
 
 .shop-search-input {
     flex: 1 1 auto !important;
-    background: #f8fafc !important;
-    border: 1.5px solid #e2e8f0 !important;
+    background: #fafaf9 !important;
+    border: 1.5px solid #e8e8e8 !important;
     border-radius: 12px !important;
     height: 42px !important;
     padding: 0 14px !important;
     font-size: .88rem !important;
-    color: #0f172a !important;
+    color: #101010 !important;
     outline: none !important;
     transition: all .2s ease !important;
     box-sizing: border-box !important
@@ -2942,7 +2942,7 @@ body:has(.offcanvas.hiding) .whatsapp-float {
 
 .shop-search-input:focus {
     background: #fff !important;
-    border-color: #0f172a !important;
+    border-color: #101010 !important;
     box-shadow: 0 0 0 3px #0f172a14 !important
 }
 
@@ -3178,7 +3178,7 @@ body:has(.offcanvas.hiding) .whatsapp-float {
     padding: 6px 10px !important;
     border-radius: 9px !important;
     border: 1px solid transparent !important;
-    color: #1e293b !important;
+    color: #1c1c1c !important;
     background: transparent !important;
     transition: all .14s ease-in-out !important;
     min-height: 38px !important;
@@ -3188,8 +3188,8 @@ body:has(.offcanvas.hiding) .whatsapp-float {
 }
 
 .shop-cat-list .cat-mega-item:hover:not(.active) {
-    background-color: #f8fafc !important;
-    color: #0f172a !important;
+    background-color: #fafaf9 !important;
+    color: #101010 !important;
     transform: translate(2px) !important
 }
 
@@ -3199,8 +3199,8 @@ body:has(.offcanvas.hiding) .whatsapp-float {
     min-width: 32px !important;
     min-height: 32px !important;
     border-radius: 8px !important;
-    background: #f8fafc !important;
-    border: 1px solid #e2e8f0 !important;
+    background: #fafaf9 !important;
+    border: 1px solid #e8e8e8 !important;
     display: inline-flex !important;
     align-items: center !important;
     justify-content: center !important;
@@ -3234,7 +3234,7 @@ body:has(.offcanvas.hiding) .whatsapp-float {
     font-size: 13px !important;
     width: 18px !important;
     height: 18px !important;
-    color: #64748b !important
+    color: #6d6d6d !important
 }
 
 .shop-cat-list .cat-mega-item.active .cat-slot-icon {
@@ -3257,46 +3257,46 @@ body:has(.offcanvas.hiding) .whatsapp-float {
     font-family: var(--font-mono, monospace) !important;
     padding: 3px 8px !important;
     border-radius: 999px !important;
-    background: #f1f5f9 !important;
-    color: #64748b !important;
-    border: 1px solid #e2e8f0 !important
+    background: #f2f2ef !important;
+    color: #6d6d6d !important;
+    border: 1px solid #e8e8e8 !important
 }
 
 .shop-cat-list .cat-mega-item:hover:not(.active) .cat-slot-box {
-    background: #e2e8f0 !important;
-    color: #0f172a !important;
-    border-color: #cbd5e1 !important
+    background: #e8e8e8 !important;
+    color: #101010 !important;
+    border-color: #dcdcd8 !important
 }
 
 .shop-cat-list .cat-mega-item:hover:not(.active) .cat-mega-count {
-    background: #e2e8f0 !important;
-    color: #0f172a !important;
-    border-color: #cbd5e1 !important
+    background: #e8e8e8 !important;
+    color: #101010 !important;
+    border-color: #dcdcd8 !important
 }
 
 .shop-cat-list .cat-mega-item.active {
-    background-color: #fef2f2 !important;
-    color: #dc2626 !important;
+    background-color: #fdf0e7 !important;
+    color: #ea5f12 !important;
     font-weight: 700 !important;
     border-color: #dc262638 !important
 }
 
 .shop-cat-list .cat-mega-item.active .cat-slot-box {
-    background: #dc2626 !important;
+    background: #ea5f12 !important;
     color: #fff !important;
-    border-color: #dc2626 !important;
+    border-color: #ea5f12 !important;
     box-shadow: 0 2px 8px #dc262640 !important
 }
 
 .shop-cat-list .cat-mega-item.active .cat-mega-count {
-    background: #dc2626 !important;
+    background: #ea5f12 !important;
     color: #fff !important;
-    border-color: #dc2626 !important
+    border-color: #ea5f12 !important
 }
 
 .shop-cat-list .cat-mega-item.active .cat-item-check {
     display: inline-block !important;
-    color: #dc2626 !important;
+    color: #ea5f12 !important;
     font-size: 11px !important
 }
 
@@ -3314,7 +3314,7 @@ body:has(.offcanvas.hiding) .whatsapp-float {
 }
 
 .shop-cat-link:hover {
-    background: #f1f5f9 !important;
+    background: #f2f2ef !important;
     color: var(--brand-black) !important;
     transform: translate(3px)
 }
@@ -3348,7 +3348,7 @@ body:has(.offcanvas.hiding) .whatsapp-float {
 
 .shop-cat-pro-btn {
     background: #fff !important;
-    border: 1px solid #e2e8f0 !important;
+    border: 1px solid #e8e8e8 !important;
     border-radius: 8px !important;
     padding: 7px 12px !important;
     cursor: pointer;
@@ -3359,15 +3359,15 @@ body:has(.offcanvas.hiding) .whatsapp-float {
 }
 
 .shop-cat-pro-btn:hover {
-    background: #f8fafc !important;
-    border-color: #cbd5e1 !important;
+    background: #fafaf9 !important;
+    border-color: #dcdcd8 !important;
     box-shadow: 0 3px 10px #0f172a0d !important
 }
 
 .shop-cat-pro-btn:focus,
 .shop-cat-pro-btn[aria-expanded=true] {
     background: #fff !important;
-    border-color: #0f172a !important;
+    border-color: #101010 !important;
     box-shadow: 0 0 0 2px #0f172a0f !important
 }
 
@@ -3377,20 +3377,20 @@ body:has(.offcanvas.hiding) .whatsapp-float {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    color: #94a3b8;
+    color: #9b9b9b;
     font-size: .7rem;
     transition: transform .2s ease, color .2s ease
 }
 
 .shop-cat-pro-btn[aria-expanded=true] .cat-pro-chevron {
     transform: rotate(180deg);
-    color: #0f172a
+    color: #101010
 }
 
 .shop-cat-pro-menu {
     border-radius: 10px !important;
     background: #fff !important;
-    border: 1px solid #e2e8f0 !important;
+    border: 1px solid #e8e8e8 !important;
     box-shadow: 0 16px 36px -6px #0f172a24, 0 0 0 1px #0f172a0a !important;
     margin-top: 5px !important;
     overflow: hidden;
@@ -3436,32 +3436,32 @@ body:has(.offcanvas.hiding) .whatsapp-float {
     position: absolute !important;
     left: 12px !important;
     font-size: .82rem !important;
-    color: #94a3b8 !important;
+    color: #9b9b9b !important;
     pointer-events: none !important
 }
 
 .cat-pro-search-input {
     width: 100% !important;
     height: 42px !important;
-    background: #f8fafc !important;
-    border: 1.5px solid #e2e8f0 !important;
+    background: #fafaf9 !important;
+    border: 1.5px solid #e8e8e8 !important;
     border-radius: 11px !important;
     padding: 0 12px 0 34px !important;
     font-size: .88rem !important;
-    color: #0f172a !important;
+    color: #101010 !important;
     outline: none !important;
     transition: all .18s ease !important;
     box-sizing: border-box !important
 }
 
 .cat-pro-search-input::placeholder {
-    color: #94a3b8 !important;
+    color: #9b9b9b !important;
     font-weight: 500 !important
 }
 
 .cat-pro-search-input:focus {
     background: #fff !important;
-    border-color: #0f172a !important;
+    border-color: #101010 !important;
     box-shadow: 0 0 0 3px #0f172a14 !important
 }
 
@@ -3476,7 +3476,7 @@ body:has(.offcanvas.hiding) .whatsapp-float {
 }
 
 .cat-pro-menu-body::-webkit-scrollbar-thumb {
-    background: #cbd5e1;
+    background: #dcdcd8;
     border-radius: 8px
 }
 
@@ -3487,7 +3487,7 @@ body:has(.offcanvas.hiding) .whatsapp-float {
     padding: 7px 9px !important;
     border-radius: 8px !important;
     margin-bottom: 2px !important;
-    color: #1e293b !important;
+    color: #1c1c1c !important;
     background: transparent !important;
     border: 1px solid transparent !important;
     cursor: pointer !important;
@@ -3498,15 +3498,15 @@ body:has(.offcanvas.hiding) .whatsapp-float {
 }
 
 .cat-pro-item:hover {
-    background: #f8fafc !important;
-    border-color: #f1f5f9 !important;
-    color: #0f172a !important
+    background: #fafaf9 !important;
+    border-color: #f2f2ef !important;
+    color: #101010 !important
 }
 
 .cat-pro-item.active {
-    background: #fef2f2 !important;
-    border-color: #fee2e2 !important;
-    color: #dc2626 !important;
+    background: #fdf0e7 !important;
+    border-color: #fdf0e7 !important;
+    color: #ea5f12 !important;
     box-shadow: none !important
 }
 
@@ -3515,21 +3515,21 @@ body:has(.offcanvas.hiding) .whatsapp-float {
     height: 32px;
     min-width: 32px;
     border-radius: 7px;
-    background: #f8fafc;
-    border: 1px solid #e2e8f0;
+    background: #fafaf9;
+    border: 1px solid #e8e8e8;
     display: inline-flex;
     align-items: center;
     justify-content: center;
     overflow: hidden;
     flex-shrink: 0;
-    color: #64748b;
+    color: #6d6d6d;
     font-size: .85rem;
     transition: all .15s ease
 }
 
 .cat-item-thumb.master-thumb {
-    background: #f1f5f9;
-    color: #0f172a
+    background: #f2f2ef;
+    color: #101010
 }
 
 .cat-item-img {
@@ -3540,7 +3540,7 @@ body:has(.offcanvas.hiding) .whatsapp-float {
 }
 
 .cat-pro-item:hover .cat-item-thumb {
-    border-color: #cbd5e1;
+    border-color: #dcdcd8;
     background: #fff
 }
 
@@ -3548,7 +3548,7 @@ body:has(.offcanvas.hiding) .whatsapp-float {
     border-color: #fca5a5;
     background: #fff;
     box-shadow: 0 0 0 1px #fca5a5;
-    color: #dc2626
+    color: #ea5f12
 }
 
 .cat-item-info {
@@ -3566,17 +3566,17 @@ body:has(.offcanvas.hiding) .whatsapp-float {
 
 .cat-pro-item.active .cat-item-name {
     font-weight: 600;
-    color: #dc2626
+    color: #ea5f12
 }
 
 .cat-item-sub {
     font-size: .68rem;
-    color: #94a3b8;
+    color: #9b9b9b;
     line-height: 1.2
 }
 
 .cat-pro-item.active .cat-item-sub {
-    color: #ef4444;
+    color: #ea5f12;
     opacity: .85
 }
 
@@ -3584,26 +3584,26 @@ body:has(.offcanvas.hiding) .whatsapp-float {
     font-family: var(--font-mono, monospace);
     font-size: .7rem;
     font-weight: 600;
-    background: #f1f5f9;
-    color: #64748b;
+    background: #f2f2ef;
+    color: #6d6d6d;
     padding: 2px 7px;
     border-radius: 12px;
     transition: all .15s ease
 }
 
 .cat-pro-item:hover .cat-item-count {
-    background: #e2e8f0;
-    color: #0f172a
+    background: #e8e8e8;
+    color: #101010
 }
 
 .cat-pro-item.active .cat-item-count {
-    background: #dc2626;
+    background: #ea5f12;
     color: #fff
 }
 
 .cat-item-check {
     font-size: .72rem;
-    color: #dc2626;
+    color: #ea5f12;
     display: none;
     margin-left: 2px
 }
@@ -3614,21 +3614,21 @@ body:has(.offcanvas.hiding) .whatsapp-float {
 
 .cat-pro-divider {
     height: 1px;
-    background: #f1f5f9;
+    background: #f2f2ef;
     margin: 4px 6px
 }
 
 .cat-pro-menu-footer {
-    background: #f8fafc;
+    background: #fafaf9;
     padding: 8px 12px;
-    border-top: 1px solid #f1f5f9;
+    border-top: 1px solid #f2f2ef;
     font-size: .72rem
 }
 
 .cat-footer-hint {
     font-size: .72rem;
     font-weight: 500;
-    color: #64748b;
+    color: #6d6d6d;
     display: inline-flex;
     align-items: center
 }
@@ -3639,7 +3639,7 @@ body:has(.offcanvas.hiding) .whatsapp-float {
     padding: 0;
     font-size: .72rem;
     font-weight: 600;
-    color: #dc2626;
+    color: #ea5f12;
     cursor: pointer;
     display: inline-flex;
     align-items: center;
@@ -3653,13 +3653,13 @@ body:has(.offcanvas.hiding) .whatsapp-float {
 
 .shop-toolbar-dropdown-btn {
     background: #fff !important;
-    border: 1.5px solid #e2e8f0 !important;
+    border: 1.5px solid #e8e8e8 !important;
     border-radius: 10px !important;
     height: 38px !important;
     padding: 0 12px !important;
     font-size: .84rem !important;
     font-weight: 600 !important;
-    color: #0f172a !important;
+    color: #101010 !important;
     cursor: pointer;
     transition: all .2s ease !important;
     box-shadow: 0 1px 2px #0f172a0a;
@@ -3668,14 +3668,14 @@ body:has(.offcanvas.hiding) .whatsapp-float {
 }
 
 .shop-toolbar-dropdown-btn:hover {
-    background: #f8fafc !important;
-    border-color: #cbd5e1 !important
+    background: #fafaf9 !important;
+    border-color: #dcdcd8 !important
 }
 
 .shop-toolbar-dropdown-btn:focus,
 .shop-toolbar-dropdown-btn[aria-expanded=true] {
     background: #fff !important;
-    border-color: #0f172a !important;
+    border-color: #101010 !important;
     box-shadow: 0 0 0 2px #0f172a0f !important
 }
 
@@ -3711,7 +3711,7 @@ body:has(.offcanvas.hiding) .whatsapp-float {
     outline: none !important;
     padding: 0 4px !important;
     height: 100% !important;
-    color: #0f172a !important;
+    color: #101010 !important;
     font-size: .98rem !important;
     font-weight: 700 !important;
     border-radius: 0 !important
@@ -3726,13 +3726,13 @@ body:has(.offcanvas.hiding) .whatsapp-float {
 }
 
 .shop-price-sep {
-    color: #94a3b8 !important;
+    color: #9b9b9b !important;
     font-weight: 700;
     flex-shrink: 0
 }
 
 .shop-apply-btn {
-    background: #0f172a !important;
+    background: #101010 !important;
     color: #fff !important;
     border: none !important;
     border-radius: 10px !important;
@@ -3752,7 +3752,7 @@ body:has(.offcanvas.hiding) .whatsapp-float {
 }
 
 .shop-apply-btn:hover {
-    background: #dc2626 !important;
+    background: #ea5f12 !important;
     transform: translateY(-1px) !important;
     box-shadow: 0 4px 14px #dc262647 !important
 }
@@ -3770,7 +3770,7 @@ body:has(.offcanvas.hiding) .whatsapp-float {
 }
 
 .shop-quick-link:hover {
-    background: #f1f5f9;
+    background: #f2f2ef;
     color: var(--brand-red) !important;
     transform: translate(3px)
 }
@@ -3781,7 +3781,7 @@ body:has(.offcanvas.hiding) .whatsapp-float {
 
 .shop-toolbar {
     background: #fff !important;
-    border: 1.5px solid #e2e8f0 !important;
+    border: 1.5px solid #e8e8e8 !important;
     border-radius: 16px !important;
     padding: 14px 22px !important;
     justify-content: space-between !important;
@@ -3804,7 +3804,7 @@ body:has(.offcanvas.hiding) .whatsapp-float {
     font-family: var(--font-heading, inherit) !important;
     font-size: 1.22rem !important;
     font-weight: 800 !important;
-    color: #0f172a !important;
+    color: #101010 !important;
     letter-spacing: -.3px !important;
     margin: 0 !important;
     line-height: 1 !important;
@@ -3815,9 +3815,9 @@ body:has(.offcanvas.hiding) .whatsapp-float {
     font-family: var(--font-mono, monospace) !important;
     font-size: .82rem !important;
     font-weight: 600 !important;
-    color: #475569 !important;
-    background: #f1f5f9 !important;
-    border: 1px solid #e2e8f0 !important;
+    color: #4a4a4a !important;
+    background: #f2f2ef !important;
+    border: 1px solid #e8e8e8 !important;
     padding: 5px 14px !important;
     border-radius: 999px !important;
     line-height: 1 !important;
@@ -3851,9 +3851,9 @@ body:has(.offcanvas.hiding) .whatsapp-float {
     padding: 0 42px 0 38px !important;
     font-size: .88rem !important;
     border-radius: 12px !important;
-    background: #f8fafc !important;
-    border: 1.5px solid #e2e8f0 !important;
-    color: #0f172a !important;
+    background: #fafaf9 !important;
+    border: 1.5px solid #e8e8e8 !important;
+    color: #101010 !important;
     box-sizing: border-box !important;
     transition: all .2s ease !important;
     text-overflow: ellipsis !important;
@@ -3864,7 +3864,7 @@ body:has(.offcanvas.hiding) .whatsapp-float {
 
 .shop-toolbar-search .shop-search-input:focus {
     background: #fff !important;
-    border-color: #0f172a !important;
+    border-color: #101010 !important;
     box-shadow: 0 0 0 3px #0f172a14 !important
 }
 
@@ -3874,7 +3874,7 @@ body:has(.offcanvas.hiding) .whatsapp-float {
     min-height: 32px !important;
     min-width: 32px !important;
     border-radius: 9px !important;
-    background: #0f172a !important;
+    background: #101010 !important;
     color: #fff !important;
     border: none !important;
     display: inline-flex !important;
@@ -3890,7 +3890,7 @@ body:has(.offcanvas.hiding) .whatsapp-float {
 }
 
 .shop-toolbar-search .shop-search-btn:hover {
-    background: #dc2626 !important;
+    background: #ea5f12 !important;
     transform: translateY(-50%) scale(1.05) !important
 }
 
@@ -3903,7 +3903,7 @@ body:has(.offcanvas.hiding) .whatsapp-float {
 
 .shop-sort-label {
     font-size: .84rem !important;
-    color: #64748b !important;
+    color: #6d6d6d !important;
     font-weight: 600 !important;
     margin: 0 !important;
     line-height: 1 !important;
@@ -3914,12 +3914,12 @@ body:has(.offcanvas.hiding) .whatsapp-float {
 
 .shop-sort-select {
     background: #fff !important;
-    border: 1.5px solid #e2e8f0 !important;
+    border: 1.5px solid #e8e8e8 !important;
     border-radius: 12px !important;
     height: 44px !important;
     padding: 0 34px 0 14px !important;
     font-size: .86rem !important;
-    color: #0f172a !important;
+    color: #101010 !important;
     font-weight: 600 !important;
     outline: none !important;
     transition: all .2s ease !important;
@@ -3934,7 +3934,7 @@ body:has(.offcanvas.hiding) .whatsapp-float {
 }
 
 .shop-sort-select:focus {
-    border-color: #0f172a !important;
+    border-color: #101010 !important;
     box-shadow: 0 0 0 3px #0f172a14 !important
 }
 
@@ -3999,7 +3999,7 @@ body:has(.offcanvas.hiding) .whatsapp-float {
 
 .shop-filter-tag {
     background: #fff;
-    border: 1.5px solid #e2e8f0;
+    border: 1.5px solid #e8e8e8;
     border-radius: 50px;
     padding: 4px 12px;
     font-size: .78rem;
@@ -4143,7 +4143,7 @@ body:has(.offcanvas.hiding) .whatsapp-float {
     gap: 6px;
     min-height: 44px;
     padding: 8px 14px;
-    background: #f8fafc;
+    background: #fafaf9;
     border: 1.5px solid var(--light-border);
     border-radius: 12px;
     font-family: var(--font-heading);
@@ -4159,7 +4159,7 @@ body:has(.offcanvas.hiding) .whatsapp-float {
 
 .btn-mobile-tool:active,
 .btn-mobile-tool:hover {
-    background: #f1f5f9;
+    background: #f2f2ef;
     border-color: #dc26264d
 }
 
@@ -4210,8 +4210,8 @@ body:has(.offcanvas.hiding) .whatsapp-float {
     display: inline-flex;
     align-items: center;
     padding: 2px 10px;
-    background: #fef2f2;
-    border: 1px solid rgba(220, 38, 38, .2);
+    background: #fdf0e7;
+    border: 1px solid rgba(234, 95, 18, .2);
     border-radius: 20px;
     font-size: .72rem;
     font-weight: 700;
@@ -4269,7 +4269,7 @@ body:has(.offcanvas.hiding) .whatsapp-float {
 
 .shop-bottom-sheet .offcanvas-header {
     padding: 12px 18px !important;
-    border-bottom: 1px solid #f1f5f9 !important;
+    border-bottom: 1px solid #f2f2ef !important;
     background: #fff !important;
     flex-shrink: 0 !important
 }
@@ -4306,14 +4306,14 @@ body:has(.offcanvas.hiding) .whatsapp-float {
     z-index: 30 !important;
     box-shadow: 0 -6px 20px #0f172a0f !important;
     padding: 12px 18px calc(12px + env(safe-area-inset-bottom, 0px)) !important;
-    border-top: 1px solid #f1f5f9 !important;
+    border-top: 1px solid #f2f2ef !important;
     flex-shrink: 0 !important
 }
 
 .sheet-drag-handle {
     width: 36px;
     height: 4px;
-    background: #e2e8f0;
+    background: #e8e8e8;
     border-radius: 99px;
     margin: 10px auto 2px;
     flex-shrink: 0;
@@ -4321,7 +4321,7 @@ body:has(.offcanvas.hiding) .whatsapp-float {
 }
 
 .sheet-drag-handle:hover {
-    background: #cbd5e1
+    background: #dcdcd8
 }
 
 .sheet-header-icon-box {
@@ -4350,21 +4350,21 @@ body:has(.offcanvas.hiding) .whatsapp-float {
     gap: 4px;
     height: 30px;
     padding: 0 10px;
-    background: #f8fafc;
-    border: 1.5px solid #e2e8f0;
+    background: #fafaf9;
+    border: 1.5px solid #e8e8e8;
     border-radius: 20px;
     font-size: .74rem;
     font-weight: 700;
-    color: #64748b;
+    color: #6d6d6d;
     cursor: pointer;
     transition: all .2s cubic-bezier(.16, 1, .3, 1);
     white-space: nowrap
 }
 
 .btn-sheet-reset:hover {
-    background: #fee2e2;
+    background: #fdf0e7;
     border-color: #fca5a5;
-    color: #dc2626;
+    color: #ea5f12;
     transform: translateY(-1px)
 }
 
@@ -4372,8 +4372,8 @@ body:has(.offcanvas.hiding) .whatsapp-float {
     width: 30px;
     height: 30px;
     border-radius: 50%;
-    background: #e11d48;
-    border: 1.5px solid #dc2626;
+    background: #ea5f12;
+    border: 1.5px solid #ea5f12;
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -4385,8 +4385,8 @@ body:has(.offcanvas.hiding) .whatsapp-float {
 }
 
 .btn-sheet-close:hover {
-    background: #e2e8f0;
-    color: #0f172a;
+    background: #e8e8e8;
+    color: #101010;
     transform: scale(1.05)
 }
 
@@ -4396,7 +4396,7 @@ body:has(.offcanvas.hiding) .whatsapp-float {
     font-weight: 800;
     text-transform: uppercase;
     letter-spacing: .5px;
-    color: #475569;
+    color: #4a4a4a;
     margin-bottom: 8px;
     display: flex;
     align-items: center;
@@ -4420,9 +4420,9 @@ body:has(.offcanvas.hiding) .whatsapp-float {
     font-family: var(--font-mono);
     font-size: .68rem;
     font-weight: 700;
-    color: #64748b;
-    background: #f1f5f9;
-    border: 1px solid #e2e8f0;
+    color: #6d6d6d;
+    background: #f2f2ef;
+    border: 1px solid #e8e8e8;
     padding: 1px 7px;
     border-radius: 20px
 }
@@ -4432,7 +4432,7 @@ body:has(.offcanvas.hiding) .whatsapp-float {
     border: none;
     font-size: .72rem;
     font-weight: 700;
-    color: #dc2626;
+    color: #ea5f12;
     cursor: pointer;
     padding: 2px 6px;
     border-radius: 6px;
@@ -4440,15 +4440,15 @@ body:has(.offcanvas.hiding) .whatsapp-float {
 }
 
 .sheet-clear-text-btn:hover {
-    background: #fee2e2
+    background: #fdf0e7
 }
 
 .sheet-input-wrap {
     position: relative;
     display: flex;
     align-items: center;
-    background: #f8fafc;
-    border: 1.5px solid #e2e8f0;
+    background: #fafaf9;
+    border: 1.5px solid #e8e8e8;
     border-radius: 11px;
     height: 42px;
     padding: 0 12px;
@@ -4458,12 +4458,12 @@ body:has(.offcanvas.hiding) .whatsapp-float {
 
 .sheet-input-wrap:focus-within {
     background: #fff;
-    border-color: #dc2626;
+    border-color: #ea5f12;
     box-shadow: 0 0 0 3px #dc262614
 }
 
 .sheet-input-icon {
-    color: #94a3b8;
+    color: #9b9b9b;
     font-size: .8rem;
     flex-shrink: 0;
     pointer-events: none
@@ -4476,19 +4476,19 @@ body:has(.offcanvas.hiding) .whatsapp-float {
     width: 100%;
     font-size: .82rem;
     font-weight: 600;
-    color: #0f172a;
+    color: #101010;
     padding: 0
 }
 
 .sheet-form-control::placeholder {
-    color: #94a3b8;
+    color: #9b9b9b;
     font-weight: 500
 }
 
 .sheet-input-clear {
     background: none;
     border: none;
-    color: #94a3b8;
+    color: #9b9b9b;
     font-size: .88rem;
     cursor: pointer;
     padding: 2px;
@@ -4499,15 +4499,15 @@ body:has(.offcanvas.hiding) .whatsapp-float {
 }
 
 .sheet-input-clear:hover {
-    color: #dc2626
+    color: #ea5f12
 }
 
 .sheet-cat-search-box {
     position: relative;
     display: flex;
     align-items: center;
-    background: #f8fafc;
-    border: 1.5px solid #e2e8f0;
+    background: #fafaf9;
+    border: 1.5px solid #e8e8e8;
     border-radius: 10px;
     height: 36px;
     padding: 0 10px;
@@ -4518,12 +4518,12 @@ body:has(.offcanvas.hiding) .whatsapp-float {
 
 .sheet-cat-search-box:focus-within {
     background: #fff;
-    border-color: #dc2626;
+    border-color: #ea5f12;
     box-shadow: 0 0 0 3px #dc262614
 }
 
 .sheet-cat-search-icon {
-    color: #94a3b8;
+    color: #9b9b9b;
     font-size: .74rem;
     pointer-events: none
 }
@@ -4535,11 +4535,11 @@ body:has(.offcanvas.hiding) .whatsapp-float {
     width: 100%;
     font-size: .78rem;
     font-weight: 600;
-    color: #0f172a
+    color: #101010
 }
 
 .sheet-cat-search-input::placeholder {
-    color: #94a3b8;
+    color: #9b9b9b;
     font-weight: 500
 }
 
@@ -4566,8 +4566,8 @@ body:has(.offcanvas.hiding) .whatsapp-float {
     align-items: center;
     gap: 7px;
     padding: 0 10px;
-    background: #f8fafc;
-    border: 1.5px solid #e2e8f0;
+    background: #fafaf9;
+    border: 1.5px solid #e8e8e8;
     border-radius: 10px;
     font-family: var(--font-heading);
     text-align: left;
@@ -4582,8 +4582,8 @@ body:has(.offcanvas.hiding) .whatsapp-float {
 }
 
 .sheet-cat-card:hover {
-    background: #f1f5f9;
-    border-color: #cbd5e1
+    background: #f2f2ef;
+    border-color: #dcdcd8
 }
 
 .sheet-cat-card:active {
@@ -4592,7 +4592,7 @@ body:has(.offcanvas.hiding) .whatsapp-float {
 
 .sheet-cat-card.active {
     background: #fff5f5 !important;
-    border-color: #dc2626 !important;
+    border-color: #ea5f12 !important;
     box-shadow: 0 2px 6px #dc26261f !important
 }
 
@@ -4601,7 +4601,7 @@ body:has(.offcanvas.hiding) .whatsapp-float {
     height: 26px;
     border-radius: 6px;
     background: #edf2f7;
-    color: #64748b;
+    color: #6d6d6d;
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -4633,7 +4633,7 @@ body:has(.offcanvas.hiding) .whatsapp-float {
 .sheet-cat-card-name {
     font-size: .77rem;
     font-weight: 600;
-    color: #1e293b;
+    color: #1c1c1c;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
@@ -4642,7 +4642,7 @@ body:has(.offcanvas.hiding) .whatsapp-float {
 }
 
 .sheet-cat-card.active .sheet-cat-card-name {
-    color: #dc2626 !important;
+    color: #ea5f12 !important;
     font-weight: 700 !important
 }
 
@@ -4650,7 +4650,7 @@ body:has(.offcanvas.hiding) .whatsapp-float {
     font-family: var(--font-mono);
     font-size: .65rem;
     font-weight: 700;
-    color: #64748b;
+    color: #6d6d6d;
     background: #0f172a0f;
     padding: 1px 6px;
     border-radius: 99px;
@@ -4659,7 +4659,7 @@ body:has(.offcanvas.hiding) .whatsapp-float {
 }
 
 .sheet-cat-card.active .sheet-cat-card-count {
-    background: #dc2626 !important;
+    background: #ea5f12 !important;
     color: #fff !important
 }
 
@@ -4672,13 +4672,13 @@ body:has(.offcanvas.hiding) .whatsapp-float {
     padding: 0 10px !important;
     height: 36px !important;
     min-height: 36px !important;
-    background: #f8fafc !important;
-    border: 1.5px solid #e2e8f0 !important;
+    background: #fafaf9 !important;
+    border: 1.5px solid #e8e8e8 !important;
     border-radius: 10px !important;
     font-family: var(--font-heading);
     font-size: .76rem !important;
     font-weight: 600 !important;
-    color: #475569 !important;
+    color: #4a4a4a !important;
     cursor: pointer;
     transition: all .18s ease;
     user-select: none;
@@ -4687,9 +4687,9 @@ body:has(.offcanvas.hiding) .whatsapp-float {
 
 .sheet-budget-chip:hover,
 .sidebar-budget-chip:hover {
-    background: #f1f5f9 !important;
-    border-color: #cbd5e1 !important;
-    color: #0f172a !important
+    background: #f2f2ef !important;
+    border-color: #dcdcd8 !important;
+    color: #101010 !important
 }
 
 .sheet-budget-chip:active,
@@ -4719,7 +4719,7 @@ body:has(.offcanvas.hiding) .whatsapp-float {
 .shop-skeleton-card {
     background: #fff;
     border-radius: 18px;
-    border: 1px solid #e2e8f0;
+    border: 1px solid #e8e8e8;
     padding: 0;
     overflow: hidden;
     height: 100%;
@@ -4731,7 +4731,7 @@ body:has(.offcanvas.hiding) .whatsapp-float {
 .shop-skeleton-img {
     width: 100%;
     aspect-ratio: 1 / 1;
-    background: linear-gradient(90deg, #f1f5f9 25%, #e2e8f0, #f1f5f9 75%);
+    background: linear-gradient(90deg, #f2f2ef 25%, #e8e8e8, #f2f2ef 75%);
     background-size: 200% 100%;
     animation: shopShimmer 1.5s infinite ease-in-out
 }
@@ -4746,7 +4746,7 @@ body:has(.offcanvas.hiding) .whatsapp-float {
 .shop-skeleton-line {
     height: 12px;
     border-radius: 6px;
-    background: linear-gradient(90deg, #f1f5f9 25%, #e2e8f0, #f1f5f9 75%);
+    background: linear-gradient(90deg, #f2f2ef 25%, #e8e8e8, #f2f2ef 75%);
     background-size: 200% 100%;
     animation: shopShimmer 1.5s infinite ease-in-out
 }
@@ -4777,21 +4777,21 @@ body:has(.offcanvas.hiding) .whatsapp-float {
     align-items: center;
     justify-content: space-between;
     padding: 12px 16px;
-    background: #f8fafc;
-    border: 1.5px solid #e2e8f0;
+    background: #fafaf9;
+    border: 1.5px solid #e8e8e8;
     border-radius: 14px;
     font-family: var(--font-heading);
     font-size: .86rem;
     font-weight: 600;
-    color: #1e293b;
+    color: #1c1c1c;
     cursor: pointer;
     transition: all .18s ease;
     user-select: none
 }
 
 .sheet-radio-tile:hover {
-    background: #f1f5f9;
-    border-color: #cbd5e1
+    background: #f2f2ef;
+    border-color: #dcdcd8
 }
 
 .sheet-radio-tile input {
@@ -4802,7 +4802,7 @@ body:has(.offcanvas.hiding) .whatsapp-float {
     width: 20px;
     height: 20px;
     border-radius: 50%;
-    border: 2px solid #cbd5e1;
+    border: 2px solid #dcdcd8;
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -4818,19 +4818,19 @@ body:has(.offcanvas.hiding) .whatsapp-float {
 
 .sheet-radio-tile.selected {
     background: #fff5f5 !important;
-    border-color: #dc2626 !important;
-    color: #dc2626 !important;
+    border-color: #ea5f12 !important;
+    color: #ea5f12 !important;
     font-weight: 700 !important;
     box-shadow: 0 2px 8px #dc262614 !important
 }
 
 .sheet-radio-tile.selected .sheet-sort-icon {
-    color: #dc2626 !important
+    color: #ea5f12 !important
 }
 
 .sheet-radio-tile.selected .sheet-radio-dot {
-    border-color: #dc2626 !important;
-    background: #dc2626 !important
+    border-color: #ea5f12 !important;
+    background: #ea5f12 !important
 }
 
 .sheet-radio-tile.selected .sheet-radio-dot .check-icon {
@@ -4871,7 +4871,7 @@ body:has(.offcanvas.hiding) .whatsapp-float {
     width: 32px;
     height: 32px;
     border-radius: 50%;
-    background: #f1f5f9;
+    background: #f2f2ef;
     color: var(--text-dim);
     display: flex;
     align-items: center;
@@ -4931,7 +4931,7 @@ body:has(.offcanvas.hiding) .whatsapp-float {
         width: 100% !important;
         min-height: 0 !important;
         overflow: hidden !important;
-        background: #f8fafc;
+        background: #fafaf9;
         position: relative
     }
 
@@ -4966,7 +4966,7 @@ body:has(.offcanvas.hiding) .whatsapp-float {
     }
 
     .pcard-badge--oos {
-        background: #64748b !important;
+        background: #6d6d6d !important;
         color: #fff !important
     }
 
@@ -5019,7 +5019,7 @@ body:has(.offcanvas.hiding) .whatsapp-float {
     }
 
     .pcard-reviews {
-        color: #94a3b8;
+        color: #9b9b9b;
         font-size: .7rem
     }
 
@@ -5030,7 +5030,7 @@ body:has(.offcanvas.hiding) .whatsapp-float {
         justify-content: space-between !important;
         gap: 6px !important;
         margin-top: auto !important;
-        border-top: 1px solid #f1f5f9 !important;
+        border-top: 1px solid #f2f2ef !important;
         min-height: 46px !important
     }
 
@@ -5058,7 +5058,7 @@ body:has(.offcanvas.hiding) .whatsapp-float {
         font-size: .72rem !important;
         text-decoration: line-through !important;
         white-space: nowrap !important;
-        color: #94a3b8 !important;
+        color: #9b9b9b !important;
         line-height: 1.1 !important
     }
 
@@ -5079,8 +5079,8 @@ body:has(.offcanvas.hiding) .whatsapp-float {
         min-width: 36px !important;
         min-height: 36px !important;
         border-radius: 50% !important;
-        background: #f1f5f9 !important;
-        color: #94a3b8 !important;
+        background: #f2f2ef !important;
+        color: #9b9b9b !important;
         display: inline-flex !important;
         align-items: center !important;
         justify-content: center !important;
@@ -5141,7 +5141,7 @@ body:has(.offcanvas.hiding) .whatsapp-float {
         min-width: 100% !important;
         height: 235px !important;
         aspect-ratio: auto !important;
-        background: #f8fafc;
+        background: #fafaf9;
         position: relative
     }
 
@@ -5190,7 +5190,7 @@ body:has(.offcanvas.hiding) .whatsapp-float {
 
     .shop-grid-1col .pcard-bottom-row {
         padding-top: 10px;
-        border-top: 1px solid rgba(15, 23, 42, .06);
+        border-top: 1px solid rgba(16, 16, 16, .06);
         display: flex !important;
         align-items: center !important;
         justify-content: space-between !important;
@@ -5394,7 +5394,7 @@ body:has(.offcanvas.hiding) .whatsapp-float {
     gap: 10px !important;
     padding: 12px 24px !important;
     border-top: 1px solid var(--light-border-sub) !important;
-    background: #f8fafc !important;
+    background: #fafaf9 !important;
     width: 100% !important;
     box-sizing: border-box !important
 }
@@ -5407,7 +5407,7 @@ body:has(.offcanvas.hiding) .whatsapp-float {
     height: auto !important;
     border-radius: 12px !important;
     overflow: hidden !important;
-    border: 2px solid var(--light-border, #e2e8f0) !important;
+    border: 2px solid var(--light-border, #e8e8e8) !important;
     cursor: pointer !important;
     transition: all .2s ease !important;
     background: #fff !important;
@@ -5425,9 +5425,9 @@ body:has(.offcanvas.hiding) .whatsapp-float {
 
 .pdp-thumb:hover,
 .pdp-thumb.active {
-    border-color: var(--brand-red, #dc2626) !important;
+    border-color: var(--brand-red, #ea5f12) !important;
     transform: translateY(-2px);
-    box-shadow: var(--brand-red-glow, 0 4px 14px rgba(220, 38, 38, .25))
+    box-shadow: var(--brand-red-glow, 0 4px 14px rgba(234, 95, 18, .25))
 }
 
 @media(max-width:576px) {
@@ -5464,12 +5464,12 @@ body:has(.offcanvas.hiding) .whatsapp-float {
     font-weight: 700;
     text-transform: uppercase;
     letter-spacing: 1.5px;
-    color: var(--brand-red, #dc2626) !important;
+    color: var(--brand-red, #ea5f12) !important;
     margin-bottom: 8px
 }
 
 .pdp-cat-label:hover {
-    color: #b91c1c !important
+    color: #c24e0c !important
 }
 
 .pdp-top-meta {
@@ -5483,9 +5483,9 @@ body:has(.offcanvas.hiding) .whatsapp-float {
 
 .pdp-sku-badge {
     position: relative;
-    background: #f8fafc;
-    border: 1px solid var(--light-border, #e2e8f0);
-    color: #475569;
+    background: #fafaf9;
+    border: 1px solid var(--light-border, #e8e8e8);
+    color: #4a4a4a;
     padding: 6px 14px;
     border-radius: 50px;
     font-size: .8rem;
@@ -5501,9 +5501,9 @@ body:has(.offcanvas.hiding) .whatsapp-float {
 }
 
 .pdp-sku-badge:hover {
-    background: #f1f5f9;
-    border-color: #cbd5e1;
-    color: #0f172a;
+    background: #f2f2ef;
+    border-color: #dcdcd8;
+    color: #101010;
     transform: translateY(-1px);
     box-shadow: 0 2px 8px #0f172a0f
 }
@@ -5513,36 +5513,36 @@ body:has(.offcanvas.hiding) .whatsapp-float {
 }
 
 .pdp-sku-icon {
-    color: var(--brand-red, #dc2626);
+    color: var(--brand-red, #ea5f12);
     font-size: .85rem;
     transition: color .2s ease
 }
 
 .pdp-sku-badge:hover .pdp-sku-icon {
-    color: var(--brand-red, #dc2626)
+    color: var(--brand-red, #ea5f12)
 }
 
 .pdp-sku-label {
-    color: #64748b;
+    color: #6d6d6d;
     font-weight: 600;
     font-size: .78rem
 }
 
 .pdp-sku-value {
-    color: #0f172a;
+    color: #101010;
     font-family: var(--font-mono, monospace);
     font-weight: 700;
     letter-spacing: .4px
 }
 
 .pdp-sku-copy-icon {
-    color: #94a3b8;
+    color: #9b9b9b;
     font-size: .78rem;
     transition: all .2s ease
 }
 
 .pdp-sku-badge:hover .pdp-sku-copy-icon {
-    color: var(--brand-red, #dc2626)
+    color: var(--brand-red, #ea5f12)
 }
 
 .pdp-sku-copied-tooltip {
@@ -5551,7 +5551,7 @@ body:has(.offcanvas.hiding) .whatsapp-float {
     bottom: calc(100% + 6px);
     left: 50%;
     transform: translate(-50%);
-    background: #0f172a;
+    background: #101010;
     color: #fff;
     font-size: .7rem;
     font-weight: 600;
@@ -5571,7 +5571,7 @@ body:has(.offcanvas.hiding) .whatsapp-float {
     transform: translate(-50%);
     border-width: 4px;
     border-style: solid;
-    border-color: #0f172a transparent transparent transparent
+    border-color: #101010 transparent transparent transparent
 }
 
 .pdp-sku-badge.copied .pdp-sku-copied-tooltip {
@@ -5589,7 +5589,7 @@ body:has(.offcanvas.hiding) .whatsapp-float {
 
 .pdp-share-card {
     background: #fff;
-    border: 1px solid #e2e8f0;
+    border: 1px solid #e8e8e8;
     border-radius: 12px;
     box-shadow: 0 1px 3px rgba(0, 0, 0, .04);
     transition: all .2s ease
@@ -5597,7 +5597,7 @@ body:has(.offcanvas.hiding) .whatsapp-float {
 
 .pdp-share-card:hover {
     box-shadow: 0 4px 14px rgba(0, 0, 0, .07);
-    border-color: #cbd5e1
+    border-color: #dcdcd8
 }
 
 .btn-pdp-share-wa {
@@ -5619,9 +5619,9 @@ body:has(.offcanvas.hiding) .whatsapp-float {
 }
 
 .btn-pdp-share-native {
-    background: #f1f5f9 !important;
-    color: #1e293b !important;
-    border: 1px solid #cbd5e1 !important;
+    background: #f2f2ef !important;
+    color: #1c1c1c !important;
+    border: 1px solid #dcdcd8 !important;
     font-weight: 600 !important;
     font-size: .82rem !important;
     padding: 6px 14px !important;
@@ -5630,15 +5630,15 @@ body:has(.offcanvas.hiding) .whatsapp-float {
 }
 
 .btn-pdp-share-native:hover {
-    background: #e2e8f0 !important;
-    color: #0f172a !important;
+    background: #e8e8e8 !important;
+    color: #101010 !important;
     transform: translateY(-1px)
 }
 
 .btn-pdp-share-copy {
     background: #fff !important;
-    color: #334155 !important;
-    border: 1px solid #cbd5e1 !important;
+    color: #2a2a2a !important;
+    border: 1px solid #dcdcd8 !important;
     font-weight: 500 !important;
     font-size: .82rem !important;
     padding: 6px 14px !important;
@@ -5647,9 +5647,9 @@ body:has(.offcanvas.hiding) .whatsapp-float {
 }
 
 .btn-pdp-share-copy:hover {
-    background: #f8fafc !important;
-    border-color: #94a3b8 !important;
-    color: #0f172a !important
+    background: #fafaf9 !important;
+    border-color: #9b9b9b !important;
+    color: #101010 !important
 }
 
 .btn-pdp-share-fb {
@@ -5785,13 +5785,13 @@ body:has(.offcanvas.hiding) .whatsapp-float {
 }
 
 .pdp-stock-badge--out {
-    background: rgba(220, 38, 38, 0.09) !important;
+    background: rgba(234, 95, 18, 0.09) !important;
     border: 0.1em solid rgb(200 16 47 / 43%) !important;
-    color: #dc2626 !important
+    color: #ea5f12 !important
 }
 
 .pdp-stock-badge--out i {
-    color: #dc2626 !important;
+    color: #ea5f12 !important;
     font-size: .72rem !important
 }
 
@@ -5856,10 +5856,10 @@ body:has(.offcanvas.hiding) .whatsapp-float {
 .pdp-description blockquote {
     border-left: 4px solid var(--brand-red);
     padding: 12px 18px;
-    background: #f8fafc;
+    background: #fafaf9;
     border-radius: 0 8px 8px 0;
     font-style: italic;
-    color: #475569;
+    color: #4a4a4a;
     margin: 18px 0
 }
 
@@ -5872,12 +5872,12 @@ body:has(.offcanvas.hiding) .whatsapp-float {
 
 .pdp-description th,
 .pdp-description td {
-    border: 1px solid #e2e8f0;
+    border: 1px solid #e8e8e8;
     padding: 10px 14px
 }
 
 .pdp-description th {
-    background: #f8fafc;
+    background: #fafaf9;
     font-weight: 700;
     color: var(--brand-black)
 }
@@ -5904,7 +5904,7 @@ body:has(.offcanvas.hiding) .whatsapp-float {
 }
 
 .pdp-qty-btn {
-    background: #f8fafc !important;
+    background: #fafaf9 !important;
     border: none;
     padding: 0 14px !important;
     height: 100% !important;
@@ -5918,7 +5918,7 @@ body:has(.offcanvas.hiding) .whatsapp-float {
 
 .pdp-qty-btn:hover {
     color: var(--brand-red) !important;
-    background: #f1f5f9 !important
+    background: #f2f2ef !important
 }
 
 .pdp-qty-input {
@@ -5999,7 +5999,7 @@ body:has(.offcanvas.hiding) .whatsapp-float {
 
 .pdp-add-btn:disabled,
 .pdp-add-btn.pdp-add-btn--out {
-    background: #94a3b8 !important;
+    background: #9b9b9b !important;
     color: #fff !important;
     border: none !important;
     box-shadow: none !important;
@@ -6030,8 +6030,8 @@ body:has(.offcanvas.hiding) .whatsapp-float {
     justify-content: center !important;
     gap: 8px !important;
     background: #fff !important;
-    color: #0f172a !important;
-    border: 1.5px solid #0f172a !important;
+    color: #101010 !important;
+    border: 1.5px solid #101010 !important;
     border-radius: 8px !important;
     font-size: .9rem !important;
     font-family: var(--font-heading, "Roboto", sans-serif) !important;
@@ -6047,16 +6047,16 @@ body:has(.offcanvas.hiding) .whatsapp-float {
 
 .pdp-share-btn i {
     font-size: .88rem !important;
-    color: #0f172a !important;
+    color: #101010 !important;
     transition: color .2s ease, transform .2s ease !important
 }
 
 .pdp-share-btn:hover {
-    background: #f8fafc !important;
+    background: #fafaf9 !important;
     border-color: #011962 !important;
     color: #011962 !important;
     transform: translateY(-2px) !important;
-    box-shadow: 0 4px 12px rgba(15, 23, 42, .08) !important
+    box-shadow: 0 4px 12px rgba(16, 16, 16, .08) !important
 }
 
 .pdp-share-btn:hover i {
@@ -6105,8 +6105,8 @@ body:has(.offcanvas.hiding) .whatsapp-float {
 }
 
 .pdp-commander-btn:hover:not(:disabled) {
-    background: #1e293b !important;
-    border-color: #334155 !important;
+    background: #1c1c1c !important;
+    border-color: #2a2a2a !important;
     color: #fff !important;
     transform: translateY(-2px) !important;
     box-shadow: none !important
@@ -6163,7 +6163,7 @@ body:has(.offcanvas.hiding) .whatsapp-float {
     font-size: .82rem;
     font-weight: 600;
     color: var(--text-secondary);
-    background: #f8fafc;
+    background: #fafaf9;
     border: 1px solid var(--light-border);
     padding: 8px 16px;
     border-radius: 50px
@@ -6190,7 +6190,7 @@ body:has(.offcanvas.hiding) .whatsapp-float {
 }
 
 .hover-bg-light:hover {
-    background: #f8fafc !important
+    background: #fafaf9 !important
 }
 
 .table>:not(caption)>*>* {
@@ -6220,7 +6220,7 @@ body:has(.offcanvas.hiding) .whatsapp-float {
 .about-hero-pill {
     background: #fff1f2;
     border: 1px solid #ffe4e6;
-    color: var(--brand-red, #dc2626);
+    color: var(--brand-red, #ea5f12);
     box-shadow: 0 2px 10px #e11d4814;
     max-width: 100%
 }
@@ -6228,7 +6228,7 @@ body:has(.offcanvas.hiding) .whatsapp-float {
 .about-pulse-dot {
     width: 8px;
     height: 8px;
-    background: #e11d48;
+    background: #ea5f12;
     border-radius: 50%;
     display: inline-block;
     box-shadow: 0 0 #e11d48b3;
@@ -6257,7 +6257,7 @@ body:has(.offcanvas.hiding) .whatsapp-float {
     font-family: var(--font-heading) !important;
     font-weight: 900;
     font-size: clamp(1.75rem, 4.6vw, 3.25rem);
-    color: var(--brand-black, #0f172a);
+    color: var(--brand-black, #101010);
     line-height: 1.18;
     letter-spacing: -.025em;
     word-break: break-word;
@@ -6266,19 +6266,19 @@ body:has(.offcanvas.hiding) .whatsapp-float {
 
 .about-hero-sub {
     font-size: clamp(.95rem, 1.8vw, 1.12rem);
-    color: #475569;
+    color: #4a4a4a;
     max-width: 780px;
     line-height: 1.68
 }
 
 .about-feature-chip {
     background: #fff;
-    border: 1px solid #e2e8f0;
+    border: 1px solid #e8e8e8;
     border-radius: 50px;
     padding: clamp(6px, 1.2vw, 8px) clamp(10px, 1.8vw, 16px);
     font-size: clamp(.74rem, 1.4vw, .82rem);
     font-weight: 700;
-    color: #334155;
+    color: #2a2a2a;
     display: inline-flex;
     align-items: center;
     gap: 8px;
@@ -6302,8 +6302,8 @@ body:has(.offcanvas.hiding) .whatsapp-float {
 
 .about-img-frame {
     aspect-ratio: 16 / 11;
-    border: 1px solid #e2e8f0;
-    background: #0f172a
+    border: 1px solid #e8e8e8;
+    background: #101010
 }
 
 .about-img-overlay {
@@ -6390,8 +6390,8 @@ body:has(.offcanvas.hiding) .whatsapp-float {
     gap: 10px;
     padding: 10px 14px;
     border-radius: 12px;
-    background: #f8fafc;
-    border: 1px solid #e2e8f0;
+    background: #fafaf9;
+    border: 1px solid #e8e8e8;
     height: 100%;
     transition: all .2s ease
 }
@@ -6454,7 +6454,7 @@ body:has(.offcanvas.hiding) .whatsapp-float {
 
 .about-category-card:hover {
     transform: translateY(-4px);
-    border-color: var(--brand-red, #dc2626);
+    border-color: var(--brand-red, #ea5f12);
     box-shadow: 0 12px 28px #0f172a14
 }
 
@@ -6462,7 +6462,7 @@ body:has(.offcanvas.hiding) .whatsapp-float {
     height: clamp(150px, 18vw, 180px);
     position: relative;
     overflow: hidden;
-    background: #0f172a
+    background: #101010
 }
 
 .about-cat-img {
@@ -6508,7 +6508,7 @@ body:has(.offcanvas.hiding) .whatsapp-float {
 .about-cat-link {
     font-weight: 700;
     font-size: .84rem;
-    color: var(--brand-red, #dc2626);
+    color: var(--brand-red, #ea5f12);
     text-decoration: none;
     display: inline-flex;
     align-items: center;
@@ -6518,7 +6518,7 @@ body:has(.offcanvas.hiding) .whatsapp-float {
 }
 
 .about-cat-link:hover {
-    color: #b91c1c;
+    color: #c24e0c;
     text-decoration: underline
 }
 
@@ -6549,8 +6549,8 @@ body:has(.offcanvas.hiding) .whatsapp-float {
 .about-showroom-visual {
     height: clamp(260px, 42vw, 420px);
     border-radius: clamp(16px, 2.5vw, 22px);
-    background: #0f172a;
-    border: 1px solid #e2e8f0;
+    background: #101010;
+    border: 1px solid #e8e8e8;
     position: relative;
     overflow: hidden
 }
@@ -6594,21 +6594,21 @@ body:has(.offcanvas.hiding) .whatsapp-float {
     font-size: clamp(.7rem, 1.4vw, .78rem);
     text-transform: uppercase;
     letter-spacing: .8px;
-    color: #94a3b8;
+    color: #9b9b9b;
     font-weight: 600;
     line-height: 1.35
 }
 
 .partner-badge-pill {
     background: #fff;
-    border: 1px solid #e2e8f0;
+    border: 1px solid #e8e8e8;
     border-radius: 50px;
     padding: clamp(8px, 1.5vw, 12px) clamp(10px, 2vw, 18px);
     font-family: var(--font-mono);
     font-weight: 800;
     font-size: clamp(.72rem, 1.4vw, .82rem);
     letter-spacing: .8px;
-    color: #0f172a;
+    color: #101010;
     transition: all .22s ease;
     box-shadow: 0 1px 4px #0f172a08;
     white-space: nowrap;
@@ -6618,8 +6618,8 @@ body:has(.offcanvas.hiding) .whatsapp-float {
 }
 
 .partner-badge-pill:hover {
-    border-color: var(--brand-red, #dc2626);
-    color: var(--brand-red, #dc2626);
+    border-color: var(--brand-red, #ea5f12);
+    color: var(--brand-red, #ea5f12);
     transform: translateY(-2px);
     box-shadow: 0 6px 16px #e11d4826
 }
@@ -6648,7 +6648,7 @@ body:has(.offcanvas.hiding) .whatsapp-float {
 .contact-hero-pill {
     background: #fff1f2;
     border: 1px solid #ffe4e6;
-    color: var(--brand-red, #dc2626);
+    color: var(--brand-red, #ea5f12);
     box-shadow: 0 2px 10px #e11d4814;
     max-width: 100%
 }
@@ -6657,7 +6657,7 @@ body:has(.offcanvas.hiding) .whatsapp-float {
     font-family: var(--font-heading) !important;
     font-weight: 900;
     font-size: clamp(1.75rem, 4.6vw, 3.25rem);
-    color: var(--brand-black, #0f172a);
+    color: var(--brand-black, #101010);
     line-height: 1.18;
     letter-spacing: -.025em;
     word-break: break-word;
@@ -6666,7 +6666,7 @@ body:has(.offcanvas.hiding) .whatsapp-float {
 
 .contact-hero-sub {
     font-size: clamp(.95rem, 1.8vw, 1.12rem);
-    color: #475569;
+    color: #4a4a4a;
     max-width: 780px;
     line-height: 1.68
 }
@@ -6695,7 +6695,7 @@ body:has(.offcanvas.hiding) .whatsapp-float {
     height: 48px;
     border-radius: 12px;
     background: #fff1f2;
-    color: var(--brand-red, #dc2626);
+    color: var(--brand-red, #ea5f12);
     display: flex;
     align-items: center;
     justify-content: center;
@@ -6712,13 +6712,13 @@ body:has(.offcanvas.hiding) .whatsapp-float {
     font-family: var(--font-heading);
     font-weight: 800;
     font-size: 1.05rem;
-    color: var(--brand-black, #0f172a);
+    color: var(--brand-black, #101010);
     margin-bottom: 4px
 }
 
 .contact-card-desc {
     font-size: .88rem;
-    color: #64748b;
+    color: #6d6d6d;
     line-height: 1.55
 }
 
@@ -6727,7 +6727,7 @@ body:has(.offcanvas.hiding) .whatsapp-float {
     font-family: var(--font-mono);
     font-size: .72rem;
     font-weight: 700;
-    color: var(--brand-red, #dc2626);
+    color: var(--brand-red, #ea5f12);
     text-transform: uppercase;
     letter-spacing: .5px
 }
@@ -6736,13 +6736,13 @@ body:has(.offcanvas.hiding) .whatsapp-float {
     font-family: var(--font-mono);
     font-weight: 700;
     font-size: 1rem;
-    color: var(--brand-black, #0f172a);
+    color: var(--brand-black, #101010);
     text-decoration: none;
     transition: color .2s ease
 }
 
 .contact-link-bold:hover {
-    color: var(--brand-red, #dc2626)
+    color: var(--brand-red, #ea5f12)
 }
 
 .contact-wa-card {
@@ -6789,24 +6789,24 @@ body:has(.offcanvas.hiding) .whatsapp-float {
 }
 
 .contact-input {
-    background: #f8fafc !important;
-    border: 1.5px solid #e2e8f0 !important;
+    background: #fafaf9 !important;
+    border: 1.5px solid #e8e8e8 !important;
     border-radius: 14px !important;
     padding: 13px 18px !important;
     font-size: .92rem !important;
-    color: #0f172a !important;
+    color: #101010 !important;
     transition: all .2s ease
 }
 
 .contact-input:focus {
     background: #fff !important;
-    border-color: var(--brand-red, #dc2626) !important;
+    border-color: var(--brand-red, #ea5f12) !important;
     box-shadow: 0 0 0 3px #e11d481f !important
 }
 
 .contact-legal-box {
-    background: #f8fafc !important;
-    border: 1px solid #e2e8f0 !important;
+    background: #fafaf9 !important;
+    border: 1px solid #e8e8e8 !important;
     border-radius: 18px;
     padding: 18px 20px;
     transition: all .2s ease
@@ -6835,7 +6835,7 @@ body:has(.offcanvas.hiding) .whatsapp-float {
 
 .custom-faq-accordion .accordion-button {
     background: #fff;
-    color: var(--brand-black, #0f172a);
+    color: var(--brand-black, #101010);
     font-size: clamp(.94rem, 1.8vw, 1.05rem);
     font-weight: 700;
     padding: clamp(16px, 2.5vw, 22px) clamp(18px, 3vw, 26px);
@@ -6845,8 +6845,8 @@ body:has(.offcanvas.hiding) .whatsapp-float {
 
 .custom-faq-accordion .accordion-button:not(.collapsed) {
     background: #fff;
-    color: var(--brand-red, #dc2626);
-    border-bottom: 1px solid #f1f5f9
+    color: var(--brand-red, #ea5f12);
+    border-bottom: 1px solid #f2f2ef
 }
 
 .custom-faq-accordion .accordion-button:focus {
@@ -6856,7 +6856,7 @@ body:has(.offcanvas.hiding) .whatsapp-float {
 
 .custom-faq-accordion .accordion-body {
     padding: clamp(16px, 2.5vw, 22px) clamp(18px, 3vw, 26px);
-    color: #475569;
+    color: #4a4a4a;
     font-size: .94rem;
     line-height: 1.7;
     background: #fff
@@ -6877,12 +6877,12 @@ body.pro-mobile-search-open {
     align-items: center;
     justify-content: flex-start;
     gap: 10px;
-    background: #f1f5f9;
+    background: #f2f2ef;
     border: 1.5px solid var(--light-border);
     border-radius: 50px;
     padding: 10px 18px;
     font-size: .9rem;
-    color: #64748b;
+    color: #6d6d6d;
     text-align: left;
     transition: all .2s ease;
     box-shadow: 0 1px 3px #00000008
@@ -6940,7 +6940,7 @@ body.pro-mobile-search-open {
 .pro-search-bar {
     display: flex;
     align-items: center;
-    background: #f1f5f9;
+    background: #f2f2ef;
     border: 1.5px solid var(--light-border);
     border-radius: 50px;
     padding: 0 12px 0 14px;
@@ -6955,7 +6955,7 @@ body.pro-mobile-search-open {
 }
 
 .pro-search-icon {
-    color: #64748b;
+    color: #6d6d6d;
     font-size: .95rem;
     display: inline-flex;
     align-items: center;
@@ -6976,17 +6976,17 @@ body.pro-mobile-search-open {
 }
 
 .pro-search-input::placeholder {
-    color: #94a3b8;
+    color: #9b9b9b;
     font-size: .88rem
 }
 
 .pro-search-clear {
-    background: #e2e8f0;
+    background: #e8e8e8;
     border: none;
     width: 22px;
     height: 22px;
     border-radius: 50%;
-    color: #475569;
+    color: #4a4a4a;
     font-size: .65rem;
     display: inline-flex;
     align-items: center;
@@ -6998,7 +6998,7 @@ body.pro-mobile-search-open {
 }
 
 .pro-search-clear:active {
-    background: #dc2626;
+    background: #ea5f12;
     color: #fff
 }
 
@@ -7016,7 +7016,7 @@ body.pro-mobile-search-open {
 }
 
 .pro-mobile-search-close:active {
-    background: #fee2e2
+    background: #fdf0e7
 }
 
 .pro-mobile-search-body {
@@ -7024,7 +7024,7 @@ body.pro-mobile-search-open {
     overflow-y: auto;
     -webkit-overflow-scrolling: touch;
     padding: 16px;
-    background: #f8fafc
+    background: #fafaf9
 }
 
 .pro-section-title {
@@ -7032,7 +7032,7 @@ body.pro-mobile-search-open {
     font-size: .72rem;
     font-weight: 700;
     letter-spacing: .05em;
-    color: #64748b;
+    color: #6d6d6d;
     margin-bottom: 12px;
     display: flex;
     align-items: center
@@ -7062,12 +7062,12 @@ body.pro-mobile-search-open {
 
 .pro-tag-chip i {
     font-size: .7rem;
-    color: #94a3b8
+    color: #9b9b9b
 }
 
 .pro-tag-chip:active,
 .pro-tag-chip:hover {
-    background: #fee2e2;
+    background: #fdf0e7;
     border-color: #fca5a5;
     color: var(--brand-red);
     transform: scale(.97)
@@ -7107,7 +7107,7 @@ body.pro-mobile-search-open {
     width: 36px;
     height: 36px;
     border-radius: 10px;
-    background: #fee2e2;
+    background: #fdf0e7;
     color: var(--brand-red);
     display: inline-flex;
     align-items: center;
@@ -7134,7 +7134,7 @@ body.pro-mobile-search-open {
 
 .pro-cat-card-count {
     font-size: .7rem;
-    color: #94a3b8;
+    color: #9b9b9b;
     display: block;
     margin-top: 2px
 }
@@ -7144,8 +7144,8 @@ body.pro-mobile-search-open {
     align-items: center;
     justify-content: space-between;
     background: #fff;
-    border: 1px solid #fecaca;
-    border-left: 3px solid #dc2626;
+    border: 1px solid #f9d3bb;
+    border-left: 3px solid #ea5f12;
     border-radius: 12px;
     padding: 10px 14px;
     text-decoration: none !important;
@@ -7155,7 +7155,7 @@ body.pro-mobile-search-open {
 }
 
 .pro-cat-match-card:active {
-    background: #fee2e2
+    background: #fdf0e7
 }
 
 .pro-cat-match-left {
@@ -7169,8 +7169,8 @@ body.pro-mobile-search-open {
     width: 28px;
     height: 28px;
     border-radius: 8px;
-    background: #fee2e2;
-    color: #dc2626;
+    background: #fdf0e7;
+    color: #ea5f12;
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -7187,7 +7187,7 @@ body.pro-mobile-search-open {
 }
 
 .pro-cat-match-title strong {
-    color: #dc2626
+    color: #ea5f12
 }
 
 .pro-search-results {
@@ -7210,7 +7210,7 @@ body.pro-mobile-search-open {
 }
 
 .pro-result-card:active {
-    background: #fef2f2;
+    background: #fdf0e7;
     border-color: #fca5a5;
     transform: scale(.99)
 }
@@ -7222,7 +7222,7 @@ body.pro-mobile-search-open {
     object-fit: cover;
     border: 1px solid var(--light-border);
     flex-shrink: 0;
-    background: #f1f5f9
+    background: #f2f2ef
 }
 
 .pro-result-info {
@@ -7235,7 +7235,7 @@ body.pro-mobile-search-open {
     font-weight: 700;
     text-transform: uppercase;
     letter-spacing: .04em;
-    color: #dc2626;
+    color: #ea5f12;
     margin-bottom: 2px;
     display: block
 }
@@ -7270,14 +7270,14 @@ body.pro-mobile-search-open {
     font-family: var(--font-mono);
     font-weight: 700;
     font-size: .9rem;
-    color: #0f172a !important;
+    color: #101010 !important;
     line-height: 1.15
 }
 
 .pro-result-price-old {
     font-size: .72rem;
     text-decoration: line-through;
-    color: #dc2626 !important;
+    color: #ea5f12 !important;
     display: block;
     line-height: 1.15;
     margin-top: 1px
@@ -7304,12 +7304,12 @@ body.pro-mobile-search-open {
 }
 
 .pro-result-stock.out {
-    background: #f1f5f9;
-    color: #64748b
+    background: #f2f2ef;
+    color: #6d6d6d
 }
 
 .pro-result-arrow {
-    color: #cbd5e1;
+    color: #dcdcd8;
     font-size: .85rem;
     margin-left: 4px;
     flex-shrink: 0
@@ -7339,7 +7339,7 @@ body.pro-mobile-search-open {
 }
 
 .pro-search-view-all-btn:active {
-    background: #b91c1c;
+    background: #c24e0c;
     transform: scale(.98)
 }
 
@@ -7352,8 +7352,8 @@ body.pro-mobile-search-open {
     width: 60px;
     height: 60px;
     border-radius: 50%;
-    background: #fee2e2;
-    color: #dc2626;
+    background: #fdf0e7;
+    color: #ea5f12;
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -7370,7 +7370,7 @@ body.pro-mobile-search-open {
 
 .pro-empty-subtitle {
     font-size: .88rem;
-    color: #64748b;
+    color: #6d6d6d;
     margin-bottom: 24px
 }
 
@@ -7427,7 +7427,7 @@ body.pro-mobile-search-open {
         line-height: 1.45 !important;
         margin-bottom: 16px !important;
         max-width: 100% !important;
-        color: #e2e8f0 !important
+        color: #e8e8e8 !important
     }
 
     .hero-actions-wrap {
@@ -7489,7 +7489,7 @@ body.pro-mobile-search-open {
         justify-content: flex-start !important;
         padding: 12px 4px !important;
         gap: 8px !important;
-        background: #f8fafc !important;
+        background: #fafaf9 !important;
         border: 1px solid rgba(226, 232, 240, .9) !important;
         border-radius: 12px !important;
         height: 100% !important
@@ -7721,7 +7721,7 @@ body.pro-mobile-search-open {
     max-height: 280px;
     overflow-y: auto;
     background: #fff;
-    border: 1px solid var(--light-border, #e2e8f0);
+    border: 1px solid var(--light-border, #e8e8e8);
     border-radius: 12px;
     z-index: 1060;
     box-shadow: 0 12px 35px #0f172a24
@@ -7730,7 +7730,7 @@ body.pro-mobile-search-open {
 .city-suggestion-item {
     padding: 10px 14px;
     cursor: pointer;
-    border-bottom: 1px solid #f1f5f9;
+    border-bottom: 1px solid #f2f2ef;
     transition: background .15s ease;
     font-size: .9rem
 }
@@ -7741,7 +7741,7 @@ body.pro-mobile-search-open {
 
 .city-suggestion-item:hover,
 .city-suggestion-item.active {
-    background: #f8fafc
+    background: #fafaf9
 }
 
 .city-suggestion-item.city-manual-choice {
@@ -7756,17 +7756,17 @@ body.pro-mobile-search-open {
     font-weight: 700;
     text-transform: uppercase;
     letter-spacing: .5px;
-    color: #64748b;
-    background: #f8fafc;
+    color: #6d6d6d;
+    background: #fafaf9;
     border-bottom: 1px solid #edf2f7
 }
 
 .city-no-match-box {
     padding: 14px 16px;
     font-size: .85rem;
-    color: #475569;
+    color: #4a4a4a;
     text-align: center;
-    background: #f8fafc
+    background: #fafaf9
 }
 
 .city-status-pill {
@@ -7797,7 +7797,7 @@ body.pro-mobile-search-open {
     left: 0;
     width: 100%;
     height: 3.5px;
-    background: linear-gradient(90deg, #dc2626, #f97316, #10b981, #2563eb, #dc2626);
+    background: linear-gradient(90deg, #ea5f12, #f97316, #10b981, #2563eb, #ea5f12);
     background-size: 300% 100%;
     animation: checkoutProgressBarAnim 1.2s infinite linear;
     z-index: 99999
@@ -7823,8 +7823,8 @@ body.pro-mobile-search-open {
     display: flex;
     align-items: center;
     gap: 4px;
-    background: #f1f5f9;
-    border: 1px solid #e2e8f0;
+    background: #f2f2ef;
+    border: 1px solid #e8e8e8;
     border-radius: 20px;
     padding: 3px 8px
 }
@@ -7838,7 +7838,7 @@ body.pro-mobile-search-open {
     font-size: .72rem;
     font-weight: 700;
     letter-spacing: .04em;
-    color: #64748b;
+    color: #6d6d6d;
     text-decoration: none;
     transition: all .2s ease
 }
@@ -7856,7 +7856,7 @@ body.pro-mobile-search-open {
 }
 
 .lang-divider {
-    color: #cbd5e1;
+    color: #dcdcd8;
     font-size: .7rem;
     user-select: none
 }
@@ -8071,9 +8071,9 @@ body.pro-mobile-search-open {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    background: #f8fafc;
-    border: 1.5px solid #e2e8f0;
-    color: #94a3b8;
+    background: #fafaf9;
+    border: 1.5px solid #e8e8e8;
+    color: #9b9b9b;
     font-size: .95rem;
     cursor: pointer;
     transition: all .22s cubic-bezier(.16, 1, .3, 1);
@@ -8084,16 +8084,16 @@ body.pro-mobile-search-open {
 }
 
 .btn-cart-delete:hover {
-    background: #fee2e2;
+    background: #fdf0e7;
     border-color: #fca5a5;
-    color: #dc2626;
+    color: #ea5f12;
     transform: scale(1.1);
     box-shadow: 0 4px 14px #dc262638
 }
 
 .btn-cart-delete:active {
-    background: #dc2626;
-    border-color: #dc2626;
+    background: #ea5f12;
+    border-color: #ea5f12;
     color: #fff;
     transform: scale(.94);
     box-shadow: 0 2px 6px #dc26264d
@@ -8106,9 +8106,9 @@ body.pro-mobile-search-open {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    background: #f8fafc;
-    border: 1px solid #e2e8f0;
-    color: #94a3b8;
+    background: #fafaf9;
+    border: 1px solid #e8e8e8;
+    color: #9b9b9b;
     font-size: .75rem;
     cursor: pointer;
     transition: all .2s cubic-bezier(.16, 1, .3, 1);
@@ -8120,16 +8120,16 @@ body.pro-mobile-search-open {
 }
 
 .mini-cart-item-remove:hover {
-    background: #fee2e2;
+    background: #fdf0e7;
     border-color: #fca5a5;
-    color: #dc2626;
+    color: #ea5f12;
     transform: scale(1.12);
     box-shadow: 0 3px 10px #dc262638
 }
 
 .mini-cart-item-remove:active {
-    background: #dc2626;
-    border-color: #dc2626;
+    background: #ea5f12;
+    border-color: #ea5f12;
     color: #fff;
     transform: scale(.92)
 }
@@ -8218,9 +8218,9 @@ html:not([dir=rtl]) .mini-cart-item-remove {
     border-radius: 12px !important;
     font-size: .92rem;
     font-weight: 600;
-    color: var(--brand-black, #0f172a);
+    color: var(--brand-black, #101010);
     background: #fff;
-    border: 1.5px solid #e2e8f0;
+    border: 1.5px solid #e8e8e8;
     box-shadow: 0 1px 3px #0000000a;
     text-decoration: none;
     transition: all .22s cubic-bezier(.16, 1, .3, 1);
@@ -8229,16 +8229,16 @@ html:not([dir=rtl]) .mini-cart-item-remove {
 }
 
 .custom-pagination .page-link:hover {
-    background: #fee2e2;
+    background: #fdf0e7;
     border-color: #fca5a5;
-    color: var(--brand-red, #dc2626);
+    color: var(--brand-red, #ea5f12);
     transform: translateY(-2px);
     box-shadow: 0 4px 12px #dc262629
 }
 
 .custom-pagination .page-item.active .page-link {
-    background: var(--brand-red, #dc2626) !important;
-    border-color: var(--brand-red, #dc2626) !important;
+    background: var(--brand-red, #ea5f12) !important;
+    border-color: var(--brand-red, #ea5f12) !important;
     color: #fff !important;
     box-shadow: 0 4px 14px #dc262659;
     transform: translateY(-1px);
@@ -8246,9 +8246,9 @@ html:not([dir=rtl]) .mini-cart-item-remove {
 }
 
 .custom-pagination .page-item.disabled .page-link {
-    background: #f8fafc !important;
-    border-color: #f1f5f9 !important;
-    color: #cbd5e1 !important;
+    background: #fafaf9 !important;
+    border-color: #f2f2ef !important;
+    color: #dcdcd8 !important;
     cursor: not-allowed;
     box-shadow: none;
     transform: none
@@ -8262,7 +8262,7 @@ html:not([dir=rtl]) .mini-cart-item-remove {
 
 .pagination-summary {
     font-size: .86rem;
-    color: #64748b;
+    color: #6d6d6d;
     line-height: 1.5
 }
 
@@ -8314,12 +8314,12 @@ html:not([dir=rtl]) .mini-cart-item-remove {
     display: inline-flex !important;
     align-items: center;
     gap: 10px;
-    background: #0f172a;
+    background: #101010;
     color: #fff !important;
     text-decoration: none !important;
     padding: 8px 16px 8px 10px;
     border-radius: 9999px;
-    border: 1.5px solid rgba(220, 38, 38, .7);
+    border: 1.5px solid rgba(234, 95, 18, .7);
     box-shadow: 0 10px 25px -4px #0f172a73, 0 0 18px #dc262640;
     transition: all .25s cubic-bezier(.16, 1, .3, 1);
     backdrop-filter: blur(8px);
@@ -8329,8 +8329,8 @@ html:not([dir=rtl]) .mini-cart-item-remove {
 }
 
 .floating-checkout-btn:hover {
-    background: #dc2626;
-    border-color: #dc2626;
+    background: #ea5f12;
+    border-color: #ea5f12;
     color: #fff !important;
     transform: translateY(-2px) scale(1.03);
     box-shadow: 0 14px 32px -4px #dc26268c, 0 0 24px #dc262666
@@ -8341,8 +8341,8 @@ html:not([dir=rtl]) .mini-cart-item-remove {
     width: 32px;
     height: 32px;
     background: #dc26262e;
-    border: 1px solid rgba(220, 38, 38, .45);
-    color: #ef4444;
+    border: 1px solid rgba(234, 95, 18, .45);
+    color: #ea5f12;
     border-radius: 50%;
     display: flex;
     align-items: center;
@@ -8355,7 +8355,7 @@ html:not([dir=rtl]) .mini-cart-item-remove {
 .floating-checkout-btn:hover .floating-checkout-icon-box {
     background: #fff;
     border-color: #fff;
-    color: #dc2626
+    color: #ea5f12
 }
 
 .floating-checkout-badge {
@@ -8365,20 +8365,20 @@ html:not([dir=rtl]) .mini-cart-item-remove {
     min-width: 18px;
     height: 18px;
     padding: 0 4px;
-    background: #dc2626;
+    background: #ea5f12;
     color: #fff;
     border-radius: 9999px;
     font-size: .65rem;
     font-weight: 800;
     line-height: 16px;
     text-align: center;
-    border: 1.5px solid #0f172a;
+    border: 1.5px solid #101010;
     transition: transform .2s ease, background-color .25s, border-color .25s
 }
 
 .floating-checkout-btn:hover .floating-checkout-badge {
-    background: #0f172a;
-    border-color: #dc2626
+    background: #101010;
+    border-color: #ea5f12
 }
 
 .floating-checkout-label {
@@ -8619,7 +8619,7 @@ html[dir=rtl] .floating-checkout-badge {
     font-weight: 700;
     letter-spacing: .3px;
     line-height: 1.25;
-    color: #0f172a !important;
+    color: #101010 !important;
     text-shadow: none !important;
     transition: color .2s ease;
     word-break: break-word
@@ -8632,7 +8632,7 @@ html[dir=rtl] .floating-checkout-badge {
 }
 
 .btn-cat-swiper-arrow {
-    background: #0f172a;
+    background: #101010;
     color: #fff;
     width: 38px;
     height: 38px;
@@ -8662,8 +8662,8 @@ html[dir=rtl] .floating-checkout-badge {
     cursor: not-allowed;
     pointer-events: none;
     box-shadow: none;
-    background: #e2e8f0;
-    color: #94a3b8
+    background: #e8e8e8;
+    color: #9b9b9b
 }
 
 .popular-cats-pagination {
@@ -8673,7 +8673,7 @@ html[dir=rtl] .floating-checkout-badge {
 .cat-swiper-dot {
     width: 9px;
     height: 9px;
-    background: #cbd5e1;
+    background: #dcdcd8;
     border-radius: 3px !important;
     display: inline-block;
     cursor: pointer;
@@ -8685,7 +8685,7 @@ html[dir=rtl] .floating-checkout-badge {
 }
 
 .cat-swiper-dot:hover {
-    background: #94a3b8;
+    background: #9b9b9b;
     opacity: 1;
     transform: scale(1.15)
 }
@@ -8795,7 +8795,7 @@ html[dir=rtl] .floating-checkout-badge {
 }
 
 .nav-link-item {
-    color: #475569;
+    color: #4a4a4a;
     transition: all .2s ease;
     padding: 6px 0;
     position: relative
@@ -8806,7 +8806,7 @@ html[dir=rtl] .floating-checkout-badge {
 }
 
 .nav-link-item.active {
-    color: #0f172a !important
+    color: #101010 !important
 }
 
 .btn-categories-red {
@@ -8847,7 +8847,7 @@ html[dir=rtl] .floating-checkout-badge {
     width: 860px;
     max-width: 95vw;
     border-radius: 12px !important;
-    border: 1px solid #e2e8f0 !important;
+    border: 1px solid #e8e8e8 !important;
     box-shadow: 0 20px 45px -10px #0f172a2e, 0 0 0 1px #0000000a !important;
     background: #fff;
     overflow: visible !important;
@@ -8877,7 +8877,7 @@ html[dir=rtl] .floating-checkout-badge {
 }
 
 .categories-menu-header {
-    background: #f8fafc !important;
+    background: #fafaf9 !important;
     border-bottom: 1px solid #edf2f7 !important
 }
 
@@ -8888,7 +8888,7 @@ html[dir=rtl] .floating-checkout-badge {
 }
 
 .cat-mega-item {
-    color: #1e293b;
+    color: #1c1c1c;
     padding: 6px 8px;
     border-radius: 8px;
     transition: all .16s ease-in-out;
@@ -8899,8 +8899,8 @@ html[dir=rtl] .floating-checkout-badge {
 }
 
 .cat-mega-item:hover:not(.active) {
-    background-color: #f8fafc !important;
-    color: #0f172a !important;
+    background-color: #fafaf9 !important;
+    color: #101010 !important;
     transform: translate(2px)
 }
 
@@ -8912,8 +8912,8 @@ html[dir=rtl] .floating-checkout-badge {
     max-width: 30px;
     max-height: 30px;
     border-radius: 8px;
-    background: #f8fafc;
-    color: #64748b;
+    background: #fafaf9;
+    color: #6d6d6d;
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -8946,9 +8946,9 @@ html[dir=rtl] .floating-checkout-badge {
 }
 
 .cat-mega-item:hover:not(.active) .cat-slot-box {
-    background: #e2e8f0;
-    color: #0f172a;
-    border-color: #cbd5e1
+    background: #e8e8e8;
+    color: #101010;
+    border-color: #dcdcd8
 }
 
 .cat-mega-item:hover .cat-slot-box .cat-slot-media {
@@ -8971,9 +8971,9 @@ html[dir=rtl] .floating-checkout-badge {
 .cat-mega-count {
     font-size: 11px;
     font-weight: 600;
-    background: #f1f5f9;
-    color: #64748b !important;
-    border: 1px solid #e2e8f0;
+    background: #f2f2ef;
+    color: #6d6d6d !important;
+    border: 1px solid #e8e8e8;
     padding: 2px 7px;
     border-radius: 999px;
     transition: all .18s ease-in-out;
@@ -8982,9 +8982,9 @@ html[dir=rtl] .floating-checkout-badge {
 }
 
 .cat-mega-item:hover:not(.active) .cat-mega-count {
-    background: #e2e8f0 !important;
-    color: #0f172a !important;
-    border-color: #cbd5e1 !important
+    background: #e8e8e8 !important;
+    color: #101010 !important;
+    border-color: #dcdcd8 !important
 }
 
 button.cat-mega-item {
@@ -8997,15 +8997,15 @@ button.cat-mega-item {
 
 .cat-mega-item.active {
     background-color: #dc262614 !important;
-    color: #dc2626 !important;
+    color: #ea5f12 !important;
     font-weight: 700 !important;
-    border: 1px solid rgba(220, 38, 38, .2) !important
+    border: 1px solid rgba(234, 95, 18, .2) !important
 }
 
 .cat-mega-item.active .cat-slot-box {
-    background: #dc2626 !important;
+    background: #ea5f12 !important;
     color: #fff !important;
-    border-color: #dc2626 !important;
+    border-color: #ea5f12 !important;
     box-shadow: 0 2px 6px #dc262640 !important
 }
 
@@ -9014,9 +9014,9 @@ button.cat-mega-item {
 }
 
 .cat-mega-item.active .cat-mega-count {
-    background: #dc2626 !important;
+    background: #ea5f12 !important;
     color: #fff !important;
-    border-color: #dc2626 !important
+    border-color: #ea5f12 !important
 }
 
 .cat-mega-item .cat-item-check {
@@ -9189,7 +9189,7 @@ html[dir=rtl] .hero-glass-badge {
     font-weight: 700;
     font-size: .88rem;
     color: #fff !important;
-    background: #0f172a;
+    background: #101010;
     flex-shrink: 0
 }
 
@@ -9400,7 +9400,7 @@ html[dir=rtl] .hero-side-tag {
 }
 
 .hero-action-btn:hover {
-    background: linear-gradient(135deg, #e11d48, #c8102e) !important;
+    background: linear-gradient(135deg, #ea5f12, #c8102e) !important;
     transform: translateY(-2px) !important;
     box-shadow: 0 6px 18px #c8102e80 !important;
     color: #fff !important
@@ -9432,13 +9432,13 @@ html[dir=rtl] .hero-side-tag {
 
 .featured-pro-card:hover {
     transform: translateY(-4px);
-    border-color: #cbd5e1;
+    border-color: #dcdcd8;
     box-shadow: 0 14px 28px -4px #0f172a14
 }
 
 .featured-brand-chip {
-    background: linear-gradient(135deg, #0f172a, #1e293b);
-    color: #f8fafc;
+    background: linear-gradient(135deg, #101010, #1c1c1c);
+    color: #fafaf9;
     font-size: .65rem;
     font-weight: 800;
     letter-spacing: .6px;
@@ -9469,7 +9469,7 @@ html[dir=rtl] .hero-side-tag {
 
 .featured-pro-img-box {
     height: 190px;
-    background: radial-gradient(circle at center, #fff 45%, #f8fafc);
+    background: radial-gradient(circle at center, #fff 45%, #fafaf9);
     border-radius: 10px;
     margin-bottom: 8px;
     position: relative;
@@ -9494,7 +9494,7 @@ html[dir=rtl] .hero-side-tag {
 .featured-cat-tag {
     font-size: .68rem;
     font-weight: 700;
-    color: #94a3b8;
+    color: #9b9b9b;
     text-transform: uppercase;
     letter-spacing: .6px;
     display: block;
@@ -9514,7 +9514,7 @@ html[dir=rtl] .hero-side-tag {
 }
 
 .featured-pro-title a {
-    color: #0f172a;
+    color: #101010;
     font-weight: 450 !important;
     text-decoration: none;
     transition: color .2s ease
@@ -9549,7 +9549,7 @@ html[dir=rtl] .hero-side-tag {
 }
 
 .featured-pro-btn:hover {
-    background: linear-gradient(135deg, #e11d48, #c8102e);
+    background: linear-gradient(135deg, #ea5f12, #c8102e);
     transform: translateY(-2px);
     box-shadow: 0 6px 18px #c8102e6b
 }
@@ -9570,9 +9570,9 @@ html[dir=rtl] .hero-side-tag {
 
 .featured-pro-btn:disabled,
 .featured-pro-btn.featured-pro-btn--out {
-    background: #f1f5f9 !important;
-    color: #64748b !important;
-    border: 1px solid #cbd5e1 !important;
+    background: #f2f2ef !important;
+    color: #6d6d6d !important;
+    border: 1px solid #dcdcd8 !important;
     box-shadow: none !important;
     cursor: not-allowed !important;
     transform: none !important;
@@ -9581,16 +9581,16 @@ html[dir=rtl] .hero-side-tag {
 
 .featured-pro-btn:disabled:hover,
 .featured-pro-btn.featured-pro-btn--out:hover {
-    background: #f1f5f9 !important;
-    color: #64748b !important;
+    background: #f2f2ef !important;
+    color: #6d6d6d !important;
     box-shadow: none !important;
     transform: none !important
 }
 
 .featured-stock-pill.featured-stock-pill--out {
-    background: #fef2f2 !important;
+    background: #fdf0e7 !important;
     border: 0.1em solid rgb(200 16 47 / 43%) !important;
-    color: #dc2626 !important
+    color: #ea5f12 !important
 }
 
 .featured-card-oos-badge {
@@ -9619,21 +9619,21 @@ html[dir=rtl] .hero-side-tag {
     width: 38px;
     height: 38px;
     border-radius: 10px;
-    background: #f8fafc;
-    border: 1px solid #e2e8f0;
+    background: #fafaf9;
+    border: 1px solid #e8e8e8;
     display: flex;
     align-items: center;
     justify-content: center;
-    color: #64748b;
+    color: #6d6d6d;
     flex-shrink: 0;
     transition: all .2s ease;
     text-decoration: none
 }
 
 .featured-detail-btn:hover {
-    background: #0f172a;
+    background: #101010;
     color: #fff;
-    border-color: #0f172a;
+    border-color: #101010;
     transform: translateY(-2px)
 }
 
@@ -9682,7 +9682,7 @@ html[dir=rtl] .insta360-promo-overlay {
 }
 
 .promo-tag-dark {
-    background: #1e293b;
+    background: #1c1c1c;
     color: #93c5fd;
     font-size: .68rem;
     font-weight: 800;
@@ -9719,7 +9719,7 @@ html[dir=rtl] .insta360-promo-overlay {
 }
 
 .promo-cta-btn:hover {
-    background: linear-gradient(135deg, #e11d48, #c8102e);
+    background: linear-gradient(135deg, #ea5f12, #c8102e);
     transform: translateY(-2px);
     box-shadow: 0 10px 28px #c8102e99;
     color: #fff !important
@@ -9755,7 +9755,7 @@ html[dir=rtl] .insta360-promo-overlay {
 }
 
 .featured-pro-card.selection-card {
-    border: 1px solid #f1f5f9;
+    border: 1px solid #f2f2ef;
     border-radius: 12px;
     background: #fff;
     box-shadow: 0 2px 8px #0f172a08;
@@ -9768,7 +9768,7 @@ html[dir=rtl] .insta360-promo-overlay {
 
 .featured-pro-card.selection-card:hover {
     transform: translateY(-4px);
-    border-color: #e2e8f0;
+    border-color: #e8e8e8;
     box-shadow: 0 12px 24px #0f172a14
 }
 
@@ -9863,7 +9863,7 @@ html[dir=rtl] .insta360-promo-overlay {
     font-size: 1.21rem !important;
     font-weight: 700 !important;
     line-height: 1.15 !important;
-    color: #0f172a !important;
+    color: #101010 !important;
     height: 24px !important;
     min-height: 24px !important;
     max-height: 24px !important;
@@ -9927,9 +9927,9 @@ html[dir=rtl] .insta360-promo-overlay {
 
 .selection-card .featured-stock-pill--out,
 .featured-pro-card .featured-stock-pill--out {
-    background: rgba(220, 38, 38, 0.09) !important;
+    background: rgba(234, 95, 18, 0.09) !important;
     border: 0.1em solid rgb(200 16 47 / 43%) !important;
-    color: #dc2626 !important;
+    color: #ea5f12 !important;
     font-size: .78rem !important;
     font-weight: 700 !important;
     border-radius: 20px !important;
@@ -9942,7 +9942,7 @@ html[dir=rtl] .insta360-promo-overlay {
 
 .selection-card .featured-stock-pill--out i,
 .featured-pro-card .featured-stock-pill--out i {
-    color: #dc2626 !important;
+    color: #ea5f12 !important;
     font-size: .67rem !important
 }
 
@@ -10006,10 +10006,10 @@ html[dir=rtl] .featured-stock-badge-corner {
     height: auto !important;
     background: #fff !important;
     background-image: none !important;
-    border: 1px solid #f1f5f9 !important;
+    border: 1px solid #f2f2ef !important;
     border-radius: 14px !important;
     padding: 16px !important;
-    color: #0f172a !important;
+    color: #101010 !important;
     text-decoration: none !important;
     box-shadow: 0 2px 10px #0f172a0a !important;
     transition: all .25s cubic-bezier(.16, 1, .3, 1) !important;
@@ -10021,7 +10021,7 @@ html[dir=rtl] .featured-stock-badge-corner {
 .new-arrival-card.workflow-card:hover,
 .occasion-pro-card.workflow-card:hover {
     transform: translateY(-4px) !important;
-    border-color: #e2e8f0 !important;
+    border-color: #e8e8e8 !important;
     box-shadow: 0 12px 28px #0f172a14 !important
 }
 
@@ -10057,7 +10057,7 @@ html[dir=rtl] .featured-stock-badge-corner {
 }
 
 .arrival-product-title a {
-    color: #0f172a;
+    color: #101010;
     text-decoration: none;
     transition: color .2s ease
 }
@@ -10084,7 +10084,7 @@ html[dir=rtl] .featured-stock-badge-corner {
 }
 
 .arrival-action-btn:hover {
-    background: linear-gradient(135deg, #e11d48, #c8102e);
+    background: linear-gradient(135deg, #ea5f12, #c8102e);
     transform: translateY(-2px);
     box-shadow: 0 6px 16px #c8102e59
 }
@@ -10100,7 +10100,7 @@ html[dir=rtl] .featured-stock-badge-corner {
 }
 
 .occasion-pro-card.workflow-card {
-    border: 1px solid #e2e8f0 !important;
+    border: 1px solid #e8e8e8 !important;
     box-shadow: 0 4px 16px #0f172a0d !important
 }
 
@@ -10181,7 +10181,7 @@ html[dir=rtl] .featured-stock-badge-corner {
     padding: 3px 8px;
     font-size: .7rem;
     font-weight: 600;
-    color: #f1f5f9
+    color: #f2f2ef
 }
 
 .workflow-btn {
@@ -10271,8 +10271,8 @@ html[dir=rtl] .banner-light-overlay {
 
 .state-funding-wrapper {
     background: #fff;
-    border: 1px solid #e2e8f0;
-    border-top: 3px solid var(--brand-red, #dc2626);
+    border: 1px solid #e8e8e8;
+    border-top: 3px solid var(--brand-red, #ea5f12);
     border-radius: clamp(18px, 3vw, 24px);
     padding: clamp(20px, 3.5vw, 36px) clamp(16px, 3vw, 32px);
     box-shadow: 0 4px 24px #0f172a0a;
@@ -10281,9 +10281,9 @@ html[dir=rtl] .banner-light-overlay {
 }
 
 .state-funding-tag-pill {
-    background: #f8fafc;
-    border: 1px solid #e2e8f0;
-    color: #475569;
+    background: #fafaf9;
+    border: 1px solid #e8e8e8;
+    color: #4a4a4a;
     font-size: .74rem;
     font-weight: 700;
     padding: 5px 12px;
@@ -10297,8 +10297,8 @@ html[dir=rtl] .banner-light-overlay {
 
 .state-funding-tag-pill:hover,
 .state-funding-tag-pill.active {
-    background: #fef2f2;
-    border-color: #fee2e2;
+    background: #fdf0e7;
+    border-color: #fdf0e7;
     color: #c8102e;
     transform: translateY(-1px)
 }
@@ -10353,7 +10353,7 @@ html[dir=rtl] .banner-light-overlay {
     width: 32px;
     height: 32px;
     border-radius: 8px;
-    background: #0f172a;
+    background: #101010;
     color: #fff;
     font-weight: 800;
     font-size: .85rem;
@@ -10367,7 +10367,7 @@ html[dir=rtl] .banner-light-overlay {
 
 .indh-step-card-pro:hover .indh-step-badge-num,
 .indh-step-card-pro.step-destination .indh-step-badge-num {
-    background: var(--brand-red, #dc2626)
+    background: var(--brand-red, #ea5f12)
 }
 
 .indh-step-phase-badge {
@@ -10376,9 +10376,9 @@ html[dir=rtl] .banner-light-overlay {
     letter-spacing: .5px;
     padding: 3px 10px;
     border-radius: 999px;
-    background: #f8fafc;
-    color: #475569;
-    border: 1px solid #e2e8f0;
+    background: #fafaf9;
+    color: #4a4a4a;
+    border: 1px solid #e8e8e8;
     text-transform: uppercase;
     font-family: var(--font-mono, monospace);
     white-space: nowrap;
@@ -10393,7 +10393,7 @@ html[dir=rtl] .banner-light-overlay {
 
 .indh-step-phase-badge.phase-danger {
     background: #fff1f2;
-    color: #dc2626;
+    color: #ea5f12;
     border-color: #ffe4e6
 }
 
@@ -10401,14 +10401,14 @@ html[dir=rtl] .banner-light-overlay {
     width: 46px;
     height: 46px;
     border-radius: 12px;
-    background: #fef2f2;
-    color: var(--brand-red, #dc2626);
+    background: #fdf0e7;
+    color: var(--brand-red, #ea5f12);
     display: flex;
     align-items: center;
     justify-content: center;
     font-size: 1.2rem;
     margin-bottom: 12px;
-    border: 1px solid #fee2e2;
+    border: 1px solid #fdf0e7;
     transition: all .22s ease
 }
 
@@ -10420,7 +10420,7 @@ html[dir=rtl] .banner-light-overlay {
 
 .indh-step-icon-slot.icon-slot-crimson {
     background: #fff1f2;
-    color: #dc2626;
+    color: #ea5f12;
     border-color: #ffe4e6
 }
 
@@ -10435,13 +10435,13 @@ html[dir=rtl] .banner-light-overlay {
 }
 
 .indh-feature-pill {
-    background: #f8fafc;
-    border: 1px solid #e2e8f0;
+    background: #fafaf9;
+    border: 1px solid #e8e8e8;
     border-radius: 10px;
     padding: 7px 10px;
     font-size: .77rem;
     font-weight: 700;
-    color: #334155;
+    color: #2a2a2a;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -10462,12 +10462,12 @@ html[dir=rtl] .banner-light-overlay {
 .indh-feature-pill.highlight-proforma {
     background: #fff1f2;
     border-color: #ffe4e6;
-    color: #dc2626
+    color: #ea5f12
 }
 
 .indh-step-meta {
     font-size: .76rem;
-    color: #64748b;
+    color: #6d6d6d;
     min-height: 22px;
     display: flex;
     align-items: center;
@@ -10494,9 +10494,9 @@ html[dir=rtl] .banner-light-overlay {
 }
 
 .indh-step-card-pro:hover .indh-step-btn.btn-outline-dark {
-    background: #0f172a;
+    background: #101010;
     color: #fff;
-    border-color: #0f172a
+    border-color: #101010
 }
 
 .indh-step-card-pro.step-destination .indh-step-btn {
@@ -10542,9 +10542,9 @@ html[dir=rtl] .banner-light-overlay {
 }
 
 .indh-guarantee-icon.icon-red {
-    background: #fef2f2;
-    color: #dc2626;
-    border: 1px solid #fee2e2
+    background: #fdf0e7;
+    color: #ea5f12;
+    border: 1px solid #fdf0e7
 }
 
 .indh-guarantee-icon.icon-blue {
@@ -10572,7 +10572,7 @@ html[dir=rtl] .banner-light-overlay {
 .indh-guarantee-pill h4 {
     font-size: .84rem;
     font-weight: 700;
-    color: #0f172a;
+    color: #101010;
     margin-bottom: 2px !important;
     line-height: 1.3;
     white-space: normal
@@ -10580,7 +10580,7 @@ html[dir=rtl] .banner-light-overlay {
 
 .indh-guarantee-pill span {
     font-size: .72rem;
-    color: #64748b;
+    color: #6d6d6d;
     line-height: 1.35;
     display: block;
     white-space: normal
@@ -10604,7 +10604,7 @@ html[dir=rtl] .banner-light-overlay {
     top: -30px;
     width: 220px;
     height: 220px;
-    background: radial-gradient(circle, rgba(225, 29, 72, .28) 0%, transparent 70%);
+    background: radial-gradient(circle, rgba(234, 95, 18, .28) 0%, transparent 70%);
     pointer-events: none;
     border-radius: 50%
 }
@@ -10642,7 +10642,7 @@ html[dir=rtl] .banner-light-overlay {
 }
 
 .reassurance-box:hover {
-    border-color: #cbd5e1;
+    border-color: #dcdcd8;
     box-shadow: 0 10px 24px #0f172a0f;
     transform: translateY(-3px)
 }
@@ -10651,7 +10651,7 @@ html[dir=rtl] .banner-light-overlay {
     width: 52px;
     height: 52px;
     border-radius: 14px;
-    background: #f8fafc;
+    background: #fafaf9;
     color: #c8102e;
     display: flex;
     align-items: center;
@@ -10662,7 +10662,7 @@ html[dir=rtl] .banner-light-overlay {
 }
 
 .reassurance-icon.icon-red {
-    background: #fef2f2;
+    background: #fdf0e7;
     color: #c8102e
 }
 
@@ -10700,7 +10700,7 @@ html[dir=rtl] .banner-light-overlay {
 }
 
 .client-review-box:hover {
-    border-color: #cbd5e1;
+    border-color: #dcdcd8;
     box-shadow: 0 12px 28px #0f172a14;
     transform: translateY(-3px)
 }
@@ -10709,7 +10709,7 @@ html[dir=rtl] .banner-light-overlay {
     width: 46px;
     height: 46px;
     border-radius: 50%;
-    background: #0f172a;
+    background: #101010;
     color: #fff;
     font-weight: 800;
     display: flex;
@@ -10721,7 +10721,7 @@ html[dir=rtl] .banner-light-overlay {
 }
 
 .newsletter-banner {
-    background: linear-gradient(135deg, #07090e, #0f172a 60%, #1e293b);
+    background: linear-gradient(135deg, #07090e, #101010 60%, #1c1c1c);
     border-radius: 20px;
     padding: 48px 40px;
     color: #fff;
@@ -10833,7 +10833,7 @@ html[dir=rtl] .banner-light-overlay {
 .whatsapp-float-tooltip {
     position: absolute;
     right: 72px;
-    background: #0f172a;
+    background: #101010;
     color: #fff;
     padding: 6px 12px;
     border-radius: 8px;
@@ -10866,7 +10866,7 @@ html[dir=rtl] .banner-light-overlay {
     transform: translateY(-50%);
     border-width: 5px 0 5px 6px;
     border-style: solid;
-    border-color: transparent transparent transparent #0f172a
+    border-color: transparent transparent transparent #101010
 }
 
 .whatsapp-float:hover .whatsapp-float-tooltip,
@@ -10892,7 +10892,7 @@ html[dir=rtl] .whatsapp-float-tooltip:after {
     right: auto;
     left: -5px;
     border-width: 5px 6px 5px 0;
-    border-color: transparent #0f172a transparent transparent
+    border-color: transparent #101010 transparent transparent
 }
 
 html[dir=rtl] .whatsapp-float:hover .whatsapp-float-tooltip,
@@ -11473,13 +11473,13 @@ html[dir=rtl] .whatsapp-float:focus-visible .whatsapp-float-tooltip {
 .cart-page-title {
     font-size: clamp(1.4rem, 4.5vw, 1.85rem);
     letter-spacing: -.4px;
-    color: #0f172a;
+    color: #101010;
     line-height: 1.2
 }
 
 .cart-header-badge {
     background: #fff1f2;
-    color: #e11d48;
+    color: #ea5f12;
     border: 1px solid #ffe4e6;
     font-size: .75rem;
     font-weight: 700;
@@ -11506,10 +11506,10 @@ html[dir=rtl] .whatsapp-float:focus-visible .whatsapp-float-tooltip {
     display: flex;
     align-items: center;
     justify-content: center;
-    background: #f8fafc;
+    background: #fafaf9;
     border-radius: 12px;
     overflow: hidden;
-    border: 1px solid #e2e8f0;
+    border: 1px solid #e8e8e8;
     box-shadow: 0 1px 3px #0f172a0a
 }
 
@@ -11526,8 +11526,8 @@ html[dir=rtl] .whatsapp-float:focus-visible .whatsapp-float-tooltip {
     font-weight: 700;
     text-transform: uppercase;
     letter-spacing: .4px;
-    color: #64748b;
-    background: #f1f5f9;
+    color: #6d6d6d;
+    background: #f2f2ef;
     padding: 2px 8px;
     border-radius: 6px;
     line-height: 1.2
@@ -11537,9 +11537,9 @@ html[dir=rtl] .whatsapp-float:focus-visible .whatsapp-float-tooltip {
     width: 28px;
     height: 28px;
     border-radius: 8px;
-    border: 1px solid #e2e8f0;
-    background: #f8fafc;
-    color: #94a3b8;
+    border: 1px solid #e8e8e8;
+    background: #fafaf9;
+    color: #9b9b9b;
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -11552,9 +11552,9 @@ html[dir=rtl] .whatsapp-float:focus-visible .whatsapp-float-tooltip {
 }
 
 .btn-cart-delete-mini:hover {
-    background: #fee2e2;
+    background: #fdf0e7;
     border-color: #fca5a5;
-    color: #ef4444;
+    color: #ea5f12;
     transform: scale(1.08)
 }
 
@@ -11566,7 +11566,7 @@ html[dir=rtl] .whatsapp-float:focus-visible .whatsapp-float-tooltip {
     font-size: .9rem;
     line-height: 1.35;
     font-family: var(--font-heading);
-    color: #0f172a;
+    color: #101010;
     display: -webkit-box;
     -webkit-line-clamp: 2;
     -webkit-box-orient: vertical;
@@ -11588,8 +11588,8 @@ html[dir=rtl] .whatsapp-float:focus-visible .whatsapp-float-tooltip {
 .cart-stepper-pill {
     display: inline-flex;
     align-items: center;
-    background: #f8fafc;
-    border: 1.5px solid #e2e8f0;
+    background: #fafaf9;
+    border: 1.5px solid #e8e8e8;
     border-radius: 50px;
     height: 32px;
     width: 96px;
@@ -11605,7 +11605,7 @@ html[dir=rtl] .whatsapp-float:focus-visible .whatsapp-float-tooltip {
     justify-content: center;
     background: transparent;
     border: none;
-    color: #475569;
+    color: #4a4a4a;
     font-size: .72rem;
     cursor: pointer;
     border-radius: 50%;
@@ -11615,7 +11615,7 @@ html[dir=rtl] .whatsapp-float:focus-visible .whatsapp-float-tooltip {
 
 .cart-stepper-btn:hover {
     background: #fff;
-    color: #0f172a;
+    color: #101010;
     box-shadow: 0 1px 3px #00000014
 }
 
@@ -11629,7 +11629,7 @@ html[dir=rtl] .whatsapp-float:focus-visible .whatsapp-float-tooltip {
     font-weight: 700;
     font-family: var(--font-heading);
     font-size: .88rem;
-    color: #0f172a;
+    color: #101010;
     padding: 0;
     outline: none
 }
@@ -11638,14 +11638,14 @@ html[dir=rtl] .whatsapp-float:focus-visible .whatsapp-float-tooltip {
     font-size: .98rem;
     font-weight: 800;
     font-family: var(--font-heading);
-    color: var(--brand-red, #dc2626);
+    color: var(--brand-red, #ea5f12);
     letter-spacing: -.2px;
     line-height: 1.2
 }
 
 .cart-unit-hint {
     font-size: .68rem;
-    color: #94a3b8;
+    color: #9b9b9b;
     line-height: 1.1;
     font-weight: 500
 }
@@ -11658,7 +11658,7 @@ html[dir=rtl] .whatsapp-float:focus-visible .whatsapp-float-tooltip {
 }
 
 .cart-summary-card .btn-dark {
-    background: #0f172a !important;
+    background: #101010 !important;
     border: none !important;
     height: 48px;
     font-size: .95rem;
@@ -11670,7 +11670,7 @@ html[dir=rtl] .whatsapp-float:focus-visible .whatsapp-float-tooltip {
 }
 
 .cart-summary-card .btn-dark:hover {
-    background: #1e293b !important;
+    background: #1c1c1c !important;
     transform: translateY(-2px);
     box-shadow: 0 8px 24px #0f172a40 !important
 }
@@ -11708,14 +11708,14 @@ body:has(.cart-page) .floating-checkout-wrap {
 
 .pdp-description-card {
     background: #fff !important;
-    border: 1px solid var(--light-border, #e2e8f0) !important;
+    border: 1px solid var(--light-border, #e8e8e8) !important;
     border-radius: clamp(16px, 2.5vw, 24px) !important;
     padding: clamp(20px, 4vw, 36px) !important;
     box-shadow: 0 4px 20px #0f172a0a !important
 }
 
 .pdp-description-header {
-    border-bottom: 1px solid #f1f5f9
+    border-bottom: 1px solid #f2f2ef
 }
 
 .pdp-description,
@@ -11730,7 +11730,7 @@ body:has(.cart-page) .floating-checkout-wrap {
     scrollbar-width: none !important;
     font-size: clamp(.92rem, 1.4vw, 1rem);
     line-height: 1.85;
-    color: #334155;
+    color: #2a2a2a;
     margin-bottom: 0
 }
 
@@ -11743,7 +11743,7 @@ body:has(.cart-page) .floating-checkout-wrap {
 .pdp-clean-p {
     font-size: clamp(.92rem, 1.35vw, 1rem);
     line-height: 1.85;
-    color: #334155;
+    color: #2a2a2a;
     margin-bottom: 1.25rem
 }
 
@@ -11759,7 +11759,7 @@ body:has(.cart-page) .floating-checkout-wrap {
 .pdp-short-desc p {
     font-size: clamp(.88rem, 1.25vw, .94rem);
     line-height: 1.65;
-    color: #475569;
+    color: #4a4a4a;
     margin-bottom: 6px
 }
 
@@ -11768,13 +11768,13 @@ body:has(.cart-page) .floating-checkout-wrap {
     align-items: center;
     font-size: .82rem;
     font-weight: 700;
-    color: var(--brand-red, #dc2626);
+    color: var(--brand-red, #ea5f12);
     text-decoration: none;
     transition: color .15s ease, transform .15s ease
 }
 
 .pdp-read-more-link:hover {
-    color: #b91c1c;
+    color: #c24e0c;
     text-decoration: underline;
     transform: translateY(1px)
 }
@@ -12025,13 +12025,13 @@ html:not(.aos-init) [data-aos] {
 .pdp-enrich-heading {
     font-size: 1.15rem;
     font-weight: 700;
-    color: #0f172a;
+    color: #101010;
     display: flex;
     align-items: center;
     margin-top: 26px;
     margin-bottom: 16px;
     padding-bottom: 8px;
-    border-bottom: 2px solid #f1f5f9;
+    border-bottom: 2px solid #f2f2ef;
     letter-spacing: -.2px
 }
 
@@ -12043,8 +12043,8 @@ html:not(.aos-init) [data-aos] {
 }
 
 .pdp-spec-card {
-    background: #f8fafc;
-    border: 1px solid #e2e8f0;
+    background: #fafaf9;
+    border: 1px solid #e8e8e8;
     border-radius: 12px;
     padding: 12px 16px;
     display: flex;
@@ -12055,7 +12055,7 @@ html:not(.aos-init) [data-aos] {
 
 .pdp-spec-card:hover {
     background: #fff;
-    border-color: #cbd5e1;
+    border-color: #dcdcd8;
     transform: translateY(-2px);
     box-shadow: 0 4px 12px #0f172a0d
 }
@@ -12064,7 +12064,7 @@ html:not(.aos-init) [data-aos] {
     font-size: .76rem;
     text-transform: uppercase;
     letter-spacing: .6px;
-    color: #64748b;
+    color: #6d6d6d;
     font-weight: 700;
     display: flex;
     align-items: center;
@@ -12072,20 +12072,20 @@ html:not(.aos-init) [data-aos] {
 }
 
 .pdp-spec-card .pdp-spec-label i {
-    color: #dc2626;
+    color: #ea5f12;
     font-size: .85rem
 }
 
 .pdp-spec-card .pdp-spec-value {
     font-size: .94rem;
-    color: #0f172a;
+    color: #101010;
     font-weight: 600;
     word-break: break-word
 }
 
 .pdp-diagram-wrapper {
     background: #fff;
-    border: 1px solid #e2e8f0;
+    border: 1px solid #e8e8e8;
     border-radius: 16px;
     padding: 16px;
     margin: 24px 0;
@@ -12124,7 +12124,7 @@ html:not(.aos-init) [data-aos] {
 .pdp-visual-showcase {
     margin-top: 28px;
     padding-top: 20px;
-    border-top: 1px solid #f1f5f9
+    border-top: 1px solid #f2f2ef
 }
 
 .pdp-showcase-grid {
@@ -12137,7 +12137,7 @@ html:not(.aos-init) [data-aos] {
 .pdp-showcase-card {
     grid-column: span 3;
     background: #fff;
-    border: 1px solid #e2e8f0;
+    border: 1px solid #e8e8e8;
     border-radius: 14px;
     overflow: hidden;
     display: flex;
@@ -12163,7 +12163,7 @@ html:not(.aos-init) [data-aos] {
 }
 
 .pdp-showcase-card:hover {
-    border-color: #cbd5e1;
+    border-color: #dcdcd8;
     transform: translateY(-3px);
     box-shadow: 0 8px 22px #0f172a14
 }
@@ -12171,7 +12171,7 @@ html:not(.aos-init) [data-aos] {
 .pdp-showcase-img-wrap {
     width: 100%;
     min-height: 190px;
-    background: #f8fafc;
+    background: #fafaf9;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -12206,10 +12206,10 @@ html:not(.aos-init) [data-aos] {
     padding: 8px 12px;
     font-size: .78rem;
     font-weight: 600;
-    color: #64748b;
+    color: #6d6d6d;
     text-align: center;
-    background: #f8fafc;
-    border-top: 1px solid #f1f5f9
+    background: #fafaf9;
+    border-top: 1px solid #f2f2ef
 }
 
 @media(max-width:991.98px) {
@@ -12268,23 +12268,23 @@ html:not(.aos-init) [data-aos] {
     border-radius: 10px;
     background: #fff;
     transition: all .2s ease-in-out;
-    border: 1.5px solid #cbd5e1;
+    border: 1.5px solid #dcdcd8;
     overflow: hidden
 }
 
 .checkout-input-group:hover {
-    border-color: #94a3b8
+    border-color: #9b9b9b
 }
 
 .checkout-input-group:focus-within {
-    border-color: #dc2626 !important;
-    box-shadow: 0 0 0 3.5px rgba(220, 38, 38, .15) !important
+    border-color: #ea5f12 !important;
+    box-shadow: 0 0 0 3.5px rgba(234, 95, 18, .15) !important
 }
 
 .checkout-input-group .input-group-text {
-    background-color: #f8fafc !important;
+    background-color: #fafaf9 !important;
     border: none !important;
-    color: #64748b !important;
+    color: #6d6d6d !important;
     padding-left: 14px;
     padding-right: 12px;
     font-size: .95rem;
@@ -12292,8 +12292,8 @@ html:not(.aos-init) [data-aos] {
 }
 
 .checkout-input-group:focus-within .input-group-text {
-    background-color: #fef2f2 !important;
-    color: #dc2626 !important
+    background-color: #fdf0e7 !important;
+    color: #ea5f12 !important
 }
 
 .checkout-input-group .form-control.checkout-input {
@@ -12302,7 +12302,7 @@ html:not(.aos-init) [data-aos] {
     font-size: .95rem !important;
     font-weight: 500 !important;
     padding: 11px 14px !important;
-    color: #0f172a !important;
+    color: #101010 !important;
     box-shadow: none !important
 }
 
@@ -12312,7 +12312,7 @@ html:not(.aos-init) [data-aos] {
 }
 
 .checkout-input::placeholder {
-    color: #94a3b8 !important;
+    color: #9b9b9b !important;
     letter-spacing: 2.5px !important;
     font-weight: 400 !important;
     opacity: .8 !important
@@ -12379,10 +12379,10 @@ html:not(.aos-init) [data-aos] {
 
 .order-success-hero {
     background: #fff;
-    border: 1px solid #e2e8f0 !important;
+    border: 1px solid #e8e8e8 !important;
     border-radius: 12px !important;
-    border-top: 3.5px solid #dc2626 !important;
-    box-shadow: 0 1px 3px 0 rgba(15, 23, 42, .05)
+    border-top: 3.5px solid #ea5f12 !important;
+    box-shadow: 0 1px 3px 0 rgba(16, 16, 16, .05)
 }
 
 .order-success-icon-wrap {
@@ -12401,7 +12401,7 @@ html:not(.aos-init) [data-aos] {
 
 .order-stepper-wrap {
     background: #fff;
-    border-top: 1px solid #f1f5f9;
+    border-top: 1px solid #f2f2ef;
     padding: 18px 20px 14px;
     position: relative
 }
@@ -12412,13 +12412,13 @@ html:not(.aos-init) [data-aos] {
     left: 12.5%;
     right: 12.5%;
     height: 2px;
-    background: #e2e8f0;
+    background: #e8e8e8;
     z-index: 1
 }
 
 .order-stepper-line-fill {
     height: 100%;
-    background: #dc2626;
+    background: #ea5f12;
     transition: width .4s ease
 }
 
@@ -12434,8 +12434,8 @@ html:not(.aos-init) [data-aos] {
     height: 32px;
     border-radius: 50%;
     background: #fff;
-    border: 2px solid #cbd5e1;
-    color: #94a3b8;
+    border: 2px solid #dcdcd8;
+    color: #9b9b9b;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -12451,29 +12451,29 @@ html:not(.aos-init) [data-aos] {
 }
 
 .order-step.is-active .order-step-circle {
-    background: #dc2626;
-    border-color: #dc2626;
+    background: #ea5f12;
+    border-color: #ea5f12;
     color: #fff;
-    box-shadow: 0 0 0 3.5px rgba(220, 38, 38, .18)
+    box-shadow: 0 0 0 3.5px rgba(234, 95, 18, .18)
 }
 
 .order-step.is-cancelled .order-step-circle {
-    background: #ef4444;
-    border-color: #ef4444;
+    background: #ea5f12;
+    border-color: #ea5f12;
     color: #fff
 }
 
 .order-step-title {
     font-size: .80rem;
     font-weight: 600;
-    color: #0f172a;
+    color: #101010;
     display: block;
     margin-bottom: 2px
 }
 
 .order-step-desc {
     font-size: .70rem;
-    color: #64748b;
+    color: #6d6d6d;
     display: block
 }
 
@@ -12481,7 +12481,7 @@ html:not(.aos-init) [data-aos] {
     width: 60px;
     height: 60px;
     border-radius: 8px;
-    border: 1px solid #e2e8f0;
+    border: 1px solid #e8e8e8;
     background: #fff;
     display: flex;
     align-items: center;
@@ -12620,25 +12620,25 @@ html:not(.aos-init) [data-aos] {
 
     #mobileBrandDropdownMenu .dropdown-item:active,
     #mobileBrandDropdownMenu .dropdown-item:hover {
-        background-color: #f8fafc !important;
+        background-color: #fafaf9 !important;
         color: #111827 !important;
     }
 
     #mobileBrandDropdownMenu .dropdown-item.active {
         background-color: #fff5f5 !important;
-        border-color: rgba(220, 38, 38, 0.2) !important;
-        color: #dc2626 !important;
+        border-color: rgba(234, 95, 18, 0.2) !important;
+        color: #ea5f12 !important;
     }
 
     #mobileBrandDropdownMenu .dropdown-item.active .brand-item-name,
     #mobileBrandDropdownMenu .dropdown-item.active span.fw-medium {
-        color: #dc2626 !important;
+        color: #ea5f12 !important;
         font-weight: 700 !important;
     }
 
     #mobileBrandDropdownMenu .dropdown-item.active .brand-count-badge {
-        background: #fee2e2 !important;
-        color: #dc2626 !important;
+        background: #fdf0e7 !important;
+        color: #ea5f12 !important;
     }
 
     .mobile-brand-backdrop {
@@ -12647,7 +12647,7 @@ html:not(.aos-init) [data-aos] {
         left: 0;
         right: 0;
         bottom: 0;
-        background: rgba(15, 23, 42, 0.35);
+        background: rgba(16, 16, 16, 0.35);
         backdrop-filter: blur(2px);
         -webkit-backdrop-filter: blur(2px);
         z-index: 1015;

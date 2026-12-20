@@ -2,22 +2,14 @@
 
 namespace App\Http\Controllers;
 
-use Illuminate\Http\Request;
-
+/**
+ * The storefront is French-only. The old /lang/{locale} links still
+ * resolve, but they only send the visitor back where they came from.
+ */
 class LanguageController extends Controller
 {
-    protected array $supportedLocales = ['fr', 'ar'];
-
-    public function switch(Request $request, string $locale)
+    public function switch()
     {
-        if (!in_array($locale, $this->supportedLocales)) {
-            $locale = 'fr';
-        }
-
-        session(['locale' => $locale]);
-
-        return redirect()->back()->withHeaders([
-            'Vary' => 'Accept-Language',
-        ]);
+        return redirect()->back();
     }
 }

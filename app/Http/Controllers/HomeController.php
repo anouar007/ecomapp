@@ -52,7 +52,7 @@ class HomeController extends Controller
             'occasion' => asset('images/camera/icons/cat_occasion.svg'),
         ];
 
-        $popularCategories = Cache::remember('home_popular_categories_v2', 1800, function () use ($defaultIcons) {
+        $popularCategories = Cache::remember('home_popular_categories_v3', 1800, function () use ($defaultIcons) {
             $categories = Category::where('status', 'active')
                 ->whereNull('parent_id')
                 ->where('slug', '!=', 'test-cat')
@@ -70,6 +70,7 @@ class HomeController extends Controller
 
                 return [
                     'id' => $cat->id,
+                    'slug' => $cat->slug,
                     'title' => $cat->name,
                     'count' => $cat->products_count,
                     'image' => $imageUrl,

@@ -1,29 +1,30 @@
 @extends('layouts.frontend')
 
-@section('meta_title', __('My Cart') . ' — ' . setting('app_name', 'WINA SHOP'))
+@section('meta_title', __('My Cart') . ' — ' . setting('app_name', 'cameralik'))
 
 @section('content')
-<div class="bg-light py-3 py-md-5 cart-page">
-    <div class="container">
-        {{-- Page Header with Badge & Helper Text --}}
-        <div class="d-flex align-items-center justify-content-between mb-3 mb-md-4">
-            <div>
-                <div class="d-flex align-items-center gap-2 mb-1">
-                    <h1 class="fw-bold mb-0 font-heading cart-page-title">{{ __('My Cart') }}</h1>
+<div class="py-3 py-md-4 cart-page">
+    <div class="clk-wrap">
+        <div class="clk-page-head" style="padding-top: 24px;">
+            <ol class="clk-steps" aria-label="{{ __('Étapes de commande') }}">
+                <li class="is-current" aria-current="step"><span class="n">1</span>{{ __('Panier') }}</li>
+                <li class=""><span class="n">2</span>{{ __('Livraison') }}</li>
+                <li class=""><span class="n">3</span>{{ __('Confirmation') }}</li>
+            </ol>
+            <div class="clk-page-head-row">
+                <div>
+                    <h1 class="clk-h1 cart-page-title">{{ __('My Cart') }}</h1>
                     @if(session('cart') && count(session('cart')) > 0)
-                        <span class="cart-header-badge" id="cart-header-badge">
-                            {{ count(session('cart')) }} {{ count(session('cart')) > 1 ? __('articles') : __('article') }}
-                        </span>
+                        <p class="clk-lead mb-0" id="cart-header-badge">{{ count(session('cart')) }} {{ count(session('cart')) > 1 ? __('articles') : __('article') }} · {{ __('Vérifiez vos articles avant de finaliser votre commande.') }}</p>
                     @endif
                 </div>
-                <p class="text-muted small mb-0">{{ __('Vérifiez vos articles avant de finaliser votre commande.') }}</p>
+                @if(session('cart') && count(session('cart')) > 0)
+                    <a href="{{ route('shop.index') }}" class="clk-see d-none d-sm-inline-flex">
+                        <i class="fas {{ app()->getLocale() === 'ar' ? 'fa-arrow-right' : 'fa-arrow-left' }}" aria-hidden="true"></i>
+                        <span>{{ __('Continue Shopping') }}</span>
+                    </a>
+                @endif
             </div>
-            @if(session('cart') && count(session('cart')) > 0)
-                <a href="{{ route('shop.index') }}" class="btn btn-outline-dark btn-sm rounded-pill px-3 py-1.5 d-none d-sm-inline-flex align-items-center gap-2">
-                    <i class="fas {{ app()->getLocale() === 'ar' ? 'fa-arrow-right' : 'fa-arrow-left' }} small"></i>
-                    <span>{{ __('Continue Shopping') }}</span>
-                </a>
-            @endif
         </div>
 
         @if(session('cart') && count(session('cart')) > 0)
@@ -75,11 +76,11 @@
                                 <div class="d-flex align-items-center justify-content-between gap-2 pt-1">
                                     {{-- Quantity Stepper --}}
                                     <div class="cart-stepper-pill">
-                                        <button class="cart-stepper-btn" type="button" onclick="changeCartQty('{{ $id }}', -1)" aria-label="-">
+                                        <button class="cart-stepper-btn" type="button" onclick="changeCartQty('{{ $id }}', -1)" aria-label="{{ __('Retirer une unité') }}">
                                             <i class="fas fa-minus"></i>
                                         </button>
                                         <input type="text" class="cart-stepper-val cart-item-qty-{{ $id }}" id="cart-item-qty-mobile-{{ $id }}" value="{{ $details['quantity'] }}" readonly>
-                                        <button class="cart-stepper-btn" type="button" onclick="changeCartQty('{{ $id }}', 1)" aria-label="+">
+                                        <button class="cart-stepper-btn" type="button" onclick="changeCartQty('{{ $id }}', 1)" aria-label="{{ __('Ajouter une unité') }}">
                                             <i class="fas fa-plus"></i>
                                         </button>
                                     </div>
@@ -146,16 +147,16 @@
                                         <td class="text-center py-4 px-4 fw-bold text-dark">{{ currency($details['price']) }}</td>
                                         <td class="text-center py-4 px-4">
                                             <div class="cart-stepper-pill mx-auto">
-                                                <button class="cart-stepper-btn" type="button" onclick="changeCartQty('{{ $id }}', -1)" aria-label="-">
+                                                <button class="cart-stepper-btn" type="button" onclick="changeCartQty('{{ $id }}', -1)" aria-label="{{ __('Retirer une unité') }}">
                                                     <i class="fas fa-minus"></i>
                                                 </button>
                                                 <input type="text" class="cart-stepper-val cart-item-qty-{{ $id }}" id="cart-item-qty-{{ $id }}" value="{{ $details['quantity'] }}" readonly>
-                                                <button class="cart-stepper-btn" type="button" onclick="changeCartQty('{{ $id }}', 1)" aria-label="+">
+                                                <button class="cart-stepper-btn" type="button" onclick="changeCartQty('{{ $id }}', 1)" aria-label="{{ __('Ajouter une unité') }}">
                                                     <i class="fas fa-plus"></i>
                                                 </button>
                                             </div>
                                         </td>
-                                        <td class="{{ app()->getLocale() === 'ar' ? 'text-start' : 'text-end' }} py-4 px-4 fw-bold text-danger fs-6 mb-0 cart-item-total-{{ $id }}" id="cart-item-total-{{ $id }}">{{ currency($details['price'] * $details['quantity']) }}</td>
+                                        <td class="{{ app()->getLocale() === 'ar' ? 'text-start' : 'text-end' }} py-4 px-4 fw-bold fs-6 mb-0 cart-item-total-{{ $id }}" id="cart-item-total-{{ $id }}">{{ currency($details['price'] * $details['quantity']) }}</td>
                                         <td class="{{ app()->getLocale() === 'ar' ? 'text-start' : 'text-end' }} py-4 px-4">
                                             <button type="button" class="btn-cart-delete" onclick="removeItem('{{ $id }}')" title="{{ __('Delete') }}" aria-label="{{ __('Delete') }}">
                                                 <i class="fas fa-trash-alt"></i>
@@ -267,7 +268,7 @@
                         <hr class="my-3 opacity-10">
                         <div class="d-flex justify-content-between mb-3.5 align-items-center">
                             <span class="h5 fw-bold mb-0 text-dark">{{ __('Total') }}</span>
-                            <span class="h4 fw-bold text-danger mb-0 font-heading" id="cart-summary-total">
+                            <span class="h4 fw-bold mb-0 font-heading" id="cart-summary-total">
                                 {{ currency(max(0, $total - ($discount ?? 0))) }}
                             </span>
                         </div>
@@ -307,15 +308,15 @@
    ================================================================ */
 .checkout-promo-box {
     background: #ffffff;
-    border: 1px solid #e2e8f0;
+    border: 1px solid #e8e8e8;
     border-radius: 14px;
     padding: 14px;
-    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+    box-shadow: 0 1px 3px rgba(16, 16, 16, 0.04);
     transition: all 0.2s ease;
 }
 
 .checkout-promo-box:hover {
-    border-color: #cbd5e1;
+    border-color: #dcdcd8;
 }
 
 .promo-box-header {
@@ -330,8 +331,8 @@
     width: 24px;
     height: 24px;
     border-radius: 6px;
-    background: #fef2f2;
-    color: #dc2626;
+    background: #fdf0e7;
+    color: #ea5f12;
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -343,7 +344,7 @@
     font-weight: 700;
     letter-spacing: 0.6px;
     text-transform: uppercase;
-    color: #334155;
+    color: #2a2a2a;
 }
 
 .promo-status-badge {
@@ -362,17 +363,17 @@
     position: relative;
     display: flex;
     align-items: stretch;
-    background: #f8fafc;
-    border: 1.5px solid #e2e8f0;
+    background: #fafaf9;
+    border: 1.5px solid #e8e8e8;
     border-radius: 10px;
     padding: 3px;
     transition: all 0.2s ease;
 }
 
 .promo-input-wrapper:focus-within {
-    border-color: #dc2626;
+    border-color: #ea5f12;
     background: #ffffff;
-    box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.1);
+    box-shadow: 0 0 0 3px rgba(234, 95, 18, 0.1);
 }
 
 .promo-input-affix {
@@ -380,12 +381,12 @@
     align-items: center;
     justify-content: center;
     padding: 0 10px;
-    color: #94a3b8;
+    color: #9b9b9b;
     font-size: 0.85rem;
 }
 
 .promo-input-wrapper:focus-within .promo-input-affix {
-    color: #dc2626;
+    color: #ea5f12;
 }
 
 .promo-field {
@@ -395,7 +396,7 @@
     font-size: 0.85rem !important;
     font-weight: 700 !important;
     letter-spacing: 1.5px !important;
-    color: #0f172a !important;
+    color: #101010 !important;
     box-shadow: none !important;
     outline: none !important;
 }
@@ -404,12 +405,12 @@
     font-size: 0.78rem;
     font-weight: 400;
     letter-spacing: 0;
-    color: #94a3b8 !important;
+    color: #9b9b9b !important;
     text-transform: none;
 }
 
 .btn-apply-promo {
-    background: #0f172a !important;
+    background: #101010 !important;
     color: #ffffff !important;
     border: none !important;
     border-radius: 8px !important;
@@ -424,10 +425,10 @@
 }
 
 .btn-apply-promo:hover:not(:disabled) {
-    background: #dc2626 !important;
+    background: #ea5f12 !important;
     color: #ffffff !important;
     transform: translateY(-1px);
-    box-shadow: 0 3px 8px rgba(220, 38, 38, 0.25);
+    box-shadow: 0 3px 8px rgba(234, 95, 18, 0.25);
 }
 
 .btn-apply-promo:disabled {
@@ -437,7 +438,7 @@
 
 .promo-feedback-error {
     font-size: 0.78rem;
-    color: #dc2626;
+    color: #ea5f12;
     font-weight: 500;
 }
 
@@ -506,14 +507,14 @@
 .promo-saving-hint {
     font-size: 0.75rem;
     font-weight: 600;
-    color: #475569;
+    color: #4a4a4a;
     margin-top: 2px;
 }
 
 .btn-remove-promo {
-    background: #fee2e2;
-    color: #dc2626;
-    border: 1px solid #fecaca;
+    background: #fdf0e7;
+    color: #ea5f12;
+    border: 1px solid #f9d3bb;
     border-radius: 8px;
     padding: 5px 10px;
     font-size: 0.75rem;
@@ -528,11 +529,11 @@
 }
 
 .btn-remove-promo:hover {
-    background: #dc2626;
+    background: #ea5f12;
     color: #ffffff;
-    border-color: #dc2626;
+    border-color: #ea5f12;
     transform: translateY(-1px);
-    box-shadow: 0 2px 6px rgba(220, 38, 38, 0.25);
+    box-shadow: 0 2px 6px rgba(234, 95, 18, 0.25);
 }
 
 .btn-remove-promo:active {

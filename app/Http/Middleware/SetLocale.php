@@ -6,30 +6,20 @@ use Closure;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
 
+/**
+ * The storefront is French-only: every request runs in French,
+ * whatever the session, query string or settings say.
+ */
 class SetLocale
 {
-    /**
-     * Supported locales and their RTL status.
-     */
-    protected array $supportedLocales = ['fr', 'ar'];
-
     public function handle(Request $request, Closure $next): Response
     {
-        // Priority: session > query param (for switching)
-        if ($request->has('lang') && in_array($request->get('lang'), $this->supportedLocales)) {
-            $locale = $request->get('lang');
-            session(['locale' => $locale]);
-        } else {
-            $locale = session('locale', 'fr');
+        if ($request->hasSession() && $request->session()->has('locale')) {
+            $request->session()->forget('locale');
         }
 
-        // Validate locale is supported
-        if (!in_array($locale, $this->supportedLocales)) {
-            $locale = 'fr';
-        }
-
-        app()->setLocale($locale);
-        \Carbon\Carbon::setLocale($locale);
+        app()->setLocale('fr');
+        \Carbon\Carbon::setLocale('fr');
 
         return $next($request);
     }

@@ -22,63 +22,44 @@
 </div>
 
 @if(request('q') && isset($matchingCategories) && $matchingCategories->isNotEmpty())
-<div class="shop-matching-categories mb-3 p-2 rounded-3 bg-light border d-flex align-items-center flex-wrap gap-2">
-    <span class="small text-muted d-flex align-items-center gap-1" style="font-weight: 500;">
-        <i class="fas fa-th-large text-danger"></i> {{ __('Rayons suggérés :') }}
-    </span>
+<div class="shop-matching-categories mb-3 d-flex align-items-center flex-wrap gap-2">
+    <span class="clk-count">{{ __('Rayons suggérés') }}</span>
     @foreach($matchingCategories as $mCat)
-        <a href="{{ route('shop.index', ['category' => $mCat['slug'], 'q' => request('q')]) }}" class="badge rounded-pill bg-white text-dark border py-1.5 px-3 text-decoration-none shadow-sm" style="font-weight: 400; font-size: 0.8rem;">
-            {{ $mCat['name'] }} <span class="text-danger ms-1">({{ $mCat['count'] }})</span>
-        </a>
+        <a href="{{ route('shop.index', ['category' => $mCat['slug'], 'q' => request('q')]) }}" class="clk-chip">{{ $mCat['name'] }} <span class="text-muted">{{ $mCat['count'] }}</span></a>
     @endforeach
 </div>
 @endif
 
-<div class="row g-2 home-products-grid" id="shopProductRow">
+<div class="row g-3 home-products-grid clk-grid-row cyber-shop-row" id="shopProductRow">
     @forelse($products as $product)
-    <div class="col-6 col-sm-6 col-md-4 col-xl-3 product-col">
+    <div class="col-6 col-sm-6 col-md-4 col-lg-3 col-xl-3 product-col">
         @include('frontend.partials.product_card_slider', ['product' => $product])
     </div>
     @empty
     <div class="col-12">
-        <div class="shop-empty text-center py-5 px-3 rounded-4 bg-white border shadow-sm">
-            <div class="shop-empty-icon-wrap mb-3 mx-auto d-flex align-items-center justify-content-center rounded-circle bg-danger-subtle text-danger" style="width: 72px; height: 72px; font-size: 1.8rem;">
-                <i class="fas fa-search"></i>
-            </div>
-            <div class="h5 text-dark mb-2" style="font-weight: 500;">{{ __('Aucun produit ne correspond à vos critères') }}</div>
-            <p class="text-muted small mb-3 mx-auto" style="max-width: 440px;">
+        <div class="clk-empty">
+            <div class="glyph"><i class="fas fa-magnifying-glass" aria-hidden="true"></i></div>
+            <h2>{{ __('Aucun produit ne correspond à vos critères') }}</h2>
+            <p>
                 @if(request('q'))
-                    {{ __('Aucun produit trouvé pour la recherche') }} « <strong>{{ request('q') }}</strong> ». {{ __('Vérifiez l\'orthographe ou explorez nos modèles populaires :') }}
+                    {{ __('Aucun résultat pour') }} « {{ request('q') }} ». {{ __('Vérifiez l\'orthographe ou essayez une recherche populaire.') }}
                 @else
-                    {{ __('Essayez d\'élargir vos filtres de prix, de rechercher un autre modèle ou de consulter tous les rayons du catalogue.') }}
+                    {{ __('Élargissez la fourchette de prix ou choisissez un autre rayon.') }}
                 @endif
             </p>
-
             @php
                 $popSearches = $popularSearches ?? \App\Services\ProductSearchService::getPopularSearches();
             @endphp
             @if(!empty($popSearches))
-            <div class="my-4 mx-auto" style="max-width: 580px;">
-                <div class="text-uppercase small text-muted mb-2" style="font-size: 0.75rem; letter-spacing: 0.05em; font-weight: 500;">
-                    <i class="fas fa-fire text-danger me-1"></i> {{ __('Recherches populaires') }}
-                </div>
-                <div class="d-flex flex-wrap justify-content-center gap-2">
+                <div class="clk-chips justify-content-center mb-4">
                     @foreach($popSearches as $popularItem)
-                    <a href="{{ route('shop.index', ['q' => $popularItem]) }}" class="badge rounded-pill bg-light text-dark border px-3 py-2 text-decoration-none shadow-sm" style="font-weight: 400; font-size: 0.8rem;">
-                        <i class="fas fa-search text-danger me-1 small"></i> {{ $popularItem }}
-                    </a>
+                        <a href="{{ route('shop.index', ['q' => $popularItem]) }}" class="clk-chip">{{ $popularItem }}</a>
                     @endforeach
                 </div>
-            </div>
             @endif
-
             <div class="d-flex justify-content-center gap-2 flex-wrap">
-                <button type="button" onclick="if(window.resetAllFilters) { window.resetAllFilters(); }" class="btn btn-outline-danger rounded-pill px-4 py-2 d-inline-flex gap-2 align-items-center shadow-sm" style="font-weight: 500;">
-                    <i class="fas fa-redo"></i> <span>{{ __('Réinitialiser les filtres') }}</span>
-                </button>
-                <a href="{{ route('shop.index') }}" class="btn btn-danger rounded-pill px-4 py-2 d-inline-flex gap-2 align-items-center shadow-sm" style="font-weight: 500;">
-                    <i class="fas fa-th-large"></i> <span>{{ __('Voir tout le catalogue') }}</span>
-                </a>
+                <button type="button" onclick="if(window.resetAllFilters) { window.resetAllFilters(); }" class="clk-btn secondary">{{ __('Réinitialiser les filtres') }}</button>
+                <a href="{{ route('shop.index') }}" class="clk-btn primary">{{ __('Voir tout le catalogue') }}</a>
             </div>
         </div>
     </div>
@@ -89,4 +70,25 @@
 <div class="mt-4 mt-md-5 d-flex justify-content-center shop-pagination">
     {{ $products->links() }}
 </div>
+@endif
+
+@php
+    $railItems = $products->total() > 0
+        ? \App\Services\CrossSellService::alsoBought(6, \App\Services\CrossSellService::cartProductIds())
+        : collect();
+@endphp
+@if($railItems->isNotEmpty())
+<section class="clk-rail" aria-labelledby="clkRailTitle">
+    <div class="clk-rail-head">
+        <h2 id="clkRailTitle">{{ __('Les essentiels à ajouter') }}</h2>
+        <p>{{ __('Cartes mémoire, micros, sacs et trépieds : ce qui complète un boîtier.') }}</p>
+    </div>
+    <div class="row g-2 g-md-3 clk-grid-row">
+        @foreach($railItems as $railProduct)
+            <div class="col-6 col-md-4 col-xl-2 product-col">
+                @include('frontend.partials.product_card_slider', ['product' => $railProduct])
+            </div>
+        @endforeach
+    </div>
+</section>
 @endif

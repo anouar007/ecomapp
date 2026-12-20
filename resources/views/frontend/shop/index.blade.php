@@ -3,14 +3,14 @@
 @php
     $activeCategory = $categories->where('slug', request('category'))->first();
     $pageTitle = $activeCategory
-        ? ($activeCategory->name . ' — ' . setting('app_name', 'WINA SHOP'))
-        : (request('q') ? 'Résultats pour "' . request('q') . '" — ' . setting('app_name', 'WINA SHOP') : 'Catalogue Matériel Photo & Vidéo — ' . setting('app_name', 'WINA SHOP'));
+        ? ($activeCategory->name . ' — ' . setting('app_name', 'cameralik'))
+        : (request('q') ? 'Résultats pour "' . request('q') . '" — ' . setting('app_name', 'cameralik') : 'Catalogue Matériel Photo & Vidéo — ' . setting('app_name', 'cameralik'));
     $pageDescription = $activeCategory
-        ? ('Découvrez notre gamme de ' . $activeCategory->name . '. Garantie constructeur, showroom à Casablanca et livraison express partout au Maroc.')
+        ? ('Découvrez notre gamme de ' . $activeCategory->name . '. Conseil avant achat et livraison rapide partout au Maroc.')
         : 'Parcourez notre catalogue complet de matériel photo et vidéo, caméras, drones DJI, objectifs, stabilisateurs et éclairage studio au Maroc.';
     $pageKeywords = $activeCategory
-        ? ($activeCategory->name . ', ' . setting('app_name', 'WINA SHOP') . ', acheter ' . $activeCategory->name . ' Maroc, prix ' . $activeCategory->name)
-        : setting('app_name', 'WINA SHOP') . ', caméras cinéma, objectifs photo, stabilisateurs DJI, éclairage vidéo, Casablanca, Maroc';
+        ? ($activeCategory->name . ', ' . setting('app_name', 'cameralik') . ', acheter ' . $activeCategory->name . ' Maroc, prix ' . $activeCategory->name)
+        : setting('app_name', 'cameralik') . ', caméras cinéma, objectifs photo, stabilisateurs DJI, éclairage vidéo, Maroc';
 @endphp
 
 @section('meta_title', $pageTitle)
@@ -72,35 +72,91 @@
 {{-- =============================================
      SHOP HERO STRIP (Cinema Viewfinder Theme)
      ============================================= --}}
-<section class="shop-hero">
-    <div class="shop-hero-backdrop"></div>
-    <div class="container position-relative">
-        <div class="shop-hero-content" data-aos="fade-up">
-            {{-- Breadcrumb --}}
-            <nav class="shop-breadcrumb mb-3" aria-label="breadcrumb">
-                <a href="{{ url('/') }}"><i class="fas fa-home me-1"></i> {{ __('Accueil') }}</a>
-                <span class="shop-bc-sep mx-2 opacity-50">/</span>
+@php
+    $activeCatModel = request('category') ? $categories->where('slug', request('category'))->first() : null;
+@endphp
+@php
+    $shopCatLeads = [
+        '' => 'Boîtiers, objectifs, éclairage, son et accessoires, livrés rapidement partout au Maroc.',
+        'camera' => 'Hybrides, plein format et boîtiers pour créateurs.',
+        'objectifs' => 'Focales fixes, zooms et optiques spéciales pour toutes les montures.',
+        'lumieres-materiel-de-studio' => 'LED continues, flashs, softbox et pieds pour le studio comme le terrain.',
+        'son' => 'Micros sans fil, micros canon et enregistreurs pour un son propre.',
+        'stabilisateurs' => 'Gimbals, rigs et stabilisation pour des plans fluides.',
+        'sacs-de-camera' => 'Sacs à dos, valises rigides et sacoches pour transporter votre matériel.',
+        'trepieds' => 'Trépieds, monopodes et rotules fluides.',
+        'batterie-chargeur' => 'Batteries, V-mount et chargeurs rapides pour tenir toute la journée.',
+        'carte-memoire-lecteur' => 'Cartes CFexpress et SD haute vitesse, lecteurs de cartes.',
+        'accessoires' => 'Câbles, cages, supports et outils du quotidien.',
+        'materiel-de-podcast' => 'Kits podcast et diffusion prêts à brancher.',
+        'filtres-nd-cpl-polarise' => 'Filtres ND variables, polarisants et diffusion.',
+        'matte-box' => 'Matte box et pare-soleil pour maîtriser la lumière parasite.',
+        'accessoires-insta360' => 'Fixations, perches invisibles et étuis Insta360.',
+        'kit-de-nettoyage' => 'Kits de nettoyage capteur, poires et écouvillons.',
+    ];
+    $shopLead = request('q')
+        ? 'Les produits qui correspondent à votre recherche. Affinez avec les filtres ou essayez un autre mot-clé.'
+        : ($shopCatLeads[request('category', '')] ?? ($activeCatModel->description ?? $shopCatLeads['']));
+    $shopHeroBgs = [
+        'camera'                      => 'images/camera/slide_camera.jpg',
+        'objectifs'                   => 'images/camera/slide_lenses.jpg',
+        'lenses'                      => 'images/camera/slide_lenses.jpg',
+        'lumieres-materiel-de-studio' => 'images/camera/banner_studio_lighting.jpg',
+        'son'                         => 'images/camera/banner_mic_sound.jpg',
+        'stabilisateurs'              => 'images/camera/banner_osmo_pocket.jpg',
+        'sacs-de-camera'              => 'images/camera/slide_bags.jpg',
+        'trepieds'                    => 'images/camera/slide_tripods.jpg',
+        'batterie-chargeur'           => 'images/camera/slide_batteries.jpg',
+        'carte-memoire-lecteur'       => 'images/camera/slide_memory.jpg',
+        'accessoires'                 => 'images/camera/slide_accessoires.jpg',
+        'materiel-de-podcast'         => 'images/camera/banner_mic_sound.jpg',
+        'filtres-nd-cpl-polarise'     => 'images/camera/slide_nd_filters.jpg',
+        'matte-box'                   => 'images/camera/slide_filters.jpg',
+        'accessoires-insta360'        => 'images/camera/slide_insta360.jpg',
+        'kit-de-nettoyage'            => 'images/camera/slide_cleaning.jpg',
+        'gear'                        => 'images/camera/slide_gear.jpg',
+    ];
+    $shopHeroBg = asset($shopHeroBgs[request('category', '')] ?? 'images/camera/slide_camera.jpg');
+@endphp
+<section class="clk-page-head clk-shop-head wina-shop-head" style="background-image: url('{{ $shopHeroBg }}');">
+    <div class="wina-shop-head-overlay"></div>
+    <div class="clk-wrap position-relative" style="z-index: 2;"><div class="clk-shop-hero">
+        <nav class="clk-crumbs" aria-label="{{ __('Fil d\'Ariane') }}">
+            <a href="{{ url('/') }}">{{ __('Accueil') }}</a>
+            <span class="sep" aria-hidden="true">/</span>
+            @if($activeCatModel || request('q'))
                 <a href="{{ route('shop.index') }}">{{ __('Boutique') }}</a>
-                @if(request('category'))
-                    <span class="shop-bc-sep mx-2 opacity-50">/</span>
-                    <span class="fw-bold hero-bc-category" id="heroBcCategory">{{ $categories->where('slug', request('category'))->first()->name ?? __('Rayon') }}</span>
-                @endif
-            </nav>
-
-            <h1 class="shop-hero-title mb-2">
-                @if(request('q'))
-                    {{ __('Résultats pour') }} <span class="text-brand-red">&laquo; {{ request('q') }} &raquo;</span>
-                @elseif(request('category'))
-                    <span class="text-brand-red">{{ $categories->where('slug', request('category'))->first()->name ?? __('Produits') }}</span>
-                @else
-                    {{ __('Caméras & Optiques Cinéma') }}
-                @endif
-            </h1>
-            <p class="shop-hero-sub d-none d-md-block">
-                {{ __('Explorez les caméras cinéma 4K/8K, objectifs pro, drones DJI, stabilisateurs et éclairage studio avec garantie constructeur au Maroc.') }}
-            </p>
+                <span class="sep" aria-hidden="true">/</span>
+                <span aria-current="page">{{ $activeCatModel->name ?? __('Recherche') }}</span>
+            @else
+                <span aria-current="page">{{ __('Boutique') }}</span>
+            @endif
+        </nav>
+        <div class="clk-shop-head-row">
+            <div class="clk-shop-head-text">
+                <span class="wina-shop-kicker">
+                    <span class="wina-shop-dot" aria-hidden="true"></span>
+                    {{ __('CATALOGUE OFFICIEL MAROC') }}
+                </span>
+                <h1 class="clk-h1" id="categoryTitle">
+                    @if(request('q'))
+                        {{ __('Résultats pour') }} « {{ request('q') }} »
+                    @elseif($activeCatModel)
+                        {{ $activeCatModel->name }}
+                    @elseif(!empty($activeUse) && isset($uses[$activeUse]))
+                        {{ $uses[$activeUse]['label'] }}
+                    @else
+                        {{ __('Tout le catalogue') }}
+                    @endif
+                </h1>
+                <p class="clk-lead" id="shopHeadLead">{{ $shopLead }}</p>
+            </div>
+            <div class="clk-shop-head-count" aria-live="polite">
+                <strong id="shopHeadCount">{{ $products->total() }}</strong>
+                <span>{{ __('références') }}</span>
+            </div>
         </div>
-    </div>
+    </div></div>
 </section>
 
 {{-- =============================================
@@ -138,6 +194,8 @@
                 : null;
             $currentMobileCatIcon = $currentMobileCat ? ($catIcons[$currentMobileCat->slug] ?? 'fa-tag') : 'fa-layer-group';
         @endphp
+
+
 
         {{-- ── MOBILE HORIZONTAL CATEGORY SCROLLER STRIP (Direct Category Pills) ── --}}
         <button type="button" class="d-none" id="mobileCategoryDropdownBtn" aria-hidden="true"></button>
@@ -236,7 +294,7 @@
                                     data-name="{{ __('Toutes les marques') }}"
                                     id="mobileBrandItemAll">
                                 <span class="d-flex align-items-center gap-2.5 text-truncate me-2">
-                                    <span class="cat-slot-box" style="width: 28px; height: 28px; display: inline-flex; align-items: center; justify-content: center; background: #f1f5f9; border-radius: 8px; flex-shrink: 0;">
+                                    <span class="cat-slot-box" style="width: 28px; height: 28px; display: inline-flex; align-items: center; justify-content: center; background: #f2f2ef; border-radius: 8px; flex-shrink: 0;">
                                         <i class="fas fa-th-large text-muted" style="font-size: 0.75rem;"></i>
                                     </span>
                                     <span class="fw-medium text-truncate" style="font-size: 0.86rem;">{{ __('Toutes les marques') }}</span>
@@ -250,7 +308,7 @@
                                         data-slug="{{ $b->slug }}" 
                                         data-name="{{ $b->name }}">
                                     <span class="d-flex align-items-center gap-2.5 text-truncate me-2">
-                                        <span class="cat-slot-box" style="width: 28px; height: 28px; display: inline-flex; align-items: center; justify-content: center; background: #ffffff; border: 1px solid #f1f5f9; border-radius: 8px; flex-shrink: 0; box-shadow: 0 1px 2px rgba(0,0,0,0.04);">
+                                        <span class="cat-slot-box" style="width: 28px; height: 28px; display: inline-flex; align-items: center; justify-content: center; background: #ffffff; border: 1px solid #f2f2ef; border-radius: 8px; flex-shrink: 0; box-shadow: 0 1px 2px rgba(0,0,0,0.04);">
                                             @if($b->logo)
                                                 <img src="{{ $b->logo_url }}" alt="{{ $b->name }}" width="20" height="20" class="cat-slot-media" style="object-fit: contain; max-height: 20px; max-width: 24px;" loading="lazy" onerror="this.style.display='none'; if(this.nextElementSibling) this.nextElementSibling.style.display='inline-flex';">
                                                 <i class="fas fa-tag text-muted" style="display: none; font-size: 0.75rem;"></i>
@@ -261,7 +319,7 @@
                                         <span class="fw-medium text-truncate brand-item-name" style="font-size: 0.86rem;">{{ $b->name }}</span>
                                     </span>
                                     <div class="d-flex align-items-center gap-2 flex-shrink-0">
-                                        <span class="badge rounded-pill brand-count-badge" style="font-size: 0.7rem; font-weight: 600; padding: 3px 8px; background: #f1f5f9; color: #64748b;">{{ $b->products_count }}</span>
+                                        <span class="badge rounded-pill brand-count-badge" style="font-size: 0.7rem; font-weight: 600; padding: 3px 8px; background: #f2f2ef; color: #6d6d6d;">{{ $b->products_count }}</span>
                                     </div>
                                 </button>
                                 @endforeach
@@ -290,10 +348,6 @@
                     </ul>
                 </div>
 
-                {{-- View Mode Toggle (hidden on mobile as requested) --}}
-                <button type="button" class="btn-mobile-tool btn-mobile-view-toggle d-none" id="mobileViewToggle" title="{{ __('Changer la disposition') }}" aria-label="{{ __('Changer la disposition') }}" style="display: none !important;">
-                    <i class="fas fa-th-large d-none" id="viewToggleIcon"></i>
-                </button>
             </div>
 
             {{-- Removable Filter Chips (Left) & Result Count + Clear All (Right) --}}
@@ -312,25 +366,12 @@
         <div id="mobileBrandBackdrop" class="mobile-brand-backdrop d-none"></div>
 
         <div class="row gx-0 gx-lg-3 gx-xl-4 gy-3 gy-lg-4 align-items-start">
-            {{-- ── SIDEBAR (Desktop) ── --}}
-            <div class="col-lg-3 col-xl-3 d-none d-lg-block shop-sidebar-col">
-                <div class="shop-sidebar sticky-top" style="top: 24px;">
-                    @include('frontend.shop.partials.sidebar-content')
-                </div>
-            </div>
 
             {{-- ── PRODUCT GRID ── --}}
-            <div class="col-lg-9 col-xl-9 flex-grow-1 shop-main-col">
+            <div class="col-12 shop-main-col">
                 {{-- Toolbar (Desktop only) --}}
-                <div class="shop-toolbar mb-4 d-none d-lg-flex align-items-center justify-content-between gap-3">
+                <div class="shop-toolbar clk-deck mb-3 d-none d-lg-flex align-items-center justify-content-between gap-3">
                     <div class="shop-toolbar-left flex-shrink-0 d-flex align-items-center gap-2.5">
-                        <h2 class="shop-toolbar-title" id="categoryTitle">
-                            @if(request('category'))
-                                {{ $categories->where('slug', request('category'))->first()->name ?? __('Produits') }}
-                            @else
-                                {{ __('Tout le catalogue') }}
-                            @endif
-                        </h2>
                         <span class="shop-toolbar-count" id="desktopProductTotalBadge">{{ $products->total() }} {{ __('produits') }}</span>
                     </div>
 
@@ -344,6 +385,9 @@
                                 <button type="submit" class="shop-search-btn position-absolute" style="right: 5px; top: 50%; transform: translateY(-50%);" aria-label="{{ __('Lancer la recherche') }}" title="{{ __('Rechercher') }}">
                                     <i class="fas {{ app()->getLocale() === 'ar' ? 'fa-arrow-left' : 'fa-arrow-right' }}"></i>
                                 </button>
+                                <div class="wina-search-suggest clk-shop-suggest d-none" id="shopSearchSuggest">
+                                    <div id="shopSearchLiveResults" class="clk-live-results"></div>
+                                </div>
                             </div>
                         </form>
 
@@ -365,7 +409,7 @@
                                     <span class="fw-semibold text-dark text-truncate" id="toolbarBrandLabel" style="max-width: 130px; font-size: 0.84rem;">
                                         {{ $activeBrandName ? $activeBrandName : __('Marque') }}
                                     </span>
-                                    <span class="badge rounded-pill bg-light text-muted border font-monospace px-1.5 py-0.5" id="toolbarBrandCountBadge" style="font-size: 0.7rem;">
+                                    <span class="badge rounded-pill bg-light text-muted border font-monospace px-1.5 py-0.5 {{ $activeBrandName ? 'd-none' : '' }}" id="toolbarBrandCountBadge" title="{{ __('Marques disponibles') }}" style="font-size: 0.7rem;">
                                         {{ $toolbarBrands->count() }}
                                     </span>
                                     <i class="fas fa-chevron-down text-muted ms-0.5" style="font-size: 0.65rem;"></i>
@@ -449,9 +493,21 @@
                             </div>
                         </div>
 
+                        {{-- Budget popover (desktop) --}}
+                        <div class="clk-pop flex-shrink-0" id="clkBudgetPop">
+                            <button type="button" class="clk-pop-btn {{ (request('min_price') || request('max_price')) ? 'has-value' : '' }}" id="clkBudgetBtn" aria-expanded="false" aria-controls="clkBudgetPanel">
+                                <i class="fas fa-coins" aria-hidden="true"></i>
+                                <span>{{ __('Budget') }}</span>
+                                <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                            </button>
+                            <div class="clk-pop-panel" id="clkBudgetPanel" hidden>
+                                @include('frontend.shop.partials.sidebar-content', ['only' => 'budget'])
+                            </div>
+                        </div>
+
                         {{-- Sort Dropdown in Toolbar --}}
                         <div class="shop-toolbar-sort d-flex align-items-center gap-2 flex-shrink-0">
-                            <label class="shop-sort-label"><i class="fas fa-sort-amount-down text-danger me-1"></i>{{ __('Trier par :') }}</label>
+                            <label class="shop-sort-label visually-hidden" for="sortSelect">{{ __('Trier par') }}</label>
                             <select class="shop-sort-select" id="sortSelect">
                                 <option value="newest"  {{ request('sort') == 'newest'     ? 'selected' : '' }}>{{ __('Nouveautés') }}</option>
                                 <option value="price_asc"  {{ request('sort') == 'price_asc'  ? 'selected' : '' }}>{{ __('Prix : Croissant') }}</option>
@@ -484,9 +540,9 @@
                 </div>
 
                 {{-- Skeleton Loader Grid (Shimmer during AJAX) --}}
-                <div id="shopSkeletonGrid" class="row g-2 g-md-3 d-none mb-4">
-                    @for($s = 0; $s < 6; $s++)
-                    <div class="col-6 col-sm-6 col-md-4 col-xl-4 col-xxl-3 product-col">
+                <div id="shopSkeletonGrid" class="row g-2 g-md-3 d-none mb-4 clk-grid-row" aria-hidden="true">
+                    @for($s = 0; $s < 8; $s++)
+                    <div class="col-6 col-sm-6 col-md-4 col-xl-3 product-col">
                         <div class="shop-skeleton-card">
                             <div class="shop-skeleton-img"></div>
                             <div class="shop-skeleton-body">
@@ -588,57 +644,6 @@
             </div>
         </div>
 
-        {{-- Section 3: Rayons & Catégories --}}
-        <div class="filter-section">
-            <div class="d-flex align-items-center justify-content-between mb-2">
-                <label class="filter-section-title mb-0">
-                    <span class="filter-title-icon"><i class="fas fa-layer-group"></i></span>
-                    <span>{{ __('Rayons Pro') }}</span>
-                </label>
-                <span class="sheet-section-badge">{{ $categories->count() }} {{ __('rayons') }}</span>
-            </div>
-
-            {{-- Live Search for Rayons --}}
-            <div class="sheet-cat-search-box mb-2">
-                <i class="fas fa-search sheet-cat-search-icon"></i>
-                <input type="text" class="sheet-cat-search-input" id="sheetCatSearchInput" placeholder="{{ __('Filtrer les rayons (ex: Caméra, Son...)') }}" autocomplete="off">
-            </div>
-
-            {{-- Structured 2-column grid --}}
-            <div class="sheet-cat-scroll-box" id="sheetCatScrollBox">
-                <div class="sheet-cat-grid" id="sheetCategoryChips">
-                    <button type="button" class="sheet-cat-card sheet-cat-chip {{ !request('category') ? 'active' : '' }}" data-slug="" data-name="{{ __('Tout le catalogue') }}">
-                        <span class="sheet-cat-card-icon">
-                            <i class="fas fa-th-large"></i>
-                        </span>
-                        <span class="sheet-cat-card-name">{{ __('Tout le catalogue') }}</span>
-                        <span class="sheet-chip-count sheet-cat-card-count">{{ \App\Models\Product::where('status','active')->count() }}</span>
-                    </button>
-                    @foreach($categories as $cat)
-                    @php
-                        $cIcon = !empty($cat->icon) ? (str_starts_with($cat->icon, 'fa') ? $cat->icon : 'fas fa-' . $cat->icon) : ($catIcons[$cat->slug] ?? 'fas fa-camera');
-                        $cImg = $cat->image_url;
-                    @endphp
-                    <button type="button" class="sheet-cat-card sheet-cat-chip {{ request('category') == $cat->slug ? 'active' : '' }}" data-slug="{{ $cat->slug }}" data-name="{{ $cat->name }}">
-                        <span class="sheet-cat-card-icon">
-                            @if($cImg)
-                                <img src="{{ $cImg }}" alt="{{ $cat->name }}" width="26" height="26" class="sheet-cat-card-img" loading="lazy" onerror="this.style.display='none'; if(this.nextElementSibling) this.nextElementSibling.style.display='inline-flex';">
-                                <i class="{{ $cIcon }}" style="display: none;"></i>
-                            @else
-                                <i class="{{ $cIcon }}"></i>
-                            @endif
-                        </span>
-                        <span class="sheet-cat-card-name">{{ $cat->name }}</span>
-                        <span class="sheet-chip-count sheet-cat-card-count">{{ $cat->products_count }}</span>
-                    </button>
-                    @endforeach
-                </div>
-                <div class="sheet-cat-no-results text-center py-3 text-muted small d-none" id="sheetCatNoResults">
-                    <i class="fas fa-info-circle me-1"></i>{{ __('Aucun rayon correspondant') }}
-                </div>
-            </div>
-        </div>
-
         {{-- Section 4: Marques (Smart Brand Filter) --}}
         @php
             $sheetBrands = $smartBrands ?? collect();
@@ -707,12 +712,14 @@
 // Shop State Manager
 const shopState = {
     category: "{{ request('category', '') }}",
+    use: "{{ $activeUse ?? '' }}",
+    in_stock: {{ request()->boolean('in_stock') ? 'true' : 'false' }},
     brand: "{{ request('brand', '') }}",
     sort: "{{ request('sort', 'newest') }}",
     q: "{{ request('q', '') }}",
     min_price: "{{ request('min_price', '') }}",
     max_price: "{{ request('max_price', '') }}",
-    viewMode: localStorage.getItem('camera_shop_view') || (window.innerWidth < 768 ? 'grid-2' : 'grid-2')
+    viewMode: 'grid'
 };
 
 // Brand Names Map
@@ -772,6 +779,8 @@ const sortLabelsMap = {
 function getParams() {
     const p = new URLSearchParams();
     if (shopState.category) p.append('category', shopState.category);
+    else if (shopState.use) p.append('use', shopState.use);
+    if (shopState.in_stock) p.append('in_stock', '1');
     if (shopState.brand) p.append('brand', shopState.brand);
     if (shopState.sort && shopState.sort !== 'newest') p.append('sort', shopState.sort);
     if (shopState.q) p.append('q', shopState.q);
@@ -783,6 +792,8 @@ function getParams() {
 function parseUrlIntoState() {
     const p = new URLSearchParams(window.location.search);
     shopState.category = p.get('category') || '';
+    shopState.use = p.get('use') || '';
+    shopState.in_stock = p.get('in_stock') === '1';
     shopState.brand = p.get('brand') || '';
     shopState.sort = p.get('sort') || 'newest';
     shopState.q = p.get('q') || '';
@@ -791,6 +802,8 @@ function parseUrlIntoState() {
 }
 
 function updateUIState() {
+    if (window.clkSyncBudgetBtn) window.clkSyncBudgetBtn();
+    document.querySelectorAll('.js-stock-switch').forEach(sw => { sw.checked = !!shopState.in_stock; });
     // 1. Category scroller pills & sheet chips
     document.querySelectorAll('.mobile-cat-pill, .sheet-cat-chip, .shop-cat-link').forEach(el => {
         const slug = el.getAttribute('data-slug');
@@ -802,7 +815,14 @@ function updateUIState() {
     });
 
     // 1b. Update active category labels & avatars across all dropdowns
-    const activeName = categoryNamesMap[shopState.category] || '{{ __('Tout le catalogue') }}';
+    const useLabels = @json(collect($uses ?? [])->map(fn ($u) => $u['label']));
+    const activeBrandTitle = shopState.brand ? (brandNamesMap[shopState.brand] || '') : '';
+    const baseName = (!shopState.category && shopState.use && useLabels[shopState.use])
+        || categoryNamesMap[shopState.category]
+        || '{{ __('Tout le catalogue') }}';
+    const activeName = shopState.category
+        ? (activeBrandTitle ? baseName + ' ' + activeBrandTitle : baseName)
+        : (activeBrandTitle || (shopState.q ? '« ' + shopState.q + ' »' : baseName));
     const activeCount = categoryCountsMap[shopState.category] || categoryCountsMap[''];
     const imgUrl = categoryImagesMap[shopState.category] || '';
     const iconClass = categoryIconsMap[shopState.category] || 'fa-layer-group';
@@ -818,7 +838,7 @@ function updateUIState() {
 
     // Sidebar
     const sidebarLabel = document.getElementById('sidebarCatDropdownLabel');
-    if (sidebarLabel) sidebarLabel.textContent = activeName;
+    if (sidebarLabel) sidebarLabel.textContent = baseName;
     const sidebarCountBadge = document.getElementById('sidebarCatCountBadge');
     if (sidebarCountBadge) sidebarCountBadge.textContent = activeCount;
     setSlotMedia(document.getElementById('sidebarCatAvatar'), imgUrl, iconClass);
@@ -829,7 +849,7 @@ function updateUIState() {
 
     // Mobile Card
     const mobileLabel = document.getElementById('mobileCatLabel');
-    if (mobileLabel) mobileLabel.textContent = activeName;
+    if (mobileLabel) mobileLabel.textContent = baseName;
     const mobileCountBadge = document.getElementById('mobileCatCountBadge');
     if (mobileCountBadge) mobileCountBadge.textContent = activeCount;
     setSlotMedia(document.getElementById('mobileCatAvatar'), imgUrl, iconClass);
@@ -839,6 +859,17 @@ function updateUIState() {
     if (catTitleEl) {
         catTitleEl.textContent = activeName;
     }
+    if (!shopState.q) document.title = activeName + ' — {{ setting('app_name', 'cameralik') }}';
+    const shopLeads = @json($shopCatLeads);
+    const headLead = document.getElementById('shopHeadLead');
+    if (headLead && !shopState.q) headLead.textContent = shopLeads[shopState.category || ''] || shopLeads[''];
+    document.querySelectorAll('.clk-hdr-rail-scroll .clk-rail-link[href], .clk-mega-item[href]').forEach(function(a) {
+        let cat = '';
+        try { cat = new URL(a.href).searchParams.get('category') || ''; } catch (e) {}
+        const on = cat === (shopState.category || '');
+        a.classList.toggle('active', on);
+        if (on) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
+    });
 
     // 2. Sort Selects and Mobile Label
     const sortSelect = document.getElementById('sortSelect');
@@ -917,6 +948,8 @@ function updateUIState() {
     }
     if (toolbarBrandBtn) {
         toolbarBrandBtn.classList.toggle('has-brand', Boolean(shopState.brand));
+        const tbBadge = document.getElementById('toolbarBrandCountBadge');
+        if (tbBadge) tbBadge.classList.toggle('d-none', Boolean(shopState.brand));
     }
     if (toolbarBrandResetLink) {
         toolbarBrandResetLink.style.display = shopState.brand ? 'inline-flex' : 'none';
@@ -1051,6 +1084,8 @@ window.removeFilter = function(type) {
 
 window.resetAllFilters = function() {
     shopState.category = '';
+    shopState.use = '';
+    shopState.in_stock = false;
     shopState.brand = '';
     shopState.q = '';
     shopState.min_price = '';
@@ -1061,6 +1096,76 @@ window.resetAllFilters = function() {
 
 window.applyCategoryFilter = function(slug) {
     shopState.category = slug || '';
+    if (shopState.category) shopState.use = '';
+    fetchProducts();
+};
+
+// Ensure only one dropdown/filter panel is ever open at a time
+function closeAllShopDropdowns(exceptToggle) {
+    document.querySelectorAll('.dropdown-menu.show').forEach(function (menu) {
+        const wrapper = menu.closest('.dropdown, .btn-group');
+        const toggle = wrapper ? wrapper.querySelector('[data-bs-toggle="dropdown"]') : null;
+        if (toggle && toggle !== exceptToggle) {
+            if (typeof bootstrap !== 'undefined' && bootstrap.Dropdown) {
+                bootstrap.Dropdown.getOrCreateInstance(toggle).hide();
+            }
+            menu.classList.remove('show');
+            toggle.classList.remove('show');
+            toggle.setAttribute('aria-expanded', 'false');
+        }
+    });
+    const mobileBackdrop = document.getElementById('mobileBrandBackdrop');
+    if (mobileBackdrop && exceptToggle?.id !== 'mobileBrandDropdownBtn') {
+        mobileBackdrop.classList.add('d-none');
+    }
+    if (!exceptToggle || !exceptToggle.closest('#clkMega')) {
+        const mega = document.getElementById('clkMega');
+        const megaPanel = document.getElementById('clkMegaPanel');
+        const megaBtn = document.getElementById('clkMegaBtn');
+        if (mega) mega.classList.remove('is-open');
+        if (megaPanel) megaPanel.hidden = true;
+        if (megaBtn) megaBtn.setAttribute('aria-expanded', 'false');
+    }
+}
+
+document.addEventListener('show.bs.dropdown', function (ev) {
+    const activeToggle = ev.target && ev.target.matches('[data-bs-toggle="dropdown"]')
+        ? ev.target
+        : ev.target?.querySelector('[data-bs-toggle="dropdown"]');
+    closeAllShopDropdowns(activeToggle || null);
+});
+
+document.addEventListener('pointerdown', function (ev) {
+    const clickedMenu = ev.target.closest('.dropdown-menu.show');
+    const clickedToggle = ev.target.closest('[data-bs-toggle="dropdown"]');
+    if (!clickedMenu && !clickedToggle) {
+        closeAllShopDropdowns(null);
+    } else if (clickedToggle) {
+        closeAllShopDropdowns(clickedToggle);
+    }
+}, true);
+
+document.getElementById('sortSelect')?.addEventListener('focus', function () {
+    closeAllShopDropdowns(null);
+});
+
+document.addEventListener('show.bs.offcanvas', function () {
+    closeAllShopDropdowns(null);
+});
+
+// Stock switch: show only what can ship now
+document.querySelectorAll('.js-stock-switch').forEach(sw => {
+    sw.addEventListener('change', () => {
+        shopState.in_stock = sw.checked;
+        fetchProducts();
+    });
+});
+
+// "Je cherche pour": one tap gathers every department that use needs
+window.applyUseFilter = function(use) {
+    shopState.use = use || '';
+    shopState.category = '';
+    shopState.brand = '';
     fetchProducts();
 };
 
@@ -1074,29 +1179,12 @@ window.applyBrandFilter = function(slug) {
 };
 
 function applyViewMode(mode) {
-    const gridContainer = document.getElementById('productGridContainer');
-    const skeleton = document.getElementById('shopSkeletonGrid');
-    const toggleIcon = document.getElementById('viewToggleIcon');
-    const toggleBtn = document.getElementById('mobileViewToggle');
-    if (!gridContainer) return;
-
-    if (mode === 'grid-1') {
-        gridContainer.classList.add('shop-grid-1col');
-        if (skeleton) skeleton.classList.add('shop-grid-1col');
-        if (toggleIcon) toggleIcon.className = 'fas fa-th-large';
-        if (toggleBtn) {
-            toggleBtn.setAttribute('title', 'Passer en grille (2 colonnes)');
-            toggleBtn.setAttribute('aria-label', 'Passer en grille (2 colonnes)');
-        }
-    } else {
-        gridContainer.classList.remove('shop-grid-1col');
-        if (skeleton) skeleton.classList.remove('shop-grid-1col');
-        if (toggleIcon) toggleIcon.className = 'fas fa-square';
-        if (toggleBtn) {
-            toggleBtn.setAttribute('title', 'Passer en grand format (1 colonne)');
-            toggleBtn.setAttribute('aria-label', 'Passer en grand format (1 colonne)');
-        }
-    }
+    const list = mode === 'list';
+    ['productGridContainer', 'shopSkeletonGrid'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.classList.toggle('clk-view-list', list);
+    });
+    document.querySelectorAll('.clk-viewtoggle button').forEach(b => b.setAttribute('aria-pressed', b.dataset.view === mode ? 'true' : 'false'));
 }
 
 function fetchProducts(url = "{{ route('shop.index') }}", pushHistory = true) {
@@ -1105,9 +1193,10 @@ function fetchProducts(url = "{{ route('shop.index') }}", pushHistory = true) {
     const loader = document.getElementById('loader');
     if (!grid) return;
 
-    // Show skeleton and fade grid
+    // Swap results for placeholders and show progress on the filter bar
     if (skeleton) skeleton.classList.remove('d-none');
-    grid.style.opacity = '0.25';
+    grid.style.display = 'none';
+    document.body.classList.add('clk-shop-loading');
 
     const params = getParams();
     let fetchUrl = url;
@@ -1129,7 +1218,8 @@ function fetchProducts(url = "{{ route('shop.index') }}", pushHistory = true) {
     .then(r => r.text())
     .then(html => {
         grid.innerHTML = html;
-        grid.style.opacity = '1';
+        grid.style.display = '';
+        document.body.classList.remove('clk-shop-loading');
         if (skeleton) skeleton.classList.add('d-none');
         if (loader) loader.classList.add('d-none');
 
@@ -1141,6 +1231,8 @@ function fetchProducts(url = "{{ route('shop.index') }}", pushHistory = true) {
 
             const desktopTotalBadge = document.getElementById('desktopProductTotalBadge');
             if (desktopTotalBadge) desktopTotalBadge.textContent = `${total} {{ __('produits') }}`;
+            const headCount = document.getElementById('shopHeadCount');
+            if (headCount) headCount.textContent = total;
 
             const mobileTotal = document.getElementById('mobileProductTotal');
             if (mobileTotal) mobileTotal.textContent = total;
@@ -1167,6 +1259,19 @@ function fetchProducts(url = "{{ route('shop.index') }}", pushHistory = true) {
         applyViewMode(shopState.viewMode);
         updateUIState();
 
+        // Desktop: if the filter bar has scrolled out of view, bring it back under the header
+        if (window.innerWidth >= 992) {
+            const deck = document.querySelector('.clk-deck');
+            const hdr = document.getElementById('clkNavbar');
+            if (deck) {
+                const offset = (hdr ? hdr.getBoundingClientRect().bottom : 0) + 12;
+                const deckTop = deck.getBoundingClientRect().top;
+                if (deckTop < offset) {
+                    window.scrollTo({ top: window.scrollY + deckTop - offset, behavior: 'smooth' });
+                }
+            }
+        }
+
         // Smooth scroll on mobile if triggered from sheet or filters
         if (window.innerWidth < 992) {
             const mobileToolbar = document.querySelector('.shop-mobile-toolbar');
@@ -1177,7 +1282,8 @@ function fetchProducts(url = "{{ route('shop.index') }}", pushHistory = true) {
     })
     .catch(err => {
         console.error('Fetch products error:', err);
-        grid.style.opacity = '1';
+        grid.style.display = '';
+        document.body.classList.remove('clk-shop-loading');
         if (skeleton) skeleton.classList.add('d-none');
         if (loader) loader.classList.add('d-none');
     });
@@ -1264,13 +1370,13 @@ function updateSmartBrandsUI(brandsData) {
                     data-slug="${b.slug}" 
                     data-name="${b.name}">
                 <span class="d-flex align-items-center gap-2.5 text-truncate me-2">
-                    <span class="cat-slot-box" style="width: 28px; height: 28px; display: inline-flex; align-items: center; justify-content: center; background: #ffffff; border: 1px solid #f1f5f9; border-radius: 8px; flex-shrink: 0; box-shadow: 0 1px 2px rgba(0,0,0,0.04);">
+                    <span class="cat-slot-box" style="width: 28px; height: 28px; display: inline-flex; align-items: center; justify-content: center; background: #ffffff; border: 1px solid #f2f2ef; border-radius: 8px; flex-shrink: 0; box-shadow: 0 1px 2px rgba(0,0,0,0.04);">
                         ${mediaHtml}
                     </span>
                     <span class="fw-medium text-truncate brand-item-name" style="font-size: 0.86rem;">${b.name}</span>
                 </span>
                 <div class="d-flex align-items-center gap-2 flex-shrink-0">
-                    <span class="badge rounded-pill brand-count-badge" style="font-size: 0.7rem; font-weight: 600; padding: 3px 8px; background: #f1f5f9; color: #64748b;">${b.count}</span>
+                    <span class="badge rounded-pill brand-count-badge" style="font-size: 0.7rem; font-weight: 600; padding: 3px 8px; background: #f2f2ef; color: #6d6d6d;">${b.count}</span>
                 </div>
             </button>`;
         });
@@ -1522,16 +1628,14 @@ document.addEventListener('DOMContentLoaded', function() {
         });
     });
 
-    // 5. Mobile View Mode Toggle (2-cols vs 1-col)
-    const viewToggleBtn = document.getElementById('mobileViewToggle');
-    if (viewToggleBtn) {
-        viewToggleBtn.addEventListener('click', function(e) {
-            e.preventDefault();
-            shopState.viewMode = (shopState.viewMode === 'grid-2') ? 'grid-1' : 'grid-2';
-            localStorage.setItem('camera_shop_view', shopState.viewMode);
+    // 5. Grid / list view (desktop toolbar + mobile toolbar)
+    document.querySelectorAll('.clk-viewtoggle button').forEach(btn => {
+        btn.addEventListener('click', function () {
+            shopState.viewMode = this.dataset.view === 'list' ? 'list' : 'grid';
+            try { localStorage.setItem('clkShopView', shopState.viewMode); } catch (e) {}
             applyViewMode(shopState.viewMode);
         });
-    }
+    });
 
     // 6. Mobile Sheet Category Chips
     document.querySelectorAll('.sheet-cat-chip').forEach(chip => {
@@ -1824,12 +1928,162 @@ document.addEventListener('DOMContentLoaded', function() {
 
     const desktopSearchForm = document.getElementById('searchForm');
     if (desktopSearchForm) {
+        const desktopSearchInput = desktopSearchForm.querySelector('input[name="q"]');
+        const shopSuggestBox = document.getElementById('shopSearchSuggest');
+        const shopLiveResults = document.getElementById('shopSearchLiveResults');
+        let shopSuggestTimer = null;
+        let shopSuggestAbort = null;
+        const shopSuggestCache = new Map();
+
+        function escShopStr(str) {
+            return String(str || '').replace(/[&<>"']/g, function (m) {
+                return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#039;' }[m];
+            });
+        }
+
+        function renderShopSuggestions(data, q) {
+            if (!shopSuggestBox || !shopLiveResults) return;
+            const items = Array.isArray(data && data.products) ? data.products : [];
+            if (items.length === 0) {
+                shopLiveResults.innerHTML = '<div class="clk-live-empty">{{ __("Aucun produit trouvé pour") }} « ' + escShopStr(q) + ' »</div>';
+            } else {
+                shopLiveResults.innerHTML = items.map(function (p) {
+                    const price = p.sale_price || p.price || '';
+                    return '<a href="' + escShopStr(p.url) + '" class="clk-live-item">'
+                        + '<img src="' + escShopStr(p.image) + '" alt="" width="44" height="44" loading="lazy">'
+                        + '<div class="clk-live-meta">'
+                        + '<span class="clk-live-cat">' + escShopStr(p.category) + '</span>'
+                        + '<strong class="clk-live-name">' + escShopStr(p.name) + '</strong>'
+                        + '</div>'
+                        + '<span class="clk-live-price">' + escShopStr(price) + '</span>'
+                        + '</a>';
+                }).join('');
+            }
+            shopSuggestBox.classList.remove('d-none');
+        }
+
+        if (desktopSearchInput) {
+            desktopSearchInput.addEventListener('input', function() {
+                const val = this.value.trim();
+                if (shopSuggestTimer) clearTimeout(shopSuggestTimer);
+                if (val.length === 0) {
+                    if (shopSuggestBox) shopSuggestBox.classList.add('d-none');
+                    if (shopLiveResults) shopLiveResults.innerHTML = '';
+                    if (shopState.q !== '') {
+                        shopState.q = '';
+                        fetchProducts();
+                    }
+                    return;
+                }
+                shopSuggestTimer = setTimeout(function() {
+                    if (shopSuggestCache.has(val)) {
+                        renderShopSuggestions(shopSuggestCache.get(val), val);
+                        return;
+                    }
+                    if (shopSuggestAbort) shopSuggestAbort.abort();
+                    shopSuggestAbort = new AbortController();
+                    fetch('{{ route("shop.search.live", [], false) }}?q=' + encodeURIComponent(val), {
+                        signal: shopSuggestAbort.signal,
+                        headers: { 'Accept': 'application/json' }
+                    })
+                    .then(function(r) { return r.json(); })
+                    .then(function(data) {
+                        shopSuggestCache.set(val, data);
+                        renderShopSuggestions(data, val);
+                    })
+                    .catch(function(err) {
+                        if (err && err.name !== 'AbortError') console.error(err);
+                    });
+                }, 200);
+            });
+
+            desktopSearchInput.addEventListener('focus', function() {
+                if (this.value.trim().length > 0 && shopLiveResults && shopLiveResults.children.length > 0 && shopSuggestBox) {
+                    shopSuggestBox.classList.remove('d-none');
+                }
+            });
+
+            desktopSearchInput.addEventListener('keydown', function(e) {
+                if (e.key === 'Escape' && shopSuggestBox) {
+                    shopSuggestBox.classList.add('d-none');
+                }
+            });
+
+            document.addEventListener('click', function(e) {
+                if (shopSuggestBox && !desktopSearchForm.contains(e.target)) {
+                    shopSuggestBox.classList.add('d-none');
+                }
+            });
+        }
+
         desktopSearchForm.addEventListener('submit', function(e) {
             e.preventDefault();
-            shopState.q = this.querySelector('input[name="q"]').value.trim();
+            if (shopSuggestTimer) clearTimeout(shopSuggestTimer);
+            if (shopSuggestBox) shopSuggestBox.classList.add('d-none');
+            shopState.q = desktopSearchInput ? desktopSearchInput.value.trim() : '';
             fetchProducts();
         });
     }
 });
+
+// ── Budget popover, density switch, rayon dial arrows ───────────────────
+(function () {
+    const pop = document.getElementById('clkBudgetPop');
+    const pBtn = document.getElementById('clkBudgetBtn');
+    const pPanel = document.getElementById('clkBudgetPanel');
+    if (pop && pBtn && pPanel) {
+        const isOpen = () => pBtn.getAttribute('aria-expanded') === 'true';
+        const open = () => { pPanel.hidden = false; pBtn.setAttribute('aria-expanded', 'true'); pop.classList.add('is-open'); };
+        const close = (focus) => { pPanel.hidden = true; pBtn.setAttribute('aria-expanded', 'false'); pop.classList.remove('is-open'); if (focus) pBtn.focus(); };
+        pBtn.addEventListener('click', (e) => { e.stopPropagation(); isOpen() ? close(false) : open(); });
+        document.addEventListener('click', (e) => { if (isOpen() && !pop.contains(e.target)) close(false); });
+        pop.addEventListener('keydown', (e) => { if (e.key === 'Escape' && isOpen()) { e.preventDefault(); close(true); } });
+        // reflect an active budget on the button
+        const syncBudgetBtn = () => {
+            const mn = { value: parseFloat((window.shopState || shopState).min_price) > 0 ? (window.shopState || shopState).min_price : '' };
+            const mx = { value: (window.shopState || shopState).max_price || '' };
+            const has = !!(mn.value || mx.value);
+            pBtn.classList.toggle('has-value', has);
+            const fmt = v => { const n = parseFloat(v); return n >= 1000 ? (n / 1000).toLocaleString('fr-FR', { maximumFractionDigits: 1 }) + 'k' : String(n); };
+            const lbl = pBtn.querySelector('span');
+            if (lbl) lbl.textContent = !has ? "{{ __('Budget') }}"
+                : (mn && mn.value && mx && mx.value) ? fmt(mn.value) + ' – ' + fmt(mx.value) + ' DH'
+                : (mn && mn.value) ? '+ ' + fmt(mn.value) + ' DH'
+                : '< ' + fmt(mx.value) + ' DH';
+        };
+        document.addEventListener('input', (e) => { if (e.target.closest && e.target.closest('#clkBudgetPanel')) syncBudgetBtn(); });
+        document.addEventListener('click', () => setTimeout(syncBudgetBtn, 50));
+        window.addEventListener('popstate', () => setTimeout(syncBudgetBtn, 50));
+        syncBudgetBtn();
+        window.clkSyncBudgetBtn = syncBudgetBtn;
+    }
+
+
+    const track = document.getElementById('clkDialTrack');
+    const prev = document.getElementById('clkDialPrev');
+    const next = document.getElementById('clkDialNext');
+    if (track) {
+        const sync = () => {
+            const max = track.scrollWidth - track.clientWidth;
+            if (prev) prev.classList.toggle('is-hidden', track.scrollLeft < 4);
+            if (next) next.classList.toggle('is-hidden', track.scrollLeft > max - 4);
+            track.classList.toggle('fade-start', track.scrollLeft > 4);
+            track.classList.toggle('fade-end', track.scrollLeft < max - 4);
+        };
+        const step = () => Math.max(200, track.clientWidth * 0.7);
+        if (prev) prev.addEventListener('click', () => track.scrollBy({ left: -step(), behavior: 'smooth' }));
+        if (next) next.addEventListener('click', () => track.scrollBy({ left: step(), behavior: 'smooth' }));
+        track.addEventListener('scroll', sync, { passive: true });
+        window.addEventListener('resize', sync);
+        const act = track.querySelector('.clk-dial-tile.active');
+        if (act && act.offsetLeft > track.clientWidth - act.offsetWidth) track.scrollLeft = Math.max(0, act.offsetLeft - Math.min(120, track.clientWidth * 0.25));
+        sync();
+        // keep the chosen tile in view after an in-place filter
+        document.addEventListener('click', (e) => {
+            const t = e.target.closest && e.target.closest('.clk-dial-tile');
+            if (t) t.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'nearest' });
+        });
+    }
+})();
 </script>
 @endpush

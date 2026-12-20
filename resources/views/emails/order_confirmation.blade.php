@@ -67,7 +67,7 @@
         </p>
 
         <div class="footer">
-            &copy; {{ date('Y') }} {{ setting('app_name', 'Wina Shop') }}. All rights reserved.
+            &copy; {{ date('Y') }} {{ setting('app_name', 'cameralik') }}. All rights reserved.
         </div>
     </div>
 </body>

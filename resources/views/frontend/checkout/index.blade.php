@@ -1,12 +1,20 @@
 @extends('layouts.frontend')
 
-@section('meta_title', __('Checkout') . ' — ' . setting('app_name', 'WINA SHOP'))
+@section('meta_title', __('Checkout') . ' — ' . setting('app_name', 'cameralik'))
 
 @section('content')
 <div id="checkout-progress-bar" class="checkout-progress-bar" style="display: none;"></div>
-<div class="bg-light checkout-page-wrapper py-3 py-md-5">
-    <div class="container checkout-container">
-        <h1 class="h3 fw-bold mb-3 mb-md-4 font-heading checkout-title">{{ __('Finaliser votre commande') }}</h1>
+<div class="checkout-page-wrapper py-3 py-md-4">
+    <div class="clk-wrap checkout-container">
+        <div class="clk-page-head" style="padding-top: 24px; padding-bottom: 28px;">
+            <ol class="clk-steps" aria-label="{{ __('Étapes de commande') }}">
+                <li class="is-done"><span class="n">1</span>{{ __('Panier') }}</li>
+                <li class="is-current" aria-current="step"><span class="n">2</span>{{ __('Livraison') }}</li>
+                <li class=""><span class="n">3</span>{{ __('Confirmation') }}</li>
+            </ol>
+            <h1 class="clk-h1 checkout-title">{{ __('Finaliser votre commande') }}</h1>
+            <p class="clk-lead mb-0">{{ __('Livraison rapide partout au Maroc.') }}</p>
+        </div>
         <div class="row g-3 g-md-4">
             <div class="col-lg-7">
                 <div class="card checkout-card border-0 shadow-sm rounded-4 mb-3 mb-md-4">
@@ -41,7 +49,7 @@
                             <div class="row g-3">
                                 <div class="col-12">
                                     <label for="customer_name" class="form-label fw-semibold text-dark mb-1.5">
-                                        {{ __('FULL NAME') }} <span class="text-danger">*</span>
+                                        {{ __('Nom complet') }} <span class="text-danger">*</span>
                                     </label>
                                     <div class="input-group checkout-input-group">
                                         <span class="input-group-text"><i class="far fa-user text-muted"></i></span>
@@ -57,7 +65,7 @@
 
                                 <div class="col-12 col-md-6">
                                     <label for="customer_phone" class="form-label fw-semibold text-dark mb-1.5">
-                                        {{ __('PHONE NUMBER') }} <span class="text-danger">*</span>
+                                        {{ __('Téléphone') }} <span class="text-danger">*</span>
                                     </label>
                                     <div class="input-group checkout-input-group">
                                         <span class="input-group-text"><i class="fas fa-phone-alt text-muted"></i></span>
@@ -73,7 +81,7 @@
 
                                 <div class="col-12 col-md-6">
                                     <label for="customer_email" class="form-label fw-semibold text-dark mb-1.5">
-                                        E-MAIL <span class="text-muted fw-normal small">({{ __('optional') }})</span>
+                                        {{ __('Email') }} <span class="text-muted fw-normal small">({{ __('optional') }})</span>
                                     </label>
                                     <div class="input-group checkout-input-group">
                                         <span class="input-group-text"><i class="far fa-envelope text-muted"></i></span>
@@ -88,7 +96,7 @@
 
                                 <div class="col-12">
                                     <label for="shipping_address" class="form-label fw-semibold text-dark mb-1.5">
-                                        {{ __('ADDRESS') }} <span class="text-danger">*</span>
+                                        {{ __('Adresse') }} <span class="text-danger">*</span>
                                     </label>
                                     <div class="input-group checkout-input-group">
                                         <span class="input-group-text"><i class="fas fa-map-marker-alt text-muted"></i></span>
@@ -104,7 +112,7 @@
 
                                 <div class="col-12">
                                     <label for="shipping_city_input" class="form-label fw-semibold text-dark mb-1.5">
-                                        {{ __('SHIPPING CITY') }} <span class="text-danger">*</span>
+                                        {{ __('Ville de livraison') }} <span class="text-danger">*</span>
                                     </label>
                                     <div class="city-autocomplete-wrapper">
                                         <div class="input-group checkout-input-group">
@@ -153,7 +161,7 @@
                                         ? asset(ltrim($details['image'], '/')) 
                                         : (isset($details['image']) ? Storage::url($details['image']) : asset('images/camera/cat_cameras.jpg'));
                                 @endphp
-                                <img src="{{ $chkImg }}" alt="{{ $details['name'] }}" width="60" height="60" class="rounded-3" style="width: 60px; height: 60px; object-fit: cover;">
+                                <img src="{{ $chkImg }}" alt="{{ $details['name'] }}" width="60" height="60" class="rounded-3" style="width: 60px; height: 60px; object-fit: contain; background: #f5f5f3;" onerror="this.onerror=null; this.src='{{ asset('images/camera/cat_cameras.jpg') }}';">
                                 <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-secondary tiny-badge">{{ $details['quantity'] }}</span>
                             </div>
                             <div class="flex-grow-1">
@@ -269,7 +277,7 @@
                             <div>
                                 <span class="h5 fw-bold mb-0 d-block">{{ __('Total') }}</span>
                             </div>
-                            <span class="h4 fw-bold text-danger mb-0 font-heading" id="checkout-total">{{ currency($total) }}</span>
+                            <span class="h4 fw-bold mb-0 font-heading" id="checkout-total">{{ currency($total) }}</span>
                         </div>
 
                         <button type="submit" form="checkout-form" id="checkout-submit-btn" class="btn btn-primary btn-lg w-100 rounded-pill fw-bold shadow">
@@ -332,7 +340,7 @@ document.addEventListener('DOMContentLoaded', function() {
         if (isFreeShipping) {
             shippingEl.innerHTML = '<span class="text-success fw-bold"><i class="fas fa-gift me-1"></i>{{ __("Gratuit") }}</span>';
         } else if (effectiveShipping !== null) {
-            shippingEl.innerHTML = '<span class="text-danger fw-bold">' + formatCurrency(effectiveShipping) + '</span>';
+            shippingEl.innerHTML = '<span class="fw-bold">' + formatCurrency(effectiveShipping) + '</span>';
         } else {
             shippingEl.innerHTML = '<span class="text-muted small">{{ __('Type your city') }}</span>';
         }
@@ -779,23 +787,23 @@ document.addEventListener('DOMContentLoaded', function() {
     border-radius: 10px;
     background: #ffffff;
     transition: all 0.2s ease-in-out;
-    border: 1.5px solid #cbd5e1;
+    border: 1.5px solid #dcdcd8;
     overflow: hidden;
 }
 
 .checkout-input-group:hover {
-    border-color: #94a3b8;
+    border-color: #9b9b9b;
 }
 
 .checkout-input-group:focus-within {
-    border-color: #dc2626 !important;
-    box-shadow: 0 0 0 3.5px rgba(220, 38, 38, 0.15) !important;
+    border-color: #ea5f12 !important;
+    box-shadow: 0 0 0 3.5px rgba(234, 95, 18, 0.15) !important;
 }
 
 .checkout-input-group .input-group-text {
-    background-color: #f8fafc !important;
+    background-color: #fafaf9 !important;
     border: none !important;
-    color: #64748b !important;
+    color: #6d6d6d !important;
     padding-left: 14px;
     padding-right: 12px;
     font-size: 0.95rem;
@@ -803,8 +811,8 @@ document.addEventListener('DOMContentLoaded', function() {
 }
 
 .checkout-input-group:focus-within .input-group-text {
-    background-color: #fef2f2 !important;
-    color: #dc2626 !important;
+    background-color: #fdf0e7 !important;
+    color: #ea5f12 !important;
 }
 
 .checkout-input-group .form-control.checkout-input {
@@ -813,7 +821,7 @@ document.addEventListener('DOMContentLoaded', function() {
     font-size: 0.95rem !important;
     font-weight: 500 !important;
     padding: 11px 14px !important;
-    color: #0f172a !important;
+    color: #101010 !important;
     box-shadow: none !important;
 }
 
@@ -823,7 +831,7 @@ document.addEventListener('DOMContentLoaded', function() {
 }
 
 .checkout-input::placeholder {
-    color: #94a3b8 !important;
+    color: #9b9b9b !important;
     letter-spacing: 2.5px !important;
     font-weight: 400 !important;
     opacity: 0.8 !important;
@@ -836,7 +844,7 @@ document.addEventListener('DOMContentLoaded', function() {
 }
 
 #city-clear-btn:hover {
-    color: #ef4444 !important;
+    color: #ea5f12 !important;
 }
 
 /* ================================================================
@@ -900,19 +908,19 @@ document.addEventListener('DOMContentLoaded', function() {
 
 /* ================================================================
    PROMO CODE / DISCOUNT BOX PRO STYLING
-   Aligned with WINA SHOP Camera Brand Aesthetic
+   Aligned with cameralik Camera Brand Aesthetic
    ================================================================ */
 .checkout-promo-box {
     background: #ffffff;
-    border: 1px solid #e2e8f0;
+    border: 1px solid #e8e8e8;
     border-radius: 14px;
     padding: 14px;
-    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+    box-shadow: 0 1px 3px rgba(16, 16, 16, 0.04);
     transition: all 0.2s ease;
 }
 
 .checkout-promo-box:hover {
-    border-color: #cbd5e1;
+    border-color: #dcdcd8;
 }
 
 .promo-box-header {
@@ -927,8 +935,8 @@ document.addEventListener('DOMContentLoaded', function() {
     width: 24px;
     height: 24px;
     border-radius: 6px;
-    background: #fef2f2;
-    color: #dc2626;
+    background: #fdf0e7;
+    color: #ea5f12;
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -940,7 +948,7 @@ document.addEventListener('DOMContentLoaded', function() {
     font-weight: 700;
     letter-spacing: 0.6px;
     text-transform: uppercase;
-    color: #334155;
+    color: #2a2a2a;
 }
 
 .promo-status-badge {
@@ -960,17 +968,17 @@ document.addEventListener('DOMContentLoaded', function() {
     position: relative;
     display: flex;
     align-items: stretch;
-    background: #f8fafc;
-    border: 1.5px solid #e2e8f0;
+    background: #fafaf9;
+    border: 1.5px solid #e8e8e8;
     border-radius: 10px;
     padding: 3px;
     transition: all 0.2s ease;
 }
 
 .promo-input-wrapper:focus-within {
-    border-color: #dc2626;
+    border-color: #ea5f12;
     background: #ffffff;
-    box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.1);
+    box-shadow: 0 0 0 3px rgba(234, 95, 18, 0.1);
 }
 
 .promo-input-affix {
@@ -978,12 +986,12 @@ document.addEventListener('DOMContentLoaded', function() {
     align-items: center;
     justify-content: center;
     padding: 0 10px;
-    color: #94a3b8;
+    color: #9b9b9b;
     font-size: 0.85rem;
 }
 
 .promo-input-wrapper:focus-within .promo-input-affix {
-    color: #dc2626;
+    color: #ea5f12;
 }
 
 .promo-field {
@@ -993,7 +1001,7 @@ document.addEventListener('DOMContentLoaded', function() {
     font-size: 0.88rem !important;
     font-weight: 700 !important;
     letter-spacing: 1.5px !important;
-    color: #0f172a !important;
+    color: #101010 !important;
     box-shadow: none !important;
     outline: none !important;
 }
@@ -1002,12 +1010,12 @@ document.addEventListener('DOMContentLoaded', function() {
     font-size: 0.8rem;
     font-weight: 400;
     letter-spacing: 0;
-    color: #94a3b8 !important;
+    color: #9b9b9b !important;
     text-transform: none;
 }
 
 .btn-apply-promo {
-    background: #0f172a !important;
+    background: #101010 !important;
     color: #ffffff !important;
     border: none !important;
     border-radius: 8px !important;
@@ -1022,10 +1030,10 @@ document.addEventListener('DOMContentLoaded', function() {
 }
 
 .btn-apply-promo:hover:not(:disabled) {
-    background: #dc2626 !important;
+    background: #ea5f12 !important;
     color: #ffffff !important;
     transform: translateY(-1px);
-    box-shadow: 0 3px 8px rgba(220, 38, 38, 0.25);
+    box-shadow: 0 3px 8px rgba(234, 95, 18, 0.25);
 }
 
 .btn-apply-promo:disabled {
@@ -1035,7 +1043,7 @@ document.addEventListener('DOMContentLoaded', function() {
 
 .promo-feedback-error {
     font-size: 0.78rem;
-    color: #dc2626;
+    color: #ea5f12;
     font-weight: 500;
 }
 
@@ -1105,14 +1113,14 @@ document.addEventListener('DOMContentLoaded', function() {
 .promo-saving-hint {
     font-size: 0.75rem;
     font-weight: 600;
-    color: #475569;
+    color: #4a4a4a;
     margin-top: 2px;
 }
 
 .btn-remove-promo {
-    background: #fee2e2;
-    color: #dc2626;
-    border: 1px solid #fecaca;
+    background: #fdf0e7;
+    color: #ea5f12;
+    border: 1px solid #f9d3bb;
     border-radius: 8px;
     padding: 5px 10px;
     font-size: 0.75rem;
@@ -1127,11 +1135,11 @@ document.addEventListener('DOMContentLoaded', function() {
 }
 
 .btn-remove-promo:hover {
-    background: #dc2626;
+    background: #ea5f12;
     color: #ffffff;
-    border-color: #dc2626;
+    border-color: #ea5f12;
     transform: translateY(-1px);
-    box-shadow: 0 2px 6px rgba(220, 38, 38, 0.25);
+    box-shadow: 0 2px 6px rgba(234, 95, 18, 0.25);
 }
 
 .btn-remove-promo:active {

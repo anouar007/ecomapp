@@ -10,7 +10,7 @@
     .entry-content b,
     .entry-content strong {
         font-weight: 700 !important;
-        color: #0f172a;
+        color: #101010;
     }
 
     /* Disable zoom on product image */
@@ -57,8 +57,8 @@
         justify-content: center !important;
         gap: 8px !important;
         background: #ffffff !important;
-        color: #0f172a !important;
-        border: 1.5px solid #0f172a !important;
+        color: #101010 !important;
+        border: 1.5px solid #101010 !important;
         border-radius: 8px !important;
         font-size: 0.9rem !important;
         font-family: var(--font-heading, "Roboto", sans-serif) !important;
@@ -74,16 +74,16 @@
 
     .pdp-share-btn i {
         font-size: 0.88rem !important;
-        color: #0f172a !important;
+        color: #101010 !important;
         transition: color 0.2s ease, transform 0.2s ease !important;
     }
 
     .pdp-share-btn:hover {
-        background: #f8fafc !important;
+        background: #fafaf9 !important;
         border-color: #011962 !important;
         color: #011962 !important;
         transform: translateY(-2px) !important;
-        box-shadow: 0 4px 12px rgba(15, 23, 42, 0.08) !important;
+        box-shadow: 0 4px 12px rgba(16, 16, 16, 0.08) !important;
     }
 
     .pdp-share-btn:hover i {
@@ -119,19 +119,19 @@
 
     .pdp-variants-wrapper.pdp-attention {
         animation: pdpShake 0.45s ease-in-out;
-        border: 1.5px solid #dc2626 !important;
+        border: 1.5px solid #ea5f12 !important;
         border-radius: 12px;
         padding: 10px 12px;
         background: #fff5f5;
-        box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.15);
+        box-shadow: 0 0 0 3px rgba(234, 95, 18, 0.15);
     }
 
     .pdp-variant-pill.is-out-of-stock,
     .pdp-variant-pill:disabled {
         opacity: 0.70 !important;
-        background: #f1f5f9 !important;
-        border: 1px solid #cbd5e1 !important;
-        color: #94a3b8 !important;
+        background: #f2f2ef !important;
+        border: 1px solid #dcdcd8 !important;
+        color: #9b9b9b !important;
         cursor: not-allowed !important;
         pointer-events: none !important;
         box-shadow: none !important;
@@ -214,14 +214,14 @@
         height: 32px;
         border-radius: 50% !important;
         border: 1px solid rgba(255, 255, 255, 0.1) !important;
-        background: #0f172a !important;
+        background: #101010 !important;
         color: #ffffff !important;
         display: inline-flex;
         align-items: center;
         justify-content: center;
         font-size: 0.72rem;
         transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
-        box-shadow: 0 4px 14px rgba(15, 23, 42, 0.15) !important;
+        box-shadow: 0 4px 14px rgba(16, 16, 16, 0.15) !important;
         cursor: pointer;
         padding: 0;
     }
@@ -236,8 +236,8 @@
         transform: translateY(0) scale(1);
     }
     .btn-slider-nav.swiper-button-disabled {
-        background: #e2e8f0 !important;
-        color: #94a3b8 !important;
+        background: #e8e8e8 !important;
+        color: #9b9b9b !important;
         border-color: transparent !important;
         opacity: 0.35 !important;
         box-shadow: none !important;
@@ -334,7 +334,7 @@
     .pdp-slider-pagination .swiper-pagination-bullet {
         width: 9px !important;
         height: 9px !important;
-        background: #cbd5e1 !important;
+        background: #dcdcd8 !important;
         border-radius: 3px !important;
         display: inline-block;
         cursor: pointer;
@@ -346,7 +346,7 @@
     }
     .pdp-slider-pagination .cat-swiper-dot:hover,
     .pdp-slider-pagination .swiper-pagination-bullet:hover {
-        background: #94a3b8 !important;
+        background: #9b9b9b !important;
         opacity: 1;
         transform: scale(1.15);
     }
@@ -443,7 +443,7 @@
         display: none !important;
     }
     .pdp-desc-toggle-wrap {
-        border-top: 1px dashed #f1f5f9;
+        border-top: 1px dashed #f2f2ef;
         padding-top: 16px;
         margin-top: 12px;
     }
@@ -487,9 +487,9 @@
 @endpush
 
 @php
-    $brandGuess = $product->brand?->name ?: 'WINA SHOP';
+    $brandGuess = $product->brand?->name ?: 'cameralik';
     $nameLower = strtolower($product->name);
-    if ($brandGuess === 'WINA SHOP') {
+    if ($brandGuess === 'cameralik') {
         if (str_contains($nameLower, 'sony')) $brandGuess = 'Sony';
         elseif (str_contains($nameLower, 'canon')) $brandGuess = 'Canon';
         elseif (str_contains($nameLower, 'dji')) $brandGuess = 'DJI';
@@ -515,8 +515,8 @@
     $itemConditionUrl = $isOccasion ? 'https://schema.org/UsedCondition' : 'https://schema.org/NewCondition';
     
     $firstLineDesc = trim(explode("\n", $product->clean_description)[0] ?? '');
-    $cleanDesc = Str::limit($firstLineDesc, 140) ?: ($product->name . ' disponible au Maroc chez WINA SHOP Casablanca.');
-    $cleanDesc .= ' Prix: ' . number_format($product->final_price, 2, '.', ' ') . ' MAD. Garantie officielle, devis proforma INDH, facture ICE, livraison 24h/48h partout au Maroc. شراء مع التوصيل السريع لجميع المدن المغربية.';
+    $cleanDesc = Str::limit($firstLineDesc, 140) ?: ($product->name . ' disponible au Maroc chez cameralik.');
+    $cleanDesc .= ' Prix: ' . number_format($product->final_price, 2, '.', ' ') . ' MAD. Devis proforma INDH, facture ICE, livraison rapide partout au Maroc. شراء مع التوصيل السريع لجميع المدن المغربية.';
 
     $extractedSpecs = [];
     if (preg_match_all('/<div class="pdp-spec-label"><i[^>]*><\/i>\s*([^<]+)<\/div>\s*<div class="pdp-spec-value">([^<]+)<\/div>/is', $product->description, $mSpecs)) {
@@ -532,11 +532,10 @@
     $productKeywords = implode(', ', [
         $product->name,
         'Acheter ' . $product->name . ' Maroc',
-        'Prix ' . $product->name . ' Casablanca',
+        'Prix ' . $product->name . ' Maroc',
         $brandGuess . ' Maroc',
         $product->category ? $product->category->name : 'Matériel photo',
         'Vente matériel audiovisuel Maroc',
-        'Garantie constructeur officielle',
         'Devis proforma INDH',
         'Facture avec ICE',
         'Livraison Casablanca Rabat Marrakech Tanger Agadir Maroc',
@@ -546,7 +545,7 @@
         'متجر وينا شوب كازابلانكا',
         'Buy ' . $product->name . ' Morocco',
         $product->name . ' price in Morocco',
-        'Camera shop Casablanca Morocco',
+        'Camera shop Morocco',
         'Taman ' . $product->name . ' maroc',
         'Chri ' . $product->name . ' f lmaghrib'
     ]);
@@ -574,7 +573,7 @@
 @endphp
 
 @section('meta_url', $productShareUrl)
-@section('meta_title', $product->name . ' — Prix au Maroc, Achat & Garantie | ' . setting('app_name', 'WINA SHOP'))
+@section('meta_title', $product->name . ' — Prix au Maroc | ' . setting('app_name', 'cameralik'))
 @section('meta_description', $cleanDesc)
 @section('meta_keywords', $productKeywords)
 @section('meta_type', 'product')
@@ -645,7 +644,7 @@
     "name": {!! json_encode($product->name) !!},
     "alternateName": [
       {!! json_encode($product->name . ' Maroc') !!},
-      {!! json_encode('Acheter ' . $product->name . ' Casablanca') !!},
+      {!! json_encode('Acheter ' . $product->name . ' Maroc') !!},
       {!! json_encode('شراء ' . $product->name . ' المغرب') !!},
       {!! json_encode('سعر ' . $product->name . ' في المغرب') !!},
       {!! json_encode('Buy ' . $product->name . ' Morocco') !!},
@@ -676,7 +675,7 @@
       "seller": {
         "@type": "CameraStore",
         "@id": "{{ url('/') }}#organization",
-        "name": "{{ setting('app_name', 'WINA SHOP') }}"
+        "name": "{{ setting('app_name', 'cameralik') }}"
       },
       "shippingDetails": {
         "@type": "OfferShippingDetails",
@@ -729,10 +728,10 @@
     "mainEntity": [
       {
         "@type": "Question",
-        "name": {!! json_encode('Où acheter ' . $product->name . ' au Maroc avec garantie officielle ?') !!},
+        "name": {!! json_encode('Où acheter ' . $product->name . ' au Maroc ?') !!},
         "acceptedAnswer": {
           "@type": "Answer",
-          "text": {!! json_encode(setting('app_name', 'WINA SHOP') . ' propose ' . $product->name . ' avec garantie constructeur, disponible dans notre showroom à Casablanca (Al Oulfa) et en livraison express 24h-48h partout au Maroc (Rabat, Marrakech, Tanger, Fès, Agadir, Oujda).') !!}
+          "text": {!! json_encode(setting('app_name', 'cameralik') . ' propose ' . $product->name . ' en ligne, avec une livraison rapide partout au Maroc (Casablanca, Rabat, Marrakech, Tanger, Fès, Agadir, Oujda).') !!}
         }
       },
       {
@@ -740,7 +739,7 @@
         "name": {!! json_encode('Quel est le prix et le délai de livraison de ' . $product->name . ' au Maroc ?') !!},
         "acceptedAnswer": {
           "@type": "Answer",
-          "text": {!! json_encode('Le prix de ' . $product->name . ' est de ' . number_format($product->final_price, 2, '.', ' ') . ' MAD chez WINA SHOP. La livraison est effectuée en 24h à 48h partout au Maroc avec suivi de colis et emballage sécurisé.') !!}
+          "text": {!! json_encode('Le prix de ' . $product->name . ' est de ' . number_format($product->final_price, 2, '.', ' ') . ' MAD chez cameralik. La livraison est rapide partout au Maroc, avec suivi de colis et emballage sécurisé.') !!}
         }
       },
       {
@@ -748,15 +747,7 @@
         "name": {!! json_encode('Proposez-vous un devis proforma INDH ou une facture avec ICE pour ' . $product->name . ' ?') !!},
         "acceptedAnswer": {
           "@type": "Answer",
-          "text": {!! json_encode('Oui, WINA SHOP délivre des devis proforma certifiés éligibles aux dossiers INDH ainsi que des factures officielles avec identifiant fiscal (ICE) pour sociétés, auto-entrepreneurs et vidéastes professionnels.') !!}
-        }
-      },
-      {
-        "@type": "Question",
-        "name": {!! json_encode('كيف يمكنني طلب ' . $product->name . ' في المغرب وما هي الضمانات؟') !!},
-        "acceptedAnswer": {
-          "@type": "Answer",
-          "text": {!! json_encode('يمكنك شراء ' . $product->name . ' مباشرة عبر متجر WINA SHOP أو بالتواصل عبر الواتساب على الرقم ' . setting('company_phone', '+212 629-035777') . '. نوفر منتجات أصلية مع ضمان رسمي وتوصيل سريع لكافة المدن المغربية.') !!}
+          "text": {!! json_encode('Oui, cameralik délivre des devis proforma certifiés éligibles aux dossiers INDH ainsi que des factures officielles avec identifiant fiscal (ICE) pour sociétés, auto-entrepreneurs et vidéastes professionnels.') !!}
         }
       }
       @if(!empty($extractedSpecs))
@@ -768,7 +759,7 @@
         "name": {!! json_encode('Quelles sont les spécifications techniques officielles de ' . $product->name . ' ?') !!},
         "acceptedAnswer": {
           "@type": "Answer",
-          "text": {!! json_encode('Spécifications officielles de ' . $product->name . ' disponibles chez WINA SHOP Maroc : ' . $specsAnswer . '.') !!}
+          "text": {!! json_encode('Spécifications officielles de ' . $product->name . ' disponibles chez cameralik Maroc : ' . $specsAnswer . '.') !!}
         }
       }
       @endif
@@ -790,6 +781,19 @@
             <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="{{ __('Close') }}"></button>
         </div>
         @endif
+
+        @php $crumbCat = $product->productCategory ?? $product->categories->first(); @endphp
+        <nav class="clk-crumbs pdp-crumbs" aria-label="{{ __('Breadcrumb') }}">
+            <a href="{{ url('/') }}">{{ __('Accueil') }}</a>
+            <span class="sep" aria-hidden="true">/</span>
+            <a href="{{ route('shop.index') }}">{{ __('Boutique') }}</a>
+            @if($crumbCat)
+                <span class="sep" aria-hidden="true">/</span>
+                <a href="{{ route('shop.index', ['category' => $crumbCat->slug]) }}">{{ $crumbCat->name }}</a>
+            @endif
+            <span class="sep" aria-hidden="true">/</span>
+            <span aria-current="page" class="text-truncate" style="max-width: 320px;">{{ $product->name }}</span>
+        </nav>
 
         <div class="pdp-card">
             <div class="row g-0">
@@ -891,7 +895,7 @@
                     <div class="pdp-price-row">
                         <div class="pdp-price-group">
                             <div class="pdp-price-main-line d-flex align-items-center">
-                                <span class="pdp-price-main">{{ $product->isOnSale() ? $product->formatted_sale_price : $product->formatted_price }}</span>
+                                <span class="pdp-price-main">@if($product->isOnSale()){{ $product->formatted_sale_price }}@elseif($product->price && $product->price > 0){{ $product->formatted_price }}@else{{ __('Sur devis') }}@endif</span>
 
                                 @if($product->isComingSoon())
                                     <span class="pdp-stock-badge pdp-stock-badge--coming-soon" @if($product->custom_tag_style) style="{{ $product->custom_tag_style }}" @endif>
@@ -1021,6 +1025,20 @@
                                 <span id="addToCartText">{{ $isInCart ? $inCartLabel : $notInCartLabel }}</span>
                             </button>
                         </div>
+                        @php
+                            $bumpItem = \App\Services\CrossSellService::goesWith($product, 1, \App\Services\CrossSellService::cartProductIds(), \App\Services\CrossSellService::cartDepartments())->first();
+                        @endphp
+                        @if($bumpItem)
+                            <label class="clk-bump" for="pdpBump">
+                                <input type="checkbox" id="pdpBump" value="{{ $bumpItem->id }}" aria-label="{{ __('Ajouter aussi') }} : {{ $bumpItem->name }}, + {{ $bumpItem->formatted_sale_price }}">
+                                <span class="clk-bump-box" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg></span>
+                                <span class="clk-bump-thumb"><img src="{{ $bumpItem->thumbnail }}" alt="" loading="lazy" onerror="this.onerror=null; this.src='{{ asset('images/camera/cat_cameras.jpg') }}';"></span>
+                                <span class="clk-bump-text">
+                                    <strong>{{ __('Ajouter aussi') }} : {{ $bumpItem->name }}</strong>
+                                    <span>+ {{ $bumpItem->formatted_sale_price }} · {{ __('dans le même colis') }}</span>
+                                </span>
+                            </label>
+                        @endif
                     </form>
 
                     {{-- Row 2: Partager Button (aligned with Qty) + Acheter maintenant (Buy Now, aligned with AddToCart) --}}
@@ -1028,7 +1046,7 @@
                         $cartTotalCount = array_sum(array_column(session('cart', []), 'quantity'));
                         $currentLocale = app()->getLocale();
                         $commanderLabel = $currentLocale === 'ar' ? 'اشتري الآن' : ($currentLocale === 'en' ? 'Buy now' : 'Acheter maintenant');
-                        $shareLabel = $currentLocale === 'ar' ? 'مشاركة' : ($currentLocale === 'en' ? 'Share' : 'Copié !');
+                        $shareLabel = $currentLocale === 'ar' ? 'مشاركة' : ($currentLocale === 'en' ? 'Share' : 'Partager');
                     @endphp
                     <div id="pdpCommanderWrap" class="pdp-commander-wrap mt-2">
                         <button type="button" 
@@ -1061,10 +1079,14 @@
                             <i class="fas fa-link"></i>
                             <span>{{ $shareLabel }}</span>
                         </button>
-                        <button type="button" id="addToCartBtn" class="pdp-add-btn pdp-add-btn--out flex-grow-1 text-nowrap shadow-none" disabled>
-                            <i class="fas fa-ban me-2"></i>
-                            <span id="addToCartText">{{ __('Out of stock') }}</span>
-                        </button>
+                        @php
+                            $oosWa = preg_replace('/[^0-9]/', '', setting('social_whatsapp', '+212629035777')) ?: '212629035777';
+                            $oosMsg = "Bonjour, le produit « {$product->name} » est en rupture. Quand sera-t-il de nouveau disponible ?\n" . route('shop.show', $product->slug ?: $product->id);
+                        @endphp
+                        <a href="https://wa.me/{{ $oosWa }}?text={{ rawurlencode($oosMsg) }}" target="_blank" rel="noopener" class="pdp-add-btn pdp-notify-btn flex-grow-1 text-nowrap shadow-none text-decoration-none">
+                            <i class="fab fa-whatsapp me-2" aria-hidden="true"></i>
+                            <span class="d-none d-sm-inline">{{ __('Demander la disponibilité') }}</span><span class="d-sm-none">{{ __('Disponibilité ?') }}</span>
+                        </a>
                     </div>
                     @endif
 
@@ -1088,10 +1110,20 @@
                     </div>
                     @endif
 
-                    <div class="pdp-trust-row mt-3">
-                        <div class="pdp-trust-pill">{!! site_icon_html('icon_pdp_trust_1', 'fas fa-truck-fast', '', '', 15) !!} {{ setting('pdp_trust_1_text', __('Secure Delivery 24/48h')) }}</div>
-                        <div class="pdp-trust-pill">{!! site_icon_html('icon_pdp_trust_2', 'fas fa-video', '', '', 15) !!} {{ setting('pdp_trust_2_text', __('Showroom Demo Casablanca')) }}</div>
-                    </div>
+                    <ul class="pdp-facts" aria-label="{{ __('Conditions d\'achat') }}">
+                        <li>
+                            <span class="pdp-facts-ico">{!! site_icon_html('icon_pdp_trust_1', 'fas fa-truck-fast', '', '', 15) !!}</span>
+                            <span><strong>{{ __('Livraison rapide') }}</strong><small>{{ __('Partout au Maroc, colis suivi et protégé') }}</small></span>
+                        </li>
+                        <li>
+                            <span class="pdp-facts-ico"><i class="fab fa-whatsapp" aria-hidden="true"></i></span>
+                            <span><strong>{{ __('Conseil avant achat') }}</strong><small>{{ __('Une question ? Écrivez-nous sur WhatsApp') }}</small></span>
+                        </li>
+                        <li>
+                            <span class="pdp-facts-ico"><i class="fas fa-file-invoice" aria-hidden="true"></i></span>
+                            <span><strong>{{ __('Devis et facture') }}</strong><small>{{ __('Proforma et facture avec ICE pour les pros') }}</small></span>
+                        </li>
+                    </ul>
 
                     @if(!empty($product->sku))
                     <div class="pdp-sku-trust-box mt-3">
@@ -1168,91 +1200,48 @@
             </div>
         </div>
 
-        {{-- ROW 1: PRODUITS SIMILAIRES (10 ITEMS SLIDER) --}}
-        @if(isset($relatedProducts) && $relatedProducts->isNotEmpty())
-        <div class="pdp-slider-section" id="pdp-related-products-slider">
-            <div class="d-flex align-items-center justify-content-between mb-3 pb-2 border-bottom">
-                <div class="d-flex align-items-center gap-2">
-                    <h2 class="fw-bold text-dark mb-0" style="font-size: clamp(1.1rem, 2vw, 1.3rem); letter-spacing: -0.3px;">
-                        <i class="fas fa-layer-group text-danger me-2"></i>{{ __('Produits similaires') }}
-                    </h2>
-                </div>
-                <div class="d-flex align-items-center gap-2">
-                    <a href="{{ route('shop.index', ['category' => $product->category?->slug]) }}" 
-                       class="btn btn-outline-danger fw-bold px-3 py-1 text-nowrap d-none d-sm-inline-flex align-items-center gap-2" 
-                       style="border-radius: 8px; font-size: 0.82rem; border-color: #c8102e;">
-                        <span>{{ __('Voir plus') }}</span>
-                        <i class="fas {{ app()->getLocale() === 'ar' ? 'fa-arrow-left' : 'fa-arrow-right' }}" style="font-size: 10px;"></i>
-                    </a>
-                    <div class="d-flex align-items-center gap-1.5">
-                        <button type="button" class="btn-slider-nav pdp-swiper-prev-related" aria-label="{{ __('Précédent') }}" title="{{ __('Précédent') }}">
-                            <i class="fas {{ app()->getLocale() === 'ar' ? 'fa-chevron-right' : 'fa-chevron-left' }}"></i>
-                        </button>
-                        <button type="button" class="mx-2 btn-slider-nav pdp-swiper-next-related" aria-label="{{ __('Suivant') }}" title="{{ __('Suivant') }}">
-                            <i class="fas {{ app()->getLocale() === 'ar' ? 'fa-chevron-left' : 'fa-chevron-right' }}"></i>
-                        </button>
-                    </div>
-                </div>
-            </div>
-
-            <div class="swiper pdp-products-swiper pdp-related-swiper">
-                <div class="swiper-wrapper">
-                    @foreach($relatedProducts as $relatedItem)
-                        <div class="swiper-slide">
-                            @include('frontend.partials.product_card_slider', ['product' => $relatedItem])
-                        </div>
-                    @endforeach
-                </div>
-            </div>
-            <div class="pdp-slider-pagination pdp-related-pagination"></div>
-        </div>
-        @endif
-
-        {{-- ROW 2: PRODUITS ALÉATOIRES / RECOMMANDÉS (10 ITEMS SLIDER) --}}
-        @if(isset($randomProducts) && $randomProducts->isNotEmpty())
-        <div class="pdp-slider-section" id="pdp-random-products-slider">
-            <div class="d-flex align-items-center justify-content-between mb-3 pb-2 border-bottom">
-                <div class="d-flex align-items-center gap-2">
-                    <h2 class="fw-bold text-dark mb-0" style="font-size: clamp(1.1rem, 2vw, 1.3rem); letter-spacing: -0.3px;">
-                        <i class="fas fa-fire text-warning me-2"></i>{{ __('Suggestions pour vous') }}
-                    </h2>
-                </div>
-                <div class="d-flex align-items-center gap-2">
-                    <a href="{{ route('shop.index') }}" 
-                       class="btn btn-outline-danger fw-bold px-3 py-1 text-nowrap d-none d-sm-inline-flex align-items-center gap-2" 
-                       style="border-radius: 8px; font-size: 0.82rem; border-color: #c8102e;">
-                        <span>{{ __('Tout le catalogue') }}</span>
-                        <i class="fas {{ app()->getLocale() === 'ar' ? 'fa-arrow-left' : 'fa-arrow-right' }}" style="font-size: 10px;"></i>
-                    </a>
-                    <div class="d-flex align-items-center gap-1.5">
-                        <button type="button" class="btn-slider-nav pdp-swiper-prev-random" aria-label="{{ __('Précédent') }}" title="{{ __('Précédent') }}">
-                            <i class="fas {{ app()->getLocale() === 'ar' ? 'fa-chevron-right' : 'fa-chevron-left' }}"></i>
-                        </button>
-                        <button type="button" class="mx-2 btn-slider-nav pdp-swiper-next-random" aria-label="{{ __('Suivant') }}" title="{{ __('Suivant') }}">
-                            <i class="fas {{ app()->getLocale() === 'ar' ? 'fa-chevron-left' : 'fa-chevron-right' }}"></i>
-                        </button>
-                    </div>
-                </div>
-            </div>
-
-            <div class="swiper pdp-products-swiper pdp-random-swiper">
-                <div class="swiper-wrapper">
-                    @foreach($randomProducts as $randomItem)
-                        <div class="swiper-slide">
-                            @include('frontend.partials.product_card_slider', ['product' => $randomItem])
-                        </div>
-                    @endforeach
-                </div>
-            </div>
-            <div class="pdp-slider-pagination pdp-random-pagination"></div>
-        </div>
-        @endif
-
         {{-- DEDICATED PRODUCT DESCRIPTION CONTAINER --}}
         @php
             $cleanDescription = $product->clean_description;
         @endphp
         @if(!empty($cleanDescription) || !empty(trim($product->description ?? '')))
+        @php
+            // Spec lines ("• Capteur : …") shown as a camera menu
+            $menuSpecs = collect($extractedSpecs ?? [])->map(fn ($sp) => [$sp['name'], $sp['value']]);
+            if ($menuSpecs->isEmpty()) {
+                $menuSpecs = collect(preg_split('/\R/u', (string) $product->clean_description))
+                    ->map(fn ($line) => trim($line))
+                    ->filter(fn ($line) => preg_match('/^[•\-\*]\s*([^:]{2,40}?)\s*:\s*(.{1,140})$/u', $line))
+                    ->map(function ($line) {
+                        preg_match('/^[•\-\*]\s*([^:]{2,40}?)\s*:\s*(.{1,140})$/u', $line, $mm);
+                        return [trim($mm[1]), trim($mm[2])];
+                    })->values();
+            }
+            $menuSpecs = $menuSpecs->take(10);
+        @endphp
+        @if($menuSpecs->count() >= 3)
+        <section class="clk-cammenu mt-4" aria-labelledby="clkCamMenuTitle">
+            <div class="clk-cammenu-tabs" aria-hidden="true">
+                <span class="is-on"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 8.5A2.5 2.5 0 0 1 5.5 6h2l1.5-2h6l1.5 2h2A2.5 2.5 0 0 1 21 8.5v9a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 17.5z"/><circle cx="12" cy="13" r="3.6"/></svg></span>
+                <span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="2.5" y="6" width="13" height="12" rx="2.5"/><path d="M15.5 10.5l6-3.5v10l-6-3.5z"/></svg></span>
+                <span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg></span>
+                <span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="7" width="16" height="10" rx="2"/><path d="M21 10.5v3"/><path d="M6 10v4M9.5 10v4M13 10v4" stroke-linecap="round"/></svg></span>
+                <span class="clk-cammenu-page">1/1</span>
+            </div>
+            <div class="clk-cammenu-body">
+                <h2 class="clk-cammenu-title" id="clkCamMenuTitle"><span class="clk-cammenu-idx">01</span>{{ __('Fiche technique') }}</h2>
+                <dl class="clk-cammenu-list">
+                    @foreach($menuSpecs as [$specName, $specValue])
+                        <div class="clk-cammenu-row">
+                            <dt>{{ $specName }}</dt>
+                            <dd>{{ $specValue }}</dd>
+                        </div>
+                    @endforeach
+                </dl>
+            </div>
+        </section>
+        @endif
+
         <div class="pdp-description-wrapper mt-4" id="pdp-full-description">
             <div class="pdp-section-card pdp-description-card">
                 <div class="pdp-description-header d-flex align-items-center justify-content-between pb-3 mb-4 border-bottom flex-wrap gap-2">
@@ -1301,7 +1290,8 @@
         </div>
         @endif
 
-        {{-- REVIEWS --}}
+        {{-- REVIEWS (Hidden) --}}
+        @if(false)
         <div class="row g-4 mt-4">
             <div class="col-lg-8">
                 <div class="pdp-section-card">
@@ -1397,17 +1387,14 @@
                 </div>
             </div>
         </div>
+        @endif
 
         {{-- QUESTIONS FRÉQUENTES & INFORMATIONS D'ACHAT MAROC (SEO, GOOGLE RICH RESULTS & AI SEARCH) --}}
         <div class="pdp-section-card mt-4 p-4 rounded-4 bg-white shadow-sm border">
             <div class="d-flex align-items-center justify-content-between mb-3 border-bottom pb-3">
                 <h2 class="h5 fw-bold m-0 d-flex align-items-center gap-2 text-dark">
-                    <i class="fas fa-question-circle text-danger"></i>
-                    <span>{{ app()->getLocale() === 'ar' ? 'الأسئلة الشائعة حول الشراء والضمان بالمغرب' : __('Questions fréquentes & Achat au Maroc') }}</span>
+                    <span>{{ __('Questions fréquentes') }}</span>
                 </h2>
-                <span class="badge bg-light text-muted border px-2 py-1">
-                    <i class="fas fa-shield-alt text-success me-1"></i>{{ __('Garantie & Authenticité') }}
-                </span>
             </div>
 
             <div class="accordion accordion-flush" id="pdpFaqAccordion">
@@ -1415,12 +1402,12 @@
                 <div class="accordion-item border-bottom">
                     <h3 class="accordion-header" id="faqHeading1">
                         <button class="accordion-button collapsed fw-bold py-3 text-dark bg-transparent shadow-none" type="button" data-bs-toggle="collapse" data-bs-target="#faqCollapse1" aria-expanded="false" aria-controls="faqCollapse1">
-                            {{ __('Où acheter') }} {{ $product->name }} {{ __('au Maroc avec garantie officielle ?') }}
+                            {{ __('Où acheter') }} {{ $product->name }} {{ __('au Maroc ?') }}
                         </button>
                     </h3>
                     <div id="faqCollapse1" class="accordion-collapse collapse" aria-labelledby="faqHeading1" data-bs-parent="#pdpFaqAccordion">
                         <div class="accordion-body text-muted pt-0 pb-3" style="font-size: 0.95rem; line-height: 1.6;">
-                            {{ setting('app_name', 'WINA SHOP') }} propose <strong>{{ $product->name }}</strong> neuf et 100% authentique dans son showroom à <strong>Casablanca (Al Oulfa)</strong> ainsi qu'en vente en ligne. Nous assurons la livraison express et sécurisée dans toutes les villes marocaines : <em>Casablanca, Rabat, Marrakech, Tanger, Fès, Agadir, Oujda, Meknès, Kénitra</em>.
+                            {{ setting('app_name', 'cameralik') }} propose <strong>{{ $product->name }}</strong> en vente en ligne. Nous assurons une livraison rapide et sécurisée dans toutes les villes marocaines : <em>Casablanca, Rabat, Marrakech, Tanger, Fès, Agadir, Oujda, Meknès, Kénitra</em>.
                         </div>
                     </div>
                 </div>
@@ -1434,7 +1421,7 @@
                     </h3>
                     <div id="faqCollapse2" class="accordion-collapse collapse" aria-labelledby="faqHeading2" data-bs-parent="#pdpFaqAccordion">
                         <div class="accordion-body text-muted pt-0 pb-3" style="font-size: 0.95rem; line-height: 1.6;">
-                            Le prix de {{ $product->name }} est de <strong>{{ number_format($product->final_price, 2, '.', ' ') }} {{ setting('currency_code', 'MAD') }}</strong>. La livraison est effectuée sous <strong>24h à 48h ouvrables</strong> partout au Maroc avec emballage sécurisé, suivi rigoureux et garantie officielle.
+                            Le prix de {{ $product->name }} est de <strong>{{ number_format($product->final_price, 2, '.', ' ') }} {{ setting('currency_code', 'MAD') }}</strong>. La livraison est <strong>rapide</strong> partout au Maroc, avec emballage sécurisé et suivi du colis.
                         </div>
                     </div>
                 </div>
@@ -1448,36 +1435,136 @@
                     </h3>
                     <div id="faqCollapse3" class="accordion-collapse collapse" aria-labelledby="faqHeading3" data-bs-parent="#pdpFaqAccordion">
                         <div class="accordion-body text-muted pt-0 pb-3" style="font-size: 0.95rem; line-height: 1.6;">
-                            <strong>Oui, absolument.</strong> WINA SHOP délivre des devis proforma certifiés éligibles aux financements <strong>INDH (Initiative Nationale pour le Développement Humain)</strong> ainsi que des factures officielles avec identifiant fiscal (ICE, RC, IF) pour entreprises audiovisuelles, créateurs de contenu et administrations.
-                        </div>
-                    </div>
-                </div>
-
-                {{-- FAQ 4: Arabic summary --}}
-                <div class="accordion-item">
-                    <h3 class="accordion-header" id="faqHeading4">
-                        <button class="accordion-button collapsed fw-bold py-3 text-dark bg-transparent shadow-none" type="button" data-bs-toggle="collapse" data-bs-target="#faqCollapse4" aria-expanded="false" aria-controls="faqCollapse4">
-                            كيف يمكنني شراء {{ $product->name }} في المغرب وما هي الضمانات؟
-                        </button>
-                    </h3>
-                    <div id="faqCollapse4" class="accordion-collapse collapse" aria-labelledby="faqHeading4" data-bs-parent="#pdpFaqAccordion">
-                        <div class="accordion-body text-muted pt-0 pb-3" style="font-size: 0.95rem; line-height: 1.6;">
-                            يمكنك طلب <strong>{{ $product->name }}</strong> عبر متجر WINA SHOP أو بالتواصل مباشرة على الواتساب على الرقم <strong>{{ setting('company_phone', '+212 629-035777') }}</strong>. نوفر لك منتجات أصلية مع ضمان رسمي، وتوصيل سريع في ظرف 24 إلى 48 ساعة لكافة ربوع المملكة المغربية.
+                            <strong>Oui, absolument.</strong> cameralik délivre des devis proforma certifiés éligibles aux financements <strong>INDH (Initiative Nationale pour le Développement Humain)</strong> ainsi que des factures officielles avec identifiant fiscal (ICE, RC, IF) pour entreprises audiovisuelles, créateurs de contenu et administrations.
                         </div>
                     </div>
                 </div>
             </div>
         </div>
 
+        {{-- ROW 1: PRODUITS SIMILAIRES (10 ITEMS SLIDER) --}}
+        @if(isset($relatedProducts) && $relatedProducts->isNotEmpty())
+        <div class="pdp-slider-section" id="pdp-related-products-slider">
+            <div class="clk-section-head pdp-slider-head">
+                <div>
+                    <div class="clk-kicker">{{ __('Dans le même rayon') }}</div>
+                    <h2 class="clk-h2" style="font-size: clamp(26px, 3vw, 38px);">{{ __('Produits similaires') }}</h2>
+                </div>
+                <div class="d-flex align-items-center gap-2">
+                    <a href="{{ route('shop.index', ['category' => $product->category?->slug]) }}" 
+                       class="clk-see d-none d-sm-inline-flex me-2" 
+                       style="border-radius: 8px; font-size: 0.82rem; border-color: #c8102e;">
+                        <span>{{ __('Voir plus') }}</span>
+                        <i class="fas {{ app()->getLocale() === 'ar' ? 'fa-arrow-left' : 'fa-arrow-right' }}" style="font-size: 10px;"></i>
+                    </a>
+                    <div class="clk-slider-nav">
+                        <button type="button" class="clk-nav-btn btn-slider-nav pdp-swiper-prev-related" aria-label="{{ __('Précédent') }}" title="{{ __('Précédent') }}">
+                            <i class="fas {{ app()->getLocale() === 'ar' ? 'fa-chevron-right' : 'fa-chevron-left' }}"></i>
+                        </button>
+                        <button type="button" class="clk-nav-btn btn-slider-nav pdp-swiper-next-related" aria-label="{{ __('Suivant') }}" title="{{ __('Suivant') }}">
+                            <i class="fas {{ app()->getLocale() === 'ar' ? 'fa-chevron-left' : 'fa-chevron-right' }}"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
 
+            <div class="swiper pdp-products-swiper pdp-related-swiper">
+                <div class="swiper-wrapper">
+                    @foreach($relatedProducts as $relatedItem)
+                        <div class="swiper-slide">
+                            @include('frontend.partials.product_card_slider', ['product' => $relatedItem])
+                        </div>
+                    @endforeach
+                </div>
+            </div>
+            <div class="pdp-slider-pagination pdp-related-pagination"></div>
+        </div>
+        @endif
+
+        {{-- ROW 2: PRODUITS ALÉATOIRES / RECOMMANDÉS (10 ITEMS SLIDER) --}}
+        @if(isset($randomProducts) && $randomProducts->isNotEmpty())
+        <div class="pdp-slider-section" id="pdp-random-products-slider">
+            <div class="clk-section-head pdp-slider-head">
+                <div>
+                    <div class="clk-kicker">{{ __('À découvrir') }}</div>
+                    <h2 class="clk-h2" style="font-size: clamp(26px, 3vw, 38px);">{{ __('Suggestions pour vous') }}</h2>
+                </div>
+                <div class="d-flex align-items-center gap-2">
+                    <a href="{{ route('shop.index') }}" 
+                       class="clk-see d-none d-sm-inline-flex me-2" 
+                       style="border-radius: 8px; font-size: 0.82rem; border-color: #c8102e;">
+                        <span>{{ __('Tout le catalogue') }}</span>
+                        <i class="fas {{ app()->getLocale() === 'ar' ? 'fa-arrow-left' : 'fa-arrow-right' }}" style="font-size: 10px;"></i>
+                    </a>
+                    <div class="clk-slider-nav">
+                        <button type="button" class="clk-nav-btn btn-slider-nav pdp-swiper-prev-random" aria-label="{{ __('Précédent') }}" title="{{ __('Précédent') }}">
+                            <i class="fas {{ app()->getLocale() === 'ar' ? 'fa-chevron-right' : 'fa-chevron-left' }}"></i>
+                        </button>
+                        <button type="button" class="clk-nav-btn btn-slider-nav pdp-swiper-next-random" aria-label="{{ __('Suivant') }}" title="{{ __('Suivant') }}">
+                            <i class="fas {{ app()->getLocale() === 'ar' ? 'fa-chevron-left' : 'fa-chevron-right' }}"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="swiper pdp-products-swiper pdp-random-swiper">
+                <div class="swiper-wrapper">
+                    @foreach($randomProducts as $randomItem)
+                        <div class="swiper-slide">
+                            @include('frontend.partials.product_card_slider', ['product' => $randomItem])
+                        </div>
+                    @endforeach
+                </div>
+            </div>
+            <div class="pdp-slider-pagination pdp-random-pagination"></div>
+        </div>
+        @endif
 
     </div>
 </section>
+
+
+{{-- Mobile buy bar: appears once the main button has scrolled away --}}
+<div class="pdp-buybar d-lg-none" id="pdpBuyBar" aria-hidden="true">
+    <div class="pdp-buybar-info">
+        <span class="pdp-buybar-name">{{ $product->name }}</span>
+        <strong class="pdp-buybar-price" id="pdpBuyBarPrice">@if($product->isOnSale()){{ $product->formatted_sale_price }}@elseif($product->price && $product->price > 0){{ $product->formatted_price }}@else{{ __('Sur devis') }}@endif</strong>
+    </div>
+    <button type="button" class="pdp-buybar-btn" id="pdpBuyBarBtn" tabindex="-1">{{ __('Ajouter au panier') }}</button>
+</div>
 
 @endsection
 
 @push('scripts')
 <script>
+// Mobile buy bar
+(function () {
+    const bar = document.getElementById('pdpBuyBar');
+    const main = document.getElementById('addToCartBtn');
+    const barBtn = document.getElementById('pdpBuyBarBtn');
+    if (!bar || !main || !barBtn || !('IntersectionObserver' in window)) return;
+    const priceMain = document.querySelector('.pdp-price-main');
+    const barPrice = document.getElementById('pdpBuyBarPrice');
+    const setVisible = (on) => {
+        on = on && !main.disabled && window.innerWidth < 992;
+        bar.classList.toggle('is-visible', on);
+        bar.setAttribute('aria-hidden', on ? 'false' : 'true');
+        barBtn.tabIndex = on ? 0 : -1;
+        document.body.classList.toggle('pdp-buybar-on', on);
+    };
+    new IntersectionObserver((entries) => {
+        entries.forEach(e => {
+            if (barPrice && priceMain) barPrice.textContent = priceMain.textContent.trim();
+            barBtn.textContent = main.classList.contains('is-in-cart') ? '{{ __('Dans le panier') }}' : '{{ __('Ajouter au panier') }}';
+            setVisible(!e.isIntersecting && e.boundingClientRect.top < 0);
+        });
+    }, { threshold: 0 }).observe(main);
+    barBtn.addEventListener('click', () => {
+        main.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        main.click();
+    });
+})();
+
 function pdpZoom(e) {
     // Zoom disabled on product image
 }
@@ -1580,7 +1667,7 @@ function pdpSelectVariant(button) {
     if (waFloat && waFloat.href) {
         try {
             const waUrl = new URL(waFloat.href);
-            const appName = @json(setting('app_name', 'Wina Shop'));
+            const appName = @json(setting('app_name', 'cameralik'));
             const prodName = @json($product->name);
             const prodUrl = @json($productShareUrl);
             const locale = '{{ app()->getLocale() }}';
@@ -1656,9 +1743,24 @@ function pdpAddToCart(event) {
     const quantity = qtyInput ? (parseInt(qtyInput.value) || 1) : 1;
     const productId = {{ $product->id }};
 
-    if (typeof window.addToCart === 'function') {
-        window.addToCart(productId, quantity, btn, false, selectedVariantId);
+    if (typeof window.addToCart !== 'function') return;
+
+    // Accessory box ticked: add it quietly first, then the product, so the panel shows both
+    const bump = document.getElementById('pdpBump');
+    if (bump && bump.checked && !bump.disabled) {
+        window.clkQuietAdd = true;
+        Promise.resolve(window.addToCart(parseInt(bump.value), 1, document.createElement('span'), true))
+            .catch(() => {})
+            .finally(() => {
+                window.clkQuietAdd = false;
+                bump.checked = false;
+                bump.disabled = true;
+                bump.closest('.clk-bump')?.classList.add('is-added');
+                window.addToCart(productId, quantity, btn, false, selectedVariantId);
+            });
+        return;
     }
+    window.addToCart(productId, quantity, btn, false, selectedVariantId);
 }
 
 function pdpCommanderAction(event) {

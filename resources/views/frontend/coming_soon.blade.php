@@ -6,7 +6,7 @@
     <meta http-equiv="X-UA-Compatible" content="ie=edge">
     
     <title>{{ setting('app_name', 'Full Frame House') }} &mdash; {{ __('Ouverture Prochaine | Matériel Cinéma & Photo') }}</title>
-    <meta name="description" content="La référence du matériel vidéo, cinéma et photographie au Maroc prépare son lancement officiel. Bientôt disponible à Casablanca et en livraison express dans tout le Royaume.">
+    <meta name="description" content="La référence du matériel vidéo, cinéma et photographie au Maroc prépare son lancement officiel. Bientôt disponible en ligne, avec une livraison rapide dans tout le Royaume.">
     <meta name="robots" content="noindex, nofollow">
 
     <!-- Favicon -->
@@ -29,10 +29,10 @@
             --cs-bg-card: rgba(18, 20, 29, 0.75);
             --cs-border: rgba(255, 255, 255, 0.08);
             --cs-border-glow: rgba(239, 68, 68, 0.35);
-            --cs-red: #ef4444;
-            --cs-red-hover: #dc2626;
-            --cs-text-light: #f8fafc;
-            --cs-text-muted: #94a3b8;
+            --cs-red: #ea5f12;
+            --cs-red-hover: #ea5f12;
+            --cs-text-light: #fafaf9;
+            --cs-text-muted: #9b9b9b;
         }
 
         * {
@@ -59,7 +59,7 @@
             transform: translateX(-50%);
             width: 700px;
             height: 500px;
-            background: radial-gradient(circle, rgba(239, 68, 68, 0.18) 0%, rgba(220, 38, 38, 0.04) 50%, transparent 75%);
+            background: radial-gradient(circle, rgba(239, 68, 68, 0.18) 0%, rgba(234, 95, 18, 0.04) 50%, transparent 75%);
             filter: blur(80px);
             z-index: 0;
             pointer-events: none;
@@ -140,7 +140,7 @@
         }
 
         .text-gradient-red {
-            background: linear-gradient(135deg, #ffffff 30%, #fca5a5 70%, #ef4444 100%);
+            background: linear-gradient(135deg, #ffffff 30%, #fca5a5 70%, #ea5f12 100%);
             -webkit-background-clip: text;
             -webkit-text-fill-color: transparent;
         }
@@ -237,7 +237,7 @@
         }
 
         .btn-cs-notify {
-            background: linear-gradient(135deg, var(--cs-red) 0%, #b91c1c 100%);
+            background: linear-gradient(135deg, var(--cs-red) 0%, #c24e0c 100%);
             color: #ffffff;
             border: none;
             border-radius: 50px;
@@ -371,7 +371,7 @@
                         <span class="pulse-led"></span>
                         <span class="fw-semibold text-white">Lancement Prochain</span>
                         <span class="opacity-50">&bull;</span>
-                        <span class="d-none d-sm-inline">Casablanca, Maroc</span>
+                        <span class="d-none d-sm-inline">Maroc</span>
                     </div>
                 </div>
             </div>
@@ -496,8 +496,8 @@
                                     <div class="pillar-icon-box">
                                         <i class="fas fa-file-invoice"></i>
                                     </div>
-                                    <div class="pillar-title">Facture ICE & Garantie</div>
-                                    <p class="pillar-desc">Facturation officielle avec ICE pour entreprises, matériel certifié neuf et support local.</p>
+                                    <div class="pillar-title">Facture avec ICE</div>
+                                    <p class="pillar-desc">Facturation officielle avec ICE pour entreprises et support local.</p>
                                 </div>
                             </div>
                         </div>
@@ -513,7 +513,7 @@
                 <div class="d-flex flex-column flex-md-row align-items-center justify-content-between gap-3 text-center text-md-start">
                     <div>
                         <div class="text-white fw-semibold mb-1">&copy; {{ date('Y') }} {{ $appName }} &bull; Tous droits réservés.</div>
-                        <div class="text-muted small">Showroom Casablanca &bull; Livraison express partout au Maroc.</div>
+                        <div class="text-muted small">Livraison rapide partout au Maroc.</div>
                     </div>
                     <div class="d-flex align-items-center gap-3">
                         <a href="mailto:{{ $companyEmail }}" class="text-muted text-decoration-none small hover-white">

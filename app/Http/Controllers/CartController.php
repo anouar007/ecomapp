@@ -309,6 +309,28 @@ class CartController extends Controller
     }
 
     /**
+     * The "Ajouté au panier" panel: what was just added, what goes with it, and the cart total.
+     */
+    public function added(int $id)
+    {
+        $product = Product::with(['images', 'productCategory', 'brand'])->findOrFail($id);
+        $cart = session()->get('cart', []);
+        $inCartIds = \App\Services\CrossSellService::cartProductIds();
+        $suggestions = \App\Services\CrossSellService::goesWith($product, 3, $inCartIds, \App\Services\CrossSellService::cartDepartments());
+
+        $total = 0;
+        foreach ($cart as $line) {
+            $total += $line['price'] * $line['quantity'];
+        }
+        $count = array_sum(array_column($cart, 'quantity'));
+
+        return response()->json([
+            'html' => view('frontend.cart.partials.added-panel', compact('product', 'suggestions', 'total', 'count', 'inCartIds'))->render(),
+            'cartCount' => $count,
+        ]);
+    }
+
+    /**
      * Return mini-cart footer HTML for AJAX refresh.
      */
     public function miniCartFooter()

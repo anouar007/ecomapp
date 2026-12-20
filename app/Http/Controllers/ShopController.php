@@ -15,6 +15,16 @@ class ShopController extends Controller
     /**
      * Display a listing of products.
      */
+    /**
+     * Shopping by use: each entry gathers the departments a shopper needs for that kind of work.
+     */
+    public const USES = [
+        'photo'   => ['label' => 'Photo', 'sub' => 'Boîtiers, objectifs', 'icon' => 'camera', 'categories' => ['camera', 'objectifs']],
+        'video'   => ['label' => 'Vidéo et vlog', 'sub' => 'Caméras, stabilisateurs', 'icon' => 'video', 'categories' => ['camera', 'stabilisateurs', 'son']],
+        'podcast' => ['label' => 'Podcast', 'sub' => 'Micros, lumière', 'icon' => 'mic', 'categories' => ['materiel-de-podcast', 'son']],
+        'studio'  => ['label' => 'Studio', 'sub' => 'Éclairage, trépieds', 'icon' => 'light', 'categories' => ['lumieres-materiel-de-studio', 'trepieds']],
+    ];
+
     public function index(Request $request)
     {
         $search = $request->get('q', '');
@@ -44,6 +54,21 @@ class ShopController extends Controller
             sort: $sort
         );
 
+        $activeUse = array_key_exists((string) $request->get('use'), self::USES) && empty($categorySlug)
+            ? (string) $request->get('use')
+            : null;
+        if ($activeUse) {
+            $useSlugs = self::USES[$activeUse]['categories'];
+            $query->where(function ($q) use ($useSlugs) {
+                $q->whereHas('productCategory', fn ($c) => $c->whereIn('slug', $useSlugs))
+                  ->orWhereHas('categories', fn ($c) => $c->whereIn('categories.slug', $useSlugs));
+            });
+        }
+
+        if ($request->boolean('in_stock')) {
+            $query->where('products.stock', '>', 0);
+        }
+
         $products = $query->with(['images', 'productCategory', 'brand', 'activeTags'])
             ->withCount('reviews')
             ->withAvg('reviews', 'rating')
@@ -67,7 +92,7 @@ class ShopController extends Controller
         $activeCategory = $categories->where('slug', $categorySlug)->first();
         $activeCategoryTitle = $activeCategory 
             ? $activeCategory->name 
-            : ($request->filled('q') ? __('Résultats pour ":q"', ['q' => $request->q]) : __('Tout le matériel'));
+            : ($request->filled('q') ? __('Résultats pour ":q"', ['q' => $request->q]) : ($activeUse ? self::USES[$activeUse]['label'] : __('Tout le matériel')));
 
         // Track Category View and Search Query
         if ($activeCategory && (int) $request->get('page', 1) <= 1) {
@@ -77,7 +102,13 @@ class ShopController extends Controller
             \App\Services\ViewTrackingService::trackSearch($search, $products->total(), $request);
         }
 
+        $uses = self::USES;
+        $setupBand = \App\Services\CrossSellService::setupBand();
+
         $viewData = compact(
+            'uses',
+            'activeUse',
+            'setupBand',
             'products',
             'categories',
             'activeCategory',

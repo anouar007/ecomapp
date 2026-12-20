@@ -2647,25 +2647,25 @@ a {
 
     #mobileBrandDropdownMenu .dropdown-item:active,
     #mobileBrandDropdownMenu .dropdown-item:hover {
-        background-color: #f8fafc !important;
+        background-color: #fafaf9 !important;
         color: #111827 !important;
     }
 
     #mobileBrandDropdownMenu .dropdown-item.active {
         background-color: #fff5f5 !important;
-        border-color: rgba(220, 38, 38, 0.2) !important;
-        color: #dc2626 !important;
+        border-color: rgba(234, 95, 18, 0.2) !important;
+        color: #ea5f12 !important;
     }
 
     #mobileBrandDropdownMenu .dropdown-item.active .brand-item-name,
     #mobileBrandDropdownMenu .dropdown-item.active span.fw-medium {
-        color: #dc2626 !important;
+        color: #ea5f12 !important;
         font-weight: 700 !important;
     }
 
     #mobileBrandDropdownMenu .dropdown-item.active .brand-count-badge {
-        background: #fee2e2 !important;
-        color: #dc2626 !important;
+        background: #fdf0e7 !important;
+        color: #ea5f12 !important;
     }
 }
 
@@ -2675,7 +2675,7 @@ a {
     left: 0;
     right: 0;
     bottom: 0;
-    background: rgba(15, 23, 42, 0.35);
+    background: rgba(16, 16, 16, 0.35);
     backdrop-filter: blur(2px);
     -webkit-backdrop-filter: blur(2px);
     z-index: 1015;
@@ -3205,7 +3205,7 @@ a {
     font-weight: 700;
     letter-spacing: .1em;
     text-transform: uppercase;
-    color: var(--brand-red, #dc2626);
+    color: var(--brand-red, #ea5f12);
     margin-bottom: 10px;
 }
 
@@ -3302,9 +3302,9 @@ a {
 }
 
 .pdp-stock-badge--out {
-    background: rgba(220, 38, 38, 0.09);
+    background: rgba(234, 95, 18, 0.09);
     border: 0.1em solid rgb(200 16 47 / 43%) !important;
-    color: #dc2626;
+    color: #ea5f12;
 }
 
 /* Description — full display without scroll */
@@ -3685,7 +3685,7 @@ a {
 }
 
 .category-row-section.bg-surface {
-    background: linear-gradient(to right, #f8fafc, #f1f5f9);
+    background: linear-gradient(to right, #fafaf9, #f2f2ef);
 }
 
 .product-card-v2 {

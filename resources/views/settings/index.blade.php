@@ -816,7 +816,6 @@
                                     <select name="settings[language]" class="form-select rounded-3">
                                         <option value="fr" {{ setting('language') == 'fr' ? 'selected' : '' }}>Français (French)</option>
                                         <option value="en" {{ setting('language') == 'en' ? 'selected' : '' }}>English</option>
-                                        <option value="ar" {{ setting('language') == 'ar' ? 'selected' : '' }}>العربية (Arabic)</option>
                                     </select>
                                 </div>
 

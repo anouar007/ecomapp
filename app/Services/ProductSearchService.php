@@ -471,7 +471,9 @@ class ProductSearchService
             // Sorting
             switch ($sort) {
                 case 'price_asc':
-                    $query->orderByRaw('COALESCE(NULLIF(products.sale_price, 0), products.price) ASC');
+                    // "Sur devis" (no price) goes after every priced product
+                    $query->orderByRaw('CASE WHEN COALESCE(NULLIF(products.sale_price, 0), products.price, 0) > 0 THEN 0 ELSE 1 END')
+                          ->orderByRaw('COALESCE(NULLIF(products.sale_price, 0), products.price) ASC');
                     break;
                 case 'price_desc':
                     $query->orderByRaw('COALESCE(NULLIF(products.sale_price, 0), products.price) DESC');
@@ -492,7 +494,9 @@ class ProductSearchService
         // No search query: standard sorting
         switch ($sort) {
             case 'price_asc':
-                $query->orderByRaw('COALESCE(NULLIF(products.sale_price, 0), products.price) ASC');
+                // "Sur devis" (no price) goes after every priced product
+                    $query->orderByRaw('CASE WHEN COALESCE(NULLIF(products.sale_price, 0), products.price, 0) > 0 THEN 0 ELSE 1 END')
+                          ->orderByRaw('COALESCE(NULLIF(products.sale_price, 0), products.price) ASC');
                 break;
             case 'price_desc':
                 $query->orderByRaw('COALESCE(NULLIF(products.sale_price, 0), products.price) DESC');

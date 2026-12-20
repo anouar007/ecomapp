@@ -8,8 +8,6 @@
     <loc>{{ url('/') }}</loc>
     <xhtml:link rel="alternate" hreflang="fr" href="{{ url('/') }}"/>
     <xhtml:link rel="alternate" hreflang="fr-MA" href="{{ url('/') }}"/>
-    <xhtml:link rel="alternate" hreflang="ar" href="{{ url('/') }}?lang=ar"/>
-    <xhtml:link rel="alternate" hreflang="ar-MA" href="{{ url('/') }}?lang=ar"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="{{ url('/') }}"/>
     <changefreq>daily</changefreq>
     <priority>1.0</priority>
@@ -21,8 +19,6 @@
     <loc>{{ route('shop.index') }}</loc>
     <xhtml:link rel="alternate" hreflang="fr" href="{{ route('shop.index') }}"/>
     <xhtml:link rel="alternate" hreflang="fr-MA" href="{{ route('shop.index') }}"/>
-    <xhtml:link rel="alternate" hreflang="ar" href="{{ route('shop.index') }}?lang=ar"/>
-    <xhtml:link rel="alternate" hreflang="ar-MA" href="{{ route('shop.index') }}?lang=ar"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="{{ route('shop.index') }}"/>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
@@ -35,8 +31,6 @@
     <loc>{{ route('about') }}</loc>
     <xhtml:link rel="alternate" hreflang="fr" href="{{ route('about') }}"/>
     <xhtml:link rel="alternate" hreflang="fr-MA" href="{{ route('about') }}"/>
-    <xhtml:link rel="alternate" hreflang="ar" href="{{ route('about') }}?lang=ar"/>
-    <xhtml:link rel="alternate" hreflang="ar-MA" href="{{ route('about') }}?lang=ar"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="{{ route('about') }}"/>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
@@ -44,14 +38,12 @@
   </url>
   @endif
 
-  {{-- Contact & Showroom Page --}}
+  {{-- Contact Page --}}
   @if(Route::has('contact'))
   <url>
     <loc>{{ route('contact') }}</loc>
     <xhtml:link rel="alternate" hreflang="fr" href="{{ route('contact') }}"/>
     <xhtml:link rel="alternate" hreflang="fr-MA" href="{{ route('contact') }}"/>
-    <xhtml:link rel="alternate" hreflang="ar" href="{{ route('contact') }}?lang=ar"/>
-    <xhtml:link rel="alternate" hreflang="ar-MA" href="{{ route('contact') }}?lang=ar"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="{{ route('contact') }}"/>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
@@ -67,8 +59,6 @@
     <loc>{{ $catUrl }}</loc>
     <xhtml:link rel="alternate" hreflang="fr" href="{{ $catUrl }}"/>
     <xhtml:link rel="alternate" hreflang="fr-MA" href="{{ $catUrl }}"/>
-    <xhtml:link rel="alternate" hreflang="ar" href="{{ $catUrl }}&amp;lang=ar"/>
-    <xhtml:link rel="alternate" hreflang="ar-MA" href="{{ $catUrl }}&amp;lang=ar"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="{{ $catUrl }}"/>
     <changefreq>daily</changefreq>
     <priority>0.85</priority>
@@ -86,8 +76,6 @@
     <loc>{{ $brandUrl }}</loc>
     <xhtml:link rel="alternate" hreflang="fr" href="{{ $brandUrl }}"/>
     <xhtml:link rel="alternate" hreflang="fr-MA" href="{{ $brandUrl }}"/>
-    <xhtml:link rel="alternate" hreflang="ar" href="{{ $brandUrl }}&amp;lang=ar"/>
-    <xhtml:link rel="alternate" hreflang="ar-MA" href="{{ $brandUrl }}&amp;lang=ar"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="{{ $brandUrl }}"/>
     <changefreq>weekly</changefreq>
     <priority>0.80</priority>
@@ -104,10 +92,6 @@
     <loc>{{ $prodUrl }}</loc>
     <xhtml:link rel="alternate" hreflang="fr" href="{{ $prodUrl }}"/>
     <xhtml:link rel="alternate" hreflang="fr-MA" href="{{ $prodUrl }}"/>
-    <xhtml:link rel="alternate" hreflang="ar" href="{{ $prodUrl }}?lang=ar"/>
-    <xhtml:link rel="alternate" hreflang="ar-MA" href="{{ $prodUrl }}?lang=ar"/>
-    <xhtml:link rel="alternate" hreflang="en" href="{{ $prodUrl }}?lang=en"/>
-    <xhtml:link rel="alternate" hreflang="en-MA" href="{{ $prodUrl }}?lang=en"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="{{ $prodUrl }}"/>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
@@ -118,7 +102,7 @@
     <image:image>
       <image:loc>{{ str_starts_with($product->thumbnail, 'http') ? $product->thumbnail : url($product->thumbnail) }}</image:loc>
       <image:title>{{ htmlspecialchars($product->name, ENT_XML1, 'UTF-8') }}</image:title>
-      <image:caption>{{ htmlspecialchars($product->name . ' au Maroc — ' . setting('app_name', 'WINA SHOP') . ' Casablanca', ENT_XML1, 'UTF-8') }}</image:caption>
+      <image:caption>{{ htmlspecialchars($product->name . ' au Maroc — ' . setting('app_name', 'WINA SHOP'), ENT_XML1, 'UTF-8') }}</image:caption>
     </image:image>
     @endif
 
@@ -134,7 +118,7 @@
     <image:image>
       <image:loc>{{ $galUrl }}</image:loc>
       <image:title>{{ htmlspecialchars($product->name . ' - Vue détaillée', ENT_XML1, 'UTF-8') }}</image:title>
-      <image:caption>{{ htmlspecialchars($product->name . ' matériel professionnel garanti au Maroc', ENT_XML1, 'UTF-8') }}</image:caption>
+      <image:caption>{{ htmlspecialchars($product->name . ' matériel professionnel au Maroc', ENT_XML1, 'UTF-8') }}</image:caption>
     </image:image>
     @endif
     @endforeach
@@ -150,7 +134,6 @@
   <url>
     <loc>{{ $pageUrl }}</loc>
     <xhtml:link rel="alternate" hreflang="fr" href="{{ $pageUrl }}"/>
-    <xhtml:link rel="alternate" hreflang="ar" href="{{ $pageUrl }}?lang=ar"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="{{ $pageUrl }}"/>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
