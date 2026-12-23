@@ -1,5 +1,6 @@
 /* Product page, in the Solina design language. Loaded after the legacy styles. */
-html body:not(.z1):not(.z2):not(.z3):not(.z4):not(.z5) .pdp-body { background: var(--solina-bg) !important; padding-top: 8px; }
+html body:has(.pdp-body) { background-color: #FFFFFF !important; }
+html body:not(.z1):not(.z2):not(.z3):not(.z4):not(.z5) .pdp-body { background: #FFFFFF !important; padding-top: 8px; }
 
 /* breadcrumb */
 html body:not(.z1):not(.z2):not(.z3):not(.z4):not(.z5) .pdp-crumbs, html body:not(.z1):not(.z2):not(.z3):not(.z4):not(.z5) .pdp-crumbs a { font-size: 12.5px; letter-spacing: .06em; color: var(--solina-muted) !important; }
