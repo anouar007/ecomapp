@@ -3,14 +3,14 @@
 @php
     $activeCategory = $categories->where('slug', request('category'))->first();
     $pageTitle = $activeCategory
-        ? ($activeCategory->name . ' — ' . setting('app_name', 'cameralik'))
-        : (request('q') ? 'Résultats pour "' . request('q') . '" — ' . setting('app_name', 'cameralik') : 'Catalogue Matériel Photo & Vidéo — ' . setting('app_name', 'cameralik'));
+        ? ($activeCategory->name . ' — ' . setting('app_name', 'Solina Gallery'))
+        : (request('q') ? 'Résultats pour "' . request('q') . '" — ' . setting('app_name', 'Solina Gallery') : 'Boutique — Objets décoratifs & Art de la table | ' . setting('app_name', 'Solina Gallery'));
     $pageDescription = $activeCategory
-        ? ('Découvrez notre gamme de ' . $activeCategory->name . '. Conseil avant achat et livraison rapide partout au Maroc.')
-        : 'Parcourez notre catalogue complet de matériel photo et vidéo, caméras, drones DJI, objectifs, stabilisateurs et éclairage studio au Maroc.';
+        ? ('Découvrez notre collection ' . $activeCategory->name . '. Pièces raffinées et livraison soignée partout au Maroc.')
+        : 'Explorez la collection Solina Gallery : cloches en verre gravé, présentoirs, sculptures décoratives en laiton, vases et art de la table. Livraison partout au Maroc et paiement à la livraison.';
     $pageKeywords = $activeCategory
-        ? ($activeCategory->name . ', ' . setting('app_name', 'cameralik') . ', acheter ' . $activeCategory->name . ' Maroc, prix ' . $activeCategory->name)
-        : setting('app_name', 'cameralik') . ', caméras cinéma, objectifs photo, stabilisateurs DJI, éclairage vidéo, Maroc';
+        ? ($activeCategory->name . ', ' . setting('app_name', 'Solina Gallery') . ', décoration intérieur Maroc, ' . $activeCategory->name . ' Casablanca')
+        : setting('app_name', 'Solina Gallery') . ', décoration intérieur Maroc, art de la table, cloche verre gravé, présentoir, statuette laiton, Casablanca';
 @endphp
 
 @section('meta_title', $pageTitle)
@@ -70,321 +70,114 @@
 @section('content')
 
 {{-- =============================================
-     SHOP HERO STRIP (Cinema Viewfinder Theme)
+     SHOP HERO STRIP (Solina Gallery Editorial)
      ============================================= --}}
 @php
     $activeCatModel = request('category') ? $categories->where('slug', request('category'))->first() : null;
-@endphp
-@php
     $shopCatLeads = [
-        '' => 'Boîtiers, objectifs, éclairage, son et accessoires, livrés rapidement partout au Maroc.',
-        'camera' => 'Hybrides, plein format et boîtiers pour créateurs.',
-        'objectifs' => 'Focales fixes, zooms et optiques spéciales pour toutes les montures.',
-        'lumieres-materiel-de-studio' => 'LED continues, flashs, softbox et pieds pour le studio comme le terrain.',
-        'son' => 'Micros sans fil, micros canon et enregistreurs pour un son propre.',
-        'stabilisateurs' => 'Gimbals, rigs et stabilisation pour des plans fluides.',
-        'sacs-de-camera' => 'Sacs à dos, valises rigides et sacoches pour transporter votre matériel.',
-        'trepieds' => 'Trépieds, monopodes et rotules fluides.',
-        'batterie-chargeur' => 'Batteries, V-mount et chargeurs rapides pour tenir toute la journée.',
-        'carte-memoire-lecteur' => 'Cartes CFexpress et SD haute vitesse, lecteurs de cartes.',
-        'accessoires' => 'Câbles, cages, supports et outils du quotidien.',
-        'materiel-de-podcast' => 'Kits podcast et diffusion prêts à brancher.',
-        'filtres-nd-cpl-polarise' => 'Filtres ND variables, polarisants et diffusion.',
-        'matte-box' => 'Matte box et pare-soleil pour maîtriser la lumière parasite.',
-        'accessoires-insta360' => 'Fixations, perches invisibles et étuis Insta360.',
-        'kit-de-nettoyage' => 'Kits de nettoyage capteur, poires et écouvillons.',
+        '' => 'Pièces décoratives, cloches ciselées, sculptures en laiton et art de la table livrés avec soin partout au Maroc.',
+        'cloches-et-presentoirs' => 'Cloches en verre gravé, présentoirs à étages et coupes sur pied aux finitions laiton et métal argenté.',
+        'art-de-la-table' => 'Porte-couverts ciselés, plateaux miroirs et pièces de service raffinées pour sublimer vos réceptions.',
+        'sculptures-et-statuettes' => 'Statuettes décoratives en laiton patiné et silhouettes sculpturales sur socle en bois noble.',
+        'vases-et-luminaire' => 'Vases cannelés champagne et bougeoirs architecturaux en pierre de travertin et laiton.',
     ];
-    $shopLead = request('q')
-        ? 'Les produits qui correspondent à votre recherche. Affinez avec les filtres ou essayez un autre mot-clé.'
-        : ($shopCatLeads[request('category', '')] ?? ($activeCatModel->description ?? $shopCatLeads['']));
-    $shopHeroBgs = [
-        'camera'                      => 'images/camera/slide_camera.jpg',
-        'objectifs'                   => 'images/camera/slide_lenses.jpg',
-        'lenses'                      => 'images/camera/slide_lenses.jpg',
-        'lumieres-materiel-de-studio' => 'images/camera/banner_studio_lighting.jpg',
-        'son'                         => 'images/camera/banner_mic_sound.jpg',
-        'stabilisateurs'              => 'images/camera/banner_osmo_pocket.jpg',
-        'sacs-de-camera'              => 'images/camera/slide_bags.jpg',
-        'trepieds'                    => 'images/camera/slide_tripods.jpg',
-        'batterie-chargeur'           => 'images/camera/slide_batteries.jpg',
-        'carte-memoire-lecteur'       => 'images/camera/slide_memory.jpg',
-        'accessoires'                 => 'images/camera/slide_accessoires.jpg',
-        'materiel-de-podcast'         => 'images/camera/banner_mic_sound.jpg',
-        'filtres-nd-cpl-polarise'     => 'images/camera/slide_nd_filters.jpg',
-        'matte-box'                   => 'images/camera/slide_filters.jpg',
-        'accessoires-insta360'        => 'images/camera/slide_insta360.jpg',
-        'kit-de-nettoyage'            => 'images/camera/slide_cleaning.jpg',
-        'gear'                        => 'images/camera/slide_gear.jpg',
-    ];
-    $shopHeroBg = asset($shopHeroBgs[request('category', '')] ?? 'images/camera/slide_camera.jpg');
 @endphp
-<section class="clk-page-head clk-shop-head wina-shop-head" style="background-image: url('{{ $shopHeroBg }}');">
-    <div class="wina-shop-head-overlay"></div>
-    <div class="clk-wrap position-relative" style="z-index: 2;"><div class="clk-shop-hero">
-        <nav class="clk-crumbs" aria-label="{{ __('Fil d\'Ariane') }}">
-            <a href="{{ url('/') }}">{{ __('Accueil') }}</a>
-            <span class="sep" aria-hidden="true">/</span>
-            @if($activeCatModel || request('q'))
-                <a href="{{ route('shop.index') }}">{{ __('Boutique') }}</a>
-                <span class="sep" aria-hidden="true">/</span>
-                <span aria-current="page">{{ $activeCatModel->name ?? __('Recherche') }}</span>
-            @else
-                <span aria-current="page">{{ __('Boutique') }}</span>
-            @endif
-        </nav>
-        <div class="clk-shop-head-row">
-            <div class="clk-shop-head-text">
-                <span class="wina-shop-kicker">
-                    <span class="wina-shop-dot" aria-hidden="true"></span>
-                    {{ __('CATALOGUE OFFICIEL MAROC') }}
-                </span>
-                <h1 class="clk-h1" id="categoryTitle">
-                    @if(request('q'))
-                        {{ __('Résultats pour') }} « {{ request('q') }} »
-                    @elseif($activeCatModel)
-                        {{ $activeCatModel->name }}
-                    @elseif(!empty($activeUse) && isset($uses[$activeUse]))
-                        {{ $uses[$activeUse]['label'] }}
-                    @else
-                        {{ __('Tout le catalogue') }}
-                    @endif
-                </h1>
-                <p class="clk-lead" id="shopHeadLead">{{ $shopLead }}</p>
-            </div>
-            <div class="clk-shop-head-count" aria-live="polite">
-                <strong id="shopHeadCount">{{ $products->total() }}</strong>
-                <span>{{ __('références') }}</span>
-            </div>
-        </div>
-    </div></div>
-</section>
+
 
 {{-- =============================================
      MAIN SHOP LAYOUT
      ============================================= --}}
 <section class="shop-body">
-    <div class="container-shop px-2 px-md-4">
-        {{-- ── MOBILE CATEGORY SELECTOR CARD (Prominent Full-width Dropdown) ── --}}
+    <div class="clk-wrap">
         @php
             $catIcons = [
-                'cameras-hybrides'            => 'fa-camera',
-                'camera'                      => 'fa-camera',
-                'objectifs-optiques'          => 'fa-circle-notch',
-                'objectifs'                   => 'fa-circle-notch',
-                'stabilisateurs-gimbals'      => 'fa-video',
-                'stabilisateurs'              => 'fa-video',
-                'eclairage-studio'            => 'fa-lightbulb',
-                'lumieres-materiel-de-studio' => 'fa-lightbulb',
-                'audio-micros-sans-fil'       => 'fa-microphone',
-                'son'                         => 'fa-microphone',
-                'drones-cine'                 => 'fa-helicopter',
-                'trepieds'                    => 'fa-expand-alt',
-                'sacs-de-camera'              => 'fa-suitcase',
-                'batterie-chargeur'           => 'fa-battery-full',
-                'carte-memoire-lecteur'       => 'fa-sd-card',
-                'materiel-de-podcast'         => 'fa-podcast',
-                'filtres-nd-cpl-polarise'     => 'fa-adjust',
-                'matte-box'                   => 'fa-film',
-                'accessoires-insta360'        => 'fa-cube',
-                'kit-de-nettoyage'            => 'fa-spray-can',
+                'cloches-et-presentoirs'   => 'fa-bell-concierge',
+                'art-de-la-table'          => 'fa-utensils',
+                'sculptures-et-statuettes' => 'fa-chess-knight',
+                'vases-et-luminaire'       => 'fa-seedling',
             ];
-            $currentMobileCat = $categories->where('slug', request('category'))->first();
-            $currentMobileCatImg = $currentMobileCat && !empty($currentMobileCat->image) && file_exists(public_path($currentMobileCat->image))
-                ? asset($currentMobileCat->image)
-                : null;
-            $currentMobileCatIcon = $currentMobileCat ? ($catIcons[$currentMobileCat->slug] ?? 'fa-tag') : 'fa-layer-group';
+            $totalActiveProducts = \App\Models\Product::where('status','active')->count();
         @endphp
 
+        <header class="solina-shop-head">
+            <h1 class="solina-shop-title" id="categoryTitle">
+                        @if(request('q'))
+                            {{ __('Résultats pour') }} « {{ request('q') }} »
+                        @elseif($activeCatModel)
+                            {{ $activeCatModel->name }}
+                        @elseif(!empty($activeUse) && isset($uses[$activeUse]))
+                            {{ $uses[$activeUse]['label'] }}
+                        @else
+                            {{ __('Toute la collection') }}
+                        @endif
+                    </h1>
+            <span aria-live="polite"><span class="shop-toolbar-count" id="desktopProductTotalBadge">{{ $products->total() }} {{ $products->total() === 1 ? __('pièce') : __('pièces') }}</span></span>
+        </header>
 
-
-        {{-- ── MOBILE HORIZONTAL CATEGORY SCROLLER STRIP (Direct Category Pills) ── --}}
+        {{-- ── VISIBLE COLLECTION FILTER PILLS BAR (Desktop & Mobile) ── --}}
         <button type="button" class="d-none" id="mobileCategoryDropdownBtn" aria-hidden="true"></button>
-        <div class="shop-mobile-categories-wrap d-none mb-2">
-            <div class="shop-mobile-cat-scroll">
-                <button type="button" class="mobile-cat-pill {{ !request('category') ? 'active' : '' }}" data-slug="" data-name="{{ __('Tout le catalogue') }}">
-                    <i class="fas fa-th-large"></i>
-                    <span>{{ __('Tous') }}</span>
-                    <span class="mobile-cat-badge">{{ \App\Models\Product::where('status','active')->count() }}</span>
-                </button>
-                @foreach($categories as $cat)
-                @php
-                    $cIcon = !empty($cat->icon) ? (str_starts_with($cat->icon, 'fa') ? $cat->icon : 'fas fa-' . $cat->icon) : ($catIcons[$cat->slug] ?? 'fas fa-camera');
-                    $cImg = $cat->image_url;
-                @endphp
-                <button type="button" class="mobile-cat-pill {{ request('category') == $cat->slug ? 'active' : '' }}" data-slug="{{ $cat->slug }}" data-name="{{ $cat->name }}">
-                    @if($cImg)
-                        <img src="{{ $cImg }}" alt="{{ $cat->name }}" width="20" height="20" class="mobile-cat-pill-img" loading="lazy" onerror="this.style.display='none'; if(this.nextElementSibling) this.nextElementSibling.style.display='inline-flex';">
-                        <i class="{{ $cIcon }}" style="display: none;"></i>
-                    @else
-                        <i class="{{ $cIcon }}"></i>
-                    @endif
-                    <span>{{ $cat->name }}</span>
-                    <span class="mobile-cat-badge">{{ $cat->products_count }}</span>
-                </button>
-                @endforeach
-            </div>
-        </div>
-
-        {{-- ── MOBILE STICKY CONTROL TOOLBAR (Filters, Brands Dropdown, Sort) ── --}}
         @php
-            $toolbarBrands = $smartBrands ?? collect();
-            $activeBrandName = isset($activeBrand) && $activeBrand ? $activeBrand->name : '';
+            // picture of each collection: the one set in the admin, else its newest product
+            $newestByCat = \App\Models\Product::where('status', 'active')->whereIn('category_id', $categories->pluck('id'))
+                ->latest('id')->get()->unique('category_id')->keyBy('category_id');
+            $catThumbs = $categories->mapWithKeys(fn ($c) => [$c->id => $c->image_url ?: ($newestByCat[$c->id]->thumbnail ?? null)]);
+            // parents first, each followed by its sub-collections
+            $topCats = $categories->filter(fn ($c) => !$c->parent_id || !$categories->contains('id', $c->parent_id));
+            $orderedCats = $topCats->flatMap(fn ($c) => collect([$c])->concat($categories->where('parent_id', $c->id)));
         @endphp
-        <div class="shop-mobile-toolbar d-lg-none">
-            <div class="shop-mobile-toolbar-row d-flex">
-                {{-- 1. Filter trigger button --}}
-                <button type="button" class="btn-mobile-tool m-auto" data-bs-toggle="offcanvas" data-bs-target="#shopFilterSheet" id="mobileFilterTrigger">
-                    <i class="fas fa-sliders-h text-danger flex-shrink-0"></i>
-                    <span class="text-truncate">{{ __('Filtres') }}</span>
-                    <span class="badge rounded-pill bg-danger d-none ms-0.5" id="mobileFilterBadge">0</span>
-                </button>
-
-                {{-- 2. Brand Dropdown --}}
-                <div class="dropdown m-auto" id="mobileBrandDropdownContainer" style="{{ $toolbarBrands->isEmpty() ? 'display: none;' : '' }}">
-                    <button class="btn-mobile-tool justify-content-between {{ $activeBrandName ? 'has-brand' : '' }}" 
-                            type="button" 
-                            id="mobileBrandDropdownBtn" 
-                            data-bs-toggle="dropdown" 
-                            data-bs-display="static"
-                            data-bs-auto-close="outside"
-                            aria-expanded="false">
-                        <span class="d-flex align-items-center gap-1.5 text-truncate">
-                            <i class="fas fa-tags text-danger flex-shrink-0" style="font-size: 0.8rem;"></i>
-                            <span class="text-truncate" id="mobileBrandLabel">{{ $activeBrandName ? $activeBrandName : __('Marque') }}</span>
-                        </span>
-                        <i class="fas fa-chevron-down opacity-50 ms-0.5 flex-shrink-0" style="font-size: 0.6rem;"></i>
-                    </button>
-                    <div class="dropdown-menu shadow-lg border-0" 
-                         aria-labelledby="mobileBrandDropdownBtn" 
-                         id="mobileBrandDropdownMenu">
-                        {{-- Header with title, count, reset & close --}}
-                        <div class="d-flex align-items-center justify-content-between px-2 py-2 mb-2 border-bottom">
-                            <div class="d-flex align-items-center gap-2">
-                                <span class="fw-bold text-dark text-uppercase d-flex align-items-center gap-1.5" style="letter-spacing: 0.5px; font-size: 0.8rem;">
-                                    <i class="fas fa-tags text-danger"></i>{{ __('Marques') }}
-                                </span>
-                                <span class="badge rounded-pill bg-light text-muted border px-2 py-0.5" id="mobileBrandCountBadge" style="font-size: 0.68rem; font-weight: 600;">
-                                    {{ $toolbarBrands->count() }} {{ __('marques') }}
-                                </span>
-                            </div>
-                            <div class="d-flex align-items-center gap-2">
-                                <button type="button" class="btn btn-link btn-sm text-decoration-none text-danger p-0 shop-brand-link" 
-                                        id="mobileBrandResetLink" 
-                                        data-slug="" 
-                                        data-name="{{ __('Toutes les marques') }}" 
-                                        style="font-size: 0.74rem; font-weight: 600; {{ !request('brand') ? 'display: none;' : '' }}">
-                                    <i class="fas fa-undo-alt me-1"></i>{{ __('Effacer') }}
-                                </button>
-                                <button type="button" class="btn btn-sm btn-light rounded-circle p-0 d-flex align-items-center justify-content-center" 
-                                        id="mobileBrandCloseBtn" 
-                                        style="width: 28px; height: 28px; border: 1px solid rgba(0,0,0,0.06);" 
-                                        aria-label="{{ __('Fermer') }}">
-                                    <i class="fas fa-times text-muted" style="font-size: 0.75rem;"></i>
-                                </button>
-                            </div>
-                        </div>
-
-                        
-
-                        {{-- Scrollable List of Brands --}}
-                        <div class="mobile-brand-list-wrap" id="mobileBrandListWrap">
-                            {{-- Option: Toutes les marques --}}
-                            <button type="button" class="dropdown-item rounded-3 py-2 px-2.5 d-flex align-items-center justify-content-between shop-brand-link mb-1 {{ !request('brand') ? 'active' : '' }}" 
-                                    data-slug="" 
-                                    data-name="{{ __('Toutes les marques') }}"
-                                    id="mobileBrandItemAll">
-                                <span class="d-flex align-items-center gap-2.5 text-truncate me-2">
-                                    <span class="cat-slot-box" style="width: 28px; height: 28px; display: inline-flex; align-items: center; justify-content: center; background: #f2f2ef; border-radius: 8px; flex-shrink: 0;">
-                                        <i class="fas fa-th-large text-muted" style="font-size: 0.75rem;"></i>
-                                    </span>
-                                    <span class="fw-medium text-truncate" style="font-size: 0.86rem;">{{ __('Toutes les marques') }}</span>
-                                </span>
-                            </button>
-
-                            {{-- Individual Brands --}}
-                            <div id="mobileBrandItemsContainer">
-                                @foreach($toolbarBrands as $b)
-                                <button type="button" class="dropdown-item rounded-3 py-2 px-2.5 d-flex align-items-center justify-content-between shop-brand-link mb-1 {{ request('brand') == $b->slug ? 'active' : '' }}" 
-                                        data-slug="{{ $b->slug }}" 
-                                        data-name="{{ $b->name }}">
-                                    <span class="d-flex align-items-center gap-2.5 text-truncate me-2">
-                                        <span class="cat-slot-box" style="width: 28px; height: 28px; display: inline-flex; align-items: center; justify-content: center; background: #ffffff; border: 1px solid #f2f2ef; border-radius: 8px; flex-shrink: 0; box-shadow: 0 1px 2px rgba(0,0,0,0.04);">
-                                            @if($b->logo)
-                                                <img src="{{ $b->logo_url }}" alt="{{ $b->name }}" width="20" height="20" class="cat-slot-media" style="object-fit: contain; max-height: 20px; max-width: 24px;" loading="lazy" onerror="this.style.display='none'; if(this.nextElementSibling) this.nextElementSibling.style.display='inline-flex';">
-                                                <i class="fas fa-tag text-muted" style="display: none; font-size: 0.75rem;"></i>
-                                            @else
-                                                <i class="fas fa-tag text-muted" style="font-size: 0.75rem;"></i>
-                                            @endif
-                                        </span>
-                                        <span class="fw-medium text-truncate brand-item-name" style="font-size: 0.86rem;">{{ $b->name }}</span>
-                                    </span>
-                                    <div class="d-flex align-items-center gap-2 flex-shrink-0">
-                                        <span class="badge rounded-pill brand-count-badge" style="font-size: 0.7rem; font-weight: 600; padding: 3px 8px; background: #f2f2ef; color: #6d6d6d;">{{ $b->products_count }}</span>
-                                    </div>
-                                </button>
-                                @endforeach
-                            </div>
-
-                            <div class="text-center py-3 text-muted small" id="mobileBrandNoResults" style="display: none; font-size: 0.8rem;">
-                                <i class="fas fa-search me-1.5 opacity-50"></i>{{ __('Aucune marque trouvée') }}
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                {{-- 3. Sort Dropdown --}}
-                <div class="dropdown m-auto">
-                    <button class="btn-mobile-tool justify-content-between" type="button" id="mobileSortDropdownBtn" data-bs-toggle="dropdown" aria-expanded="false">
-                        <span class="d-flex align-items-center gap-1 text-truncate">
-                            <i class="fas fa-sort-amount-down text-muted flex-shrink-0" style="font-size: 0.8rem;"></i>
-                            <span class="text-truncate" id="mobileSortLabel">{{ __('Nouveautés') }}</span>
-                        </span>
-                        <i class="fas fa-chevron-down opacity-50 ms-0.5 flex-shrink-0" style="font-size: 0.6rem;"></i>
-                    </button>
-                    <ul class="dropdown-menu dropdown-menu-end shadow-lg border-0 rounded-4 p-2" aria-labelledby="mobileSortDropdownBtn" style="min-width: 190px; z-index: 1095;">
-                        <li><button class="dropdown-item rounded-3 py-2 mobile-sort-item {{ request('sort') == 'newest' || !request('sort') ? 'active' : '' }}" type="button" data-sort="newest"><i class="fas fa-clock me-2"></i>{{ __('Nouveautés') }}</button></li>
-                        <li><button class="dropdown-item rounded-3 py-2 mobile-sort-item {{ request('sort') == 'price_asc' ? 'active' : '' }}" type="button" data-sort="price_asc"><i class="fas fa-arrow-up-1-9 me-2"></i>{{ __('Prix : Croissant') }}</button></li>
-                        <li><button class="dropdown-item rounded-3 py-2 mobile-sort-item {{ request('sort') == 'price_desc' ? 'active' : '' }}" type="button" data-sort="price_desc"><i class="fas fa-arrow-down-9-1 me-2"></i>{{ __('Prix : Décroissant') }}</button></li>
-                    </ul>
-                </div>
-
-            </div>
-
-            {{-- Removable Filter Chips (Left) & Result Count + Clear All (Right) --}}
-            <div class="mobile-active-strip d-flex align-items-center justify-content-between gap-2 pt-2">
-                <div class="mobile-chips-scroll" id="mobileActiveChipsContainer"></div>
-                <div class="d-flex align-items-center gap-2 ms-auto flex-shrink-0">
-                    <div class="mobile-results-count text-muted text-nowrap">
-                        <span id="mobileProductTotal" class="fw-bold text-dark">{{ $products->total() }}</span> {{ __('produits') }}
-                    </div>
-                    <span class="mobile-chip-clear d-none" id="mobileClearAllBtn" onclick="resetAllFilters()">{{ __('Effacer tout') }}</span>
-                </div>
-            </div>
-        </div>
-
-        {{-- Mobile Brand Backdrop Overlay --}}
-        <div id="mobileBrandBackdrop" class="mobile-brand-backdrop d-none"></div>
-
-        <div class="row gx-0 gx-lg-3 gx-xl-4 gy-3 gy-lg-4 align-items-start">
-
-            {{-- ── PRODUCT GRID ── --}}
-            <div class="col-12 shop-main-col">
-                {{-- Toolbar (Desktop only) --}}
-                <div class="shop-toolbar clk-deck mb-3 d-none d-lg-flex align-items-center justify-content-between gap-3">
-                    <div class="shop-toolbar-left flex-shrink-0 d-flex align-items-center gap-2.5">
-                        <span class="shop-toolbar-count" id="desktopProductTotalBadge">{{ $products->total() }} {{ __('produits') }}</span>
-                    </div>
+                {{-- Search and filters --}}
+                <div class="shop-toolbar d-flex align-items-center justify-content-between gap-3">
 
                     <div class="shop-toolbar-right d-flex align-items-center gap-2.5 flex-grow-1 justify-content-end">
+                        <div class="clk-pop solina-cat-pop flex-shrink-0" id="solinaCatPop">
+                            <button type="button" class="clk-pop-btn solina-cat-btn {{ request('category') ? 'has-value' : '' }}" id="solinaCatBtn" aria-expanded="false" aria-controls="solinaCatMenu" aria-haspopup="true">
+                                <i class="fas fa-layer-group" aria-hidden="true"></i>
+                                <span class="solina-cat-btn-label" id="solinaCatLabel">{{ request('category') ? ($categories->firstWhere('slug', request('category'))->name ?? __('Collections')) : __('Toutes les pièces') }}</span>
+                                <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                            </button>
+                            <div class="clk-pop-panel solina-cat-menu" id="solinaCatMenu" role="group" aria-label="{{ __('Collections') }}" hidden>
+                                @if($categories->count() > 6)
+                                <input type="search" class="solina-cat-filter" id="solinaCatFilter" placeholder="{{ __('Rechercher une collection…') }}" aria-label="{{ __('Rechercher une collection') }}" autocomplete="off">
+                                @endif
+                                <button type="button" class="mobile-cat-pill {{ !request('category') ? 'active' : '' }}" data-slug="" data-name="{{ __('Toute la collection') }}" aria-pressed="{{ !request('category') ? 'true' : 'false' }}">
+                    <span class="solina-cat-thumb"><i class="fas fa-border-all" aria-hidden="true"></i></span>
+                    <span class="solina-cat-text">
+                        <span class="solina-cat-name">{{ __('Toutes les pièces') }}</span>
+                        <span class="mobile-cat-badge">{{ $totalActiveProducts }} {{ $totalActiveProducts === 1 ? __('pièce') : __('pièces') }}</span>
+                    </span>
+                </button>
+                @foreach($orderedCats as $cat)
+                <button type="button" class="mobile-cat-pill {{ request('category') == $cat->slug ? 'active' : '' }} {{ $cat->products_count < 1 ? 'is-empty' : '' }} {{ $cat->parent_id && $categories->contains('id', $cat->parent_id) ? 'is-child' : '' }}" data-slug="{{ $cat->slug }}" data-name="{{ $cat->name }}" aria-pressed="{{ request('category') == $cat->slug ? 'true' : 'false' }}">
+                    <span class="solina-cat-thumb">
+                        @if($catThumbs[$cat->id])
+                            <img src="{{ $catThumbs[$cat->id] }}" alt="" width="56" height="56">
+                        @else
+                            <i class="fas {{ $catIcons[$cat->slug] ?? 'fa-gem' }}" aria-hidden="true"></i>
+                        @endif
+                    </span>
+                    <span class="solina-cat-text">
+                        <span class="solina-cat-name">{{ $cat->name }}</span>
+                        <span class="mobile-cat-badge">{{ $cat->products_count }} {{ $cat->products_count === 1 ? __('pièce') : __('pièces') }}</span>
+                    </span>
+                </button>
+                @endforeach
+                            </div>
+                        </div>
+
                         {{-- Search in Top Bar --}}
                         <form id="searchForm" class="shop-toolbar-search flex-grow-1">
                             <div class="shop-search-wrap position-relative">
-                                <i class="fas fa-search shop-search-icon-inline position-absolute text-muted" style="left: 13px; top: 50%; transform: translateY(-50%); pointer-events: none; font-size: 0.82rem;"></i>
-                                <input type="text" name="q" class="shop-search-input w-100" style="padding-left: 34px; padding-right: 38px;"
-                                       placeholder="{{ __('Rechercher un modèle, marque...') }}" value="{{ request('q') }}" autocomplete="off">
-                                <button type="submit" class="shop-search-btn position-absolute" style="right: 5px; top: 50%; transform: translateY(-50%);" aria-label="{{ __('Lancer la recherche') }}" title="{{ __('Rechercher') }}">
-                                    <i class="fas {{ app()->getLocale() === 'ar' ? 'fa-arrow-left' : 'fa-arrow-right' }}"></i>
-                                </button>
+                                <i class="fas fa-search shop-search-icon-inline" aria-hidden="true"></i>
+                                <input type="text" name="q" class="shop-search-input w-100" enterkeyhint="search"
+                                       aria-label="{{ __('Rechercher') }}"
+                                       placeholder="{{ __('Rechercher une pièce…') }}" value="{{ request('q') }}" autocomplete="off">
+                                <div class="solina-search-tools">
+                                    <button type="button" class="solina-search-clear" id="shopSearchClear" aria-label="{{ __('Effacer') }}"><i class="fas fa-times" aria-hidden="true"></i></button>
+                                    <kbd class="solina-search-key" aria-hidden="true">/</kbd>
+                                    <button type="submit" class="shop-search-btn" aria-label="{{ __('Lancer la recherche') }}" title="{{ __('Rechercher') }}">
+                                        <i class="fas {{ app()->getLocale() === 'ar' ? 'fa-arrow-left' : 'fa-arrow-right' }}"></i>
+                                    </button>
+                                </div>
                                 <div class="wina-search-suggest clk-shop-suggest d-none" id="shopSearchSuggest">
                                     <div id="shopSearchLiveResults" class="clk-live-results"></div>
                                 </div>
@@ -396,7 +189,7 @@
                             $toolbarBrands = $smartBrands ?? collect();
                             $activeBrandName = isset($activeBrand) && $activeBrand ? $activeBrand->name : '';
                         @endphp
-                        <div class="shop-toolbar-brand position-relative flex-shrink-0" id="toolbarBrandDropdownContainer" style="{{ $toolbarBrands->isEmpty() ? 'display: none;' : '' }}">
+                        <div class="shop-toolbar-brand position-relative flex-shrink-0" id="toolbarBrandDropdownContainer" style="{{ ($toolbarBrands->count() < 2 && !request('brand')) ? 'display: none;' : '' }}">
                             <div class="dropdown">
                                 <button class="shop-brand-dropdown-btn d-flex align-items-center gap-2 border bg-white rounded-3 px-3 py-1.5 shadow-none {{ $activeBrandName ? 'has-brand' : '' }}" 
                                         type="button" 
@@ -405,7 +198,7 @@
                                         data-bs-auto-close="outside"
                                         aria-expanded="false" 
                                         style="height: 38px; cursor: pointer; border-color: #e5e7eb !important; transition: all 0.2s ease;">
-                                    <i class="fas fa-tags text-danger" style="font-size: 0.85rem;"></i>
+                                    <i class="fas fa-tags solina-gold-icon" style="font-size: 0.85rem;"></i>
                                     <span class="fw-semibold text-dark text-truncate" id="toolbarBrandLabel" style="max-width: 130px; font-size: 0.84rem;">
                                         {{ $activeBrandName ? $activeBrandName : __('Marque') }}
                                     </span>
@@ -423,9 +216,9 @@
                                     {{-- Header inside dropdown --}}
                                     <div class="d-flex align-items-center justify-content-between px-2 py-1 mb-2 border-bottom">
                                         <span class="fw-bold text-dark text-uppercase fs-xs" style="letter-spacing: 0.5px; font-size: 0.75rem;">
-                                            <i class="fas fa-tags text-danger me-1"></i>{{ __('Marques') }}
+                                            <i class="fas fa-tags solina-gold-icon me-1"></i>{{ __('Marques') }}
                                         </span>
-                                        <button type="button" class="btn btn-link btn-sm text-decoration-none text-danger p-0 shop-brand-link" 
+                                        <button type="button" class="btn btn-link btn-sm text-decoration-none solina-gold-icon p-0 shop-brand-link" 
                                                 id="toolbarBrandResetLink" 
                                                 data-slug="" 
                                                 data-name="{{ __('Toutes les marques') }}" 
@@ -517,6 +310,150 @@
                     </div>
                 </div>
 
+        {{-- ── MOBILE STICKY CONTROL TOOLBAR (Filters, Brands Dropdown, Sort) ── --}}
+        @php
+            $toolbarBrands = $smartBrands ?? collect();
+            $activeBrandName = isset($activeBrand) && $activeBrand ? $activeBrand->name : '';
+        @endphp
+        <div class="shop-mobile-toolbar d-lg-none">
+            <div class="shop-mobile-toolbar-row d-flex">
+                {{-- 1. Filter trigger button --}}
+                <button type="button" class="btn-mobile-tool m-auto" data-bs-toggle="offcanvas" data-bs-target="#shopFilterSheet" id="mobileFilterTrigger">
+                    <i class="fas fa-sliders-h solina-gold-icon flex-shrink-0"></i>
+                    <span class="text-truncate">{{ __('Filtres') }}</span>
+                    <span class="badge rounded-pill solina-badge-gold d-none ms-0.5" id="mobileFilterBadge">0</span>
+                </button>
+
+                {{-- 2. Brand Dropdown --}}
+                <div class="dropdown m-auto" id="mobileBrandDropdownContainer" style="{{ ($toolbarBrands->count() < 2 && !request('brand')) ? 'display: none;' : '' }}">
+                    <button class="btn-mobile-tool justify-content-between {{ $activeBrandName ? 'has-brand' : '' }}" 
+                            type="button" 
+                            id="mobileBrandDropdownBtn" 
+                            data-bs-toggle="dropdown" 
+                            data-bs-display="static"
+                            data-bs-auto-close="outside"
+                            aria-expanded="false">
+                        <span class="d-flex align-items-center gap-1.5 text-truncate">
+                            <i class="fas fa-tags solina-gold-icon flex-shrink-0" style="font-size: 0.8rem;"></i>
+                            <span class="text-truncate" id="mobileBrandLabel">{{ $activeBrandName ? $activeBrandName : __('Marque') }}</span>
+                        </span>
+                        <i class="fas fa-chevron-down opacity-50 ms-0.5 flex-shrink-0" style="font-size: 0.6rem;"></i>
+                    </button>
+                    <div class="dropdown-menu shadow-lg border-0" 
+                         aria-labelledby="mobileBrandDropdownBtn" 
+                         id="mobileBrandDropdownMenu">
+                        {{-- Header with title, count, reset & close --}}
+                        <div class="d-flex align-items-center justify-content-between px-2 py-2 mb-2 border-bottom">
+                            <div class="d-flex align-items-center gap-2">
+                                <span class="fw-bold text-dark text-uppercase d-flex align-items-center gap-1.5" style="letter-spacing: 0.5px; font-size: 0.8rem;">
+                                    <i class="fas fa-tags solina-gold-icon"></i>{{ __('Marques') }}
+                                </span>
+                                <span class="badge rounded-pill bg-light text-muted border px-2 py-0.5" id="mobileBrandCountBadge" style="font-size: 0.68rem; font-weight: 600;">
+                                    {{ $toolbarBrands->count() }} {{ __('marques') }}
+                                </span>
+                            </div>
+                            <div class="d-flex align-items-center gap-2">
+                                <button type="button" class="btn btn-link btn-sm text-decoration-none solina-gold-icon p-0 shop-brand-link" 
+                                        id="mobileBrandResetLink" 
+                                        data-slug="" 
+                                        data-name="{{ __('Toutes les marques') }}" 
+                                        style="font-size: 0.74rem; font-weight: 600; {{ !request('brand') ? 'display: none;' : '' }}">
+                                    <i class="fas fa-undo-alt me-1"></i>{{ __('Effacer') }}
+                                </button>
+                                <button type="button" class="btn btn-sm btn-light rounded-circle p-0 d-flex align-items-center justify-content-center" 
+                                        id="mobileBrandCloseBtn" 
+                                        style="width: 28px; height: 28px; border: 1px solid rgba(0,0,0,0.06);" 
+                                        aria-label="{{ __('Fermer') }}">
+                                    <i class="fas fa-times text-muted" style="font-size: 0.75rem;"></i>
+                                </button>
+                            </div>
+                        </div>
+
+                        
+
+                        {{-- Scrollable List of Brands --}}
+                        <div class="mobile-brand-list-wrap" id="mobileBrandListWrap">
+                            {{-- Option: Toutes les marques --}}
+                            <button type="button" class="dropdown-item rounded-3 py-2 px-2.5 d-flex align-items-center justify-content-between shop-brand-link mb-1 {{ !request('brand') ? 'active' : '' }}" 
+                                    data-slug="" 
+                                    data-name="{{ __('Toutes les marques') }}"
+                                    id="mobileBrandItemAll">
+                                <span class="d-flex align-items-center gap-2.5 text-truncate me-2">
+                                    <span class="cat-slot-box" style="width: 28px; height: 28px; display: inline-flex; align-items: center; justify-content: center; background: #f2f2ef; border-radius: 8px; flex-shrink: 0;">
+                                        <i class="fas fa-th-large text-muted" style="font-size: 0.75rem;"></i>
+                                    </span>
+                                    <span class="fw-medium text-truncate" style="font-size: 0.86rem;">{{ __('Toutes les marques') }}</span>
+                                </span>
+                            </button>
+
+                            {{-- Individual Brands --}}
+                            <div id="mobileBrandItemsContainer">
+                                @foreach($toolbarBrands as $b)
+                                <button type="button" class="dropdown-item rounded-3 py-2 px-2.5 d-flex align-items-center justify-content-between shop-brand-link mb-1 {{ request('brand') == $b->slug ? 'active' : '' }}" 
+                                        data-slug="{{ $b->slug }}" 
+                                        data-name="{{ $b->name }}">
+                                    <span class="d-flex align-items-center gap-2.5 text-truncate me-2">
+                                        <span class="cat-slot-box" style="width: 28px; height: 28px; display: inline-flex; align-items: center; justify-content: center; background: #ffffff; border: 1px solid #f2f2ef; border-radius: 8px; flex-shrink: 0; box-shadow: 0 1px 2px rgba(0,0,0,0.04);">
+                                            @if($b->logo)
+                                                <img src="{{ $b->logo_url }}" alt="{{ $b->name }}" width="20" height="20" class="cat-slot-media" style="object-fit: contain; max-height: 20px; max-width: 24px;" loading="lazy" onerror="this.style.display='none'; if(this.nextElementSibling) this.nextElementSibling.style.display='inline-flex';">
+                                                <i class="fas fa-tag text-muted" style="display: none; font-size: 0.75rem;"></i>
+                                            @else
+                                                <i class="fas fa-tag text-muted" style="font-size: 0.75rem;"></i>
+                                            @endif
+                                        </span>
+                                        <span class="fw-medium text-truncate brand-item-name" style="font-size: 0.86rem;">{{ $b->name }}</span>
+                                    </span>
+                                    <div class="d-flex align-items-center gap-2 flex-shrink-0">
+                                        <span class="badge rounded-pill brand-count-badge" style="font-size: 0.7rem; font-weight: 600; padding: 3px 8px; background: #f2f2ef; color: #6d6d6d;">{{ $b->products_count }}</span>
+                                    </div>
+                                </button>
+                                @endforeach
+                            </div>
+
+                            <div class="text-center py-3 text-muted small" id="mobileBrandNoResults" style="display: none; font-size: 0.8rem;">
+                                <i class="fas fa-search me-1.5 opacity-50"></i>{{ __('Aucune marque trouvée') }}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                {{-- 3. Sort Dropdown --}}
+                <div class="dropdown m-auto">
+                    <button class="btn-mobile-tool justify-content-between" type="button" id="mobileSortDropdownBtn" data-bs-toggle="dropdown" aria-expanded="false">
+                        <span class="d-flex align-items-center gap-1 text-truncate">
+                            <i class="fas fa-sort-amount-down text-muted flex-shrink-0" style="font-size: 0.8rem;"></i>
+                            <span class="text-truncate" id="mobileSortLabel">{{ __('Nouveautés') }}</span>
+                        </span>
+                        <i class="fas fa-chevron-down opacity-50 ms-0.5 flex-shrink-0" style="font-size: 0.6rem;"></i>
+                    </button>
+                    <ul class="dropdown-menu dropdown-menu-end shadow-lg border-0 rounded-4 p-2" aria-labelledby="mobileSortDropdownBtn" style="min-width: 190px; z-index: 1095;">
+                        <li><button class="dropdown-item rounded-3 py-2 mobile-sort-item {{ request('sort') == 'newest' || !request('sort') ? 'active' : '' }}" type="button" data-sort="newest"><i class="fas fa-clock me-2"></i>{{ __('Nouveautés') }}</button></li>
+                        <li><button class="dropdown-item rounded-3 py-2 mobile-sort-item {{ request('sort') == 'price_asc' ? 'active' : '' }}" type="button" data-sort="price_asc"><i class="fas fa-arrow-up-1-9 me-2"></i>{{ __('Prix : Croissant') }}</button></li>
+                        <li><button class="dropdown-item rounded-3 py-2 mobile-sort-item {{ request('sort') == 'price_desc' ? 'active' : '' }}" type="button" data-sort="price_desc"><i class="fas fa-arrow-down-9-1 me-2"></i>{{ __('Prix : Décroissant') }}</button></li>
+                    </ul>
+                </div>
+
+            </div>
+
+            {{-- Removable Filter Chips (Left) & Result Count + Clear All (Right) --}}
+            <div class="mobile-active-strip d-flex align-items-center justify-content-between gap-2 pt-2">
+                <div class="mobile-chips-scroll" id="mobileActiveChipsContainer"></div>
+                <div class="d-flex align-items-center gap-2 ms-auto flex-shrink-0">
+                    <div class="mobile-results-count text-muted text-nowrap">
+                        <span id="mobileProductTotal" class="fw-bold text-dark">{{ $products->total() }}</span> {{ __('pièces') }}
+                    </div>
+                    <span class="mobile-chip-clear d-none" id="mobileClearAllBtn" onclick="resetAllFilters()">{{ __('Effacer tout') }}</span>
+                </div>
+            </div>
+        </div>
+
+        {{-- Mobile Brand Backdrop Overlay --}}
+        <div id="mobileBrandBackdrop" class="mobile-brand-backdrop d-none"></div>
+
+        <div class="row gx-0 gx-lg-3 gx-xl-4 gy-3 gy-lg-4 align-items-start">
+
+            {{-- ── PRODUCT GRID ── --}}
+            <div class="col-12 shop-main-col">
                 {{-- Active Filters (Desktop) --}}
                 <div class="shop-active-filters mb-4 d-none d-lg-flex {{ (request('q') || request('category') || request('brand') || request('min_price') || request('max_price')) ? '' : 'd-none' }}" id="desktopActiveFilters">
                     <span class="shop-active-label">{{ __('Filtres actifs :') }}</span>
@@ -525,13 +462,13 @@
                             <span class="shop-filter-tag cursor-pointer" onclick="removeFilter('q')">{{ __('Recherche :') }} « {{ request('q') }} » <i class="fas fa-times ms-1 small"></i></span>
                         @endif
                         @if(request('category'))
-                            <span class="shop-filter-tag cursor-pointer" onclick="removeFilter('category')">{{ __('Rayon :') }} {{ $categories->where('slug', request('category'))->first()->name ?? request('category') }} <i class="fas fa-times ms-1 small"></i></span>
+                            <span class="shop-filter-tag cursor-pointer" onclick="removeFilter('category')">{{ __('Collection :') }} {{ $categories->where('slug', request('category'))->first()->name ?? request('category') }} <i class="fas fa-times ms-1 small"></i></span>
                         @endif
                         @if(request('brand'))
-                            <span class="shop-filter-tag cursor-pointer" onclick="removeFilter('brand')">{{ __('Marque :') }} {{ $activeBrand->name ?? request('brand') }} <i class="fas fa-times ms-1 small"></i></span>
+                            <span class="shop-filter-tag cursor-pointer" onclick="removeFilter('brand')">{{ __('Maison :') }} {{ $activeBrand->name ?? request('brand') }} <i class="fas fa-times ms-1 small"></i></span>
                         @endif
                         @if(request('min_price') || request('max_price'))
-                            <span class="shop-filter-tag cursor-pointer" onclick="removeFilter('price')">{{ __('Budget :') }} {{ request('min_price', '0') }} — {{ request('max_price', '∞') }} DH <i class="fas fa-times ms-1 small"></i></span>
+                            <span class="shop-filter-tag cursor-pointer" onclick="removeFilter('price')">{{ __('Budget :') }} {{ request('min_price', '0') }} — {{ request('max_price', '∞') }} dh <i class="fas fa-times ms-1 small"></i></span>
                         @endif
                     </span>
                     <a href="#" class="shop-clear-link" id="desktopResetFiltersBtn">
@@ -540,9 +477,9 @@
                 </div>
 
                 {{-- Skeleton Loader Grid (Shimmer during AJAX) --}}
-                <div id="shopSkeletonGrid" class="row g-2 g-md-3 d-none mb-4 clk-grid-row" aria-hidden="true">
-                    @for($s = 0; $s < 8; $s++)
-                    <div class="col-6 col-sm-6 col-md-4 col-xl-3 product-col">
+                <div id="shopSkeletonGrid" class="solina-shop-grid d-none mb-4" aria-hidden="true">
+                    @for($s = 0; $s < 10; $s++)
+                    <div class="solina-shop-col">
                         <div class="shop-skeleton-card">
                             <div class="shop-skeleton-img"></div>
                             <div class="shop-skeleton-body">
@@ -570,6 +507,8 @@
     </div>
 </section>
 
+@include('frontend.partials.trust_strip')
+
 {{-- ── MOBILE DEDICATED BOTTOM SHEET FILTER DRAWER ── --}}
 <div class="offcanvas offcanvas-bottom shop-bottom-sheet d-lg-none" tabindex="-1" id="shopFilterSheet" aria-labelledby="shopFilterSheetLabel">
     <div class="sheet-drag-handle"></div>
@@ -579,8 +518,8 @@
                 <i class="fas fa-sliders-h"></i>
             </span>
             <div>
-                <div class="offcanvas-title h5 fw-bold mb-0" id="shopFilterSheetLabel" style="font-size: 0.98rem; letter-spacing: -0.2px;">{{ __('Filtres & Préférences') }}</div>
-                <div class="sheet-header-sub text-muted" id="sheetActiveFiltersSub">{{ __('Affinez selon votre équipement et budget') }}</div>
+                <div class="offcanvas-title h5 fw-bold mb-0" id="shopFilterSheetLabel" style="font-size: 1.15rem; font-family: var(--solina-serif);">{{ __('Filtres & Collections') }}</div>
+                <div class="sheet-header-sub text-muted" id="sheetActiveFiltersSub">{{ __('Affinez par collection ou budget') }}</div>
             </div>
         </div>
         <div class="d-flex align-items-center gap-2">
@@ -601,19 +540,39 @@
             </label>
             <div class="sheet-input-wrap">
                 <i class="fas fa-search sheet-input-icon"></i>
-                <input type="text" class="sheet-form-control" id="sheetSearchInput" placeholder="{{ __('Modèle, boîtier, marque, optique...') }}" value="{{ request('q') }}" autocomplete="off">
+                <input type="text" class="sheet-form-control" id="sheetSearchInput" placeholder="{{ __('Rechercher une pièce, cloche, statuette, vase...') }}" value="{{ request('q') }}" autocomplete="off">
                 <button type="button" class="sheet-input-clear {{ request('q') ? '' : 'd-none' }}" id="sheetSearchClearBtn" aria-label="{{ __('Effacer') }}">
                     <i class="fas fa-times-circle"></i>
                 </button>
             </div>
         </div>
 
-        {{-- Section 2: Budget (MAD) --}}
+        {{-- Section 1b: Collections --}}
+        <div class="filter-section mb-3">
+            <label class="filter-section-title mb-2">
+                <span class="filter-title-icon"><i class="fas fa-layer-group solina-gold-icon"></i></span>
+                <span>{{ __('Collections') }}</span>
+            </label>
+            <div class="d-flex flex-wrap gap-2">
+                <button type="button" class="mobile-cat-pill {{ !request('category') ? 'active' : '' }}" data-slug="" data-name="{{ __('Toute la collection') }}">
+                    <span>{{ __('Toutes') }}</span>
+                    <span class="mobile-cat-badge">{{ $totalActiveProducts }}</span>
+                </button>
+                @foreach($categories as $cat)
+                <button type="button" class="mobile-cat-pill {{ request('category') == $cat->slug ? 'active' : '' }}" data-slug="{{ $cat->slug }}" data-name="{{ $cat->name }}">
+                    <span>{{ $cat->name }}</span>
+                    <span class="mobile-cat-badge">{{ $cat->products_count }}</span>
+                </button>
+                @endforeach
+            </div>
+        </div>
+
+        {{-- Section 2: Budget (dh) --}}
         <div class="filter-section">
             <div class="d-flex align-items-center justify-content-between mb-2">
                 <label class="filter-section-title mb-0">
-                    <span class="filter-title-icon"><i class="fas fa-coins"></i></span>
-                    <span>{{ __('Budget (MAD)') }}</span>
+                    <span class="filter-title-icon"><i class="fas fa-coins solina-gold-icon"></i></span>
+                    <span>{{ __('Budget (dh)') }}</span>
                 </label>
                 <button type="button" class="sheet-clear-text-btn {{ (request('min_price') || request('max_price')) ? '' : 'd-none' }}" id="sheetPriceResetBtn">
                     <i class="fas fa-undo-alt me-1"></i>{{ __('Effacer le prix') }}
@@ -623,7 +582,7 @@
                 <div class="shop-price-col">
                     <div class="price-field-micro-label">{{ __('Minimum') }}</div>
                     <label for="sheetMinPrice" class="price-input-box mb-0">
-                        <input type="number" class="price-number-input shop-price-input" id="sheetMinPrice" placeholder="0" value="{{ request('min_price') }}" min="0" max="65000" step="50" inputmode="numeric">
+                        <input type="number" class="price-number-input shop-price-input" id="sheetMinPrice" placeholder="0" value="{{ request('min_price') }}" min="0" max="3000" step="25" inputmode="numeric">
                     </label>
                 </div>
                 <div class="price-range-arrow">
@@ -632,15 +591,15 @@
                 <div class="shop-price-col">
                     <div class="price-field-micro-label">{{ __('Maximum') }}</div>
                     <label for="sheetMaxPrice" class="price-input-box mb-0">
-                        <input type="number" class="price-number-input shop-price-input" id="sheetMaxPrice" placeholder="Max" value="{{ request('max_price') }}" min="0" max="65000" step="50" inputmode="numeric">
+                        <input type="number" class="price-number-input shop-price-input" id="sheetMaxPrice" placeholder="Max" value="{{ request('max_price') }}" min="0" max="3000" step="25" inputmode="numeric">
                     </label>
                 </div>
             </div>
             <div class="sidebar-budget-grid">
-                <button type="button" class="sheet-budget-chip sidebar-budget-chip" data-min="0" data-max="1000">&lt; 1 000 DH</button>
-                <button type="button" class="sheet-budget-chip sidebar-budget-chip" data-min="1000" data-max="5000">1 000 – 5 000 DH</button>
-                <button type="button" class="sheet-budget-chip sidebar-budget-chip" data-min="5000" data-max="15000">5 000 – 15 000 DH</button>
-                <button type="button" class="sheet-budget-chip sidebar-budget-chip" data-min="15000" data-max="">+ 15 000 DH</button>
+                <button type="button" class="sheet-budget-chip sidebar-budget-chip" data-min="0" data-max="400">&lt; 400 dh</button>
+                <button type="button" class="sheet-budget-chip sidebar-budget-chip" data-min="400" data-max="700">400 – 700 dh</button>
+                <button type="button" class="sheet-budget-chip sidebar-budget-chip" data-min="700" data-max="1000">700 – 1 000 dh</button>
+                <button type="button" class="sheet-budget-chip sidebar-budget-chip" data-min="1000" data-max="">+ 1 000 dh</button>
             </div>
         </div>
 
@@ -649,7 +608,7 @@
             $sheetBrands = $smartBrands ?? collect();
             $activeBrandSlug = request('brand') ?? ($brandSlug ?? '');
         @endphp
-        <div class="filter-section mt-3" id="sheetBrandFilterSection" style="{{ $sheetBrands->isEmpty() ? 'display: none;' : '' }}">
+        <div class="filter-section mt-3" id="sheetBrandFilterSection" style="{{ ($sheetBrands->count() < 2 && !request('brand')) ? 'display: none;' : '' }}">
             <div class="d-flex align-items-center justify-content-between mb-2">
                 <label class="filter-section-title mb-0">
                     <span class="filter-title-icon"><i class="fas fa-tags"></i></span>
@@ -693,19 +652,23 @@
         </div>
     </div>
     <div class="offcanvas-footer p-2.5 px-sm-4 bg-white border-top">
-        <button class="btn btn-danger w-100 py-2.5 rounded-pill fw-bold shadow-sm d-flex align-items-center justify-content-between px-3.5 sheet-apply-btn" id="sheetApplyBtn">
+        <button class="btn w-100 py-2.5 fw-bold shadow-sm d-flex align-items-center justify-content-between px-3.5 sheet-apply-btn solina-sheet-apply-btn" id="sheetApplyBtn">
             <span class="d-flex align-items-center gap-2">
                 <i class="fas fa-check-circle fs-6"></i>
                 <span>{{ __('Appliquer les filtres') }}</span>
             </span>
-            <span class="badge rounded-pill bg-white text-danger font-monospace px-2.5 py-1" id="sheetApplyCountBadge">
-                {{ $products->total() }} {{ __('produits') }}
+            <span class="badge rounded-pill font-monospace px-2.5 py-1 solina-sheet-count-badge" id="sheetApplyCountBadge">
+                {{ $products->total() }} {{ $products->total() === 1 ? __('pièce') : __('pièces') }}
             </span>
         </button>
     </div>
 </div>
 
 @endsection
+
+@push('theme_styles')
+<link rel="stylesheet" href="{{ asset('css/solina-shop.css') }}?v={{ filemtime(public_path('css/solina-shop.css')) }}">
+@endpush
 
 @push('scripts')
 <script>
@@ -726,7 +689,7 @@ const shopState = {
 let brandNamesMap = {
     @if(isset($smartBrands))
         @foreach($smartBrands as $b)
-            '{{ $b->slug }}': '{{ addslashes($b->name) }}',
+            @json($b->slug): @json($b->name),
         @endforeach
     @endif
     @if(isset($activeBrand) && $activeBrand)
@@ -736,9 +699,9 @@ let brandNamesMap = {
 
 // Category Titles Map
 const categoryNamesMap = {
-    '': '{{ addslashes(__('Tout le catalogue')) }}',
+    '': @json(__('Toute la collection')),
     @foreach($categories as $cat)
-        '{{ $cat->slug }}': '{{ addslashes($cat->name) }}',
+        @json($cat->slug): @json($cat->name),
     @endforeach
 };
 
@@ -814,12 +777,21 @@ function updateUIState() {
         }
     });
 
+    const catLabel = document.getElementById('solinaCatLabel');
+    document.querySelectorAll('.solina-cat-menu .mobile-cat-pill').forEach(el => {
+        const on = el.classList.contains('active');
+        el.setAttribute('aria-pressed', on ? 'true' : 'false');
+        if (on && catLabel) catLabel.textContent = el.getAttribute('data-slug') ? el.getAttribute('data-name') : '{{ __('Toutes les pièces') }}';
+    });
+    const catBtnEl = document.getElementById('solinaCatBtn');
+    if (catBtnEl) catBtnEl.classList.toggle('has-value', !!shopState.category);
+
     // 1b. Update active category labels & avatars across all dropdowns
     const useLabels = @json(collect($uses ?? [])->map(fn ($u) => $u['label']));
     const activeBrandTitle = shopState.brand ? (brandNamesMap[shopState.brand] || '') : '';
     const baseName = (!shopState.category && shopState.use && useLabels[shopState.use])
         || categoryNamesMap[shopState.category]
-        || '{{ __('Tout le catalogue') }}';
+        || '{{ __('Toute la collection') }}';
     const activeName = shopState.category
         ? (activeBrandTitle ? baseName + ' ' + activeBrandTitle : baseName)
         : (activeBrandTitle || (shopState.q ? '« ' + shopState.q + ' »' : baseName));
@@ -859,7 +831,7 @@ function updateUIState() {
     if (catTitleEl) {
         catTitleEl.textContent = activeName;
     }
-    if (!shopState.q) document.title = activeName + ' — {{ setting('app_name', 'cameralik') }}';
+    if (!shopState.q) document.title = activeName + ' — {{ setting('app_name', 'Solina Gallery') }}';
     const shopLeads = @json($shopCatLeads);
     const headLead = document.getElementById('shopHeadLead');
     if (headLead && !shopState.q) headLead.textContent = shopLeads[shopState.category || ''] || shopLeads[''];
@@ -991,11 +963,11 @@ function updateUIState() {
             sheetSub.textContent = activeFilterCount === 1 
                 ? '1 {{ __('filtre actif') }}' 
                 : `${activeFilterCount} {{ __('filtres actifs') }}`;
-            sheetSub.classList.add('text-danger', 'fw-bold');
+            sheetSub.classList.add('solina-gold-icon', 'fw-bold');
             sheetSub.classList.remove('text-muted');
         } else {
-            sheetSub.textContent = "{{ __('Affinez selon votre équipement et budget') }}";
-            sheetSub.classList.remove('text-danger', 'fw-bold');
+            sheetSub.textContent = "{{ __('Affinez par collection ou budget') }}";
+            sheetSub.classList.remove('solina-gold-icon', 'fw-bold');
             sheetSub.classList.add('text-muted');
         }
     }
@@ -1028,7 +1000,7 @@ function renderActiveFilterChips() {
     if (shopState.category) {
         const catName = categoryNamesMap[shopState.category] || shopState.category;
         chipsHtml += `<span class="mobile-chip" onclick="removeFilter('category')">${catName} <i class="fas fa-times ms-1"></i></span>`;
-        desktopHtml += `<span class="shop-filter-tag cursor-pointer" onclick="removeFilter('category')">{{ __('Rayon :') }} ${catName} <i class="fas fa-times ms-1 small"></i></span>`;
+        desktopHtml += `<span class="shop-filter-tag cursor-pointer" onclick="removeFilter('category')">{{ __('Collection :') }} ${catName} <i class="fas fa-times ms-1 small"></i></span>`;
     }
     if (shopState.brand) {
         const brandName = brandNamesMap[shopState.brand] || shopState.brand;
@@ -1042,8 +1014,8 @@ function renderActiveFilterChips() {
     if (shopState.min_price || shopState.max_price) {
         const min = shopState.min_price || '0';
         const max = shopState.max_price || '∞';
-        chipsHtml += `<span class="mobile-chip" onclick="removeFilter('price')">${min}–${max} DH <i class="fas fa-times ms-1"></i></span>`;
-        desktopHtml += `<span class="shop-filter-tag cursor-pointer" onclick="removeFilter('price')">{{ __('Budget :') }} ${min} — ${max} DH <i class="fas fa-times ms-1 small"></i></span>`;
+        chipsHtml += `<span class="mobile-chip" onclick="removeFilter('price')">${min}–${max} dh <i class="fas fa-times ms-1"></i></span>`;
+        desktopHtml += `<span class="shop-filter-tag cursor-pointer" onclick="removeFilter('price')">{{ __('Budget :') }} ${min} — ${max} dh <i class="fas fa-times ms-1 small"></i></span>`;
     }
 
     const mobileClearAllBtn = document.getElementById('mobileClearAllBtn');
@@ -1230,7 +1202,7 @@ function fetchProducts(url = "{{ route('shop.index') }}", pushHistory = true) {
             const catTitle = metaBridge.getAttribute('data-category-title') || '';
 
             const desktopTotalBadge = document.getElementById('desktopProductTotalBadge');
-            if (desktopTotalBadge) desktopTotalBadge.textContent = `${total} {{ __('produits') }}`;
+            if (desktopTotalBadge) desktopTotalBadge.textContent = `${total} ${Number(total) === 1 ? '{{ __('pièce') }}' : '{{ __('pièces') }}'}`;
             const headCount = document.getElementById('shopHeadCount');
             if (headCount) headCount.textContent = total;
 
@@ -1238,7 +1210,7 @@ function fetchProducts(url = "{{ route('shop.index') }}", pushHistory = true) {
             if (mobileTotal) mobileTotal.textContent = total;
 
             const sheetApplyBadge = document.getElementById('sheetApplyCountBadge');
-            if (sheetApplyBadge) sheetApplyBadge.textContent = `${total} {{ __('produits') }}`;
+            if (sheetApplyBadge) sheetApplyBadge.textContent = `${total} ${Number(total) === 1 ? '{{ __('pièce') }}' : '{{ __('pièces') }}'}`;
 
             const categoryTitleEl = document.getElementById('categoryTitle');
             if (categoryTitleEl && catTitle) categoryTitleEl.textContent = catTitle;
@@ -1261,7 +1233,7 @@ function fetchProducts(url = "{{ route('shop.index') }}", pushHistory = true) {
 
         // Desktop: if the filter bar has scrolled out of view, bring it back under the header
         if (window.innerWidth >= 992) {
-            const deck = document.querySelector('.clk-deck');
+            const deck = document.querySelector('.shop-toolbar');
             const hdr = document.getElementById('clkNavbar');
             if (deck) {
                 const offset = (hdr ? hdr.getBoundingClientRect().bottom : 0) + 12;
@@ -1309,7 +1281,7 @@ function updateSmartBrandsUI(brandsData) {
     const sheetBadge = document.getElementById('sheetBrandCountBadge');
     const sheetSearchBox = document.getElementById('sheetBrandSearchBox');
 
-    if (brandsData.length === 0) {
+    if (brandsData.length < 2 && !shopState.brand) {
         if (toolbarContainer) toolbarContainer.style.display = 'none';
         if (mobileContainer) mobileContainer.style.display = 'none';
         if (sheetSection) sheetSection.style.display = 'none';
@@ -1441,9 +1413,7 @@ document.addEventListener('DOMContentLoaded', function() {
             e.preventDefault();
             const slug = catBtn.getAttribute('data-slug') || '';
             window.applyCategoryFilter(slug);
-            if (catBtn.classList.contains('mobile-cat-pill')) {
-                catBtn.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
-            }
+            if (catBtn.closest('#solinaCatPop')) document.getElementById('solinaCatBtn').dispatchEvent(new CustomEvent('solina:close'));
         }
     });
 
@@ -1655,13 +1625,13 @@ document.addEventListener('DOMContentLoaded', function() {
         if (!rangeMin || !rangeMax || !sliderFill) return;
 
         const minVal = shopState.min_price ? parseInt(shopState.min_price) || 0 : 0;
-        const maxVal = shopState.max_price ? parseInt(shopState.max_price) || 65000 : 65000;
+        const maxVal = shopState.max_price ? parseInt(shopState.max_price) || 3000 : 3000;
 
         rangeMin.value = minVal;
         rangeMax.value = maxVal;
 
-        const minPct = Math.min(100, Math.max(0, (minVal / 65000) * 100));
-        const maxPct = Math.min(100, Math.max(0, (maxVal / 65000) * 100));
+        const minPct = Math.min(100, Math.max(0, (minVal / 3000) * 100));
+        const maxPct = Math.min(100, Math.max(0, (maxVal / 3000) * 100));
 
         sliderFill.style.left = minPct + '%';
         sliderFill.style.width = Math.max(0, maxPct - minPct) + '%';
@@ -1675,12 +1645,12 @@ document.addEventListener('DOMContentLoaded', function() {
 
     function updateSliderFromInputs() {
         const minVal = dMin && dMin.value ? parseInt(dMin.value) || 0 : 0;
-        const maxVal = dMax && dMax.value ? parseInt(dMax.value) || 65000 : 65000;
+        const maxVal = dMax && dMax.value ? parseInt(dMax.value) || 3000 : 3000;
         if (rangeMin) rangeMin.value = minVal;
         if (rangeMax) rangeMax.value = maxVal;
         if (sliderFill) {
-            const minPct = Math.min(100, Math.max(0, (minVal / 65000) * 100));
-            const maxPct = Math.min(100, Math.max(0, (maxVal / 65000) * 100));
+            const minPct = Math.min(100, Math.max(0, (minVal / 3000) * 100));
+            const maxPct = Math.min(100, Math.max(0, (maxVal / 3000) * 100));
             sliderFill.style.left = minPct + '%';
             sliderFill.style.width = Math.max(0, maxPct - minPct) + '%';
         }
@@ -1723,10 +1693,10 @@ document.addEventListener('DOMContentLoaded', function() {
     }
 
     if (rangeMin && rangeMax && sliderFill) {
-        const minGap = 500;
+        const minGap = 100;
         function onRangeSlide(e) {
             let val1 = parseInt(rangeMin.value) || 0;
-            let val2 = parseInt(rangeMax.value) || 65000;
+            let val2 = parseInt(rangeMax.value) || 3000;
             if (val2 - val1 < minGap) {
                 if (e.target === rangeMin) {
                     rangeMin.value = val2 - minGap;
@@ -1736,13 +1706,13 @@ document.addEventListener('DOMContentLoaded', function() {
                     val2 = val1 + minGap;
                 }
             }
-            const minPct = (val1 / 65000) * 100;
-            const maxPct = (val2 / 65000) * 100;
+            const minPct = (val1 / 3000) * 100;
+            const maxPct = (val2 / 3000) * 100;
             sliderFill.style.left = minPct + '%';
             sliderFill.style.width = (maxPct - minPct) + '%';
 
             if (dMin) dMin.value = val1 > 0 ? val1 : '';
-            if (dMax) dMax.value = val2 < 65000 ? val2 : '';
+            if (dMax) dMax.value = val2 < 3000 ? val2 : '';
         }
 
         rangeMin.addEventListener('input', onRangeSlide);
@@ -2016,6 +1986,31 @@ document.addEventListener('DOMContentLoaded', function() {
             });
         }
 
+        // clear button, "/" shortcut, arrow keys through suggestions
+        const searchClear = document.getElementById('shopSearchClear');
+        if (desktopSearchInput && searchClear) {
+            searchClear.addEventListener('click', function() {
+                desktopSearchInput.value = '';
+                desktopSearchInput.dispatchEvent(new Event('input', { bubbles: true }));
+                desktopSearchInput.focus();
+            });
+            document.addEventListener('keydown', function(e) {
+                const tag = (document.activeElement || {}).tagName;
+                if (e.key === '/' && !/^(INPUT|TEXTAREA|SELECT)$/.test(tag)) {
+                    e.preventDefault();
+                    desktopSearchInput.focus();
+                }
+            });
+            desktopSearchForm.addEventListener('keydown', function(e) {
+                if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
+                const links = Array.from(desktopSearchForm.querySelectorAll('.clk-live-item'));
+                if (!links.length || shopSuggestBox.classList.contains('d-none')) return;
+                e.preventDefault();
+                const i = links.indexOf(document.activeElement) + (e.key === 'ArrowDown' ? 1 : -1);
+                (i < 0 ? desktopSearchInput : links[Math.min(i, links.length - 1)]).focus();
+            });
+        }
+
         desktopSearchForm.addEventListener('submit', function(e) {
             e.preventDefault();
             if (shopSuggestTimer) clearTimeout(shopSuggestTimer);
@@ -2025,6 +2020,31 @@ document.addEventListener('DOMContentLoaded', function() {
         });
     }
 });
+
+// ── Collection dropdown ─────────────────────────────────────────────────
+(function () {
+    const pop = document.getElementById('solinaCatPop'), btn = document.getElementById('solinaCatBtn'), menu = document.getElementById('solinaCatMenu');
+    if (!pop || !btn || !menu) return;
+    const filter0 = () => (menu.querySelectorAll('.mobile-cat-pill').length > 12 ? document.getElementById('solinaCatFilter') : null);
+    const open = () => { menu.hidden = false; btn.setAttribute('aria-expanded', 'true'); pop.classList.add('is-open'); const a = filter0() || menu.querySelector('.active') || menu.querySelector('button'); if (a) a.focus({ preventScroll: true }); };
+    const close = (focus) => { menu.hidden = true; btn.setAttribute('aria-expanded', 'false'); pop.classList.remove('is-open'); if (focus) btn.focus(); };
+    btn.addEventListener('click', (e) => { e.stopPropagation(); menu.hidden ? open() : close(false); });
+    btn.addEventListener('solina:close', () => close(true));
+    const filter = document.getElementById('solinaCatFilter');
+    if (filter) filter.addEventListener('input', () => {
+        const q = filter.value.trim().toLowerCase();
+        menu.querySelectorAll('.mobile-cat-pill').forEach(b => { b.hidden = !!q && !(b.dataset.name || '').toLowerCase().includes(q); });
+    });
+    document.addEventListener('click', (e) => { if (!menu.hidden && !pop.contains(e.target)) close(false); });
+    pop.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && !menu.hidden) { e.preventDefault(); close(true); }
+        if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+            const items = Array.from(menu.querySelectorAll('button:not([hidden])')); if (menu.hidden || !items.length) return;
+            e.preventDefault(); const i = items.indexOf(document.activeElement) + (e.key === 'ArrowDown' ? 1 : -1);
+            items[(i + items.length) % items.length].focus();
+        }
+    });
+})();
 
 // ── Budget popover, density switch, rayon dial arrows ───────────────────
 (function () {
@@ -2047,9 +2067,9 @@ document.addEventListener('DOMContentLoaded', function() {
             const fmt = v => { const n = parseFloat(v); return n >= 1000 ? (n / 1000).toLocaleString('fr-FR', { maximumFractionDigits: 1 }) + 'k' : String(n); };
             const lbl = pBtn.querySelector('span');
             if (lbl) lbl.textContent = !has ? "{{ __('Budget') }}"
-                : (mn && mn.value && mx && mx.value) ? fmt(mn.value) + ' – ' + fmt(mx.value) + ' DH'
-                : (mn && mn.value) ? '+ ' + fmt(mn.value) + ' DH'
-                : '< ' + fmt(mx.value) + ' DH';
+                : (mn && mn.value && mx && mx.value) ? fmt(mn.value) + ' – ' + fmt(mx.value) + ' dh'
+                : (mn && mn.value) ? '+ ' + fmt(mn.value) + ' dh'
+                : '< ' + fmt(mx.value) + ' dh';
         };
         document.addEventListener('input', (e) => { if (e.target.closest && e.target.closest('#clkBudgetPanel')) syncBudgetBtn(); });
         document.addEventListener('click', () => setTimeout(syncBudgetBtn, 50));

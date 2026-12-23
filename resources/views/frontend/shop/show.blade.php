@@ -1,5 +1,9 @@
 @extends('layouts.frontend')
 
+@push('theme_styles')
+<link rel="stylesheet" href="{{ asset('css/solina-product.css') }}?v={{ filemtime(public_path('css/solina-product.css')) }}">
+@endpush
+
 @push('styles')
 <style>
     /* Guarantee strong & bold tags render with crisp, clear bold weight */
@@ -226,10 +230,10 @@
         padding: 0;
     }
     .btn-slider-nav:hover:not(.swiper-button-disabled) {
-        background: #c8102e !important;
+        background: #8D6C3A !important;
         color: #ffffff !important;
-        border-color: #c8102e !important;
-        box-shadow: 0 6px 18px rgba(200, 16, 46, 0.35) !important;
+        border-color: #8D6C3A !important;
+        box-shadow: 0 6px 18px rgba(141, 108, 58, 0.3) !important;
         transform: translateY(-1px) scale(1.05);
     }
     .btn-slider-nav:active:not(.swiper-button-disabled) {
@@ -354,10 +358,10 @@
     .pdp-slider-pagination .swiper-pagination-bullet-active {
         width: 9px !important;
         height: 9px !important;
-        background: #c8102e !important;
+        background: #8D6C3A !important;
         border-radius: 3px !important;
         opacity: 1 !important;
-        box-shadow: 0 2px 8px rgba(200, 16, 46, 0.35);
+        box-shadow: 0 2px 8px rgba(141, 108, 58, 0.35);
     }
 
     @media (max-width: 575px) {
@@ -464,11 +468,11 @@
         text-decoration: none !important;
     }
     .pdp-desc-toggle-btn:hover {
-        background: linear-gradient(45deg, #c8102e, #7a000a) !important;
+        background: linear-gradient(45deg, #1C1713, #1C1713) !important;
         color: #ffffff !important;
         border: none !important;
         transform: translateY(-2px) !important;
-        box-shadow: 0 6px 18px rgba(200, 16, 46, 0.35) !important;
+        box-shadow: 0 6px 18px rgba(141, 108, 58, 0.3) !important;
     }
     .pdp-desc-toggle-btn:active {
         transform: translateY(0) !important;
@@ -487,36 +491,15 @@
 @endpush
 
 @php
-    $brandGuess = $product->brand?->name ?: 'cameralik';
+    $brandGuess = $product->brand?->name ?: setting('app_name', 'Solina Gallery');
     $nameLower = strtolower($product->name);
-    if ($brandGuess === 'cameralik') {
-        if (str_contains($nameLower, 'sony')) $brandGuess = 'Sony';
-        elseif (str_contains($nameLower, 'canon')) $brandGuess = 'Canon';
-        elseif (str_contains($nameLower, 'dji')) $brandGuess = 'DJI';
-        elseif (str_contains($nameLower, 'godox')) $brandGuess = 'Godox';
-        elseif (str_contains($nameLower, 'lexar')) $brandGuess = 'Lexar';
-        elseif (str_contains($nameLower, 'nikon')) $brandGuess = 'Nikon';
-        elseif (str_contains($nameLower, 'fujifilm') || str_contains($nameLower, 'fuji')) $brandGuess = 'Fujifilm';
-        elseif (str_contains($nameLower, 'blackmagic')) $brandGuess = 'Blackmagic Design';
-        elseif (str_contains($nameLower, 'sigma')) $brandGuess = 'Sigma';
-        elseif (str_contains($nameLower, 'tamron')) $brandGuess = 'Tamron';
-        elseif (str_contains($nameLower, 'rode') || str_contains($nameLower, 'røde')) $brandGuess = 'RØDE';
-        elseif (str_contains($nameLower, 'hollyland')) $brandGuess = 'Hollyland';
-        elseif (str_contains($nameLower, 'smallrig')) $brandGuess = 'SmallRig';
-        elseif (str_contains($nameLower, 'zhiyun')) $brandGuess = 'Zhiyun';
-        elseif (str_contains($nameLower, 'insta360')) $brandGuess = 'Insta360';
-        elseif (str_contains($nameLower, 'sandisk')) $brandGuess = 'SanDisk';
-        elseif (str_contains($nameLower, 'aputure')) $brandGuess = 'Aputure';
-        elseif (str_contains($nameLower, 'nanlite')) $brandGuess = 'Nanlite';
-        elseif (str_contains($nameLower, 'manfrotto')) $brandGuess = 'Manfrotto';
-    }
 
     $isOccasion = str_contains($nameLower, 'occasion') || ($product->category && str_contains(strtolower($product->category->name), 'occasion'));
     $itemConditionUrl = $isOccasion ? 'https://schema.org/UsedCondition' : 'https://schema.org/NewCondition';
     
     $firstLineDesc = trim(explode("\n", $product->clean_description)[0] ?? '');
-    $cleanDesc = Str::limit($firstLineDesc, 140) ?: ($product->name . ' disponible au Maroc chez cameralik.');
-    $cleanDesc .= ' Prix: ' . number_format($product->final_price, 2, '.', ' ') . ' MAD. Devis proforma INDH, facture ICE, livraison rapide partout au Maroc. شراء مع التوصيل السريع لجميع المدن المغربية.';
+    $cleanDesc = Str::limit($firstLineDesc, 140) ?: ($product->name . ' disponible au Maroc chez Solina Gallery.');
+    $cleanDesc .= ' Prix: ' . number_format($product->final_price, 2, '.', ' ') . ' MAD. Livraison partout au Maroc, paiement à la livraison. شراء مع التوصيل السريع لجميع المدن المغربية.';
 
     $extractedSpecs = [];
     if (preg_match_all('/<div class="pdp-spec-label"><i[^>]*><\/i>\s*([^<]+)<\/div>\s*<div class="pdp-spec-value">([^<]+)<\/div>/is', $product->description, $mSpecs)) {
@@ -534,20 +517,17 @@
         'Acheter ' . $product->name . ' Maroc',
         'Prix ' . $product->name . ' Maroc',
         $brandGuess . ' Maroc',
-        $product->category ? $product->category->name : 'Matériel photo',
-        'Vente matériel audiovisuel Maroc',
-        'Devis proforma INDH',
-        'Facture avec ICE',
+        $product->category ? $product->category->name : 'Objets décoratifs',
+        'Objets décoratifs Maroc',
+        'Art de la table Maroc',
+        'Paiement à la livraison',
         'Livraison Casablanca Rabat Marrakech Tanger Agadir Maroc',
         'شراء ' . $product->name . ' المغرب',
         'سعر ' . $product->name . ' الدار البيضاء',
-        'كاميرات ومعدات تصوير المغرب',
-        'متجر وينا شوب كازابلانكا',
+        'ديكور وفن المائدة المغرب',
         'Buy ' . $product->name . ' Morocco',
         $product->name . ' price in Morocco',
-        'Camera shop Morocco',
-        'Taman ' . $product->name . ' maroc',
-        'Chri ' . $product->name . ' f lmaghrib'
+        'Home decor Morocco',
     ]);
 
     $allImages = [$product->thumbnail];
@@ -573,7 +553,7 @@
 @endphp
 
 @section('meta_url', $productShareUrl)
-@section('meta_title', $product->name . ' — Prix au Maroc | ' . setting('app_name', 'cameralik'))
+@section('meta_title', $product->name . ' — Prix au Maroc | ' . setting('app_name', 'Solina Gallery'))
 @section('meta_description', $cleanDesc)
 @section('meta_keywords', $productKeywords)
 @section('meta_type', 'product')
@@ -673,9 +653,9 @@
       "itemCondition": "{{ $itemConditionUrl }}",
       "availability": "{{ $product->isInStock() ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock' }}",
       "seller": {
-        "@type": "CameraStore",
+        "@type": "Store",
         "@id": "{{ url('/') }}#organization",
-        "name": "{{ setting('app_name', 'cameralik') }}"
+        "name": "{{ setting('app_name', 'Solina Gallery') }}"
       },
       "shippingDetails": {
         "@type": "OfferShippingDetails",
@@ -731,7 +711,7 @@
         "name": {!! json_encode('Où acheter ' . $product->name . ' au Maroc ?') !!},
         "acceptedAnswer": {
           "@type": "Answer",
-          "text": {!! json_encode(setting('app_name', 'cameralik') . ' propose ' . $product->name . ' en ligne, avec une livraison rapide partout au Maroc (Casablanca, Rabat, Marrakech, Tanger, Fès, Agadir, Oujda).') !!}
+          "text": {!! json_encode(setting('app_name', 'Solina Gallery') . ' propose ' . $product->name . ' en ligne, avec une livraison rapide partout au Maroc (Casablanca, Rabat, Marrakech, Tanger, Fès, Agadir, Oujda).') !!}
         }
       },
       {
@@ -739,15 +719,15 @@
         "name": {!! json_encode('Quel est le prix et le délai de livraison de ' . $product->name . ' au Maroc ?') !!},
         "acceptedAnswer": {
           "@type": "Answer",
-          "text": {!! json_encode('Le prix de ' . $product->name . ' est de ' . number_format($product->final_price, 2, '.', ' ') . ' MAD chez cameralik. La livraison est rapide partout au Maroc, avec suivi de colis et emballage sécurisé.') !!}
+          "text": {!! json_encode('Le prix de ' . $product->name . ' est de ' . number_format($product->final_price, 2, '.', ' ') . ' MAD chez Solina Gallery. La livraison est rapide partout au Maroc, avec suivi de colis et emballage sécurisé.') !!}
         }
       },
       {
         "@type": "Question",
-        "name": {!! json_encode('Proposez-vous un devis proforma INDH ou une facture avec ICE pour ' . $product->name . ' ?') !!},
+        "name": {!! json_encode('Comment régler ' . $product->name . ' ?') !!},
         "acceptedAnswer": {
           "@type": "Answer",
-          "text": {!! json_encode('Oui, cameralik délivre des devis proforma certifiés éligibles aux dossiers INDH ainsi que des factures officielles avec identifiant fiscal (ICE) pour sociétés, auto-entrepreneurs et vidéastes professionnels.') !!}
+          "text": {!! json_encode('Le paiement se fait à la livraison, à réception de votre colis. Notre équipe reste disponible sur WhatsApp pour vous conseiller avant l’achat.') !!}
         }
       }
       @if(!empty($extractedSpecs))
@@ -759,7 +739,7 @@
         "name": {!! json_encode('Quelles sont les spécifications techniques officielles de ' . $product->name . ' ?') !!},
         "acceptedAnswer": {
           "@type": "Answer",
-          "text": {!! json_encode('Spécifications officielles de ' . $product->name . ' disponibles chez cameralik Maroc : ' . $specsAnswer . '.') !!}
+          "text": {!! json_encode('Spécifications officielles de ' . $product->name . ' disponibles chez Solina Gallery : ' . $specsAnswer . '.') !!}
         }
       }
       @endif
@@ -938,6 +918,7 @@
                                         class="pdp-variant-pill btn {{ !$isVarInStock ? 'is-out-of-stock' : '' }}"
                                         data-variant-id="{{ $variant->id }}"
                                         data-variant-name="{{ $variant->name }}"
+                                        data-variant-image="{{ $variant->image_url }}"
                                         data-variant-price="{{ currency($variant->price) }}"
                                         data-variant-raw-price="{{ (float)$variant->price }}"
                                         data-variant-stock="{{ (int)$variant->stock }}"
@@ -1120,8 +1101,8 @@
                             <span><strong>{{ __('Conseil avant achat') }}</strong><small>{{ __('Une question ? Écrivez-nous sur WhatsApp') }}</small></span>
                         </li>
                         <li>
-                            <span class="pdp-facts-ico"><i class="fas fa-file-invoice" aria-hidden="true"></i></span>
-                            <span><strong>{{ __('Devis et facture') }}</strong><small>{{ __('Proforma et facture avec ICE pour les pros') }}</small></span>
+                            <span class="pdp-facts-ico"><i class="fas fa-box-open" aria-hidden="true"></i></span>
+                            <span><strong>{{ __('Paiement à la livraison') }}</strong><small>{{ __('Réglez en toute confiance à réception') }}</small></span>
                         </li>
                     </ul>
 
@@ -1407,7 +1388,7 @@
                     </h3>
                     <div id="faqCollapse1" class="accordion-collapse collapse" aria-labelledby="faqHeading1" data-bs-parent="#pdpFaqAccordion">
                         <div class="accordion-body text-muted pt-0 pb-3" style="font-size: 0.95rem; line-height: 1.6;">
-                            {{ setting('app_name', 'cameralik') }} propose <strong>{{ $product->name }}</strong> en vente en ligne. Nous assurons une livraison rapide et sécurisée dans toutes les villes marocaines : <em>Casablanca, Rabat, Marrakech, Tanger, Fès, Agadir, Oujda, Meknès, Kénitra</em>.
+                            {{ setting('app_name', 'Solina Gallery') }} propose <strong>{{ $product->name }}</strong> en vente en ligne. Nous assurons une livraison rapide et sécurisée dans toutes les villes marocaines : <em>Casablanca, Rabat, Marrakech, Tanger, Fès, Agadir, Oujda, Meknès, Kénitra</em>.
                         </div>
                     </div>
                 </div>
@@ -1430,12 +1411,12 @@
                 <div class="accordion-item border-bottom">
                     <h3 class="accordion-header" id="faqHeading3">
                         <button class="accordion-button collapsed fw-bold py-3 text-dark bg-transparent shadow-none" type="button" data-bs-toggle="collapse" data-bs-target="#faqCollapse3" aria-expanded="false" aria-controls="faqCollapse3">
-                            {{ __('Puis-je obtenir un devis proforma INDH ou une facture avec ICE ?') }}
+                            {{ __('Comment régler ma commande ?') }}
                         </button>
                     </h3>
                     <div id="faqCollapse3" class="accordion-collapse collapse" aria-labelledby="faqHeading3" data-bs-parent="#pdpFaqAccordion">
                         <div class="accordion-body text-muted pt-0 pb-3" style="font-size: 0.95rem; line-height: 1.6;">
-                            <strong>Oui, absolument.</strong> cameralik délivre des devis proforma certifiés éligibles aux financements <strong>INDH (Initiative Nationale pour le Développement Humain)</strong> ainsi que des factures officielles avec identifiant fiscal (ICE, RC, IF) pour entreprises audiovisuelles, créateurs de contenu et administrations.
+                            Le paiement se fait <strong>à la livraison</strong>, à réception de votre colis. Une question avant d’acheter ? Écrivez-nous sur WhatsApp, nous vous conseillons volontiers.
                         </div>
                     </div>
                 </div>
@@ -1453,7 +1434,7 @@
                 <div class="d-flex align-items-center gap-2">
                     <a href="{{ route('shop.index', ['category' => $product->category?->slug]) }}" 
                        class="clk-see d-none d-sm-inline-flex me-2" 
-                       style="border-radius: 8px; font-size: 0.82rem; border-color: #c8102e;">
+                       style="border-radius: 8px; font-size: 0.82rem; border-color: #8D6C3A;">
                         <span>{{ __('Voir plus') }}</span>
                         <i class="fas {{ app()->getLocale() === 'ar' ? 'fa-arrow-left' : 'fa-arrow-right' }}" style="font-size: 10px;"></i>
                     </a>
@@ -1492,7 +1473,7 @@
                 <div class="d-flex align-items-center gap-2">
                     <a href="{{ route('shop.index') }}" 
                        class="clk-see d-none d-sm-inline-flex me-2" 
-                       style="border-radius: 8px; font-size: 0.82rem; border-color: #c8102e;">
+                       style="border-radius: 8px; font-size: 0.82rem; border-color: #8D6C3A;">
                         <span>{{ __('Tout le catalogue') }}</span>
                         <i class="fas {{ app()->getLocale() === 'ar' ? 'fa-arrow-left' : 'fa-arrow-right' }}" style="font-size: 10px;"></i>
                     </a>
@@ -1652,6 +1633,14 @@ function pdpSelectVariant(button) {
             : `<span class="text-danger"><i class="fas fa-times-circle me-1"></i>Rupture</span>`;
     }
 
+    // Show the variant's own photo when one is set
+    const variantImg = button.dataset.variantImage;
+    const mainImg = document.querySelector('.pdp-main-image');
+    if (variantImg && mainImg) {
+        mainImg.removeAttribute('srcset');
+        mainImg.src = variantImg;
+    }
+
     // Update main price display
     const priceMain = document.querySelector('.pdp-price-main');
     if (priceMain) priceMain.textContent = price;
@@ -1667,7 +1656,7 @@ function pdpSelectVariant(button) {
     if (waFloat && waFloat.href) {
         try {
             const waUrl = new URL(waFloat.href);
-            const appName = @json(setting('app_name', 'cameralik'));
+            const appName = @json(setting('app_name', 'Solina Gallery'));
             const prodName = @json($product->name);
             const prodUrl = @json($productShareUrl);
             const locale = '{{ app()->getLocale() }}';

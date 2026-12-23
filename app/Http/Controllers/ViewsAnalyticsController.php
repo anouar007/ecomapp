@@ -541,7 +541,7 @@ class ViewsAnalyticsController extends Controller
             ->distinct('user_id')
             ->count('user_id');
 
-        $staffRoles = ['Admin', 'Manager', 'Staff'];
+        $staffRoles = ['Super Admin', 'Admin', 'Manager', 'Staff'];
         $totalRegisteredClients = \App\Models\User::whereDoesntHave('roles', function($q) use ($staffRoles) {
             $q->whereIn('name', $staffRoles);
         })->count();

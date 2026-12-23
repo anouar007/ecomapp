@@ -27,9 +27,9 @@
             <a href="{{ route('export.orders') }}" class="btn btn-outline-secondary shadow-sm rounded-pill px-3 py-2 d-inline-flex align-items-center justify-content-center gap-1.5 flex-grow-1 flex-md-grow-0 fw-semibold" style="font-size: 0.84rem;">
                 <i class="fas fa-file-csv text-success"></i> <span>Exporter CSV</span>
             </a>
-            <a href="{{ route('orders.create') }}" class="btn-brand-primary flex-grow-1 flex-md-grow-0 justify-content-center text-nowrap px-3 py-2" style="font-size: 0.84rem;">
+            @role('Super Admin')<a href="{{ route('orders.create') }}" class="btn-brand-primary flex-grow-1 flex-md-grow-0 justify-content-center text-nowrap px-3 py-2" style="font-size: 0.84rem;">
                 <i class="fas fa-plus me-1"></i> <span class="d-none d-sm-inline">Nouvelle commande</span><span class="d-sm-none">Créer</span>
-            </a>
+            </a>@endrole
         </div>
     </div>
 
@@ -358,10 +358,6 @@
                                         <i class="fas fa-ban me-1"></i>Liste Noire
                                     </span>
                                 @endif
-                                @php $tier = $order->customer_tier; @endphp
-                                <span class="badge {{ $tier['badge_class'] }}" style="font-size: 0.68rem; padding: 2px 6px;" title="{{ $tier['description'] }}">
-                                    <i class="fas {{ $tier['icon'] }} me-0.5"></i>{{ $tier['short'] }}
-                                </span>
                             </div>
                             <div class="text-muted small d-flex align-items-center gap-2">
                                 <span>{{ $order->customer_email ?: ($order->customer_phone ?: 'Aucun contact') }}</span>

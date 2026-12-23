@@ -1,0 +1,320 @@
+/* ============================================================================
+   SOLINA GALLERY — Admin Dashboard Luxury Editorial Theme
+   Warm Alabaster (#F8F4ED), Studio Cream (#F2ECE1), Espresso (#1C1713),
+   Antique Brass (#AE8A52 / #8D6C3A), Warm Sand Borders (#E5DCCF)
+   ============================================================================ */
+
+:root {
+    --solina-bg: #F8F4ED;
+    --solina-cream: #F2ECE1;
+    --solina-card: #FBF9F5;
+    --solina-ink: #1C1713;
+    --solina-ink-soft: #463C33;
+    --solina-muted: #7B6E60;
+    --solina-gold: #AE8A52;
+    --solina-gold-dark: #8D6C3A;
+    --solina-gold-light: #D4B57E;
+    --solina-border: #E5DCCF;
+    --solina-border-strong: #D5C7B2;
+    --solina-serif: "Cormorant Garamond", Georgia, serif;
+    --solina-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+
+    --primary-color: #AE8A52 !important;
+    --primary-dark: #8D6C3A !important;
+    --secondary-color: #1C1713 !important;
+    --accent-color: #AE8A52 !important;
+    --brand-red: #AE8A52 !important;
+    --gradient-primary: linear-gradient(135deg, #1C1713 0%, #3A2F26 100%) !important;
+    --bs-primary: #AE8A52 !important;
+    --bs-primary-rgb: 174, 138, 82 !important;
+    --bs-link-color: #1C1713 !important;
+    --bs-link-hover-color: #8D6C3A !important;
+    --font-family: var(--solina-sans) !important;
+    --font-heading: var(--solina-sans) !important;
+}
+
+body {
+    background-color: var(--solina-bg) !important;
+    color: var(--solina-ink) !important;
+    font-family: var(--solina-sans) !important;
+}
+
+h1, h2, h3, h4, .page-title, .stat-kpi-value, .stat-value-pro, .font-heading {
+    font-family: var(--solina-sans) !important;
+    color: var(--solina-ink);
+    font-weight: 600 !important;
+}
+
+/* Sidebar */
+.sidebar,
+#sidebar {
+    background: var(--solina-card) !important;
+    border-right: 1px solid var(--solina-border) !important;
+    box-shadow: 4px 0 24px rgba(28, 23, 19, 0.03) !important;
+}
+
+.sidebar-menu-link,
+.sidebar .nav-link {
+    color: var(--solina-ink-soft) !important;
+    border-radius: 8px !important;
+    transition: background-color 0.2s ease, color 0.2s ease !important;
+}
+
+.sidebar-menu-link:hover,
+.sidebar .nav-link:hover {
+    background: var(--solina-cream) !important;
+    color: var(--solina-ink) !important;
+}
+
+.sidebar-menu-link.active,
+.sidebar .nav-link.active {
+    background: var(--solina-ink) !important;
+    color: var(--solina-card) !important;
+    box-shadow: 0 6px 18px rgba(28, 23, 19, 0.14) !important;
+}
+
+.sidebar-menu-link.active i,
+.sidebar .nav-link.active i {
+    color: var(--solina-gold-light) !important;
+}
+
+/* Top Navbar */
+.top-navbar,
+.navbar.navbar-expand-lg,
+.main-header {
+    background: var(--solina-card) !important;
+    border-bottom: 1px solid var(--solina-border) !important;
+    box-shadow: 0 2px 12px rgba(28, 23, 19, 0.025) !important;
+}
+
+body.sidebar-open .navbar-toggler {
+    color: var(--solina-gold-dark) !important;
+}
+
+/* Cards & Stat Tiles */
+.card,
+.stat-card-pro {
+    background: var(--solina-card) !important;
+    border: 1px solid var(--solina-border) !important;
+    box-shadow: 0 8px 24px rgba(28, 23, 19, 0.035) !important;
+}
+
+.card-header {
+    background: transparent !important;
+    border-bottom: 1px solid var(--solina-border) !important;
+}
+
+.card-footer {
+    background: var(--solina-bg) !important;
+    border-top: 1px solid var(--solina-border) !important;
+}
+
+/* Tables */
+.table thead th {
+    background: #F5EFE5 !important;
+    color: var(--solina-muted) !important;
+    font-size: 11px !important;
+    font-weight: 600 !important;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    border-bottom: 1px solid var(--solina-border) !important;
+}
+
+.table tbody td {
+    border-bottom: 1px solid rgba(229, 220, 207, 0.65) !important;
+    color: var(--solina-ink);
+}
+
+.table-hover tbody tr:hover {
+    background-color: rgba(242, 236, 225, 0.45) !important;
+}
+
+/* Primary & Outline Buttons */
+.btn-primary,
+.btn-brand-primary,
+.swal2-confirm {
+    background: var(--solina-ink) !important;
+    border-color: var(--solina-ink) !important;
+    color: #FAF7F2 !important;
+}
+
+.btn-primary:hover,
+.btn-brand-primary:hover,
+.swal2-confirm:hover {
+    background: var(--solina-gold-dark) !important;
+    border-color: var(--solina-gold-dark) !important;
+    color: #FFFFFF !important;
+}
+
+.btn-outline-primary {
+    color: var(--solina-ink) !important;
+    border-color: var(--solina-border-strong) !important;
+    background: transparent !important;
+}
+
+.btn-outline-primary:hover {
+    background: var(--solina-ink) !important;
+    border-color: var(--solina-ink) !important;
+    color: #FAF7F2 !important;
+}
+
+/* Inputs & Focus */
+.form-control,
+.form-select {
+    background-color: #FFFFFF !important;
+    border-color: var(--solina-border-strong) !important;
+    color: var(--solina-ink) !important;
+}
+
+.form-control:focus,
+.form-select:focus {
+    border-color: var(--solina-gold) !important;
+    box-shadow: 0 0 0 3px rgba(174, 138, 82, 0.15) !important;
+}
+
+/* Pagination & Utility Accents */
+.page-item.active .page-link {
+    background-color: var(--solina-ink) !important;
+    border-color: var(--solina-ink) !important;
+    color: #FAF7F2 !important;
+}
+
+.page-link {
+    color: var(--solina-ink-soft) !important;
+    border-color: var(--solina-border) !important;
+    background: var(--solina-card) !important;
+}
+
+.page-link:hover {
+    background: var(--solina-cream) !important;
+    color: var(--solina-gold-dark) !important;
+}
+
+.text-primary {
+    color: var(--solina-gold-dark) !important;
+}
+
+.bg-primary {
+    background-color: var(--solina-gold) !important;
+}
+
+/* Solina Logo in Dashboard Navbar & Mobile Sidebar */
+.solina-logo {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.solina-logo-emblem {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.solina-logo-emblem svg {
+    width: 100%;
+    height: 100%;
+    display: block;
+}
+
+.solina-logo-texts {
+    display: flex;
+    flex-direction: column;
+    line-height: 1;
+}
+
+.solina-logo-word {
+    font-family: var(--solina-serif) !important;
+    font-size: 19px;
+    font-weight: 600;
+    letter-spacing: 0.2em;
+    color: var(--solina-ink);
+}
+
+.solina-logo-sub {
+    font-family: var(--solina-sans) !important;
+    font-size: 8.5px;
+    font-weight: 600;
+    letter-spacing: 0.34em;
+    color: var(--solina-gold-dark);
+    margin-top: 3px;
+}
+
+/* Storefront Link Button, Tabs, Switches, Progress & Dropdowns */
+.nav-btn-shop,
+.nav-btn-shop-mobile {
+    background: var(--solina-cream) !important;
+    border: 1px solid var(--solina-border-strong) !important;
+    color: var(--solina-ink) !important;
+}
+
+.nav-btn-shop:hover,
+.nav-btn-shop-mobile:hover {
+    background: var(--solina-ink) !important;
+    border-color: var(--solina-ink) !important;
+    color: var(--solina-card) !important;
+}
+
+.nav-btn-shop i,
+.nav-btn-shop-mobile i {
+    color: var(--solina-gold-dark) !important;
+}
+
+.nav-btn-shop:hover i,
+.nav-btn-shop-mobile:hover i {
+    color: var(--solina-gold-light) !important;
+}
+
+.nav-btn-shop .nav-live-pulse {
+    background: var(--solina-gold) !important;
+}
+
+.nav-pills .nav-link.active,
+.nav-pills .show > .nav-link {
+    background-color: var(--solina-ink) !important;
+    color: var(--solina-card) !important;
+}
+
+.nav-tabs .nav-link.active {
+    color: var(--solina-ink) !important;
+    border-bottom-color: var(--solina-gold) !important;
+}
+
+.form-check-input:checked {
+    background-color: var(--solina-ink) !important;
+    border-color: var(--solina-ink) !important;
+}
+
+.form-check-input:focus {
+    border-color: var(--solina-gold) !important;
+    box-shadow: 0 0 0 3px rgba(174, 138, 82, 0.18) !important;
+}
+
+.progress-bar {
+    background-color: var(--solina-gold) !important;
+}
+
+.badge.bg-primary,
+.badge.text-bg-primary {
+    background-color: var(--solina-ink) !important;
+    color: var(--solina-card) !important;
+}
+
+.dropdown-item.active,
+.dropdown-item:active {
+    background-color: var(--solina-ink) !important;
+    color: var(--solina-card) !important;
+}
+
+.dropdown-item:hover {
+    background-color: var(--solina-cream) !important;
+    color: var(--solina-ink) !important;
+}
+
+/* Remove duplicate Bootstrap caret on status/payment badge dropdowns */
+.brand-badge-btn.dropdown-toggle::after,
+.mobile-order-badge.dropdown-toggle::after,
+.mobile-order-pay-pill.dropdown-toggle::after {
+    display: none !important;
+}

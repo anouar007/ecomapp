@@ -12,7 +12,7 @@ use Illuminate\Support\Facades\Route;
 |
 */
 
-Route::middleware(['auth', 'role:Admin'])->group(function () {
+Route::middleware(['auth', 'role:Super Admin'])->group(function () {
     // Roles Management
     Route::resource('roles', \App\Http\Controllers\RoleController::class);
     Route::get('roles/{role}/users', [\App\Http\Controllers\RoleController::class, 'users'])

@@ -1,300 +1,373 @@
 @extends('layouts.frontend')
 
-@section('meta_title', __('Checkout') . ' — ' . setting('app_name', 'cameralik'))
+@section('meta_title', 'Livraison & Validation — ' . setting('app_name', 'Solina Gallery'))
 
 @section('content')
-<div id="checkout-progress-bar" class="checkout-progress-bar" style="display: none;"></div>
-<div class="checkout-page-wrapper py-3 py-md-4">
-    <div class="clk-wrap checkout-container">
-        <div class="clk-page-head" style="padding-top: 24px; padding-bottom: 28px;">
-            <ol class="clk-steps" aria-label="{{ __('Étapes de commande') }}">
-                <li class="is-done"><span class="n">1</span>{{ __('Panier') }}</li>
-                <li class="is-current" aria-current="step"><span class="n">2</span>{{ __('Livraison') }}</li>
-                <li class=""><span class="n">3</span>{{ __('Confirmation') }}</li>
+@php
+    $totalQty = collect($cart)->sum('quantity');
+@endphp
+
+<div id="checkout-progress-bar" class="checkout-progress-bar solina-checkout-progress" style="display: none;"></div>
+
+<div class="checkout-page-wrapper solina-cart-page solina-checkout-page">
+    <div class="clk-wrap solina-cart-wrap">
+
+        {{-- ── Editorial Header & 3-Step Order Indicator ── --}}
+        <div class="solina-cart-header">
+            <ol class="solina-cart-steps" aria-label="Étapes de commande">
+                <li class="is-done">
+                    <a href="{{ route('cart.index') }}" class="solina-step-link">
+                        <span class="step-num" aria-hidden="true">
+                            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                                <polyline points="20 6 9 17 4 12"/>
+                            </svg>
+                        </span>
+                        <span class="step-label">Panier</span>
+                    </a>
+                </li>
+                <li class="step-sep" aria-hidden="true"></li>
+                <li class="is-active" aria-current="step">
+                    <span class="step-num">02</span>
+                    <span class="step-label">Livraison</span>
+                </li>
+                <li class="step-sep" aria-hidden="true"></li>
+                <li>
+                    <span class="step-num">03</span>
+                    <span class="step-label">Confirmation</span>
+                </li>
             </ol>
-            <h1 class="clk-h1 checkout-title">{{ __('Finaliser votre commande') }}</h1>
-            <p class="clk-lead mb-0">{{ __('Livraison rapide partout au Maroc.') }}</p>
+
+            <div class="solina-cart-head-row">
+                <div>
+                    <span class="solina-cart-eyebrow">FINALISATION DE COMMANDE</span>
+                    <h1 class="solina-cart-title">Finaliser votre commande</h1>
+                    <p class="solina-cart-subtitle mb-0">
+                        Renseignez vos coordonnées de livraison. Le règlement s’effectue en espèces à la réception.
+                    </p>
+                </div>
+
+                <a href="{{ route('cart.index') }}" class="solina-cart-back-link d-none d-sm-inline-flex">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M19 12H5"/>
+                        <path d="M12 19l-7-7 7-7"/>
+                    </svg>
+                    <span>Retour au panier</span>
+                </a>
+            </div>
         </div>
-        <div class="row g-3 g-md-4">
+
+        <div class="row g-4 g-xl-5 align-items-start">
+            {{-- ── LEFT COLUMN: Shipping & Payment Form ── --}}
             <div class="col-lg-7">
-                <div class="card checkout-card border-0 shadow-sm rounded-4 mb-3 mb-md-4">
-                    <div class="card-body p-3 p-sm-4">
-                        <h2 class="h4 fw-bold mb-3 mb-md-4 checkout-section-title">{{ __('Shipping Information') }}</h2>
+                <div class="solina-checkout-card">
+                    @if(isset($errors) && $errors->any())
+                        <div class="solina-checkout-alert mb-4" role="alert">
+                            <div class="solina-checkout-alert-icon" aria-hidden="true">
+                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                                    <circle cx="12" cy="12" r="10"/>
+                                    <line x1="12" y1="8" x2="12" y2="12"/>
+                                    <line x1="12" y1="16" x2="12.01" y2="16"/>
+                                </svg>
+                            </div>
+                            <div>
+                                <strong class="solina-checkout-alert-title">Veuillez vérifier les informations saisies :</strong>
+                                <ul class="solina-checkout-alert-list mb-0">
+                                    @foreach($errors->all() as $error)
+                                        <li>{{ $error }}</li>
+                                    @endforeach
+                                </ul>
+                            </div>
+                        </div>
+                    @endif
 
-                        @if(isset($errors) && $errors->any())
-                            <div class="alert alert-danger border-0 rounded-4 shadow-sm mb-4">
-                                <div class="d-flex align-items-start gap-2.5">
-                                    <i class="fas fa-exclamation-triangle text-danger fs-5 mt-1"></i>
-                                    <div>
-                                        <strong class="d-block mb-1">{{ __('Please correct the following errors:') }}</strong>
-                                        <ul class="mb-0 ps-3 small">
-                                            @foreach($errors->all() as $error)
-                                                <li>{{ $error }}</li>
-                                            @endforeach
-                                        </ul>
-                                    </div>
+                    @if(session('error'))
+                        <div class="solina-checkout-alert mb-4" role="alert">
+                            <div class="solina-checkout-alert-icon" aria-hidden="true">
+                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                                    <circle cx="12" cy="12" r="10"/>
+                                    <line x1="12" y1="8" x2="12" y2="12"/>
+                                    <line x1="12" y1="16" x2="12.01" y2="16"/>
+                                </svg>
+                            </div>
+                            <div class="solina-checkout-alert-text">{{ session('error') }}</div>
+                        </div>
+                    @endif
+
+                    <form action="{{ route('checkout.store') }}" method="POST" id="checkout-form">
+                        @csrf
+                        <input type="hidden" name="coupon_code" id="checkout_coupon_code_hidden" value="{{ $appliedCoupon['code'] ?? '' }}">
+                        <input type="hidden" name="ice" value="{{ old('ice', auth()->user()->ice ?? '') }}">
+                        <input type="hidden" name="shipping_state" value="{{ old('shipping_state', auth()->user()->state ?? '') }}">
+
+                        {{-- Block 1: Shipping Information --}}
+                        <span class="solina-checkout-block-eyebrow">01 · COORDONNÉES &amp; ADRESSE</span>
+                        <h2 class="solina-checkout-section-title">Informations de livraison</h2>
+
+                        <div class="row g-3">
+                            <div class="col-12">
+                                <label for="customer_name" class="solina-field-label">
+                                    Nom complet <span class="solina-label-req">*</span>
+                                </label>
+                                <div class="solina-input-wrap">
+                                    <span class="solina-input-icon" aria-hidden="true">
+                                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                                            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+                                            <circle cx="12" cy="7" r="4"/>
+                                        </svg>
+                                    </span>
+                                    <input type="text"
+                                           id="customer_name"
+                                           name="customer_name"
+                                           class="solina-input"
+                                           required
+                                           autocomplete="name"
+                                           value="{{ old('customer_name', auth()->user()->name ?? '') }}"
+                                           placeholder="Ex : Salma Benali">
                                 </div>
                             </div>
-                        @endif
 
-                        @if(session('error'))
-                            <div class="alert alert-danger border-0 rounded-4 shadow-sm mb-4">
-                                <i class="fas fa-exclamation-circle me-1.5"></i> {{ session('error') }}
-                            </div>
-                        @endif
-
-                        <form action="{{ route('checkout.store') }}" method="POST" id="checkout-form">
-                            @csrf
-                            <input type="hidden" name="coupon_code" id="checkout_coupon_code_hidden" value="{{ $appliedCoupon['code'] ?? '' }}">
-                            <div class="row g-3">
-                                <div class="col-12">
-                                    <label for="customer_name" class="form-label fw-semibold text-dark mb-1.5">
-                                        {{ __('Nom complet') }} <span class="text-danger">*</span>
-                                    </label>
-                                    <div class="input-group checkout-input-group">
-                                        <span class="input-group-text"><i class="far fa-user text-muted"></i></span>
-                                        <input type="text" 
-                                               id="customer_name" 
-                                               name="customer_name" 
-                                               class="form-control checkout-input" 
-                                               required 
-                                               value="{{ old('customer_name', auth()->user()->name ?? '') }}" 
-                                               placeholder="....">
-                                    </div>
+                            <div class="col-12 col-md-6">
+                                <label for="customer_phone" class="solina-field-label">
+                                    Téléphone <span class="solina-label-req">*</span>
+                                </label>
+                                <div class="solina-input-wrap">
+                                    <span class="solina-input-icon" aria-hidden="true">
+                                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                                            <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/>
+                                        </svg>
+                                    </span>
+                                    <input type="tel"
+                                           id="customer_phone"
+                                           name="customer_phone"
+                                           class="solina-input"
+                                           required
+                                           autocomplete="tel"
+                                           value="{{ old('customer_phone', auth()->user()->phone ?? '') }}"
+                                           placeholder="Ex : 06 12 34 56 78">
                                 </div>
+                            </div>
 
-                                <div class="col-12 col-md-6">
-                                    <label for="customer_phone" class="form-label fw-semibold text-dark mb-1.5">
-                                        {{ __('Téléphone') }} <span class="text-danger">*</span>
-                                    </label>
-                                    <div class="input-group checkout-input-group">
-                                        <span class="input-group-text"><i class="fas fa-phone-alt text-muted"></i></span>
-                                        <input type="tel" 
-                                               id="customer_phone" 
-                                               name="customer_phone" 
-                                               class="form-control checkout-input" 
-                                               placeholder="...." 
+                            <div class="col-12 col-md-6">
+                                <label for="customer_email" class="solina-field-label">
+                                    Adresse e-mail <span class="solina-label-opt">(facultatif)</span>
+                                </label>
+                                <div class="solina-input-wrap">
+                                    <span class="solina-input-icon" aria-hidden="true">
+                                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                                            <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/>
+                                            <polyline points="22,6 12,13 2,6"/>
+                                        </svg>
+                                    </span>
+                                    <input type="email"
+                                           id="customer_email"
+                                           name="customer_email"
+                                           class="solina-input"
+                                           autocomplete="email"
+                                           value="{{ old('customer_email', auth()->user()->email ?? '') }}"
+                                           placeholder="Ex : nom@exemple.ma">
+                                </div>
+                            </div>
+
+                            <div class="col-12">
+                                <label for="shipping_city_input" class="solina-field-label">
+                                    Ville de livraison <span class="solina-label-req">*</span>
+                                </label>
+                                <div class="city-autocomplete-wrapper">
+                                    <div class="solina-input-wrap">
+                                        <span class="solina-input-icon" aria-hidden="true">
+                                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                                                <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/>
+                                                <circle cx="12" cy="10" r="3"/>
+                                            </svg>
+                                        </span>
+                                        <input type="text"
+                                               name="shipping_city"
+                                               id="shipping_city_input"
+                                               class="solina-input solina-input--city"
+                                               placeholder="Rechercher votre ville (Casablanca, Rabat, Marrakech...)"
+                                               autocomplete="off"
                                                required
-                                               value="{{ old('customer_phone', auth()->user()->phone ?? '') }}">
-                                    </div>
-                                </div>
-
-                                <div class="col-12 col-md-6">
-                                    <label for="customer_email" class="form-label fw-semibold text-dark mb-1.5">
-                                        {{ __('Email') }} <span class="text-muted fw-normal small">({{ __('optional') }})</span>
-                                    </label>
-                                    <div class="input-group checkout-input-group">
-                                        <span class="input-group-text"><i class="far fa-envelope text-muted"></i></span>
-                                        <input type="email" 
-                                               id="customer_email" 
-                                               name="customer_email" 
-                                               class="form-control checkout-input" 
-                                               placeholder="...." 
-                                               value="{{ old('customer_email', auth()->user()->email ?? '') }}">
-                                    </div>
-                                </div>
-
-                                <div class="col-12">
-                                    <label for="shipping_address" class="form-label fw-semibold text-dark mb-1.5">
-                                        {{ __('Adresse') }} <span class="text-danger">*</span>
-                                    </label>
-                                    <div class="input-group checkout-input-group">
-                                        <span class="input-group-text"><i class="fas fa-map-marker-alt text-muted"></i></span>
-                                        <input type="text" 
-                                               id="shipping_address" 
-                                               name="shipping_address" 
-                                               class="form-control checkout-input" 
-                                               required 
-                                               value="{{ old('shipping_address', auth()->user()->address ?? '') }}" 
-                                               placeholder="....">
-                                    </div>
-                                </div>
-
-                                <div class="col-12">
-                                    <label for="shipping_city_input" class="form-label fw-semibold text-dark mb-1.5">
-                                        {{ __('Ville de livraison') }} <span class="text-danger">*</span>
-                                    </label>
-                                    <div class="city-autocomplete-wrapper">
-                                        <div class="input-group checkout-input-group">
-                                            <span class="input-group-text"><i class="fas fa-city text-muted"></i></span>
-                                            <input type="text" 
-                                                   name="shipping_city" 
-                                                   id="shipping_city_input" 
-                                                   class="form-control checkout-input fw-semibold" 
-                                                   placeholder="...." 
-                                                   autocomplete="off" 
-                                                   required
-                                                   value="{{ old('shipping_city', auth()->user()->city ?? '') }}">
-                                            <button class="btn btn-light border-0 text-muted px-3" type="button" id="city-clear-btn" style="display: none;" title="{{ __('Clear city') }}">
-                                                <i class="fas fa-times-circle"></i>
-                                            </button>
-                                        </div>
-
-                                        {{-- Dropdown Suggestion List --}}
-                                        <div id="city-suggestions-dropdown" class="city-suggestions-dropdown" style="display: none;"></div>
+                                               value="{{ old('shipping_city', auth()->user()->city ?? '') }}">
+                                        <button type="button" id="city-clear-btn" class="solina-city-clear" style="display: none;" title="Effacer la ville" aria-label="Effacer la ville">
+                                            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                                <path d="M18 6L6 18"/>
+                                                <path d="M6 6l12 12"/>
+                                            </svg>
+                                        </button>
                                     </div>
 
-                                    {{-- Live status indicator --}}
-                                    <div id="city-status-container" class="mt-2" style="display: none;"></div>
+                                    {{-- Dropdown Suggestion List --}}
+                                    <div id="city-suggestions-dropdown" class="city-suggestions-dropdown solina-city-dropdown" style="display: none;"></div>
                                 </div>
 
-                                {{-- Hidden fields: ICE and Région hidden per request --}}
-                                <input type="hidden" name="ice" value="{{ old('ice', auth()->user()->ice ?? '') }}">
-                                <input type="hidden" name="shipping_state" value="{{ old('shipping_state', auth()->user()->state ?? '') }}">
+                                {{-- Live status indicator --}}
+                                <div id="city-status-container" class="mt-2" style="display: none;"></div>
                             </div>
-                        </form>
-                    </div>
+
+                            <div class="col-12">
+                                <label for="shipping_address" class="solina-field-label">
+                                    Adresse complète <span class="solina-label-req">*</span>
+                                </label>
+                                <div class="solina-input-wrap">
+                                    <span class="solina-input-icon" aria-hidden="true">
+                                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                                            <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
+                                            <polyline points="9 22 9 12 15 12 15 22"/>
+                                        </svg>
+                                    </span>
+                                    <input type="text"
+                                           id="shipping_address"
+                                           name="shipping_address"
+                                           class="solina-input"
+                                           required
+                                           autocomplete="street-address"
+                                           value="{{ old('shipping_address', auth()->user()->address ?? '') }}"
+                                           placeholder="Quartier, rue, numéro d’immeuble ou de villa...">
+                                </div>
+                            </div>
+                        </div>
+                    </form>
                 </div>
             </div>
 
+            {{-- ── RIGHT COLUMN: Sticky Order Summary ── --}}
             <div class="col-lg-5">
-                <div class="card checkout-card border-0 shadow-sm rounded-4">
-                    <div class="card-header bg-white p-3 p-sm-4 border-bottom-0 pb-0">
-                        <h2 class="h5 fw-bold m-0">{{ __('Order Summary') }}</h2>
+                <aside class="solina-cart-summary solina-checkout-summary">
+                    <div class="d-flex align-items-baseline justify-content-between gap-2 mb-3">
+                        <div>
+                            <span class="solina-cart-summary-eyebrow">VOTRE SÉLECTION</span>
+                            <h2 class="solina-cart-summary-title mb-0">Récapitulatif</h2>
+                        </div>
+                        <span class="solina-checkout-count-pill">{{ $totalQty }} {{ $totalQty > 1 ? 'pièces' : 'pièce' }}</span>
                     </div>
-                    <div class="card-body p-3 p-sm-4 pt-0">
+
+                    {{-- Ordered Items Preview --}}
+                    <div class="solina-checkout-items">
                         @foreach($cart as $id => $details)
-                        <div class="d-flex align-items-center mb-3">
-                            <div class="me-3 position-relative">
-                                @php
-                                    $chkImg = (isset($details['image']) && (str_starts_with($details['image'], 'http') || str_starts_with($details['image'], '/') || str_starts_with($details['image'], 'images/'))) 
-                                        ? asset(ltrim($details['image'], '/')) 
-                                        : (isset($details['image']) ? Storage::url($details['image']) : asset('images/camera/cat_cameras.jpg'));
-                                @endphp
-                                <img src="{{ $chkImg }}" alt="{{ $details['name'] }}" width="60" height="60" class="rounded-3" style="width: 60px; height: 60px; object-fit: contain; background: #f5f5f3;" onerror="this.onerror=null; this.src='{{ asset('images/camera/cat_cameras.jpg') }}';">
-                                <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-secondary tiny-badge">{{ $details['quantity'] }}</span>
+                        @php
+                            $chkImg = (isset($details['image']) && (str_starts_with($details['image'], 'http') || str_starts_with($details['image'], '/') || str_starts_with($details['image'], 'images/')))
+                                ? asset(ltrim($details['image'], '/'))
+                                : (isset($details['image']) ? Storage::url($details['image']) : asset('images/solina/hero-editorial.jpg'));
+                        @endphp
+                        <div class="solina-checkout-item">
+                            <div class="solina-checkout-item-thumb">
+                                <img src="{{ $chkImg }}" alt="{{ $details['name'] }}" width="62" height="62" onerror="this.onerror=null; this.src='{{ asset('images/solina/hero-editorial.jpg') }}';">
+                                <span class="solina-checkout-item-qty">{{ $details['quantity'] }}</span>
                             </div>
-                            <div class="flex-grow-1">
-                                <div class="fw-bold mb-0 text-truncate fs-6" style="max-width: 170px;">{{ $details['name'] }}</div>
+                            <div class="solina-checkout-item-meta flex-grow-1 min-w-0">
+                                <div class="solina-checkout-item-name">{{ $details['name'] }}</div>
                                 @if(!empty($details['variant_name']))
-                                    <span class="badge bg-primary-subtle text-primary border border-primary-subtle" style="font-size: 0.68rem;">
-                                        <i class="fas fa-layer-group me-1"></i>{{ $details['variant_name'] }}
-                                    </span>
+                                    <span class="solina-cart-variant solina-cart-variant--compact">{{ $details['variant_name'] }}</span>
                                 @endif
+                                <div class="solina-checkout-item-unit">Qté : {{ $details['quantity'] }} × <span class="solina-checkout-unit-price">{{ currency($details['price']) }}</span></div>
                             </div>
-                            <div class="fw-bold">{{ currency($details['price'] * $details['quantity']) }}</div>
+                            <div class="solina-checkout-item-total">{{ currency($details['price'] * $details['quantity']) }}</div>
                         </div>
                         @endforeach
-                        
-                        <hr class="my-3 opacity-10">
-                        
-                        <!-- Promo Code Section -->
-                        <div class="checkout-promo-box mb-3.5">
-                            <div class="promo-box-header d-flex align-items-center justify-content-between mb-2.5">
-                                <label for="checkout_promo_input" class="promo-label mb-0 d-inline-flex align-items-center gap-2">
-                                    <span class="promo-icon-badge">
-                                        <i class="fas fa-ticket-alt"></i>
-                                    </span>
-                                    <span class="promo-title-text">{{ __('Code Promo / Réduction') }}</span>
-                                </label>
-                                <span class="promo-status-badge {{ !empty($appliedCoupon) ? '' : 'd-none' }}" id="checkout-coupon-active-badge">
-                                    <i class="fas fa-check-circle me-1"></i> {{ __('Actif') }}
-                                </span>
-                            </div>
-
-                            <!-- Input State -->
-                            <div id="promo-input-container" class="{{ !empty($appliedCoupon) ? 'd-none' : '' }}">
-                                <div class="promo-input-wrapper">
-                                    <div class="promo-input-affix">
-                                        <i class="fas fa-receipt"></i>
-                                    </div>
-                                    <input type="text" 
-                                           id="checkout_promo_input" 
-                                           class="form-control promo-field text-uppercase font-monospace fw-bold" 
-                                           placeholder="{{ __('EX: PROMO10') }}" 
-                                           autocomplete="off"
-                                           spellcheck="false">
-                                    <button class="btn btn-apply-promo" type="button" id="btn-apply-promo">
-                                        <span>{{ __('Appliquer') }}</span>
-                                        <i class="fas fa-arrow-right ms-1"></i>
-                                    </button>
-                                </div>
-                                <div id="promo-error-msg" class="promo-feedback-error d-none mt-1.5 small text-danger"></div>
-                            </div>
-
-                            <!-- Applied State -->
-                            <div id="promo-applied-container" class="{{ !empty($appliedCoupon) ? '' : 'd-none' }}">
-                                <div class="promo-applied-card">
-                                    <div class="promo-applied-left">
-                                        <div class="promo-applied-check">
-                                            <i class="fas fa-check"></i>
-                                        </div>
-                                        <div class="promo-applied-info">
-                                            <div class="promo-code-display">
-                                                <span class="promo-code-name" id="applied-code-text">{{ $appliedCoupon['code'] ?? '' }}</span>
-                                                <span class="promo-applied-pill">{{ __('Appliqué') }}</span>
-                                            </div>
-                                            <div class="promo-saving-hint" id="applied-discount-hint">
-                                                @if(!empty($appliedCoupon))
-                                                    @if($appliedCoupon['is_free_shipping'])
-                                                        <i class="fas fa-truck-moving text-success me-1"></i> {{ __('Livraison offerte') }}
-                                                    @else
-                                                        <i class="fas fa-arrow-down text-success me-1"></i> -{{ currency($appliedCoupon['discount']) }} {{ __('appliqués') }}
-                                                    @endif
-                                                @endif
-                                            </div>
-                                        </div>
-                                    </div>
-                                    <button type="button" class="btn-remove-promo" id="btn-remove-promo" title="{{ __('Retirer le code') }}">
-                                        <i class="fas fa-times me-1"></i>
-                                        <span>{{ __('Retirer') }}</span>
-                                    </button>
-                                </div>
-                            </div>
-                        </div>
-
-                        <hr class="my-3 opacity-10">
-
-                        <div class="d-flex justify-content-between mb-2">
-                            <span class="text-muted">{{ __('Articles') }}</span>
-                            <span class="fw-bold" id="checkout-subtotal" 
-                                  data-subtotal="{{ $subtotal }}"
-                                  data-discount="{{ $discount }}"
-                                  data-is-free-shipping="{{ !empty($appliedCoupon['is_free_shipping']) ? '1' : '0' }}"
-                                  data-currency-symbol="{{ setting('currency_symbol', 'DH') }}"
-                                  data-currency-decimals="{{ setting('currency_decimals', 2) }}"
-                                  data-decimal-separator="{{ setting('decimal_separator', '.') }}"
-                                  data-thousands-separator="{{ setting('thousands_separator', ' ') }}"
-                                  data-currency-position="{{ setting('currency_position', 'after') }}">
-                                {{ currency($subtotal) }}
-                            </span>
-                        </div>
-
-                        <div class="d-flex justify-content-between mb-2 align-items-center {{ $discount > 0 ? '' : 'd-none' }}" id="checkout-discount-row">
-                            <span class="text-success fw-semibold">
-                                <i class="fas fa-tag me-1"></i> {{ __('Réduction') }}
-                            </span>
-                            <span class="fw-bold text-success" id="checkout-discount-cost">-{{ currency($discount) }}</span>
-                        </div>
-
-                        <div class="d-flex justify-content-between mb-2 align-items-center">
-                            <span class="text-muted">{{ __('Shipping Fee') }}</span>
-                            <span class="fw-bold" id="checkout-shipping-cost">
-                                <span class="text-muted small">{{ __('Select a city') }}</span>
-                            </span>
-                        </div>
-                        <div class="d-flex justify-content-between align-items-center py-3 border-top">
-                            <div>
-                                <span class="h5 fw-bold mb-0 d-block">{{ __('Total') }}</span>
-                            </div>
-                            <span class="h4 fw-bold mb-0 font-heading" id="checkout-total">{{ currency($total) }}</span>
-                        </div>
-
-                        <button type="submit" form="checkout-form" id="checkout-submit-btn" class="btn btn-primary btn-lg w-100 rounded-pill fw-bold shadow">
-                            <i class="fas fa-lock me-2 small"></i>{{ __('Place Order') }} (<span id="btn-total-label">{{ currency($total) }}</span>)
-                        </button>
                     </div>
-                </div>
-                
-                <div class="text-center mt-4">
-                    <a href="{{ route('cart.index') }}" class="text-muted text-decoration-none small">
-                        <i class="fas {{ app()->getLocale() === 'ar' ? 'fa-arrow-right me-1' : 'fa-arrow-left me-1' }}"></i> {{ __('Return to cart') }}
+
+                    {{-- Promo Code Section (hidden consistently with /cart; DOM hooks preserved) --}}
+                    <div class="checkout-promo-box d-none" hidden aria-hidden="true" style="display: none !important;">
+                        <label for="checkout_promo_input">Code Promo / Réduction</label>
+                        <span id="checkout-coupon-active-badge" class="{{ !empty($appliedCoupon) ? '' : 'd-none' }}">Actif</span>
+                        <div id="promo-input-container" class="{{ !empty($appliedCoupon) ? 'd-none' : '' }}">
+                            <input type="text" id="checkout_promo_input" autocomplete="off" spellcheck="false">
+                            <button type="button" id="btn-apply-promo">Appliquer</button>
+                            <div id="promo-error-msg" class="d-none"></div>
+                        </div>
+                        <div id="promo-applied-container" class="{{ !empty($appliedCoupon) ? '' : 'd-none' }}">
+                            <span id="applied-code-text">{{ $appliedCoupon['code'] ?? '' }}</span>
+                            <span id="applied-discount-hint"></span>
+                            <button type="button" id="btn-remove-promo">Retirer</button>
+                        </div>
+                    </div>
+
+                    <div class="solina-cart-summary-divider"></div>
+
+                    <div class="solina-cart-summary-rows">
+                        <div class="solina-cart-summary-row">
+                            <span>Sous-total</span>
+                            <strong id="checkout-subtotal"
+                                    data-subtotal="{{ $subtotal }}"
+                                    data-discount="{{ $discount }}"
+                                    data-is-free-shipping="{{ !empty($appliedCoupon['is_free_shipping']) ? '1' : '0' }}"
+                                    data-currency-symbol="{{ setting('currency_symbol', 'dh') }}"
+                                    data-currency-decimals="{{ setting('currency_decimals', 0) }}"
+                                    data-decimal-separator="{{ setting('decimal_separator', '.') }}"
+                                    data-thousands-separator="{{ setting('thousands_separator', ' ') }}"
+                                    data-currency-position="{{ setting('currency_position', 'after') }}">
+                                {{ currency($subtotal) }}
+                            </strong>
+                        </div>
+
+                        <div class="solina-cart-summary-row is-discount {{ $discount > 0 ? '' : 'd-none' }}" id="checkout-discount-row">
+                            <span>Réduction</span>
+                            <strong id="checkout-discount-cost">-{{ currency($discount) }}</strong>
+                        </div>
+
+                        <div class="solina-cart-summary-row">
+                            <span>Livraison</span>
+                            <span class="solina-cart-shipping-val" id="checkout-shipping-cost">
+                                <span class="solina-shipping-placeholder">Sélectionnez votre ville</span>
+                            </span>
+                        </div>
+                    </div>
+
+                    <div class="solina-cart-summary-divider"></div>
+
+                    <div class="solina-cart-total-row">
+                        <div>
+                            <span class="solina-cart-total-label">Total</span>
+                            <span class="solina-cart-total-tax">Taxes incluses · Paiement à la livraison</span>
+                        </div>
+                        <strong class="solina-cart-total-amount" id="checkout-total">{{ currency($total) }}</strong>
+                    </div>
+
+                    <button type="submit" form="checkout-form" id="checkout-submit-btn" class="solina-btn-primary solina-checkout-submit-btn w-100">
+                        <span>Confirmer ma commande</span>
+                        <span class="solina-checkout-submit-right">
+                            <span id="btn-total-label">{{ currency($total) }}</span>
+                            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <path d="M5 12h14"/>
+                                <path d="M12 5l7 7-7 7"/>
+                            </svg>
+                        </span>
+                    </button>
+
+                    <a href="{{ route('cart.index') }}" class="solina-btn-outline solina-cart-continue-btn w-100 mt-2">
+                        Modifier mon panier
                     </a>
-                </div>
+
+                    <ul class="solina-cart-reassurance">
+                        <li>
+                            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/>
+                            </svg>
+                            <span>Confirmation rapide avant expédition</span>
+                        </li>
+                        <li>
+                            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <path d="M1 3h15v13H1z"/>
+                                <path d="M16 8h4l3 3v5h-7V8z"/>
+                                <circle cx="5.5" cy="18.5" r="2.5"/>
+                                <circle cx="18.5" cy="18.5" r="2.5"/>
+                            </svg>
+                            <span>Livraison soignée partout au Maroc</span>
+                        </li>
+                        <li>
+                            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+                                <path d="M9 12l2 2 4-4"/>
+                            </svg>
+                            <span>Emballage protégé &amp; vérifié en galerie</span>
+                        </li>
+                    </ul>
+                </aside>
             </div>
         </div>
     </div>
 </div>
+@endsection
 
 @push('scripts')
 <script>
@@ -316,8 +389,9 @@ document.addEventListener('DOMContentLoaded', function() {
     let currentDiscount = parseFloat(subtotalEl.getAttribute('data-discount')) || 0;
     let isFreeShipping = subtotalEl.getAttribute('data-is-free-shipping') === '1';
     let currentShipping = null;
-    const symbol = subtotalEl.getAttribute('data-currency-symbol') || 'DH';
-    const decimals = parseInt(subtotalEl.getAttribute('data-currency-decimals')) || 2;
+    const symbol = subtotalEl.getAttribute('data-currency-symbol') || 'dh';
+    const parsedDecimals = parseInt(subtotalEl.getAttribute('data-currency-decimals'), 10);
+    const decimals = Number.isNaN(parsedDecimals) ? 0 : parsedDecimals;
     const decSep = subtotalEl.getAttribute('data-decimal-separator') || '.';
     const thoSep = subtotalEl.getAttribute('data-thousands-separator') || ' ';
     const position = subtotalEl.getAttribute('data-currency-position') || 'after';
@@ -326,7 +400,8 @@ document.addEventListener('DOMContentLoaded', function() {
     let visibleItems = [];
 
     function formatCurrency(amount) {
-        const fixed = amount.toFixed(decimals);
+        const numeric = Number(amount) || 0;
+        const fixed = numeric.toFixed(decimals);
         const parts = fixed.split('.');
         parts[0] = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, thoSep);
         const formatted = parts.join(decSep);
@@ -338,11 +413,11 @@ document.addEventListener('DOMContentLoaded', function() {
         const effectiveShipping = isFreeShipping ? 0 : (currentShipping !== null && !isNaN(currentShipping) ? currentShipping : null);
 
         if (isFreeShipping) {
-            shippingEl.innerHTML = '<span class="text-success fw-bold"><i class="fas fa-gift me-1"></i>{{ __("Gratuit") }}</span>';
+            shippingEl.innerHTML = '<span class="solina-cart-free-shipping">Gratuit</span>';
         } else if (effectiveShipping !== null) {
-            shippingEl.innerHTML = '<span class="fw-bold">' + formatCurrency(effectiveShipping) + '</span>';
+            shippingEl.innerHTML = '<strong class="solina-shipping-amount">' + formatCurrency(effectiveShipping) + '</strong>';
         } else {
-            shippingEl.innerHTML = '<span class="text-muted small">{{ __('Type your city') }}</span>';
+            shippingEl.innerHTML = '<span class="solina-shipping-placeholder">Sélectionnez votre ville</span>';
         }
 
         const grandTotal = Math.max(0, subtotal + (effectiveShipping || 0) - currentDiscount);
@@ -350,7 +425,7 @@ document.addEventListener('DOMContentLoaded', function() {
         if (btnTotalEl) btnTotalEl.textContent = formatCurrency(grandTotal);
     }
 
-    // --- PROMO CODE LOGIC ---
+    // --- PROMO CODE LOGIC (hidden UI, preserved safely for session/URL coupons) ---
     const btnApplyPromo = document.getElementById('btn-apply-promo');
     const promoInput = document.getElementById('checkout_promo_input');
     const promoError = document.getElementById('promo-error-msg');
@@ -369,9 +444,8 @@ document.addEventListener('DOMContentLoaded', function() {
             const code = promoInput.value.trim();
             if (!code) return;
 
-            promoError.classList.add('d-none');
+            if (promoError) promoError.classList.add('d-none');
             btnApplyPromo.disabled = true;
-            btnApplyPromo.innerHTML = '<i class="fas fa-spinner fa-spin"></i>';
 
             fetch("{{ route('cart.applyCoupon') }}", {
                 method: 'POST',
@@ -385,8 +459,6 @@ document.addEventListener('DOMContentLoaded', function() {
             .then(res => res.json())
             .then(data => {
                 btnApplyPromo.disabled = false;
-                btnApplyPromo.textContent = '{{ __("Appliquer") }}';
-
                 if (data.success) {
                     currentDiscount = data.coupon.discount || 0;
                     isFreeShipping = data.coupon.is_free_shipping || false;
@@ -394,15 +466,13 @@ document.addEventListener('DOMContentLoaded', function() {
                     if (hiddenCouponInput) hiddenCouponInput.value = data.coupon.code;
                     if (appliedCodeText) appliedCodeText.textContent = data.coupon.code;
                     if (appliedDiscountHint) {
-                        appliedDiscountHint.innerHTML = isFreeShipping 
-                            ? '<i class="fas fa-truck-moving text-success me-1"></i> {{ __("Livraison offerte") }}' 
-                            : '<i class="fas fa-arrow-down text-success me-1"></i> -' + data.coupon.formatted_discount + ' {{ __("appliqués") }}';
+                        appliedDiscountHint.textContent = isFreeShipping
+                            ? 'Livraison offerte'
+                            : '-' + data.coupon.formatted_discount + ' appliqués';
                     }
-
                     if (promoInputContainer) promoInputContainer.classList.add('d-none');
                     if (promoAppliedContainer) promoAppliedContainer.classList.remove('d-none');
                     if (couponBadge) couponBadge.classList.remove('d-none');
-
                     if (discountRow) {
                         if (currentDiscount > 0) {
                             discountRow.classList.remove('d-none');
@@ -411,18 +481,18 @@ document.addEventListener('DOMContentLoaded', function() {
                             discountRow.classList.add('d-none');
                         }
                     }
-
                     updateSummary();
-                } else {
-                    promoError.textContent = data.message || '{{ __("Code promo invalide.") }}';
+                } else if (promoError) {
+                    promoError.textContent = data.message || 'Code promo invalide.';
                     promoError.classList.remove('d-none');
                 }
             })
             .catch(() => {
                 btnApplyPromo.disabled = false;
-                btnApplyPromo.textContent = '{{ __("Appliquer") }}';
-                promoError.textContent = '{{ __("Erreur lors de la validation du code promo.") }}';
-                promoError.classList.remove('d-none');
+                if (promoError) {
+                    promoError.textContent = 'Erreur lors de la validation du code promo.';
+                    promoError.classList.remove('d-none');
+                }
             });
         });
 
@@ -446,18 +516,16 @@ document.addEventListener('DOMContentLoaded', function() {
                 }
             })
             .then(res => res.json())
-            .then(data => {
+            .then(() => {
                 btnRemovePromo.disabled = false;
                 currentDiscount = 0;
                 isFreeShipping = false;
-
                 if (hiddenCouponInput) hiddenCouponInput.value = '';
                 if (promoInput) promoInput.value = '';
                 if (promoInputContainer) promoInputContainer.classList.remove('d-none');
                 if (promoAppliedContainer) promoAppliedContainer.classList.add('d-none');
                 if (couponBadge) couponBadge.classList.add('d-none');
                 if (discountRow) discountRow.classList.add('d-none');
-
                 updateSummary();
             })
             .catch(() => {
@@ -466,6 +534,7 @@ document.addEventListener('DOMContentLoaded', function() {
         });
     }
 
+    // --- CITY AUTOCOMPLETE ---
     function normalizeText(str) {
         return (str || '')
             .toLowerCase()
@@ -494,7 +563,7 @@ document.addEventListener('DOMContentLoaded', function() {
 
     function showStatus(type, html) {
         statusContainer.style.display = 'block';
-        statusContainer.innerHTML = `<div class="city-status-pill ${type}">${html}</div>`;
+        statusContainer.innerHTML = `<div class="city-status-pill solina-city-status ${type}">${html}</div>`;
     }
 
     function hideStatus() {
@@ -502,12 +571,16 @@ document.addEventListener('DOMContentLoaded', function() {
         statusContainer.innerHTML = '';
     }
 
+    function checkIconSvg() {
+        return '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>';
+    }
+
     function selectCity(city) {
         cityInput.value = city.name_en;
-        clearBtn.style.display = 'block';
+        clearBtn.style.display = 'inline-flex';
         dropdown.style.display = 'none';
         updateSummary(parseFloat(city.price));
-        showStatus('matched', `<i class="fas fa-check-circle text-success me-1"></i> {{ __('Selected city:') }} <strong>${escapeHtml(city.name_en)}</strong> (${escapeHtml(city.name_ar)}) — {{ __('Shipping:') }} ${formatCurrency(city.price)}`);
+        showStatus('matched', `${checkIconSvg()} <span>Ville sélectionnée : <strong>${escapeHtml(city.name_en)}</strong> (${escapeHtml(city.name_ar)}) — Livraison : <strong>${formatCurrency(city.price)}</strong></span>`);
     }
 
     function selectManual(cityName) {
@@ -519,18 +592,16 @@ document.addEventListener('DOMContentLoaded', function() {
         }
 
         cityInput.value = trimmed;
-        clearBtn.style.display = 'block';
+        clearBtn.style.display = 'inline-flex';
         dropdown.style.display = 'none';
 
-        // Check if manual entry matches a known city name (Latin or Arabic)
         const matched = findMatch(trimmed);
         if (matched) {
             updateSummary(parseFloat(matched.price));
-            showStatus('matched', `<i class="fas fa-check-circle text-success me-1"></i> {{ __('Recognized city:') }} <strong>${escapeHtml(matched.name_en)}</strong> (${escapeHtml(matched.name_ar)}) — {{ __('Shipping:') }} ${formatCurrency(matched.price)}`);
+            showStatus('matched', `${checkIconSvg()} <span>Ville reconnue : <strong>${escapeHtml(matched.name_en)}</strong> (${escapeHtml(matched.name_ar)}) — Livraison : <strong>${formatCurrency(matched.price)}</strong></span>`);
         } else {
-            // Unlisted city: apply standard 40 DH fee
             updateSummary(40);
-            showStatus('manual', `<i class="fas fa-check-circle text-primary me-1"></i> {{ __('Validated city:') }} <strong>${escapeHtml(trimmed)}</strong> — {{ __('Standard rate:') }} ${formatCurrency(40)}`);
+            showStatus('manual', `${checkIconSvg()} <span>Ville validée : <strong>${escapeHtml(trimmed)}</strong> — Tarif standard : <strong>${formatCurrency(40)}</strong></span>`);
         }
     }
 
@@ -541,24 +612,24 @@ document.addEventListener('DOMContentLoaded', function() {
 
         if (matches.length > 0) {
             const header = document.createElement('div');
-            header.className = 'city-dropdown-header d-flex justify-content-between align-items-center';
+            header.className = 'city-dropdown-header solina-city-dropdown-header';
             header.innerHTML = `
-                <span><i class="fas fa-list-ul me-1"></i> {{ __('Suggested cities') }} (${matches.length})</span>
-                <span class="small fw-normal text-muted">{{ __('Click to select') }}</span>
+                <span>Villes suggérées (${matches.length})</span>
+                <span class="solina-city-dropdown-hint">Cliquez pour choisir</span>
             `;
             dropdown.appendChild(header);
 
             matches.forEach((c) => {
                 const item = document.createElement('div');
                 const isExact = exact && (exact.name_en.toLowerCase() === c.name_en.toLowerCase() || (exact.name_ar && exact.name_ar === c.name_ar));
-                item.className = 'city-suggestion-item' + (isExact ? ' active' : '');
+                item.className = 'city-suggestion-item solina-city-item' + (isExact ? ' active' : '');
                 item.innerHTML = `
-                    <div class="d-flex justify-content-between align-items-center">
-                        <div>
-                            <span class="fw-bold text-dark">${escapeHtml(c.name_en)}</span>
-                            <span class="text-muted ms-1">(${escapeHtml(c.name_ar)})</span>
+                    <div class="d-flex justify-content-between align-items-center gap-2">
+                        <div class="min-w-0">
+                            <span class="solina-city-name">${escapeHtml(c.name_en)}</span>
+                            <span class="solina-city-ar">(${escapeHtml(c.name_ar)})</span>
                         </div>
-                        <span class="badge bg-danger-subtle text-danger fw-bold">${formatCurrency(c.price)}</span>
+                        <span class="solina-city-price">${formatCurrency(c.price)}</span>
                     </div>
                 `;
                 item.addEventListener('mousedown', function(e) {
@@ -569,16 +640,12 @@ document.addEventListener('DOMContentLoaded', function() {
                 visibleItems.push({ type: 'city', data: c, element: item });
             });
 
-            // Option to continue typing / keep typed text as custom city
             const manualItem = document.createElement('div');
-            manualItem.className = 'city-suggestion-item city-manual-choice';
+            manualItem.className = 'city-suggestion-item solina-city-item city-manual-choice solina-city-manual';
             manualItem.innerHTML = `
-                <div class="d-flex justify-content-between align-items-center">
-                    <div>
-                        <i class="fas fa-pen text-warning me-1"></i>
-                        <span>{{ __('Continue with') }} "<strong>${escapeHtml(query)}</strong>" ({{ __('Custom city') }})</span>
-                    </div>
-                    <span class="badge bg-secondary-subtle text-dark fw-bold">${formatCurrency(40)}</span>
+                <div class="d-flex justify-content-between align-items-center gap-2">
+                    <span class="min-w-0">Continuer avec « <strong>${escapeHtml(query)}</strong> » (autre ville)</span>
+                    <span class="solina-city-price solina-city-price--muted">${formatCurrency(40)}</span>
                 </div>
             `;
             manualItem.addEventListener('mousedown', function(e) {
@@ -588,19 +655,12 @@ document.addEventListener('DOMContentLoaded', function() {
             dropdown.appendChild(manualItem);
             visibleItems.push({ type: 'manual', data: query, element: manualItem });
         } else {
-            // No matching cities found in the database
             const noMatch = document.createElement('div');
-            noMatch.className = 'city-no-match-box';
+            noMatch.className = 'city-no-match-box solina-city-nomatch';
             noMatch.innerHTML = `
-                <div class="fw-bold text-dark mb-1">
-                    <i class="fas fa-info-circle text-primary me-1"></i> {{ __('No city suggested for') }} "${escapeHtml(query)}"
-                </div>
-                <div class="small text-muted mb-2">
-                    {{ __('Continue typing: it is automatically validated as a custom city') }} ({{ __('Shipping:') }} ${formatCurrency(40)}).
-                </div>
-                <button type="button" class="btn btn-sm btn-outline-primary rounded-pill px-3 py-1">
-                    <i class="fas fa-check me-1"></i> {{ __('Validate') }} "${escapeHtml(query)}"
-                </button>
+                <div class="solina-city-nomatch-title">Aucune ville trouvée pour « ${escapeHtml(query)} »</div>
+                <div class="solina-city-nomatch-desc">Votre saisie sera automatiquement retenue au tarif standard de <strong>${formatCurrency(40)}</strong>.</div>
+                <button type="button" class="solina-btn-outline solina-city-validate-btn">Valider « ${escapeHtml(query)} »</button>
             `;
             noMatch.addEventListener('mousedown', function(e) {
                 e.preventDefault();
@@ -625,20 +685,17 @@ document.addEventListener('DOMContentLoaded', function() {
             return;
         }
 
-        clearBtn.style.display = 'block';
+        clearBtn.style.display = 'inline-flex';
 
-        // Check if query is already an exact match
         const exact = findMatch(raw);
         if (exact) {
             updateSummary(parseFloat(exact.price));
-            showStatus('matched', `<i class="fas fa-check-circle text-success me-1"></i> {{ __('Recognized city:') }} <strong>${escapeHtml(exact.name_en)}</strong> (${escapeHtml(exact.name_ar)}) — {{ __('Shipping:') }} ${formatCurrency(exact.price)}`);
+            showStatus('matched', `${checkIconSvg()} <span>Ville reconnue : <strong>${escapeHtml(exact.name_en)}</strong> (${escapeHtml(exact.name_ar)}) — Livraison : <strong>${formatCurrency(exact.price)}</strong></span>`);
         } else {
-            // Live validation as manual custom city while typing
             updateSummary(40);
-            showStatus('manual', `<i class="fas fa-pen text-primary me-1"></i> {{ __('Custom entry:') }} <strong>${escapeHtml(raw.trim())}</strong> ({{ __('Standard rate:') }} ${formatCurrency(40)})`);
+            showStatus('manual', `<span>Saisie personnalisée : <strong>${escapeHtml(raw.trim())}</strong> — Tarif standard : <strong>${formatCurrency(40)}</strong></span>`);
         }
 
-        // Search in allCities
         const rawTrim = raw.trim().toLowerCase();
         const matches = allCities.filter(c => {
             const en = normalizeText(c.name_en);
@@ -675,7 +732,6 @@ document.addEventListener('DOMContentLoaded', function() {
         }, 200);
     });
 
-    // Close dropdown on outside click
     document.addEventListener('click', function(e) {
         const wrapper = cityInput.closest('.city-autocomplete-wrapper');
         if (wrapper && !wrapper.contains(e.target)) {
@@ -683,14 +739,11 @@ document.addEventListener('DOMContentLoaded', function() {
         }
     });
 
-    // Keyboard navigation: ArrowDown, ArrowUp, Enter, Escape
     cityInput.addEventListener('keydown', function(e) {
         if (dropdown.style.display === 'none' || visibleItems.length === 0) {
             if (e.key === 'Enter') {
                 const val = cityInput.value.trim();
-                if (val) {
-                    selectManual(val);
-                }
+                if (val) selectManual(val);
             }
             return;
         }
@@ -737,7 +790,7 @@ document.addEventListener('DOMContentLoaded', function() {
         cityInput.focus();
     });
 
-    // Ensure manual city is validated on form submit & show instant loading state
+    // Form submit guard & loading feedback
     const checkoutForm = document.getElementById('checkout-form');
     const submitBtn = document.getElementById('checkout-submit-btn');
     const progressBar = document.getElementById('checkout-progress-bar');
@@ -762,7 +815,7 @@ document.addEventListener('DOMContentLoaded', function() {
                 }
                 if (submitBtn) {
                     submitBtn.classList.add('btn-checkout-submitting');
-                    submitBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span> {{ __('Confirmation en cours...') }}';
+                    submitBtn.innerHTML = '<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span><span>Confirmation en cours...</span>';
                     setTimeout(function() {
                         submitBtn.disabled = true;
                     }, 20);
@@ -771,471 +824,10 @@ document.addEventListener('DOMContentLoaded', function() {
         });
     }
 
-    // If pre-filled on load (e.g. old form input)
+    // Initialize if city is pre-filled
     if (cityInput.value.trim()) {
         selectManual(cityInput.value.trim());
     }
 });
 </script>
 @endpush
-
-<style>
-/* ================================================================
-   CHECKOUT FORM INPUT CLARITY & MODERN POLISH
-   ================================================================ */
-.checkout-input-group {
-    border-radius: 10px;
-    background: #ffffff;
-    transition: all 0.2s ease-in-out;
-    border: 1.5px solid #dcdcd8;
-    overflow: hidden;
-}
-
-.checkout-input-group:hover {
-    border-color: #9b9b9b;
-}
-
-.checkout-input-group:focus-within {
-    border-color: #ea5f12 !important;
-    box-shadow: 0 0 0 3.5px rgba(234, 95, 18, 0.15) !important;
-}
-
-.checkout-input-group .input-group-text {
-    background-color: #fafaf9 !important;
-    border: none !important;
-    color: #6d6d6d !important;
-    padding-left: 14px;
-    padding-right: 12px;
-    font-size: 0.95rem;
-    transition: all 0.2s ease;
-}
-
-.checkout-input-group:focus-within .input-group-text {
-    background-color: #fdf0e7 !important;
-    color: #ea5f12 !important;
-}
-
-.checkout-input-group .form-control.checkout-input {
-    background-color: #ffffff !important;
-    border: none !important;
-    font-size: 0.95rem !important;
-    font-weight: 500 !important;
-    padding: 11px 14px !important;
-    color: #101010 !important;
-    box-shadow: none !important;
-}
-
-.checkout-input-group .form-control.checkout-input:focus {
-    box-shadow: none !important;
-    outline: none !important;
-}
-
-.checkout-input::placeholder {
-    color: #9b9b9b !important;
-    letter-spacing: 2.5px !important;
-    font-weight: 400 !important;
-    opacity: 0.8 !important;
-}
-
-#city-clear-btn {
-    border: none !important;
-    background: transparent !important;
-    transition: color 0.15s ease;
-}
-
-#city-clear-btn:hover {
-    color: #ea5f12 !important;
-}
-
-/* ================================================================
-   MOBILE VIEWPORT SPACING OPTIMIZATION
-   Reduces wasted left/right padding so inputs have maximum width
-   ================================================================ */
-@media (max-width: 575.98px) {
-    .checkout-page-wrapper {
-        padding-top: 12px !important;
-        padding-bottom: 24px !important;
-    }
-
-    .checkout-container {
-        padding-left: 6px !important;
-        padding-right: 6px !important;
-    }
-
-    .checkout-card {
-        border-radius: 12px !important;
-        margin-bottom: 12px !important;
-    }
-
-    .checkout-card .card-body {
-        padding: 14px 10px !important;
-    }
-
-    .checkout-card .card-header {
-        padding: 14px 10px 0 !important;
-    }
-
-    .checkout-title {
-        font-size: 1.25rem !important;
-        margin-bottom: 10px !important;
-        padding-left: 4px !important;
-    }
-
-    .checkout-section-title {
-        font-size: 1.05rem !important;
-        margin-bottom: 12px !important;
-    }
-
-    .checkout-input-group {
-        border-radius: 8px !important;
-    }
-
-    .checkout-input-group .input-group-text {
-        padding-left: 10px !important;
-        padding-right: 8px !important;
-        font-size: 0.88rem !important;
-    }
-
-    .checkout-input-group .form-control.checkout-input {
-        padding: 9px 10px !important;
-        font-size: 0.92rem !important;
-    }
-
-    .checkout-input::placeholder {
-        letter-spacing: 2px !important;
-    }
-}
-
-/* ================================================================
-   PROMO CODE / DISCOUNT BOX PRO STYLING
-   Aligned with cameralik Camera Brand Aesthetic
-   ================================================================ */
-.checkout-promo-box {
-    background: #ffffff;
-    border: 1px solid #e8e8e8;
-    border-radius: 14px;
-    padding: 14px;
-    box-shadow: 0 1px 3px rgba(16, 16, 16, 0.04);
-    transition: all 0.2s ease;
-}
-
-.checkout-promo-box:hover {
-    border-color: #dcdcd8;
-}
-
-.promo-box-header {
-    padding-bottom: 8px;
-}
-
-.promo-label {
-    cursor: default;
-}
-
-.promo-icon-badge {
-    width: 24px;
-    height: 24px;
-    border-radius: 6px;
-    background: #fdf0e7;
-    color: #ea5f12;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 0.75rem;
-}
-
-.promo-title-text {
-    font-size: 0.78rem;
-    font-weight: 700;
-    letter-spacing: 0.6px;
-    text-transform: uppercase;
-    color: #2a2a2a;
-}
-
-.promo-status-badge {
-    display: inline-flex;
-    align-items: center;
-    font-size: 0.72rem;
-    font-weight: 600;
-    color: #059669;
-    background: #ecfdf5;
-    border: 1px solid #a7f3d0;
-    padding: 2px 8px;
-    border-radius: 9999px;
-}
-
-/* Promo Input Group */
-.promo-input-wrapper {
-    position: relative;
-    display: flex;
-    align-items: stretch;
-    background: #fafaf9;
-    border: 1.5px solid #e8e8e8;
-    border-radius: 10px;
-    padding: 3px;
-    transition: all 0.2s ease;
-}
-
-.promo-input-wrapper:focus-within {
-    border-color: #ea5f12;
-    background: #ffffff;
-    box-shadow: 0 0 0 3px rgba(234, 95, 18, 0.1);
-}
-
-.promo-input-affix {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: 0 10px;
-    color: #9b9b9b;
-    font-size: 0.85rem;
-}
-
-.promo-input-wrapper:focus-within .promo-input-affix {
-    color: #ea5f12;
-}
-
-.promo-field {
-    border: none !important;
-    background: transparent !important;
-    padding: 8px 6px !important;
-    font-size: 0.88rem !important;
-    font-weight: 700 !important;
-    letter-spacing: 1.5px !important;
-    color: #101010 !important;
-    box-shadow: none !important;
-    outline: none !important;
-}
-
-.promo-field::placeholder {
-    font-size: 0.8rem;
-    font-weight: 400;
-    letter-spacing: 0;
-    color: #9b9b9b !important;
-    text-transform: none;
-}
-
-.btn-apply-promo {
-    background: #101010 !important;
-    color: #ffffff !important;
-    border: none !important;
-    border-radius: 8px !important;
-    padding: 6px 14px !important;
-    font-size: 0.82rem !important;
-    font-weight: 600 !important;
-    display: inline-flex !important;
-    align-items: center !important;
-    gap: 4px !important;
-    transition: all 0.2s ease !important;
-    white-space: nowrap !important;
-}
-
-.btn-apply-promo:hover:not(:disabled) {
-    background: #ea5f12 !important;
-    color: #ffffff !important;
-    transform: translateY(-1px);
-    box-shadow: 0 3px 8px rgba(234, 95, 18, 0.25);
-}
-
-.btn-apply-promo:disabled {
-    opacity: 0.6;
-    cursor: not-allowed;
-}
-
-.promo-feedback-error {
-    font-size: 0.78rem;
-    color: #ea5f12;
-    font-weight: 500;
-}
-
-/* Applied Voucher Card */
-.promo-applied-card {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding: 10px 12px;
-    background: linear-gradient(135deg, #f0fdf4 0%, #ffffff 100%);
-    border: 1.5px dashed #86efac;
-    border-radius: 10px;
-    gap: 8px;
-}
-
-.promo-applied-left {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    min-width: 0;
-}
-
-.promo-applied-check {
-    width: 28px;
-    height: 28px;
-    border-radius: 50%;
-    background: #22c55e;
-    color: #ffffff;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 0.75rem;
-    flex-shrink: 0;
-    box-shadow: 0 2px 5px rgba(34, 197, 94, 0.3);
-}
-
-.promo-applied-info {
-    min-width: 0;
-}
-
-.promo-code-display {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    line-height: 1.2;
-}
-
-.promo-code-name {
-    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-    font-size: 0.92rem;
-    font-weight: 800;
-    letter-spacing: 1.2px;
-    color: #15803d;
-}
-
-.promo-applied-pill {
-    font-size: 0.65rem;
-    font-weight: 700;
-    text-transform: uppercase;
-    background: #dcfce7;
-    color: #166534;
-    padding: 1px 6px;
-    border-radius: 4px;
-    border: 1px solid #bbf7d0;
-}
-
-.promo-saving-hint {
-    font-size: 0.75rem;
-    font-weight: 600;
-    color: #4a4a4a;
-    margin-top: 2px;
-}
-
-.btn-remove-promo {
-    background: #fdf0e7;
-    color: #ea5f12;
-    border: 1px solid #f9d3bb;
-    border-radius: 8px;
-    padding: 5px 10px;
-    font-size: 0.75rem;
-    font-weight: 600;
-    display: inline-flex;
-    align-items: center;
-    gap: 4px;
-    cursor: pointer;
-    transition: all 0.2s ease;
-    white-space: nowrap;
-    flex-shrink: 0;
-}
-
-.btn-remove-promo:hover {
-    background: #ea5f12;
-    color: #ffffff;
-    border-color: #ea5f12;
-    transform: translateY(-1px);
-    box-shadow: 0 2px 6px rgba(234, 95, 18, 0.25);
-}
-
-.btn-remove-promo:active {
-    transform: translateY(0);
-}
-
-/* ================================================================
-   MOBILE-SPECIFIC REFINEMENTS (< 576px / iPhone SE 375px)
-   ================================================================ */
-@media (max-width: 575.98px) {
-    .checkout-promo-box {
-        padding: 10px 12px;
-        border-radius: 12px;
-    }
-
-    .promo-title-text {
-        font-size: 0.72rem;
-        letter-spacing: 0.4px;
-    }
-
-    .promo-status-badge {
-        font-size: 0.68rem;
-        padding: 1px 7px;
-    }
-
-    /* Promo Applied Card on Mobile */
-    .promo-applied-card {
-        padding: 8px 10px;
-        gap: 6px;
-    }
-
-    .promo-applied-left {
-        gap: 8px;
-        flex: 1 1 auto;
-        min-width: 0;
-    }
-
-    .promo-applied-check {
-        width: 24px;
-        height: 24px;
-        font-size: 0.7rem;
-    }
-
-    .promo-code-name {
-        font-size: 0.82rem;
-        letter-spacing: 0.8px;
-    }
-
-    .promo-applied-pill {
-        font-size: 0.6rem;
-        padding: 1px 4px;
-    }
-
-    .promo-saving-hint {
-        font-size: 0.7rem;
-        white-space: nowrap;
-        overflow: hidden;
-        text-overflow: ellipsis;
-    }
-
-    .btn-remove-promo {
-        padding: 4px 8px;
-        font-size: 0.7rem;
-        border-radius: 6px;
-    }
-
-    .btn-remove-promo i {
-        font-size: 0.68rem;
-    }
-
-    /* Input mode on Mobile */
-    .promo-input-wrapper {
-        border-radius: 8px;
-        padding: 2px;
-    }
-
-    .promo-input-affix {
-        padding: 0 8px;
-        font-size: 0.8rem;
-    }
-
-    .promo-field {
-        font-size: 0.82rem !important;
-        letter-spacing: 1px !important;
-        padding: 7px 4px !important;
-    }
-
-    .promo-field::placeholder {
-        font-size: 0.75rem !important;
-    }
-
-    .btn-apply-promo {
-        padding: 6px 10px !important;
-        font-size: 0.78rem !important;
-        border-radius: 6px !important;
-    }
-}
-</style>
-@endsection

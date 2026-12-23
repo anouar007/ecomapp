@@ -17,6 +17,10 @@ class DashboardController extends Controller
      */
     public function index()
     {
+        if (!auth()->user()->hasRole('Super Admin')) {
+            return redirect()->route('products.index');
+        }
+
         $user = auth()->user();
         
         // Helper to calculate growth
@@ -41,7 +45,7 @@ class DashboardController extends Controller
         $revenueGrowth = $lastMonthRevenue == 0 ? ($currentRevenue > 0 ? 100 : 0) : round((($currentRevenue - $lastMonthRevenue) / $lastMonthRevenue) * 100, 1);
 
         // Client statistics (excluding staff/admin roles)
-        $staffRoles = ['Admin', 'Manager', 'Staff'];
+        $staffRoles = ['Super Admin', 'Admin', 'Manager', 'Staff'];
         $clientUsersQuery = User::whereDoesntHave('roles', function($q) use ($staffRoles) {
             $q->whereIn('name', $staffRoles);
         });
@@ -153,7 +157,7 @@ class DashboardController extends Controller
             ->distinct('user_id')
             ->count('user_id');
 
-        $staffRoles = ['Admin', 'Manager', 'Staff'];
+        $staffRoles = ['Super Admin', 'Admin', 'Manager', 'Staff'];
         $totalClients = User::whereDoesntHave('roles', function($q) use ($staffRoles) {
             $q->whereIn('name', $staffRoles);
         })->count();

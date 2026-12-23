@@ -595,5 +595,8 @@
     "Email Address": "Adresse e-mail",
     "Join": "Rejoignez",
     "and start shopping": "et commencez vos achats",
-    "Please correct the following errors:": "Corrigez les points suivants :"
+    "Please correct the following errors:": "Corrigez les points suivants :",
+    "The provided credentials do not match our records.": "Ces identifiants ne correspondent à aucun compte.",
+    "Afficher le mot de passe": "Afficher le mot de passe",
+    "Verre gravé, laiton doré & métal argenté": "Verre gravé, laiton doré & métal argenté"
 }

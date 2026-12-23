@@ -21,7 +21,7 @@
                      @if($product->image_padding_style) style="padding: {{ $product->image_padding_style }} !important; box-sizing: border-box !important;" @endif>
             </div>
             <button type="button" 
-                    class="mobile-prod-thumb-badge" 
+                    style="display:none !important" class="mobile-prod-thumb-badge" 
                     data-product-id="{{ $product->id }}"
                     data-product-name="{{ $product->name }}"
                     data-product-thumbnail="{{ $product->thumbnail }}"
@@ -93,7 +93,7 @@
                     <span class="status-dot dot-{{ $dotColor }}"></span>{{ $stockText }}
                 </span>
 
-                <span id="mob-prod-badge-{{ $product->id }}" class="mobile-tag-res">
+                <span id="mob-prod-badge-{{ $product->id }}" style="display:none !important" class="mobile-tag-res">
                     {!! $product->image_quality_badge !!}
                 </span>
             </div>
@@ -125,7 +125,7 @@
                 </span>
             </div>
             @if($product->cost_price)
-                <span class="mobile-cost-badge" title="Prix de revient">
+                <span class="mobile-cost-badge" style="display:none !important" title="Prix de revient">
                     Coût: {{ currency($product->cost_price) }}
                 </span>
             @endif
@@ -142,7 +142,7 @@
 
             <!-- Studio 4K -->
             <button type="button" 
-                    class="mobile-act-btn mobile-act-4k" 
+                    style="display:none !important" class="mobile-act-btn mobile-act-4k" 
                     data-product-id="{{ $product->id }}"
                     data-product-name="{{ $product->name }}"
                     data-product-thumbnail="{{ $product->thumbnail }}"

@@ -271,8 +271,9 @@ class ProductController extends Controller
 
             // Create product variants
             if (!empty($validVariants)) {
+                $pendingVariantImages = [];
                 foreach ($validVariants as $idx => $vData) {
-                    $product->variants()->create([
+                    $createdVariant = $product->variants()->create([
                         'name' => trim($vData['name']),
                         'sku' => !empty($vData['sku']) ? trim($vData['sku']) : ($product->sku ? "{$product->sku}-" . ($idx + 1) : null),
                         'price' => floatval($vData['price']),
@@ -282,12 +283,16 @@ class ProductController extends Controller
                         'status' => $vData['status'] ?? 'active',
                         'sort_order' => $idx,
                     ]);
+                    if (isset($vData['image']) && preg_match('/^new:(\d+)$/', (string) $vData['image'], $m)) {
+                        $pendingVariantImages[$createdVariant->id] = (int) $m[1];
+                    }
                 }
             }
 
             // Handle multiple image uploads
             if ($request->hasFile('images')) {
                 $primaryIndex = (int) $request->input('primary_image_index', 0);
+                $storedPaths = [];
                 foreach ($request->file('images') as $index => $image) {
                     $path = $image->store('products', 'public');
                     $isPrimary = ($index === $primaryIndex) || ($index === 0 && !$request->has('primary_image_index'));
@@ -300,6 +305,12 @@ class ProductController extends Controller
                     if ($isPrimary) {
                         $product->image = $path;
                         $product->save();
+                    }
+                    $storedPaths[$index] = $path;
+                }
+                foreach ($pendingVariantImages ?? [] as $variantId => $imgIdx) {
+                    if (isset($storedPaths[$imgIdx])) {
+                        ProductVariant::where('id', $variantId)->update(['image' => $storedPaths[$imgIdx]]);
                     }
                 }
             } else {
@@ -506,6 +517,7 @@ class ProductController extends Controller
                         'min_stock' => intval($vData['min_stock'] ?? 5),
                         'status' => $vData['status'] ?? 'active',
                         'sort_order' => $idx,
+                        'image' => (!empty($vData['image']) && $product->images()->where('image_path', $vData['image'])->exists()) ? $vData['image'] : null,
                     ];
 
                     if (!empty($vData['id']) && ($existing = ProductVariant::where('product_id', $product->id)->find($vData['id']))) {

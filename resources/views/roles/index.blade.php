@@ -57,7 +57,7 @@
                     <td style="padding-left: 1.5rem;">
                         <div class="d-flex align-items-center gap-2">
                             <span class="fw-bold text-dark">{{ $role->name }}</span>
-                            @if(in_array($role->name, ['Admin', 'Manager', 'Staff']))
+                            @if(in_array($role->name, ['Super Admin', 'Admin', 'Manager', 'Staff']))
                                 <span class="badge bg-secondary-subtle text-secondary border small px-2 py-0.5" style="font-size: 0.68rem;">Système</span>
                             @endif
                         </div>
@@ -90,7 +90,7 @@
                             <a href="{{ route('roles.edit', $role) }}" class="action-btn action-btn-edit" title="Modifier le rôle">
                                 <i class="fas fa-edit"></i>
                             </a>
-                            @if(!in_array($role->name, ['Admin', 'Manager', 'Staff']))
+                            @if(!in_array($role->name, ['Super Admin', 'Admin', 'Manager', 'Staff']))
                                 <form method="POST" 
                                       action="{{ route('roles.destroy', $role->id) }}" 
                                       class="d-inline"
@@ -129,7 +129,7 @@
         <div class="d-flex align-items-center justify-content-between mb-2">
             <div class="d-flex align-items-center gap-2">
                 <h6 class="fw-bold mb-0 text-dark" style="font-size: 0.95rem;">{{ $role->name }}</h6>
-                @if(in_array($role->name, ['Admin', 'Manager', 'Staff']))
+                @if(in_array($role->name, ['Super Admin', 'Admin', 'Manager', 'Staff']))
                     <span class="badge bg-secondary-subtle text-secondary border small px-2 py-0.5" style="font-size: 0.68rem;">Système</span>
                 @endif
             </div>
@@ -164,7 +164,7 @@
             <a href="{{ route('roles.edit', $role) }}" class="btn btn-sm btn-outline-secondary rounded-pill px-3 py-1" style="font-size: 0.78rem;">
                 <i class="fas fa-edit me-1"></i> Modifier
             </a>
-            @if(!in_array($role->name, ['Admin', 'Manager', 'Staff']))
+            @if(!in_array($role->name, ['Super Admin', 'Admin', 'Manager', 'Staff']))
                 <form method="POST" 
                       action="{{ route('roles.destroy', $role->id) }}" 
                       class="d-inline"

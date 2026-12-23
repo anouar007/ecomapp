@@ -1,0 +1,53 @@
+/* Sign-in page, in the Solina design language. Loaded after auth.css. */
+body.solina-auth {
+    --ink: #1C1713; --muted: #7B6E60; --faint: #A39686; --line: #E5DCCF; --accent: #8D6C3A;
+    --font: "Plus Jakarta Sans", "Inter", sans-serif; --display: "Cormorant Garamond", Georgia, serif;
+    background: #F8F4ED;
+}
+body.solina-auth :focus-visible { outline: 2px solid #AE8A52; outline-offset: 2px; }
+body.solina-auth .auth-panel { background: #F8F4ED; }
+body.solina-auth .auth-back { color: #7B6E60; font-size: 13px; letter-spacing: .04em; }
+body.solina-auth .auth-back:hover { color: #8D6C3A; }
+body.solina-auth .auth-card { max-width: 420px; }
+
+/* logo */
+.solina-auth .solina-logo { display: inline-flex; align-items: center; gap: 12px; color: #1E1915; }
+.solina-auth .solina-logo-emblem { display: inline-flex; }
+.solina-auth .solina-logo-emblem svg { width: 100%; height: 100%; }
+.solina-auth .solina-logo-texts { display: flex; flex-direction: column; line-height: 1; }
+.solina-auth .solina-logo-word { font-weight: 700; font-size: 22px; letter-spacing: .28em; }
+.solina-auth .solina-logo-sub { font-size: 9px; letter-spacing: .42em; color: #7B6E60; margin-top: 5px; }
+body.solina-auth .auth-logo { margin-bottom: 30px; }
+
+body.solina-auth .auth-title { font-family: var(--display); font-size: 2.6rem; font-weight: 500; letter-spacing: 0; line-height: 1.05; }
+body.solina-auth .auth-subtitle { color: #7B6E60; }
+
+/* fields */
+body.solina-auth .form-control { background: #FFFFFF; border: 1px solid #E5DCCF; border-radius: 6px; min-height: 50px; }
+body.solina-auth .form-control:focus { border-color: #1C1713; box-shadow: 0 0 0 3px rgba(174, 138, 82, .22); }
+body.solina-auth .form-control.is-invalid { border-color: #b3261e; }
+body.solina-auth .invalid-feedback { color: #b3261e; }
+.password-wrap { position: relative; }
+.password-wrap .form-control { padding-inline-end: 48px; }
+.password-toggle { position: absolute; inset-inline-end: 6px; top: 50%; transform: translateY(-50%); width: 40px; height: 40px; border: 0; background: transparent; color: #7B6E60; border-radius: 6px; cursor: pointer; }
+.password-toggle:hover { color: #1C1713; background: #F2ECE1; }
+body.solina-auth .form-check-input { accent-color: #1C1713; }
+
+/* button and links */
+body.solina-auth .btn-primary { border-radius: 2px; background: #1C1713; font-size: 12.5px; letter-spacing: .16em; text-transform: uppercase; min-height: 52px; }
+body.solina-auth .btn-primary:hover { background: #8D6C3A; }
+body.solina-auth .auth-footer { border-top-color: #E5DCCF; }
+body.solina-auth .auth-footer a { color: #1C1713; }
+body.solina-auth .auth-footer a:hover { color: #8D6C3A; }
+body.solina-auth .alert-danger { background: #fbeeed; color: #7a1d17; border-color: #e6bcb8; border-radius: 6px; }
+
+/* picture panel */
+body.solina-auth .auth-art { border-radius: 14px; background-color: #E9DFD0; background-size: cover; background-position: center; }
+body.solina-auth .auth-art::before { inset: 0; width: auto; height: auto; border: 0; border-radius: 0; box-shadow: none; background: linear-gradient(180deg, rgba(28, 23, 19, 0) 45%, rgba(28, 23, 19, .72) 100%); z-index: 1; }
+body.solina-auth .auth-art::after { content: none; }
+body.solina-auth .auth-art-copy { inset-inline: 36px; bottom: 36px; }
+body.solina-auth .auth-art-kicker { color: #D4B57E; letter-spacing: .3em; font-size: 11px; }
+body.solina-auth .auth-art-copy p { font-family: var(--display); font-size: 2.8rem; font-weight: 500; letter-spacing: 0; line-height: 1.05; }
+body.solina-auth .auth-art-copy small { display: block; margin-top: 10px; font-size: 13.5px; color: rgba(250, 247, 242, .82); }
+@media (max-width: 900px) { body.solina-auth .auth-title { font-size: 2.2rem; } }
+.solina-auth .auth-logo .solina-logo-emblem { margin-inline-start: -8px; }

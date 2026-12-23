@@ -32,37 +32,6 @@
                 <i class="fas fa-arrow-left"></i> <span>Retour</span>
             </a>
 
-            <!-- Facture -->
-            @if(!$order->invoice)
-                <form action="{{ route('orders.generate-invoice', $order) }}" method="POST" class="d-inline-flex m-0 p-0">
-                    @csrf
-                    <button type="submit" class="btn btn-sm btn-outline-success rounded-pill px-3 py-1.5 d-inline-flex align-items-center justify-content-center gap-1.5 shadow-2xs">
-                        <i class="fas fa-file-invoice"></i> <span>Créer Facture</span>
-                    </button>
-                </form>
-            @else
-                <a href="{{ route('invoices.show', $order->invoice) }}" class="btn btn-sm btn-success rounded-pill px-3 py-1.5 d-inline-flex align-items-center justify-content-center gap-1.5 shadow-sm text-white">
-                    <i class="fas fa-file-invoice"></i> <span>Facture #{{ $order->invoice->invoice_number }}</span>
-                </a>
-                <a href="{{ route('invoices.delivery-note', $order->invoice) }}" class="btn btn-sm btn-info rounded-pill px-3 py-1.5 d-inline-flex align-items-center justify-content-center gap-1.5 shadow-sm text-white" style="background: #0284c7; border-color: #0284c7;" title="Consulter le Bon de Livraison conforme Maroc">
-                    <i class="fas fa-truck-loading"></i> <span>BL #{{ $order->invoice->delivery_note_number }}</span>
-                </a>
-            @endif
-
-            <!-- Devis -->
-            @if(!$order->quote)
-                <form action="{{ route('orders.generate-quote', $order) }}" method="POST" class="d-inline-flex m-0 p-0">
-                    @csrf
-                    <button type="submit" class="btn btn-sm btn-outline-warning rounded-pill px-3 py-1.5 d-inline-flex align-items-center justify-content-center gap-1.5 shadow-2xs" style="color: #b45309; border-color: #fde68a; background: #fffdf5;">
-                        <i class="fas fa-file-alt"></i> <span>Créer Devis</span>
-                    </button>
-                </form>
-            @else
-                <a href="{{ route('invoices.show', $order->quote) }}" class="btn btn-sm btn-warning rounded-pill px-3 py-1.5 d-inline-flex align-items-center justify-content-center gap-1.5 shadow-sm" style="color: #78350f;">
-                    <i class="fas fa-file-alt"></i> <span>Devis #{{ $order->quote->invoice_number }}</span>
-                </a>
-            @endif
-
             <!-- Modifier -->
             <a href="{{ route('orders.edit', $order) }}" class="btn btn-sm btn-danger rounded-pill px-3.5 py-1.5 shadow-xs d-inline-flex align-items-center gap-1.5 text-white" style="background: #dc2626; border-color: #dc2626;">
                 <i class="fas fa-pencil-alt"></i> <span>Modifier</span>
@@ -366,8 +335,8 @@
                     @endif
                 </div>
 
-                <div class="d-flex align-items-center gap-3 mb-3">
-                    <div style="width: 46px; height: 46px; border-radius: 12px; background: {{ $order->is_blacklisted ? 'linear-gradient(135deg, #fee2e2 0%, #fca5a5 100%)' : 'linear-gradient(135deg, #eff6ff 0%, #dbeafe 100%)' }}; color: {{ $order->is_blacklisted ? '#dc2626' : '#2563eb' }}; font-weight: 800; font-size: 1.15rem; display: flex; align-items: center; justify-content: center; flex-shrink: 0; border: 1.5px solid {{ $order->is_blacklisted ? '#f87171' : '#bfdbfe' }}; box-shadow: 0 2px 6px rgba(15, 23, 42, 0.08);">
+                <div class="d-flex align-items-center gap-3 mb-3 pb-3 border-bottom">
+                    <div style="width: 44px; height: 44px; border-radius: 10px; background: {{ $order->is_blacklisted ? '#FBF3F1' : '#F2ECE1' }}; color: {{ $order->is_blacklisted ? '#8C3B32' : '#8D6C3A' }}; font-weight: 700; font-size: 1.05rem; display: flex; align-items: center; justify-content: center; flex-shrink: 0; border: 1px solid {{ $order->is_blacklisted ? '#E5C8C3' : '#D5C7B2' }};">
                         @if($order->is_blacklisted)
                             <i class="fas fa-ban"></i>
                         @else
@@ -375,79 +344,64 @@
                         @endif
                     </div>
                     <div class="min-w-0 flex-grow-1">
-                        <div class="d-flex align-items-center gap-1.5 flex-wrap">
-                            <span class="fw-bold text-dark text-truncate">{{ $order->customer_name ?: 'Client invité' }}</span>
-                            @php $tier = $order->customer_tier; @endphp
-                            <span class="badge {{ $tier['badge_class'] }}" style="font-size: 0.7rem; padding: 2px 6px;" title="{{ $tier['description'] }}">
-                                <i class="fas {{ $tier['icon'] }} me-0.5"></i>{{ $tier['short'] }}
-                            </span>
-                        </div>
-                        <div class="text-muted small mt-0.5">
+                        <div class="fw-bold text-dark fs-6 text-truncate">{{ $order->customer_name ?: 'Client invité' }}</div>
+                        <div class="text-muted small">
                             @if($order->customer_record)
-                                <span>{{ $order->customer_record->total_orders }} commande(s) &bull; {{ currency($order->customer_record->total_spent) }}</span>
+                                {{ $order->customer_record->total_orders }} commande(s) &bull; {{ currency($order->customer_record->total_spent) }}
                             @else
-                                <span>Nouvelle commande enregistrée</span>
+                                Client de passage
                             @endif
                         </div>
                     </div>
                 </div>
 
-                <div class="d-flex flex-column gap-2 text-secondary small">
-                    @if($order->customer_email)
-                        <div class="d-flex align-items-center gap-2">
-                            <i class="far fa-envelope text-muted" style="width: 16px;"></i>
-                            <a href="mailto:{{ $order->customer_email }}" class="text-decoration-none text-dark hover-danger text-truncate">{{ $order->customer_email }}</a>
+                <div class="d-flex flex-column gap-3">
+                    @if($order->customer_phone)
+                        <div>
+                            <div class="text-uppercase text-muted fw-semibold mb-1" style="font-size: 0.68rem; letter-spacing: 0.08em;">Téléphone</div>
+                            <div class="d-flex align-items-center justify-content-between gap-2">
+                                <a href="tel:{{ $order->customer_phone }}" class="text-decoration-none text-dark fw-semibold">
+                                    <i class="fas fa-phone-alt me-1.5 text-muted" style="font-size: 0.8rem;"></i>{{ $order->customer_phone }}
+                                </a>
+                                @php
+                                    $cleanPhone = preg_replace('/[^0-9]/', '', $order->customer_phone);
+                                    if (str_starts_with($cleanPhone, '0')) {
+                                        $cleanPhone = '212' . substr($cleanPhone, 1);
+                                    }
+                                @endphp
+                                <a href="https://wa.me/{{ $cleanPhone }}" target="_blank" class="badge bg-success-subtle text-success border border-success-subtle text-decoration-none px-2.5 py-1" title="Contacter sur WhatsApp">
+                                    <i class="fab fa-whatsapp me-1"></i>WhatsApp
+                                </a>
+                            </div>
                         </div>
                     @endif
 
-                    @if($order->customer_phone)
-                        <div class="d-flex align-items-center gap-2">
-                            <i class="fas fa-phone-alt text-muted" style="width: 16px;"></i>
-                            <a href="tel:{{ $order->customer_phone }}" class="text-decoration-none text-dark hover-danger fw-semibold">{{ $order->customer_phone }}</a>
-                            @php
-                                $cleanPhone = preg_replace('/[^0-9]/', '', $order->customer_phone);
-                                if (str_starts_with($cleanPhone, '0')) {
-                                    $cleanPhone = '212' . substr($cleanPhone, 1);
-                                }
-                            @endphp
-                            <a href="https://wa.me/{{ $cleanPhone }}" target="_blank" class="badge bg-success-subtle text-success border border-success-subtle text-decoration-none ms-auto px-2 py-1" title="Contacter sur WhatsApp">
-                                <i class="fab fa-whatsapp me-1"></i>WhatsApp
+                    @if($order->customer_email)
+                        <div>
+                            <div class="text-uppercase text-muted fw-semibold mb-1" style="font-size: 0.68rem; letter-spacing: 0.08em;">Adresse e-mail</div>
+                            <a href="mailto:{{ $order->customer_email }}" class="text-decoration-none text-dark text-break d-inline-flex align-items-center gap-1.5" style="font-size: 0.9rem;">
+                                <i class="far fa-envelope text-muted" style="font-size: 0.8rem;"></i>{{ $order->customer_email }}
                             </a>
                         </div>
                     @endif
 
-                    @if($order->shipping_address)
-                        <div class="d-flex align-items-start gap-2 pt-2 border-top mt-1">
-                            <i class="fas fa-map-marker-alt text-danger mt-1" style="width: 16px;"></i>
-                            <div>
-                                <span class="fw-semibold text-dark">Adresse de livraison :</span><br>
-                                {{ $order->shipping_address }}<br>
-                                {{ $order->shipping_city }} {{ $order->shipping_zip ? '(' . $order->shipping_zip . ')' : '' }}<br>
-                                <span class="text-muted">{{ $order->shipping_country ?: 'Maroc' }}</span>
+                    @if($order->shipping_city || $order->shipping_address)
+                        <div class="pt-2 border-top">
+                            <div class="text-uppercase text-muted fw-semibold mb-1.5" style="font-size: 0.68rem; letter-spacing: 0.08em;">Adresse de livraison</div>
+                            <div class="p-2.5 rounded-3" style="background: #F8F4ED; border: 1px solid #E5DCCF;">
+                                @if($order->shipping_city)
+                                    <div class="fw-bold text-dark mb-0.5" style="font-size: 0.92rem;">
+                                        <i class="fas fa-location-dot me-1.5" style="color: #8D6C3A;"></i>{{ $order->shipping_city }}
+                                    </div>
+                                @endif
+                                @if($order->shipping_address)
+                                    <div class="text-dark" style="font-size: 0.88rem; line-height: 1.45;">{{ $order->shipping_address }}</div>
+                                @endif
+                                @if($order->shipping_zip && $order->shipping_zip !== 'N/A')
+                                    <div class="text-muted small mt-0.5">Code postal : {{ $order->shipping_zip }}</div>
+                                @endif
                             </div>
                         </div>
-                    @endif
-                </div>
-
-                <!-- Actions Blacklist et Historique Client -->
-                <div class="pt-3 mt-3 border-top d-flex flex-column gap-2">
-                    @if($order->customer_record)
-                        <a href="{{ route('customers.show', $order->customer_record) }}" class="btn btn-sm btn-light border rounded-pill w-100 d-inline-flex align-items-center justify-content-center gap-1.5 fw-semibold shadow-2xs">
-                            <i class="fas fa-user-clock text-primary"></i> <span>Voir l'historique complet du client</span>
-                        </a>
-                    @endif
-
-                    @if($order->is_blacklisted)
-                        <form method="POST" action="{{ route('orders.toggle-blacklist', $order) }}" onsubmit="return confirm('Confirmer le retrait de ce client de la liste noire ?');">
-                            @csrf
-                            <button type="submit" class="btn btn-sm btn-outline-success rounded-pill w-100 d-inline-flex align-items-center justify-content-center gap-1.5 fw-semibold">
-                                <i class="fas fa-check-circle"></i> <span>Retirer de la Liste Noire</span>
-                            </button>
-                        </form>
-                    @else
-                        <button type="button" class="btn btn-sm btn-outline-danger rounded-pill w-100 d-inline-flex align-items-center justify-content-center gap-1.5 fw-semibold" data-bs-toggle="modal" data-bs-target="#blacklistOrderModal">
-                            <i class="fas fa-ban"></i> <span>Ajouter à la Liste Noire</span>
-                        </button>
                     @endif
                 </div>
             </div>

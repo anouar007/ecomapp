@@ -13,7 +13,8 @@ class CreateAdminUser extends Command
     protected $signature = 'make:admin 
                             {email=admin@speed.com : The admin email address} 
                             {password=password : The admin password}
-                            {--name=Super Administrateur : The admin name}';
+                            {--name=Administrateur : The admin name}
+                            {--super : Create a Super Admin with full access to every dashboard page}';
 
     protected $description = 'Create or update an admin user with full permissions and dashboard access';
 
@@ -21,14 +22,20 @@ class CreateAdminUser extends Command
     {
         $email = $this->argument('email');
         $password = $this->argument('password');
-        $name = $this->option('name') ?: 'Super Administrateur';
+        $super = (bool) $this->option('super');
+        $name = $this->option('name') ?: ($super ? 'Super Administrateur' : 'Administrateur');
 
         // Ensure roles & permissions exist
-        $adminRole = Role::firstOrCreate(['name' => 'Admin']);
-        $allPermissions = Permission::all();
-        if ($allPermissions->isNotEmpty()) {
-            $adminRole->syncPermissions($allPermissions);
+        $limited = ['manage_products', 'manage_categories', 'manage_orders'];
+        foreach ($limited as $p) {
+            Permission::firstOrCreate(['name' => $p, 'guard_name' => 'web']);
         }
+        $allPermissions = Permission::all();
+        $superRole = Role::firstOrCreate(['name' => 'Super Admin']);
+        $superRole->syncPermissions($allPermissions);
+        $adminRole = Role::firstOrCreate(['name' => 'Admin']);
+        $adminRole->syncPermissions($limited);
+        $role = $super ? $superRole : $adminRole;
 
         $admin = User::where('email', $email)->first();
 
@@ -49,10 +56,8 @@ class CreateAdminUser extends Command
             $this->info("✓ Nouvel administrateur créé avec succès !");
         }
 
-        $admin->syncRoles([$adminRole]);
-        if ($allPermissions->isNotEmpty()) {
-            $admin->syncPermissions($allPermissions);
-        }
+        $admin->syncRoles([$role]);
+        $admin->syncPermissions($super ? $allPermissions : $limited);
 
         $this->table(
             ['Paramètre', 'Valeur'],
@@ -60,8 +65,8 @@ class CreateAdminUser extends Command
                 ['Nom', $admin->name],
                 ['Email', $admin->email],
                 ['Mot de passe', $password],
-                ['Rôle', 'Admin (Accès total au Dashboard)'],
-                ['Permissions', $allPermissions->count() . ' permissions accordées'],
+                ['Rôle', $super ? 'Super Admin (accès total)' : 'Admin (produits, catégories, commandes)'],
+                ['Permissions', ($super ? $allPermissions->count() : count($limited)) . ' permissions accordées'],
                 ['Connexion', url('/login')],
                 ['Tableau de bord', url('/dashboard')],
             ]

@@ -16,7 +16,7 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="{{ asset('css/dashboard.css') }}?v={{ file_exists(public_path('css/dashboard.css')) ? filemtime(public_path('css/dashboard.css')) : time() }}">
     <!-- SweetAlert2 CSS -->
@@ -25,18 +25,18 @@
     <link rel="stylesheet" href="{{ asset('css/driver.css') }}">
     @stack('styles')
     
-    <!-- Winashop Theme Variables & Global Typography -->
+    <!-- Solina Gallery Theme Variables & Global Typography -->
     <style>
         :root {
-            --primary-color: #dc2626;
-            --primary-dark: #b91c1c;
-            --secondary-color: #0f172a;
-            --accent-color: #dc2626;
+            --primary-color: #AE8A52;
+            --primary-dark: #8D6C3A;
+            --secondary-color: #1C1713;
+            --accent-color: #AE8A52;
             --success-color: #10b981;
             --warning-color: #f59e0b;
             --danger-color: #dc2626;
-            --font-family: "Roboto", sans-serif;
-            --font-heading: "Roboto", sans-serif;
+            --font-family: "Plus Jakarta Sans", sans-serif;
+            --font-heading: "Plus Jakarta Sans", sans-serif;
             --font-size-base: 14px;
             --border-radius: 8px !important;
             --bs-border-radius: 8px !important;
@@ -47,13 +47,13 @@
         }
         
         body, input, button, select, textarea, .brand-title, .page-title, .navbar-brand, table, th, td, p, span:not([class*="fa"]):not([class*="icon"]):not(.fas):not(.far):not(.fab):not(.fa-solid):not(.fa-regular):not(.fa-brands), a:not([class*="fa"]):not(.fas):not(.far):not(.fab), label, li, small, dt, dd {
-            font-family: "Roboto", sans-serif !important;
+            font-family: "Plus Jakarta Sans", sans-serif !important;
         }
 
         body {
             font-size: var(--font-size-base);
-            background-color: #f8fafc;
-            color: #0f172a;
+            background-color: #F8F4ED;
+            color: #1C1713;
             -webkit-font-smoothing: antialiased;
         }
 
@@ -239,7 +239,7 @@
         }
 
         .nav-btn-shop:hover i {
-            color: #dc2626 !important;
+            color: #8D6C3A !important;
             transform: translate(1px, -1px);
         }
 
@@ -251,7 +251,7 @@
 
         .nav-btn-guide i {
             font-size: 13px !important;
-            color: #dc2626 !important;
+            color: #8D6C3A !important;
             transition: transform 0.15s;
         }
 
@@ -290,7 +290,7 @@
 
         .user-avatar:hover {
             transform: translateY(-1px);
-            border-color: #dc2626 !important;
+            border-color: #AE8A52 !important;
             box-shadow: 0 4px 12px rgba(220, 38, 38, 0.25) !important;
         }
 
@@ -417,7 +417,7 @@
             body.sidebar-open .navbar-toggler {
                 background: #fee2e2 !important;
                 border-color: #fca5a5 !important;
-                color: #dc2626 !important;
+                color: #8D6C3A !important;
                 transform: scale(0.95);
             }
 
@@ -473,6 +473,7 @@
             }
         }
     </style>
+    <link rel="stylesheet" href="{{ asset('css/solina-dashboard.css') }}?v={{ file_exists(public_path('css/solina-dashboard.css')) ? filemtime(public_path('css/solina-dashboard.css')) : time() }}">
 </head>
 <body>
     <!-- Navbar -->
@@ -483,16 +484,7 @@
             </button>
             <!-- Desktop Brand Logo (Hidden on mobile <992px to keep mobile navbar clean) -->
             <a href="{{ route('dashboard') }}" class="navbar-brand d-none d-lg-inline-flex align-items-center ms-2 text-decoration-none">
-                @php
-                    $winaLogo = site_logo_url('admin');
-                    $adminLogoHeight = max(24, min(80, (int) setting('admin_logo_height', 48)));
-                @endphp
-                @if($winaLogo)
-                    <img src="{{ $winaLogo }}" alt="{{ setting('app_name', 'WINA SHOP') }}" width="110" height="{{ $adminLogoHeight }}" style="height: {{ $adminLogoHeight }}px; max-width: 160px; object-fit: contain;">
-                @else
-                    <i class="fas fa-camera text-danger me-2"></i>
-                    <span style="font-weight: 800; color: #0f172a; font-size: 1.25rem;">WINA<span style="color: #dc2626;">SHOP</span></span>
-                @endif
+                @include('frontend.partials.logo', ['size' => 34])
             </a>
         </div>
         
@@ -569,30 +561,25 @@
 
     <!-- Sidebar -->
     <aside class="sidebar">
-        @php
-            $winaLogo = site_logo_url('admin');
-        @endphp
         <!-- Mobile Sidebar Drawer Header -->
         <div class="sidebar-mobile-header d-lg-none d-flex align-items-center justify-content-between p-3 border-bottom bg-light">
             <div class="d-flex align-items-center gap-2">
-                @if($winaLogo)
-                    <img src="{{ $winaLogo }}" alt="{{ setting('app_name', 'WINA SHOP') }}" style="height: 28px; width: auto; object-fit: contain;">
-                @else
-                    <span class="fw-bold text-dark"><i class="fas fa-camera text-danger me-1.5"></i>WINA<span class="text-danger">SHOP</span></span>
-                @endif
+                @include('frontend.partials.logo', ['size' => 28])
             </div>
             <button type="button" class="btn btn-sm btn-light rounded-circle border" id="sidebar-close-btn" style="width: 32px; height: 32px; display: inline-flex; align-items: center; justify-content: center;" aria-label="Fermer le menu">
                 <i class="fas fa-xmark text-muted"></i>
             </button>
         </div>
         <ul class="sidebar-menu">
+            @role('Super Admin')
             <li class="sidebar-menu-item">
                 <a href="{{ route('dashboard') }}" class="sidebar-menu-link {{ request()->routeIs('dashboard') ? 'active' : '' }}">
                     <i class="fas fa-home"></i>
                     <span>Tableau de bord</span>
                 </a>
             </li>
-            @if(auth()->check() && (auth()->user()->can('view_analytics') || auth()->user()->hasRole('Admin')))
+            @endrole
+            @if(auth()->check() && (auth()->user()->can('view_analytics') || auth()->user()->hasRole('Super Admin')))
             <li class="sidebar-menu-item">
                 <a href="{{ route('analytics.views') }}" class="sidebar-menu-link {{ request()->routeIs('analytics.views*') ? 'active' : '' }}">
                     <i class="fas fa-chart-line"></i>
@@ -621,12 +608,14 @@
                     <span>Marques</span>
                 </a>
             </li>
+            @role('Super Admin')
             <li class="sidebar-menu-item">
                 <a href="{{ route('product-tags.index') }}" class="sidebar-menu-link {{ request()->routeIs('product-tags.*') ? 'active' : '' }}">
                     <i class="fas fa-bolt"></i>
                     <span>Tags & Badges</span>
                 </a>
             </li>
+            @endrole
             @endcan
             @can('manage_orders')
             <li class="sidebar-menu-item">
@@ -660,7 +649,7 @@
                 </a>
             </li>
             @endcan
-            @if(auth()->check() && (auth()->user()->can('manage_coupons') || auth()->user()->hasRole('Admin')))
+            @if(auth()->check() && (auth()->user()->can('manage_coupons') || auth()->user()->hasRole('Super Admin')))
             <li class="sidebar-menu-item">
                 <a href="{{ route('coupons.index') }}" class="sidebar-menu-link {{ request()->routeIs('coupons.*') ? 'active' : '' }}">
                     <i class="fas fa-ticket-alt"></i>
@@ -677,19 +666,23 @@
             </li>
             @endcan
 
+            @role('Super Admin')
             <li class="sidebar-menu-item">
                 <a href="{{ route('banners.index') }}" class="sidebar-menu-link {{ request()->routeIs('banners.*') ? 'active' : '' }}">
                     <i class="fas fa-sliders-h"></i>
                     <span>Slider & Bannières</span>
                 </a>
             </li>
+            @endrole
 
+            @role('Super Admin')
             <li class="sidebar-menu-item">
                 <a href="{{ route('home-sections.index') }}" class="sidebar-menu-link {{ request()->routeIs('home-sections.*') ? 'active' : '' }}">
                     <i class="fas fa-layer-group"></i>
                     <span>Sections Accueil</span>
                 </a>
             </li>
+            @endrole
 
             @can('manage_settings')
             <li class="sidebar-menu-item">

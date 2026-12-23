@@ -54,29 +54,23 @@ class RolePermissionSeeder extends Seeder
         }
 
         // Create roles and assign permissions
+        $superRole = Role::firstOrCreate(['name' => 'Super Admin']);
+        $superRole->syncPermissions(Permission::all());
         $adminRole = Role::firstOrCreate(['name' => 'Admin']);
-        $adminRole->syncPermissions(Permission::all());
+        $adminRole->syncPermissions(['manage_products', 'manage_categories', 'manage_orders']);
 
         $managerRole = Role::firstOrCreate(['name' => 'Manager']);
         $managerRole->syncPermissions([
-            'view_dashboard',
             'manage_products',
             'manage_categories',
-            'manage_inventory',
             'manage_orders',
-            'manage_invoices',
-            'manage_customers',
-            'view_reports',
-            'manage_coupons',
-            'manage_reviews',
-            'manage_returns',
         ]);
 
         $staffRole = Role::firstOrCreate(['name' => 'Staff']);
         $staffRole->syncPermissions([
-            'view_dashboard',
+            'manage_products',
+            'manage_categories',
             'manage_orders',
-            'manage_products', // Maybe read-only? But standard permission is manage
         ]);
 
         // Ensure default Super Admin account exists with full permissions
@@ -88,7 +82,7 @@ class RolePermissionSeeder extends Seeder
                 'email_verified_at' => now(),
             ]
         );
-        $adminUser->assignRole('Admin');
+        $adminUser->assignRole('Super Admin');
         $adminUser->syncPermissions(Permission::all());
     }
 }

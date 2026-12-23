@@ -177,7 +177,7 @@ class CartController extends Controller
                     'quantity' => $quantity,
                     'price' => $price,
                     'image' => $image,
-                    'category_name' => $product->category_name ?? 'Matériel Pro'
+                    'category_name' => $product->category_name ?? 'Collection Solina'
                 ];
             }
 
@@ -191,7 +191,7 @@ class CartController extends Controller
                 }
                 return response()->json([
                     'success' => true, 
-                    'message' => __('Equipment added to cart!'),
+                    'message' => 'Pièce ajoutée à votre panier',
                     'cartCount' => $cartCount,
                     'cartTotal' => currency($total),
                     'rawTotal' => $total,

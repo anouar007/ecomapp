@@ -5,7 +5,7 @@
 @endphp
 <div class="clk-added">
     <a href="{{ $addedUrl }}" class="clk-added-item">
-        <span class="clk-added-thumb"><img src="{{ $product->thumbnail }}" alt="" loading="lazy" onerror="this.onerror=null; this.src='{{ asset('images/camera/cat_cameras.jpg') }}';"></span>
+        <span class="clk-added-thumb"><img src="{{ $product->thumbnail }}" alt="" loading="lazy" onerror="this.onerror=null; this.src='{{ asset('images/solina/hero-editorial.jpg') }}';"></span>
         <span class="clk-added-meta">
             <strong>{{ $product->name }}</strong>
             <span>{{ $product->formatted_sale_price }}</span>
@@ -20,7 +20,7 @@
                 @foreach($suggestions as $s)
                     @php $sInCart = in_array($s->id, $inCartIds, true); @endphp
                     <li class="clk-mini">
-                        <a href="{{ route('shop.show', $s->slug ?: $s->id) }}" class="clk-mini-thumb"><img src="{{ $s->thumbnail }}" alt="" loading="lazy" onerror="this.onerror=null; this.src='{{ asset('images/camera/cat_cameras.jpg') }}';"></a>
+                        <a href="{{ route('shop.show', $s->slug ?: $s->id) }}" class="clk-mini-thumb"><img src="{{ $s->thumbnail }}" alt="" loading="lazy" onerror="this.onerror=null; this.src='{{ asset('images/solina/hero-editorial.jpg') }}';"></a>
                         <span class="clk-mini-meta">
                             <a href="{{ route('shop.show', $s->slug ?: $s->id) }}">{{ $s->name }}</a>
                             <strong>{{ $s->formatted_sale_price }}</strong>

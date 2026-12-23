@@ -12,11 +12,11 @@
             </div>
             <div>
                 <h1 class="brand-title">Gestion des produits</h1>
-                <p class="brand-subtitle">Gérez votre catalogue de produits, les tarifs, la qualité 4K et la disponibilité en stock</p>
+                <p class="brand-subtitle">Gérez votre catalogue de produits, les tarifs et la disponibilité en stock</p>
             </div>
         </div>
         <div class="brand-header-actions">
-            <a href="{{ route('products.image-quality') }}" class="btn btn-outline-primary shadow-sm rounded-pill px-3 py-2 d-inline-flex align-items-center justify-content-center gap-1.5 flex-grow-1 flex-md-grow-0" style="border-color: #8b5cf6; color: #6d28d9; background: #faf5ff; font-weight: 600; text-decoration: none; font-size: 0.84rem;">
+            <a href="{{ route('products.image-quality') }}" style="display:none !important" class="d-none btn btn-outline-primary shadow-sm rounded-pill px-3 py-2 d-inline-flex align-items-center justify-content-center gap-1.5 flex-grow-1 flex-md-grow-0" style="border-color: #8b5cf6; color: #6d28d9; background: #faf5ff; font-weight: 600; text-decoration: none; font-size: 0.84rem;">
                 <i class="fas fa-wand-magic-sparkles text-warning"></i> <span>Studio 4K</span>
                 @if(!empty($qualityStats['needs_upgrade']) && $qualityStats['needs_upgrade'] > 0)
                     <span class="badge rounded-pill bg-warning text-dark px-1.5 py-0.5" style="font-size: 0.7rem;">
@@ -33,7 +33,7 @@
 
     <!-- KPI Metric Stat Cards -->
     <div class="row g-3 mb-4">
-        <div class="col-6 col-lg-3">
+        <div class="col-6 col-lg-4">
             <a href="{{ route('products.index') }}" class="stat-kpi-card text-decoration-none {{ !request('stock_status') && !request('quality') && !request('category') && !request('search') ? 'active-filter' : '' }}">
                 <div class="d-flex align-items-center justify-content-between">
                     <div>
@@ -47,7 +47,7 @@
                 </div>
             </a>
         </div>
-        <div class="col-6 col-lg-3">
+        <div class="col-6 col-lg-4">
             <a href="{{ route('products.index', ['stock_status' => 'in_stock']) }}" class="stat-kpi-card text-decoration-none {{ request('stock_status') === 'in_stock' ? 'active-filter' : '' }}">
                 <div class="d-flex align-items-center justify-content-between">
                     <div>
@@ -61,7 +61,7 @@
                 </div>
             </a>
         </div>
-        <div class="col-6 col-lg-3">
+        <div class="col-12 col-lg-4">
             <a href="{{ route('products.index', ['stock_status' => 'alert']) }}" class="stat-kpi-card text-decoration-none {{ in_array(request('stock_status'), ['alert', 'low_stock', 'out_of_stock']) ? 'active-filter' : '' }}">
                 <div class="d-flex align-items-center justify-content-between">
                     <div>
@@ -77,7 +77,7 @@
                 </div>
             </a>
         </div>
-        <div class="col-6 col-lg-3">
+        <div class="col-6 col-lg-3 d-none">
             <a href="{{ route('products.index', ['quality' => '4k']) }}" class="stat-kpi-card text-decoration-none {{ request('quality') === '4k' ? 'active-filter' : '' }}">
                 <div class="d-flex align-items-center justify-content-between">
                     <div>
@@ -167,7 +167,7 @@
                     </div>
 
                     <!-- Résolution Studio 4K -->
-                    <div class="col-6 col-md-auto">
+                    <div class="col-6 col-md-auto d-none">
                         <select name="quality" class="form-select form-select-sm" style="min-width: 165px;">
                             <option value="">Toutes les résolutions</option>
                             <option value="needs_upgrade" {{ request('quality') == 'needs_upgrade' ? 'selected' : '' }}>
@@ -349,7 +349,7 @@
                 <button type="button" class="btn btn-info btn-sm text-white" onclick="executeBulkAction('duplicate')" title="Dupliquer">
                     <i class="fas fa-copy me-1"></i>Dupliquer
                 </button>
-                <button type="button" class="btn btn-sm text-white" onclick="bulkUpgradeTo4k()" style="background: linear-gradient(135deg, #6366f1, #8b5cf6); border: none;" title="Mettre à niveau la sélection vers la qualité Studio 4K">
+                <button type="button" class="d-none btn btn-sm text-white" onclick="bulkUpgradeTo4k()" style="background: linear-gradient(135deg, #6366f1, #8b5cf6); border: none;" title="Mettre à niveau la sélection vers la qualité Studio 4K">
                     <i class="fas fa-wand-magic-sparkles me-1 text-warning"></i>Mettre à niveau 4K
                 </button>
                 <div class="btn-group">
@@ -401,7 +401,7 @@
                                         <img id="prod-img-{{ $product->id }}" src="{{ $product->thumbnail }}" alt="{{ $product->name }}" onerror="this.onerror=null; this.src='{{ asset('images/camera/cat_cameras.jpg') }}';" @if($product->image_padding_style) style="padding: {{ $product->image_padding_style }} !important; box-sizing: border-box !important;" @endif>
                                     </div>
                                     <button type="button" 
-                                            class="prod-avatar-badge" 
+                                            class="prod-avatar-badge" style="display:none !important" 
                                             data-product-id="{{ $product->id }}"
                                             data-product-name="{{ $product->name }}"
                                             data-product-thumbnail="{{ $product->thumbnail }}"
@@ -422,7 +422,7 @@
                                         @endif
                                     </div>
                                     <div class="d-flex align-items-center gap-1.5 flex-wrap mt-0.5">
-                                        <span id="prod-badge-{{ $product->id }}">{!! $product->image_quality_badge !!}</span>
+                                        <span id="prod-badge-{{ $product->id }}" class="d-none">{!! $product->image_quality_badge !!}</span>
                                         @if($product->tags && $product->tags->isNotEmpty())
                                             @foreach($product->tags as $pTag)
                                                 <span class="product-card-tag-badge" style="{{ $pTag->inline_style }} font-size: 0.62rem !important; padding: 1px 6px !important;">
@@ -478,7 +478,7 @@
                                 <div class="fw-bold text-dark">{{ currency($product->price) }}</div>
                             @endif
                             @if($product->cost_price)
-                                <div class="text-muted small prod-cost-text" title="Prix de revient">Coût: {{ currency($product->cost_price) }}</div>
+                                <div class="text-muted small prod-cost-text d-none" title="Prix de revient">Coût: {{ currency($product->cost_price) }}</div>
                             @endif
                         </td>
                         <td class="col-stock">
@@ -542,7 +542,7 @@
                                     <i class="fas fa-eye"></i>
                                 </a>
                                 <button type="button" 
-                                        class="action-btn action-btn-4k" 
+                                        class="action-btn action-btn-4k" style="display:none !important" 
                                         title="Trouver image 4K Studio" 
                                         data-bs-toggle="tooltip"
                                         data-product-id="{{ $product->id }}"

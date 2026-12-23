@@ -19,10 +19,8 @@ class ShopController extends Controller
      * Shopping by use: each entry gathers the departments a shopper needs for that kind of work.
      */
     public const USES = [
-        'photo'   => ['label' => 'Photo', 'sub' => 'Boîtiers, objectifs', 'icon' => 'camera', 'categories' => ['camera', 'objectifs']],
-        'video'   => ['label' => 'Vidéo et vlog', 'sub' => 'Caméras, stabilisateurs', 'icon' => 'video', 'categories' => ['camera', 'stabilisateurs', 'son']],
-        'podcast' => ['label' => 'Podcast', 'sub' => 'Micros, lumière', 'icon' => 'mic', 'categories' => ['materiel-de-podcast', 'son']],
-        'studio'  => ['label' => 'Studio', 'sub' => 'Éclairage, trépieds', 'icon' => 'light', 'categories' => ['lumieres-materiel-de-studio', 'trepieds']],
+        'reception' => ['label' => 'Art de Recevoir', 'sub' => 'Cloches, présentoirs & couverts', 'icon' => 'utensils', 'categories' => ['cloches-et-presentoirs', 'art-de-la-table']],
+        'decor'     => ['label' => 'Décoration & Salon', 'sub' => 'Sculptures, vases & bougeoirs', 'icon' => 'gem', 'categories' => ['sculptures-et-statuettes', 'vases-et-luminaire']],
     ];
 
     public function index(Request $request)
@@ -75,7 +73,12 @@ class ShopController extends Controller
             ->paginate(32)->withQueryString();
 
         $categories = Cache::remember('shop_catalog_categories', 3600, function () {
-            return Category::withCount('products')->get();
+            // every active category from the database, in the admin's order;
+            // counts only include products that are on sale
+            return Category::where('status', 'active')
+                ->withCount(['products' => fn ($q) => $q->where('products.status', 'active')])
+                ->orderBy('sort_order')->orderBy('name')
+                ->get();
         });
 
         // Smart brands contextually calculated based on active category & search
@@ -92,7 +95,7 @@ class ShopController extends Controller
         $activeCategory = $categories->where('slug', $categorySlug)->first();
         $activeCategoryTitle = $activeCategory 
             ? $activeCategory->name 
-            : ($request->filled('q') ? __('Résultats pour ":q"', ['q' => $request->q]) : ($activeUse ? self::USES[$activeUse]['label'] : __('Tout le matériel')));
+            : ($request->filled('q') ? __('Résultats pour ":q"', ['q' => $request->q]) : ($activeUse ? self::USES[$activeUse]['label'] : __('Toute la collection')));
 
         // Track Category View and Search Query
         if ($activeCategory && (int) $request->get('page', 1) <= 1) {

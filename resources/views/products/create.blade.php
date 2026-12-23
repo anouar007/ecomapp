@@ -345,6 +345,32 @@
 
 @section('content')
     <!-- En-tête de la page -->
+
+<style>
+.variant-image-picker { margin: 0 0 1rem; }
+.variant-image-picker .vip-grid { display: flex; flex-wrap: wrap; gap: 8px; }
+.variant-image-picker .vip-tile { position: relative; width: 64px; height: 64px; padding: 0; border: 2px solid #e5e7eb; border-radius: 10px; background: #fff; overflow: hidden; cursor: pointer; display: grid; place-items: center; color: #9ca3af; font-size: .7rem; transition: border-color .15s, box-shadow .15s; }
+.variant-image-picker .vip-tile img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.variant-image-picker .vip-tile:hover { border-color: #9ca3af; }
+.variant-image-picker .vip-tile.is-selected { border-color: #111827; box-shadow: 0 0 0 2px rgba(17,24,39,.15); }
+.variant-image-picker .vip-tile.is-selected::after { content: "\f00c"; font-family: "Font Awesome 6 Free", "Font Awesome 5 Free"; font-weight: 900; position: absolute; top: 3px; right: 3px; width: 18px; height: 18px; border-radius: 50%; background: #111827; color: #fff; font-size: 9px; display: grid; place-items: center; }
+.variant-image-picker .vip-empty { font-size: .78rem; color: #6b7280; }
+</style>
+    <style>
+        @media (max-width: 767px) {
+            .brand-header { flex-direction: column; align-items: stretch !important; gap: 12px; }
+            .brand-header > div:first-child { min-width: 0; width: 100%; align-items: flex-start !important; }
+            .brand-header > div:first-child > div:last-child { min-width: 0; flex: 1 1 auto; }
+            .brand-header .text-truncate { max-width: 100% !important; }
+            .brand-header .brand-title { font-size: 1.25rem; line-height: 1.25; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; white-space: normal; word-break: break-word; }
+            .brand-header .brand-title .text-truncate { display: inline !important; white-space: normal; }
+            .brand-header .brand-subtitle { margin-bottom: 0; }
+            .brand-header .d-flex.text-muted.small { flex-wrap: wrap; row-gap: 2px; }
+            .brand-header .d-flex.text-muted.small .text-truncate { max-width: 55vw !important; }
+            .brand-header-actions { width: 100%; }
+            .brand-header-actions #btn-save-product-top, .brand-header-actions .btn-brand-primary { flex: 1 1 100%; }
+        }
+    </style>
     <div class="brand-header">
         <div class="d-flex align-items-center gap-2.5">
             <div class="brand-header-icon flex-shrink-0">
@@ -605,7 +631,7 @@
                             <h2 class="product-form-card-title">
                                 <i class="fas fa-layer-group text-danger"></i> Variations & Déclinaisons
                             </h2>
-                            <p class="product-form-card-subtitle">Ex: Carte SD (512GB, 256GB, 128GB), couleur, ou kit avec objectif</p>
+                            <p class="product-form-card-subtitle">Ex: taille, couleur, finition ou kit avec objectif</p>
                         </div>
                         <div class="form-check form-switch m-0">
                             <input class="form-check-input" type="checkbox" name="has_variants" id="hasVariantsToggle" value="1" {{ old('has_variants') ? 'checked' : '' }} onchange="toggleVariationsSection(this.checked)" style="width: 2.75em; height: 1.4em; cursor: pointer;">
@@ -726,7 +752,7 @@
                     </div>
 
                     <!-- Prix d'achat / revient -->
-                    <div class="mb-3">
+                    <div class="d-none mb-3">
                         <label for="cost_price" class="form-label fw-semibold text-dark">
                             Prix d'achat / revient ({{ setting('currency_symbol', 'MAD') }})
                         </label>
@@ -751,7 +777,7 @@
                     </div>
 
                     <!-- Calcul en direct de la marge (Cartes KPI) -->
-                    <div class="profit-calc-box" id="profitCalcBox" style="display: none;">
+                    <div class="d-none profit-calc-box" id="profitCalcBox" style="display: none;">
                         <div class="row g-2 text-center">
                             <div class="col-6">
                                 <div class="p-2 rounded-3 bg-white border border-success-subtle shadow-xs">
@@ -906,13 +932,13 @@
                     </div>
 
                     <!-- Tags & Badges Produit -->
-                    <div class="mb-4">
+                    <div class="d-none mb-4">
                         <label class="form-label fw-bold text-dark d-flex align-items-center justify-content-between">
                             <span><i class="fas fa-bolt text-danger me-1"></i> Tags & Badges</span>
                             @can('manage_products')
-                                <a href="{{ route('product-tags.index') }}" target="_blank" class="small text-decoration-none text-danger" style="font-size: 0.78rem;">
+                                @role('Super Admin')<a href="{{ route('product-tags.index') }}" target="_blank" class="small text-decoration-none text-danger" style="font-size: 0.78rem;">
                                     <i class="fas fa-sliders-h me-1"></i>Gérer les tags
-                                </a>
+                                </a>@endrole
                             @endcan
                         </label>
                         @php $oldTagIds = array_map('intval', old('tag_ids', [])); @endphp
@@ -929,7 +955,7 @@
                                     </span>
                                 </label>
                             @empty
-                                <span class="text-muted small">Aucun tag actif. <a href="{{ route('product-tags.create') }}" target="_blank">Créer un tag</a></span>
+                                <span class="text-muted small">Aucun tag actif. @role('Super Admin')<a href="{{ route('product-tags.create') }}" target="_blank">Créer un tag</a>@endrole</span>
                             @endforelse
                         </div>
                         <div class="form-text text-muted small">
@@ -1016,7 +1042,7 @@
                     </div>
 
                     <!-- Disponibilité & Tag Spécial (Coming Soon / Arrivage) -->
-                    <div class="mt-3 pt-3 border-top">
+                    <div class="d-none mt-3 pt-3 border-top">
                         <label class="form-label fw-semibold text-dark d-flex align-items-center justify-content-between mb-1">
                             <span><i class="fas fa-tag text-warning me-1"></i> Disponibilité & Tag Spécial</span>
                             <span class="badge bg-warning-subtle text-warning-emphasis border" style="font-size: 0.68rem;">Coming soon / Arrivage</span>
@@ -1355,6 +1381,7 @@ function displayImages() {
         `;
         const countBadge = document.getElementById('createImageCountBadge');
         if (countBadge) countBadge.textContent = '0 photo(s)';
+        if (typeof refreshVariantImagePickers === 'function') refreshVariantImagePickers();
         updateFileInput();
         return;
     }
@@ -1417,6 +1444,7 @@ function displayImages() {
     
     const countBadge = document.getElementById('createImageCountBadge');
     if (countBadge) countBadge.textContent = selectedFiles.length + ' photo(s)';
+    if (typeof refreshVariantImagePickers === 'function') refreshVariantImagePickers();
 
     updateFileInput();
     initCreateSortable();
@@ -1840,14 +1868,14 @@ function addVariantRow(data = {}) {
             <div class="col-12 col-md-5">
                 <label class="form-label">
                     <span>Nom de la déclinaison <span class="text-danger">*</span></span>
-                    <span class="text-muted fw-normal" style="font-size: 0.72rem;">(ex: 512GB, 256GB, Noir...)</span>
+                    <span class="text-muted fw-normal" style="font-size: 0.72rem;">(ex: Petit, Grand, Laiton...)</span>
                 </label>
                 <div class="input-group">
                     <span class="input-group-text"><i class="fas fa-tag"></i></span>
                     <input type="text" 
                            name="variants[${variantIndex}][name]" 
                            class="form-control fw-bold text-dark variant-name-input" 
-                           placeholder="ex: 512GB" 
+                           placeholder="ex: Grand modèle" 
                            value="${escapeHtml(defaultName)}" 
                            required 
                            oninput="updateVariantTitlePreview(this, '${rowId}'); recalculateVariantSummary()">
@@ -1888,9 +1916,19 @@ function addVariantRow(data = {}) {
             </div>
         </div>
 
+                <!-- Image de la variante -->
+        <div class="variant-image-picker" data-variant-index="${variantIndex}">
+            <label class="form-label">
+                <span>Image de la déclinaison</span>
+                <span class="text-muted fw-normal" style="font-size: 0.72rem;">(optionnel, choisie parmi les photos du produit)</span>
+            </label>
+            <input type="hidden" name="variants[${variantIndex}][image]" value="${escapeHtml(data.image || '')}">
+            <div class="vip-grid"></div>
+        </div>
+
         <!-- Ligne 2 : Prix d'achat, Stock disponible et Seuil d'alerte -->
         <div class="row g-3">
-            <div class="col-12 col-sm-4 col-md-4">
+            <div class="d-none col-12 col-sm-4 col-md-4">
                 <label class="form-label">
                     <span>Prix de revient / d'achat</span>
                     <span class="text-muted fw-normal" style="font-size: 0.72rem;">(HT)</span>
@@ -1945,7 +1983,49 @@ function addVariantRow(data = {}) {
     container.appendChild(card);
     variantIndex++;
     recalculateVariantSummary();
+    refreshVariantImagePickers();
 }
+
+// ---- Variant image picker ----
+function getVariantImageOptions() {
+    window.__vipUrls = window.__vipUrls || new WeakMap();
+    return (typeof selectedFiles !== 'undefined' ? selectedFiles : []).map((file, i) => {
+        if (!window.__vipUrls.has(file)) window.__vipUrls.set(file, URL.createObjectURL(file));
+        return { value: 'new:' + i, url: window.__vipUrls.get(file), key: file.name + '|' + file.size + '|' + file.lastModified };
+    });
+}
+function refreshVariantImagePickers() {
+    const options = getVariantImageOptions();
+    document.querySelectorAll('.variant-image-picker').forEach(picker => {
+        const input = picker.querySelector('input[type="hidden"]');
+        const grid = picker.querySelector('.vip-grid');
+        if (!input || !grid) return;
+        if (input.dataset.fileKey) {
+            const m = options.find(o => o.key === input.dataset.fileKey);
+            input.value = m ? m.value : '';
+            if (!m) delete input.dataset.fileKey;
+        }
+        if (input.value && !options.some(o => o.value === input.value)) input.value = '';
+        grid.innerHTML = '';
+        if (!options.length) {
+            grid.innerHTML = '<span class="vip-empty">Ajoutez des photos dans la galerie pour pouvoir en choisir une.</span>';
+            return;
+        }
+        const mk = (value, html, title) => {
+            const b = document.createElement('button');
+            b.type = 'button';
+            b.className = 'vip-tile' + (input.value === value ? ' is-selected' : '');
+            b.title = title;
+            b.setAttribute('aria-pressed', input.value === value ? 'true' : 'false');
+            b.innerHTML = html;
+            b.addEventListener('click', () => { input.value = value; const o = options.find(x => x.value === value); if (o && o.key) input.dataset.fileKey = o.key; else delete input.dataset.fileKey; refreshVariantImagePickers(); });
+            grid.appendChild(b);
+        };
+        mk('', '<span>Aucune</span>', 'Aucune image spécifique');
+        options.forEach((o, i) => mk(o.value, '<img src="' + o.url + '" alt="Photo ' + (i + 1) + '" loading="lazy">', 'Photo ' + (i + 1)));
+    });
+}
+document.addEventListener('DOMContentLoaded', refreshVariantImagePickers);
 
 function removeVariantRow(rowId) {
     const row = document.getElementById(rowId);

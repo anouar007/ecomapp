@@ -35,7 +35,7 @@ Route::middleware('auth')->group(function () {
     });
 
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
-    Route::get('/dashboard/live-clients', [DashboardController::class, 'liveClients'])->name('dashboard.live-clients');
+    Route::get('/dashboard/live-clients', [DashboardController::class, 'liveClients'])->middleware('role:Super Admin')->name('dashboard.live-clients');
     
     // Profile Management
     Route::get('/profile', [\App\Http\Controllers\ProfileController::class, 'show'])->name('profile.show');
@@ -43,8 +43,8 @@ Route::middleware('auth')->group(function () {
     Route::put('/profile', [\App\Http\Controllers\ProfileController::class, 'update'])->name('profile.update');
     Route::put('/profile/password', [\App\Http\Controllers\ProfileController::class, 'updatePassword'])->name('profile.password');
     
-    // POS Terminal
-    Route::middleware('permission:manage_orders')->group(function () {
+    // POS Terminal (super admin only)
+    Route::middleware('role:Super Admin')->group(function () {
         Route::get('/pos', [\App\Http\Controllers\POSController::class, 'index'])->name('pos.index');
         Route::get('/pos/search', [\App\Http\Controllers\POSController::class, 'search'])->name('pos.search');
         Route::post('/pos/order', [\App\Http\Controllers\POSController::class, 'processOrder'])->name('pos.order');
@@ -72,6 +72,11 @@ Route::middleware('auth')->group(function () {
         Route::resource('brands', \App\Http\Controllers\BrandController::class);
 
         // Product Tags & Badges Management
+        // (moved below: Super Admin only)
+    });
+
+    // Product Tags & Badges: Super Admin only
+    Route::middleware('role:Super Admin')->group(function () {
         Route::resource('product-tags', \App\Http\Controllers\ProductTagController::class);
     });
     
@@ -80,14 +85,19 @@ Route::middleware('auth')->group(function () {
         Route::resource('categories', \App\Http\Controllers\CategoryController::class);
     });
     
+    // Creating orders manually: Super Admin only
+    Route::middleware('role:Super Admin')->group(function () {
+        Route::resource('orders', \App\Http\Controllers\OrderController::class)->only(['create', 'store']);
+    });
+
     // Orders Management  
     Route::middleware('permission:manage_orders')->group(function () {
         Route::post('orders/{order}/quick-status', [\App\Http\Controllers\OrderController::class, 'quickUpdateStatus'])->name('orders.quick-status');
-        Route::resource('orders', \App\Http\Controllers\OrderController::class);
+        Route::resource('orders', \App\Http\Controllers\OrderController::class)->except(['create', 'store']);
     });
     
     // Invoices Management
-    Route::middleware('permission:manage_invoices')->group(function () {
+    Route::middleware('role:Super Admin')->group(function () {
         Route::post('invoices/smart-match-text', [\App\Http\Controllers\InvoiceController::class, 'smartMatchText'])->name('invoices.smart-match-text');
         Route::resource('invoices', \App\Http\Controllers\InvoiceController::class);
         Route::get('invoices/{invoice}/download', [\App\Http\Controllers\InvoiceController::class, 'download'])->name('invoices.download');
@@ -106,7 +116,7 @@ Route::middleware('auth')->group(function () {
     });
     
     // Customers Management
-    Route::middleware('permission:manage_customers')->group(function () {
+    Route::middleware('role:Super Admin')->group(function () {
         Route::post('customers/blacklist/store', [\App\Http\Controllers\CustomerController::class, 'storeBlacklist'])->name('customers.blacklist.store');
         Route::post('customers/{customer}/toggle-blacklist', [\App\Http\Controllers\CustomerController::class, 'toggleBlacklist'])->name('customers.toggle-blacklist');
         Route::post('orders/{order}/toggle-blacklist', [\App\Http\Controllers\CustomerController::class, 'toggleBlacklistFromOrder'])->name('orders.toggle-blacklist');
@@ -120,7 +130,7 @@ Route::middleware('auth')->group(function () {
     });
     
     // Inventory Management
-    Route::middleware('permission:manage_inventory')->group(function () {
+    Route::middleware('role:Super Admin')->group(function () {
         Route::get('/inventory/export', [\App\Http\Controllers\InventoryController::class, 'export'])->name('inventory.export');
         Route::post('/inventory/bulk-action', [\App\Http\Controllers\InventoryController::class, 'bulkAction'])->name('inventory.bulk-action');
         Route::get('/inventory', [\App\Http\Controllers\InventoryController::class, 'index'])->name('inventory.index');
@@ -133,21 +143,21 @@ Route::middleware('auth')->group(function () {
     });
     
     // Coupons & Promotions
-    Route::middleware('permission:manage_coupons')->group(function () {
+    Route::middleware('role:Super Admin')->group(function () {
         Route::resource('coupons', \App\Http\Controllers\CouponController::class);
         Route::post('/coupons/validate-code', [\App\Http\Controllers\CouponController::class, 'validateCode'])->name('coupons.validate');
         Route::get('/coupons/generate-code/random', [\App\Http\Controllers\CouponController::class, 'generate'])->name('coupons.generate');
     });
     
     // Activity Logs
-    Route::middleware('permission:view_activity_logs')->group(function () {
+    Route::middleware('role:Super Admin')->group(function () {
         Route::get('/activity-logs', [\App\Http\Controllers\ActivityLogController::class, 'index'])->name('activity-logs.index');
         Route::get('/activity-logs/{activityLog}', [\App\Http\Controllers\ActivityLogController::class, 'show'])->name('activity-logs.show');
         Route::post('/activity-logs/clear', [\App\Http\Controllers\ActivityLogController::class, 'clear'])->name('activity-logs.clear');
     });
     
     // Data Export
-    Route::middleware('permission:export_data')->group(function () {
+    Route::middleware('role:Super Admin')->group(function () {
         Route::get('/export/products', [\App\Http\Controllers\ExportController::class, 'products'])->name('export.products');
         Route::get('/export/customers', [\App\Http\Controllers\ExportController::class, 'customers'])->name('export.customers');
         Route::get('/export/orders', [\App\Http\Controllers\ExportController::class, 'orders'])->name('export.orders');
@@ -158,7 +168,7 @@ Route::middleware('auth')->group(function () {
     Route::get('/wishlist', [\App\Http\Controllers\WishlistController::class, 'index'])->name('wishlist.index');
     Route::post('/wishlist/toggle', [\App\Http\Controllers\WishlistController::class, 'toggle'])->name('wishlist.toggle');
 
-    Route::middleware('permission:manage_reviews')->group(function () {
+    Route::middleware('role:Super Admin')->group(function () {
         Route::get('/reviews', [\App\Http\Controllers\ProductReviewController::class, 'index'])->name('reviews.index');
         Route::post('/reviews/{review}/approve', [\App\Http\Controllers\ProductReviewController::class, 'approve'])->name('reviews.approve');
         Route::post('/reviews/{review}/reject', [\App\Http\Controllers\ProductReviewController::class, 'reject'])->name('reviews.reject');
@@ -166,7 +176,7 @@ Route::middleware('auth')->group(function () {
     });
     
     // Returns & Refunds
-    Route::middleware('permission:manage_returns')->group(function () {
+    Route::middleware('role:Super Admin')->group(function () {
         Route::get('/returns', [\App\Http\Controllers\ReturnController::class, 'index'])->name('returns.index');
         Route::get('/returns/{return}', [\App\Http\Controllers\ReturnController::class, 'show'])->name('returns.show');
         Route::post('/returns/{return}/approve', [\App\Http\Controllers\ReturnController::class, 'approve'])->name('returns.approve');
@@ -175,7 +185,7 @@ Route::middleware('auth')->group(function () {
     });
     
     // Advanced Analytics & Views Intelligence
-    Route::middleware('permission:view_analytics')->group(function () {
+    Route::middleware('role:Super Admin')->group(function () {
         Route::get('/analytics/views', [\App\Http\Controllers\ViewsAnalyticsController::class, 'index'])->name('analytics.views');
         Route::get('/analytics/views/live-visitors', [\App\Http\Controllers\ViewsAnalyticsController::class, 'liveVisitors'])->name('analytics.views.live-visitors');
         Route::get('/analytics/views/export', [\App\Http\Controllers\ViewsAnalyticsController::class, 'export'])->name('analytics.views.export');
@@ -185,14 +195,14 @@ Route::middleware('auth')->group(function () {
     });
     
     // Reports
-    Route::middleware('permission:view_reports')->group(function () {
+    Route::middleware('role:Super Admin')->group(function () {
         Route::get('/reports', [\App\Http\Controllers\ReportController::class, 'index'])->name('reports.index');
         Route::get('/reports/export-pdf', [\App\Http\Controllers\ReportController::class, 'exportPDF'])->name('reports.export.pdf');
         Route::get('/reports/export-csv', [\App\Http\Controllers\ReportController::class, 'exportCSV'])->name('reports.export.csv');
     });
     
     // Settings
-    Route::middleware('permission:manage_settings')->group(function () {
+    Route::middleware('role:Super Admin')->group(function () {
         Route::get('/settings', [\App\Http\Controllers\SettingsController::class, 'index'])->name('settings.index');
         Route::put('/settings', [\App\Http\Controllers\SettingsController::class, 'update'])->name('settings.update');
         Route::post('/settings/logo', [\App\Http\Controllers\SettingsController::class, 'uploadLogo'])->name('settings.logo');
@@ -225,7 +235,7 @@ Route::middleware('auth')->group(function () {
     Route::get('home-sections/search-products', [\App\Http\Controllers\HomeSectionController::class, 'searchProducts'])->name('home-sections.search');
 
     // Page & Navigation Management
-    Route::middleware('permission:manage_content')->group(function () {
+    Route::middleware('role:Super Admin')->group(function () {
         Route::resource('pages', \App\Http\Controllers\PageController::class);
         Route::get('menus', [\App\Http\Controllers\MenuController::class, 'index'])->name('menus.index');
         Route::post('menus', [\App\Http\Controllers\MenuController::class, 'store'])->name('menus.store');
@@ -238,7 +248,7 @@ Route::middleware('auth')->group(function () {
     }); 
 
     // Accounting Module
-    Route::middleware('permission:manage_accounting')->prefix('accounting')->name('accounting.')->group(function () {
+    Route::middleware('role:Super Admin')->prefix('accounting')->name('accounting.')->group(function () {
         Route::get('/', [\App\Http\Controllers\AccountingController::class, 'index'])->name('index');
         Route::get('/accounts', [\App\Http\Controllers\AccountingController::class, 'accounts'])->name('accounts');
         Route::post('/accounts', [\App\Http\Controllers\AccountingController::class, 'storeAccount'])->name('accounts.store');
@@ -257,9 +267,4 @@ Route::middleware('auth')->group(function () {
 
 // Public routes - Reviews (accessible by guests)
 Route::post('/reviews', [\App\Http\Controllers\ProductReviewController::class, 'store'])->name('reviews.store');
-
-Route::get('/dev-preview-invoices', function () {
-    \Illuminate\Support\Facades\Auth::loginUsingId(27);
-    return redirect()->route('invoices.index');
-});
 

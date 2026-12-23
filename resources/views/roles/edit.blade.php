@@ -46,7 +46,7 @@
                        value="{{ old('name', $role->name) }}" 
                        placeholder="Enter role name" 
                        required>
-                @if(in_array($role->name, ['Admin', 'Manager', 'Staff']))
+                @if(in_array($role->name, ['Super Admin', 'Admin', 'Manager', 'Staff']))
                     <small class="form-help text-warning">
                         <i class="fas fa-info-circle"></i> This is a system role. Changes may affect system functionality.
                     </small>

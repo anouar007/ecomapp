@@ -3,14 +3,14 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>@yield('meta_title', setting('app_name', 'cameralik') . ' — ' . __('Matériel Photo, Vidéo, Caméras & Drones au Maroc'))</title>
-    <meta name="description" content="@yield('meta_description', setting('app_description', 'cameralik : votre référence au Maroc pour le matériel photo & vidéo professionnel. Caméras Sony, Canon, drones & stabilisateurs DJI, optiques, éclairage studio Godox. Devis proforma INDH et livraison rapide partout au Maroc.'))">
-    <meta name="keywords" content="@yield('meta_keywords', setting('app_name', 'cameralik') . ', cameralik, matériel photo Maroc, vente caméras Casablanca, caméras cinéma, Sony Alpha Maroc, Canon EOS, DJI Osmo, drones DJI, stabilisateurs gimbals, éclairage Godox, objectifs photo, devis proforma INDH, facture avec ICE, matériel audiovisuel, كاميرات المغرب, بيع معدات التصوير الدار البيضاء, درون دي جي اي, إضاءة استوديو, شراء كاميرا كانون سوني')">
+    <title>@yield('meta_title', setting('app_name', 'Solina Gallery') . ' — ' . __('Objets décoratifs & Art de la table au Maroc'))</title>
+    <meta name="description" content="@yield('meta_description', setting('app_description', 'Solina Gallery : objets décoratifs d\'exception, sculptures et art de la table raffiné au Maroc. Livraison partout au Maroc et paiement à la livraison.'))">
+    <meta name="keywords" content="@yield('meta_keywords', setting('app_name', 'Solina Gallery') . ', Solina Gallery, décoration luxe Maroc, art de la table, objets décoratifs Casablanca, cloches en verre, présentoirs, statuettes décoratives')">
     <meta name="robots" content="@yield('meta_robots', 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1')">
-    <meta name="author" content="{{ setting('app_name', 'cameralik') }}">
+    <meta name="author" content="{{ setting('app_name', 'Solina Gallery') }}">
     <meta name="developer" content="Elegant Boost (https://elegantboost.com/)">
     <meta name="designer" content="Elegant Boost">
-    <meta name="theme-color" content="#ffffff">
+    <meta name="theme-color" content="#FAF7F2">
     <meta name="csrf-token" content="{{ csrf_token() }}">
 
     <!-- Google Search Console & Webmaster Verification -->
@@ -254,13 +254,13 @@
       }
     }
     </script>
-    <!-- Clean Modern Typography (Plus Jakarta Sans, Inter, JetBrains Mono & Cairo) -->
+    <!-- Luxury Editorial Typography (Cormorant Garamond + Plus Jakarta Sans + Cairo) -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&family=Cairo:wght@400;500;600;700;800&display=swap">
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&family=Cairo:wght@400;500;600;700;800&display=swap" media="print" onload="this.media='all'">
+    <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Inter:wght@400;500;600&family=Cairo:wght@400;500;600;700&display=swap">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Inter:wght@400;500;600&family=Cairo:wght@400;500;600;700&display=swap" media="print" onload="this.media='all'">
     <noscript>
-        <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&family=Cairo:wght@400;500;600;700;800&display=swap">
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Inter:wght@400;500;600&family=Cairo:wght@400;500;600;700&display=swap">
     </noscript>
 
     <!-- Core Layout & Theme CSS -->
@@ -332,17 +332,17 @@
             z-index: 1065 !important;
         }
         :root {
-            --font-heading: "Plus Jakarta Sans", "Inter", sans-serif;
-            --font-body: "Inter", sans-serif;
-            --font-family: "Inter", sans-serif;
+            --font-heading: "Cormorant Garamond", Georgia, serif;
+            --font-body: "Plus Jakarta Sans", "Inter", sans-serif;
+            --font-family: "Plus Jakarta Sans", "Inter", sans-serif;
             --font-mono: "JetBrains Mono", monospace;
         }
-        body, input, button, select, textarea, p, span:not([class*="fa"]):not(.fas):not(.far):not(.fab), a, li, label, table, th, td {
+        body, input, button, select, textarea, p, span:not([class*="fa"]):not(.fas):not(.far):not(.fab):not(.solina-logo-word), a, li, label, table, th, td {
             font-family: var(--font-body);
         }
         h1, h2, h3, h4, h5, h6, .font-heading, .brand-title, .page-title, .hero-title, .section-title, .product-title, .product-card-title {
             font-family: var(--font-heading);
-            font-weight: 700;
+            font-weight: 500;
         }
         b, strong, .pdp-description b, .pdp-description strong, .pdp-enrich-body b, .pdp-enrich-body strong, .entry-content b, .entry-content strong {
             font-weight: 700 !important;
@@ -440,118 +440,13 @@
             will-change: transform;
         }
 
-        /* ================================================================
-           UNIVERSAL 8PX BORDER RADIUS SYSTEM
-           ================================================================ */
+        /* Solina Editorial Geometry — preserve intentional circular, pill, and sharp architectural radii */
         :root {
-            --bs-border-radius: 8px !important;
-            --bs-border-radius-sm: 8px !important;
-            --bs-border-radius-lg: 8px !important;
-            --bs-border-radius-xl: 8px !important;
-            --bs-border-radius-xxl: 8px !important;
-            --bs-border-radius-pill: 8px !important;
-            --radius-sm: 8px !important;
-            --radius-md: 8px !important;
-            --radius-lg: 8px !important;
-            --radius-xl: 8px !important;
-            --border-radius: 8px !important;
-            --brand-radius: 8px !important;
-        }
-
-        *,
-        *::before,
-        *::after {
-            --bs-border-radius: 8px !important;
-            --bs-border-radius-pill: 8px !important;
-        }
-
-        [class*="rounded"],
-        .rounded,
-        .rounded-1,
-        .rounded-2,
-        .rounded-3,
-        .rounded-4,
-        .rounded-5,
-        .rounded-pill,
-        .rounded-top,
-        .rounded-bottom,
-        .rounded-start,
-        .rounded-end,
-        .btn,
-        .btn-group,
-        .btn-group > .btn,
-        button:not([class*="pulse"]):not([class*="dot"]),
-        input,
-        select,
-        textarea,
-        .form-control,
-        .form-select,
-        .input-group,
-        .input-group-text,
-        .badge,
-        .card,
-        .card-header,
-        .card-footer,
-        .card-body,
-        .pcard,
-        .pcard-img,
-        .pcard-img img,
-        .featured-pro-card,
-        .featured-pro-img-box,
-        .selection-showcase-box,
-        .pdp-card,
-        .pdp-section-card,
-        .pdp-main-image-wrap,
-        .pdp-thumb,
-        .pdp-thumb img,
-        .pdp-qty-wrap,
-        .pdp-add-btn,
-        .pdp-trust-pill,
-        .popular-category-card,
-        .popular-cat-img-wrap,
-        .popular-cat-img-wrap img,
-        .client-review-box,
-        .indh-step-card-pro,
-        .indh-guarantee-pill,
-        .indh-feature-pill,
-        .indh-banner-cta,
-        .indh-step-icon-slot,
-        .indh-step-btn,
-        .shop-filter-card,
-        .shop-toolbar,
-        .product-card-v2,
-        .cat-card-v2,
-        .service-card,
-        .app-card,
-        .process-step,
-        .usp-mini-card,
-        .review-card,
-        .faq-item,
-        .newsletter-banner,
-        .newsletter-v2-inner,
-        .hero-slide,
-        .hero-badge,
-        .order-card,
-        .modal-content,
-        .dropdown-menu,
-        .dropdown-item,
-        .offcanvas,
-        .alert,
-        .page-link,
-        .header-search-wrap,
-        .header-search-box,
-        .header-search-dropdown,
-        .action-btn-circle,
-        .btn-cat-swiper-arrow,
-        .brand-chip,
-        .filter-pill,
-        .trust-pill,
-        .badge-v2,
-        .featured-brand-chip,
-        .pcard-badge,
-        .about-hero-pill,
-        .category-row-card {
-            border-radius: 8px !important;
+            --bs-border-radius: 6px;
+            --bs-border-radius-sm: 4px;
+            --bs-border-radius-lg: 10px;
+            --bs-border-radius-xl: 14px;
+            --bs-border-radius-pill: 999px;
         }
 
         /* Pulse dots retain circular status */
@@ -2502,18 +2397,24 @@
         })();
     </script>
     <noscript><style>#clkLoader{display:none!important}</style></noscript>
+    <link rel="stylesheet" href="{{ asset('css/solina-theme.css') }}?v={{ file_exists(public_path('css/solina-theme.css')) ? filemtime(public_path('css/solina-theme.css')) : time() }}">
+    @stack('theme_styles')
 </head>
 <body class="{{ request()->routeIs('cart.*') ? 'cart-page' : '' }} {{ request()->routeIs('checkout.*') ? 'checkout-page' : '' }}">
-    <div id="clkLoader" class="clk-loader wina-loader" role="status" aria-label="{{ __('Chargement') }}">
-        <div class="clk-loader-inner">
-            <svg class="clk-loader-mark" width="76" height="76" viewBox="0 0 64 64" aria-hidden="true">
-                <rect width="64" height="64" rx="14" fill="#0B0F19"></rect>
-                <path class="tl" d="M14 26 V14 H26" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"></path>
-                <path class="br" d="M50 38 V50 H38" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"></path>
-                <circle class="dot" cx="32" cy="32" r="8.5" fill="#E85A1B"></circle>
+    <div id="clkLoader" class="clk-loader solina-preloader" role="status" aria-label="{{ __('Chargement') }}" style="background: #FAF7F2 !important;">
+        <div class="clk-loader-inner" style="display: flex; flex-direction: column; align-items: center; gap: 14px;">
+            <svg width="56" height="66" viewBox="0 0 64 76" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                <path d="M12 39V22C12 11.5 21 5 32 5C43 5 52 11.5 52 22V29H37" stroke="#1E1915" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+                <path d="M52 37V54C52 64.5 43 71 32 71C21 71 12 64.5 12 54V47H27" stroke="#1E1915" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+                <path d="M32 5C22.5 5 18 12.5 18 20.5C18 33.5 46 37.5 46 53.5C46 62.5 40 71 32 71" stroke="#1E1915" stroke-width="2.2" stroke-linecap="round"/>
+                <path d="M32 5C40 5 45 10.5 45 18V22H52" stroke="#B08D57" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                <path d="M32 71C24 71 19 65.5 19 58V54H12" stroke="#B08D57" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
             </svg>
-            <span class="clk-loader-word">camera<span>lik</span></span>
-            <span class="clk-loader-bar" aria-hidden="true"><i></i></span>
+            <div style="text-align: center; line-height: 1.1;">
+                <span style="display: block; font-family: 'Cormorant Garamond', Georgia, serif; font-size: 22px; font-weight: 600; letter-spacing: 0.22em; color: #1E1915;">SOLINA</span>
+                <small style="display: block; font-size: 9px; font-weight: 600; letter-spacing: 0.38em; color: #786B5E; margin-top: 4px;">GALLERY</small>
+            </div>
+            <span class="clk-loader-bar" aria-hidden="true" style="background: #E6DDD0;"><i style="background: #B08D57;"></i></span>
         </div>
     </div>
     <!-- Custom Body Start Codes -->
@@ -2896,12 +2797,12 @@
     @php
         $searchHistoryEnabled = (bool) setting('frontend_search_history_enabled', true);
         $searchFrequentEnabled = (bool) setting('frontend_search_frequent_enabled', true);
-        $searchFrequentTitle = setting('frontend_search_frequent_title', __('Frequent Searches'));
-        $searchFrequentRaw = setting('frontend_search_frequent_tags', 'Sony Alpha, DJI Osmo, Godox, Rode, Insta360');
+        $searchFrequentTitle = setting('frontend_search_frequent_title', __('Suggestions'));
+        $searchFrequentRaw = setting('frontend_search_frequent_tags', 'Cloche en verre, Présentoir, Statuette, Porte-couverts, Plateau miroir, Vase');
         $searchFrequentTags = array_values(array_filter(array_map('trim', preg_split('/[,
 ]+/', (string) $searchFrequentRaw))));
-        if (empty($searchFrequentTags) && setting('frontend_search_frequent_tags') === null) {
-            $searchFrequentTags = ['Sony Alpha', 'DJI Osmo', 'Godox', 'Rode', 'Insta360'];
+        if (empty($searchFrequentTags) || in_array('Sony Alpha', $searchFrequentTags, true)) {
+            $searchFrequentTags = ['Cloche en verre', 'Présentoir', 'Statuette', 'Porte-couverts', 'Plateau miroir', 'Vase'];
         }
         $headerInitialCartCount = array_sum(array_column(session('cart', []), 'quantity'));
         $headerInitialCartTotal = collect(session('cart', []))->sum(fn ($l) => ($l['price'] ?? 0) * ($l['quantity'] ?? 0));
@@ -2940,213 +2841,225 @@
         };
     @endphp
 
-    {{-- Clean Single-Row Sticky Header (Logo · Categories Dropdown · Shop Button · Search Bar · Panier) --}}
-    <header class="clk-navbar-wrap clk-hdr wina-header" id="clkNavbar">
-        <div class="clk-wrap wina-hdr-row">
-            <div class="wina-hdr-left">
-                <a class="clk-brand wina-brand" href="{{ url('/') }}" aria-label="{{ setting('app_name', 'cameralik') }} — {{ __('Accueil') }}">
-                    @include('frontend.partials.logo', ['size' => 38])
-                </a>
-
-                <div class="clk-mega wina-mega d-none d-lg-block" id="clkMega">
-                    <button type="button" class="clk-mega-btn wina-cat-btn" id="clkMegaBtn" aria-expanded="false" aria-controls="clkMegaPanel">
-                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="18" x2="15" y2="18"></line></svg>
-                        <span>{{ __('CATÉGORIES') }}</span>
-                        <svg class="clk-mega-caret" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"></polyline></svg>
+    {{-- Solina Gallery Centered Editorial Sticky Header --}}
+    <header class="solina-header" id="clkNavbar">
+        <div class="clk-wrap">
+            <div class="solina-hdr-top">
+                <div class="solina-hdr-left">
+                    <button class="solina-icon-btn" type="button" data-bs-toggle="offcanvas" data-bs-target="#mobileNavDrawer" aria-controls="mobileNavDrawer" aria-label="{{ __('Menu') }}">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+                            <line x1="3" y1="7" x2="21" y2="7"></line>
+                            <line x1="3" y1="12" x2="21" y2="12"></line>
+                            <line x1="3" y1="17" x2="15" y2="17"></line>
+                        </svg>
                     </button>
-                    <div class="clk-mega-panel wina-mega-panel" id="clkMegaPanel" hidden>
-                        <div class="wina-mega-head">
-                            <span class="wina-mega-title">
-                                <span class="wina-mega-dot" aria-hidden="true"></span>
-                                {{ $navCategories->count() }} {{ __('Rayons Photo & Vidéo') }}
-                            </span>
-                            <a href="{{ route('shop.index') }}">{{ __('Tout le catalogue') }} →</a>
-                        </div>
-                        @php
-                            $megaPhotos = [
-                                'camera'                      => 'images/camera/slide_camera.jpg',
-                                'objectifs'                   => 'images/camera/slide_lenses.jpg',
-                                'lenses'                      => 'images/camera/slide_lenses.jpg',
-                                'lumieres-materiel-de-studio' => 'images/camera/banner_studio_lighting.jpg',
-                                'son'                         => 'images/camera/banner_mic_sound.jpg',
-                                'stabilisateurs'              => 'images/camera/banner_osmo_pocket.jpg',
-                                'sacs-de-camera'              => 'images/camera/slide_bags.jpg',
-                                'trepieds'                    => 'images/camera/slide_tripods.jpg',
-                                'batterie-chargeur'           => 'images/camera/slide_batteries.jpg',
-                                'carte-memoire-lecteur'       => 'images/camera/slide_memory.jpg',
-                                'accessoires'                 => 'images/camera/slide_accessoires.jpg',
-                                'materiel-de-podcast'         => 'images/camera/banner_mic_sound.jpg',
-                                'filtres-nd-cpl-polarise'     => 'images/camera/slide_nd_filters.jpg',
-                                'matte-box'                   => 'images/camera/slide_filters.jpg',
-                                'accessoires-insta360'        => 'images/camera/slide_insta360.jpg',
-                                'kit-de-nettoyage'            => 'images/camera/slide_cleaning.jpg',
-                                'gear'                        => 'images/camera/slide_gear.jpg',
-                            ];
-                        @endphp
-                        <div class="clk-mega-grid wina-mega-grid">
-                            @foreach($navCategories as $mc)
-                                @php
-                                    $isOccasion = stripos($mc->slug, 'occasion') !== false || stripos($mc->name, 'occasion') !== false;
-                                    $mcImg = isset($megaPhotos[$mc->slug]) ? asset($megaPhotos[$mc->slug]) : ($mc->image_url ?? '');
-                                @endphp
-                                <a href="{{ route('shop.index', ['category' => $mc->slug]) }}" class="clk-mega-item wina-mega-item {{ $railActiveCat === $mc->slug ? 'active' : '' }} {{ $isOccasion ? 'is-occasion' : '' }}">
-                                    <span class="clk-mega-ico">
-                                        @if(!empty($mcImg))
-                                            <img src="{{ $mcImg }}" alt="" width="36" height="28" loading="lazy" onerror="this.style.display='none'; if(this.nextElementSibling) this.nextElementSibling.style.display='inline-block';">
-                                            <i class="{{ $railIcon($mc) }}" style="display: none;" aria-hidden="true"></i>
-                                        @else
-                                            <i class="{{ $railIcon($mc) }}" aria-hidden="true"></i>
-                                        @endif
-                                    </span>
-                                    <span class="clk-mega-name">{{ $mc->name }}</span>
-                                    <span class="clk-mega-count">{{ $mc->products_count }}</span>
-                                </a>
-                            @endforeach
-                        </div>
-                        <a href="{{ route('shop.index') }}" class="clk-mega-all wina-mega-footer">
-                            <span>{{ __('Voir tout le catalogue') }}</span>
-                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
-                        </a>
-                    </div>
                 </div>
 
-                <a href="{{ route('shop.index') }}" class="wina-shop-btn d-none d-md-inline-flex {{ request()->routeIs('shop.*') ? 'is-active' : '' }}" @if(request()->routeIs('shop.*')) aria-current="page" @endif>
-                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9l1.6-5h14.8L21 9"></path><path d="M3 9h18v2a3 3 0 0 1-6 0 3 3 0 0 1-6 0 3 3 0 0 1-6 0V9z"></path><path d="M5 13v7h14v-7"></path></svg>
-                    <span>{{ __('Boutique') }}</span>
-                </a>
+                <div class="solina-hdr-center">
+                    <a class="solina-logo" href="{{ url('/') }}" aria-label="{{ setting('app_name', 'Solina Gallery') }} — {{ __('Accueil') }}">
+                        @include('frontend.partials.logo', ['size' => 42])
+                    </a>
+                </div>
+
+                <div class="solina-hdr-right">
+                    <button type="button" class="solina-icon-btn" id="solinaSearchToggle" aria-label="{{ __('Rechercher') }}" aria-expanded="false" aria-controls="solinaSearchWrap">
+                        <svg class="solina-search-open-ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <circle cx="11" cy="11" r="8"></circle>
+                            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                        </svg>
+                        <svg class="solina-search-close-ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+                            <line x1="18" y1="6" x2="6" y2="18"></line>
+                            <line x1="6" y1="6" x2="18" y2="18"></line>
+                        </svg>
+                    </button>
+
+                    <button type="button" class="solina-cart-btn clk-cart-btn" data-bs-toggle="offcanvas" data-bs-target="#miniCart" aria-label="{{ __('Ouvrir le panier') }}">
+                        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"></path>
+                            <line x1="3" y1="6" x2="21" y2="6"></line>
+                            <path d="M16 10a4 4 0 0 1-8 0"></path>
+                        </svg>
+                        <span class="d-none d-md-inline" id="header-cart-total">{{ $headerInitialCartCount > 0 ? currency($headerInitialCartTotal) : __('Panier') }}</span>
+                        <span class="solina-cart-badge clk-badge-counter" id="header-cart-count">{{ $headerInitialCartCount }}</span>
+                    </button>
+                </div>
             </div>
 
-            <div class="wina-hdr-right">
-                <form action="{{ route('shop.index') }}" method="GET" class="clk-hdr-search wina-search" id="clkSearchPanel" role="search" autocomplete="off">
+            {{-- Centered Editorial Navigation --}}
+            <nav class="solina-nav-bar" aria-label="{{ __('Navigation principale') }}">
+                <a href="{{ route('home') }}" class="solina-nav-link {{ request()->routeIs('home') ? 'is-active' : '' }}">{{ __('Accueil') }}</a>
+                <a href="{{ route('shop.index') }}" class="solina-nav-link {{ request()->routeIs('shop.*') ? 'is-active' : '' }}">{{ __('Boutique') }}</a>
+                <a href="{{ route('home') }}#collections" class="solina-nav-link">{{ __('Collections') }}</a>
+                <a href="{{ route('about') }}" class="solina-nav-link {{ request()->routeIs('about') ? 'is-active' : '' }}">{{ __('À propos') }}</a>
+                <a href="{{ route('contact') }}" class="solina-nav-link {{ request()->routeIs('contact') ? 'is-active' : '' }}">{{ __('Contact') }}</a>
+            </nav>
+
+            {{-- Expandable Editorial Live Search Bar --}}
+            @php
+                $searchNavCats = $navCategories->filter(fn($c) => ($c->products_count ?? 0) > 0)->values();
+            @endphp
+            <div class="solina-search-bar-wrap" id="solinaSearchWrap">
+                <form action="{{ route('shop.index') }}" method="GET" class="solina-search-form" id="clkSearchPanel" role="search" autocomplete="off">
                     <label for="headerSearchInput" class="visually-hidden">{{ __('Rechercher dans la boutique') }}</label>
-                    <svg class="wina-search-ico" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
-                    <input type="search" name="q" id="headerSearchInput" class="clk-search-input wina-search-input"
-                           placeholder="{{ __('Rechercher caméra, objectif, code SKU...') }}"
-                           value="{{ request('q') }}" autocomplete="off" enterkeyhint="search">
-                    <button type="submit" class="d-none" aria-label="{{ __('Rechercher') }}"></button>
-                    <div class="clk-hdr-suggest wina-search-suggest" id="clkSearchSuggest">
-                        <div id="clkSearchTags">
+                    <div class="solina-nav-search-box">
+                        <span class="solina-search-leading" aria-hidden="true">
+                            <svg class="solina-search-ico" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                                <circle cx="11" cy="11" r="8"></circle>
+                                <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                            </svg>
+                            <span class="solina-search-spin"></span>
+                        </span>
+                        <input type="search" name="q" id="headerSearchInput" class="solina-search-input"
+                               placeholder="{{ __('Rechercher une pièce...') }}"
+                               value="{{ request('q') }}" autocomplete="off" enterkeyhint="search">
+                        <button type="button" class="solina-nav-search-clear {{ request('q') ? '' : 'd-none' }}" id="solinaSearchClear" aria-label="{{ __('Effacer') }}">
+                            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+                                <line x1="18" y1="6" x2="6" y2="18"></line>
+                                <line x1="6" y1="6" x2="18" y2="18"></line>
+                            </svg>
+                        </button>
+                        <button type="submit" class="solina-nav-search-submit" aria-label="{{ __('Rechercher') }}">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <line x1="5" y1="12" x2="19" y2="12"></line>
+                                <polyline points="12 5 19 12 12 19"></polyline>
+                            </svg>
+                        </button>
+                    </div>
+
+                    <div class="solina-search-dropdown" id="clkSearchSuggest">
+                        <div id="clkSearchTags" class="solina-search-discovery">
                             @if(!empty($searchFrequentTags))
-                            <div class="clk-hdr-suggest-label">{{ __('Recherches populaires') }}</div>
-                            <div class="clk-hdr-suggest-chips">
-                                @foreach($searchFrequentTags as $tag)
-                                    <a href="{{ route('shop.index', ['q' => $tag]) }}" class="clk-chip">{{ $tag }}</a>
-                                @endforeach
-                            </div>
+                                <div class="solina-search-group">
+                                    <span class="solina-search-eyebrow">{{ __('Recherches suggérées') }}</span>
+                                    <div class="solina-search-chips">
+                                        @foreach($searchFrequentTags as $tag)
+                                            <button type="button" class="solina-search-chip" data-solina-query="{{ $tag }}">{{ $tag }}</button>
+                                        @endforeach
+                                    </div>
+                                </div>
+                            @endif
+
+                            @if($searchNavCats->isNotEmpty())
+                                <div class="solina-search-group">
+                                    <span class="solina-search-eyebrow">{{ __('Parcourir nos collections') }}</span>
+                                    <div class="solina-search-cats">
+                                        @foreach($searchNavCats as $sc)
+                                            <a href="{{ route('shop.index', ['category' => $sc->slug]) }}" class="solina-search-cat-pill">
+                                                <span>{{ $sc->name }}</span>
+                                                <small>{{ $sc->products_count }}</small>
+                                            </a>
+                                        @endforeach
+                                    </div>
+                                </div>
                             @endif
                         </div>
-                        <div id="clkSearchLiveResults" class="clk-live-results d-none"></div>
-                        <a href="{{ route('shop.index') }}" id="clkSearchLiveFooter" class="clk-live-footer d-none">
+                        <div id="clkSearchLiveResults" class="solina-live-results clk-live-results d-none"></div>
+                        <a href="{{ route('shop.index') }}" id="clkSearchLiveFooter" class="solina-live-footer clk-live-footer d-none">
                             <span>{{ __('Voir tous les résultats') }}</span>
-                            <span id="clkSearchLiveCount" class="clk-live-count">0</span>
+                            <span class="solina-live-footer-meta">
+                                <span id="clkSearchLiveCount" class="solina-live-count clk-live-count">0</span>
+                                <i class="fas fa-arrow-right" aria-hidden="true"></i>
+                            </span>
                         </a>
                     </div>
                 </form>
-
-                <button type="button" class="clk-hdr-cart clk-cart-btn wina-cart-pill" data-bs-toggle="offcanvas" data-bs-target="#miniCart" aria-label="{{ __('Ouvrir le panier') }}">
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"></path><line x1="3" y1="6" x2="21" y2="6"></line><path d="M16 10a4 4 0 0 1-8 0"></path></svg>
-                    <span class="d-none d-sm-inline" id="header-cart-total">{{ $headerInitialCartCount > 0 ? currency($headerInitialCartTotal) : __('Panier') }}</span>
-                    <span class="clk-badge-counter wina-cart-count {{ $headerInitialCartCount > 0 ? '' : 'd-none' }}" id="header-cart-count">{{ $headerInitialCartCount }}</span>
-                </button>
-
-                <button class="wina-icon-btn d-lg-none" type="button" data-bs-toggle="offcanvas" data-bs-target="#mobileNavDrawer" aria-controls="mobileNavDrawer" aria-label="{{ __('Menu') }}">
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="18" x2="15" y2="18"></line></svg>
-                </button>
             </div>
         </div>
-
-        {{-- Mobile / Tablet Quick Category Scroll Strip --}}
-        <nav class="wina-mobile-rail d-lg-none" aria-label="{{ __('Rayons') }}">
-            <div class="clk-wrap">
-                <div class="clk-hdr-rail-scroll wina-rail-scroll" id="clkRailScroll">
-                    <a href="{{ route('shop.index') }}" class="clk-rail-link {{ $railAllActive ? 'active' : '' }}">{{ __('Tout') }}</a>
-                    @foreach($navCategories as $rc)
-                        <a href="{{ route('shop.index', ['category' => $rc->slug]) }}" class="clk-rail-link {{ $railActiveCat === $rc->slug ? 'active' : '' }}">
-                            {{ $railShort[$rc->slug] ?? $rc->name }}
-                        </a>
-                    @endforeach
-                </div>
-            </div>
-        </nav>
     </header>
 
     <!-- Invisible bindings to prevent breaking legacy live-search triggers -->
     <div class="d-none" id="headerSearchDropdown"></div>
     <button class="d-none" type="button" id="mobileSearchTriggerBtn" aria-hidden="true"></button>
 
-    <!-- Mobile Navigation Offcanvas Drawer (Cameralik styled) -->
-
-    <!-- Mobile Navigation Offcanvas Drawer -->
+    <!-- Navigation Sidebar Drawer -->
     @php
-        $mobileLogoHeight = max(28, min(110, (int) setting('mobile_logo_height', 70)));
+        $drawerLinks = [
+            ['url' => route('home'), 'label' => __('Accueil'), 'active' => request()->routeIs('home')],
+            ['url' => route('shop.index'), 'label' => __('Boutique'), 'active' => request()->routeIs('shop.*')],
+            ['url' => route('home') . '#collections', 'label' => __('Collections'), 'active' => false],
+            ['url' => route('about'), 'label' => __('À propos'), 'active' => request()->routeIs('about')],
+            ['url' => route('contact'), 'label' => __('Contact'), 'active' => request()->routeIs('contact')],
+        ];
+        $drawerCategories = $navCategories->filter(fn($c) => ($c->products_count ?? 0) > 0)->values();
+        if ($drawerCategories->isEmpty()) {
+            $drawerCategories = $navCategories;
+        }
     @endphp
-    <div class="offcanvas offcanvas-start border-0 shadow-lg d-lg-none" tabindex="-1" id="mobileNavDrawer" aria-label="{{ __('Menu') }}" style="width: min(340px, 88vw); z-index: 1000000;">
-        <div class="offcanvas-header border-bottom py-3">
-            <a href="{{ url('/') }}" class="navbar-brand m-0" aria-label="{{ setting('app_name', 'cameralik') }} - {{ __('Accueil') }}" title="{{ setting('app_name', 'cameralik') }}">
-                @include('frontend.partials.logo', ['size' => 34])
+    <div class="offcanvas offcanvas-start border-0 solina-drawer solina-nav-drawer" tabindex="-1" id="mobileNavDrawer" aria-label="{{ __('Menu') }}" style="width: min(380px, 90vw); z-index: 1000000;">
+        <div class="solina-drawer-head">
+            <a href="{{ url('/') }}" class="text-decoration-none" aria-label="{{ setting('app_name', 'Solina Gallery') }} — {{ __('Accueil') }}">
+                @include('frontend.partials.logo', ['size' => 35])
             </a>
-            <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Fermer"></button>
+            <button type="button" class="solina-drawer-close" data-bs-dismiss="offcanvas" aria-label="{{ __('Fermer') }}">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+                    <line x1="18" y1="6" x2="6" y2="18"></line>
+                    <line x1="6" y1="6" x2="18" y2="18"></line>
+                </svg>
+            </button>
         </div>
-        <div class="offcanvas-body p-3">
-            @php
-                $drawerLinks = [
-                    ['url' => route('home'), 'label' => __('Accueil'), 'active' => request()->routeIs('home')],
-                    ['url' => route('shop.index'), 'label' => __('Boutique'), 'active' => request()->routeIs('shop.*')],
-                ];
-            @endphp
-            <nav class="clk-drawer-nav" aria-label="{{ __('Menu') }}">
-                @foreach($drawerLinks as $dl)
-                    <a href="{{ $dl['url'] }}" class="clk-drawer-link {{ $dl['active'] ? 'active' : '' }}" @if($dl['active']) aria-current="page" @endif>{{ $dl['label'] }}</a>
-                @endforeach
-            </nav>
 
-            <div class="clk-drawer-meta">
-                @auth
-                    <a href="{{ route('customer.dashboard') }}" class="clk-chip"><i class="fas fa-user" aria-hidden="true"></i>{{ __('Mon compte') }}</a>
-                @endauth
-            </div>
+        <div class="offcanvas-body solina-drawer-body">
+            <div class="solina-drawer-scroll">
+                <form action="{{ route('shop.index') }}" method="GET" class="solina-drawer-search" role="search">
+                    <svg class="solina-drawer-search-ico" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <circle cx="11" cy="11" r="8"></circle>
+                        <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                    </svg>
+                    <input type="search" name="q" placeholder="{{ __('Rechercher une pièce...') }}" value="{{ request('q') }}" autocomplete="off" aria-label="{{ __('Rechercher') }}">
+                    <button type="submit" class="solina-drawer-search-btn" aria-label="{{ __('Rechercher') }}">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <line x1="5" y1="12" x2="19" y2="12"></line>
+                            <polyline points="12 5 19 12 12 19"></polyline>
+                        </svg>
+                    </button>
+                </form>
 
-            <div class="mt-4 pt-3 border-top">
-                <div class="clk-drawer-label">{{ __('Rayons') }}</div>
-                <div class="d-flex flex-column gap-1">
-                    @foreach($navCategories as $cat)
-                        @php
-                            $catImg = null;
-                            $catIconClass = null;
-
-                            if (!empty($cat->image) && (str_starts_with($cat->image, 'categories/') || str_starts_with($cat->image, 'storage/') || str_starts_with($cat->image, 'http'))) {
-                                $catImg = $cat->image_url;
-                            }
-                            elseif (!empty($cat->icon) && (str_ends_with($cat->icon, '.svg') || str_ends_with($cat->icon, '.png') || str_ends_with($cat->icon, '.webp') || str_contains($cat->icon, '/'))) {
-                                $catImg = asset($cat->icon);
-                            }
-                            elseif (!empty($cat->icon)) {
-                                $rawIcon = trim($cat->icon);
-                                $catIconClass = str_starts_with($rawIcon, 'fa') ? $rawIcon : 'fas fa-' . $rawIcon;
-                            }
-                            elseif (!empty($cat->image_url)) {
-                                $catImg = $cat->image_url;
-                            }
-                            else {
-                                $catIconClass = $catIcons[$cat->slug] ?? 'fas fa-folder';
-                            }
-                        @endphp
-                        <a href="{{ route('shop.index', ['category' => $cat->slug]) }}" class="cat-mega-item d-flex align-items-center justify-content-between py-1 px-2 text-decoration-none rounded">
-                            <div class="d-flex align-items-center gap-2 text-truncate me-2">
-                                <span class="cat-slot-box">
-                                    @if($catImg)
-                                        <img src="{{ $catImg }}" alt="{{ $cat->name }}" width="30" height="30" loading="lazy" decoding="async" class="cat-slot-media" onerror="this.style.display='none'; this.nextElementSibling.style.display='inline-flex';">
-                                        <i class="fas fa-folder cat-slot-icon" style="display: none;"></i>
-                                    @else
-                                        <i class="{{ $catIconClass }} cat-slot-icon"></i>
-                                    @endif
-                                </span>
-                                <span class="cat-mega-name">{{ $cat->name }}</span>
-                            </div>
-                            <span class="badge cat-mega-count rounded-pill">{{ $cat->products_count }}</span>
+                <nav class="solina-drawer-nav" aria-label="{{ __('Navigation principale') }}">
+                    @foreach($drawerLinks as $dl)
+                        <a href="{{ $dl['url'] }}" class="solina-drawer-link {{ $dl['active'] ? 'is-active' : '' }}" @if($dl['active']) aria-current="page" @endif>
+                            <span class="solina-drawer-link-left">
+                                <span class="solina-drawer-dot" aria-hidden="true"></span>
+                                <span class="solina-drawer-label-text">{{ $dl['label'] }}</span>
+                            </span>
+                            <svg class="solina-drawer-arrow" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <line x1="5" y1="12" x2="19" y2="12"></line>
+                                <polyline points="12 5 19 12 12 19"></polyline>
+                            </svg>
                         </a>
                     @endforeach
+                </nav>
+
+                <div class="solina-drawer-section">
+                    <div class="solina-drawer-section-head">
+                        <span class="solina-drawer-eyebrow">{{ __('Nos Collections') }}</span>
+                        <a href="{{ route('shop.index') }}" class="solina-drawer-all-link">{{ __('Tout voir') }} →</a>
+                    </div>
+                    <div class="solina-drawer-cats-grid">
+                        @foreach($drawerCategories as $cat)
+                            @php
+                                $catImg = null;
+                                if (!empty($cat->image) && (str_starts_with($cat->image, 'images/') || str_starts_with($cat->image, 'categories/') || str_starts_with($cat->image, 'storage/') || str_starts_with($cat->image, 'http'))) {
+                                    $catImg = $cat->image_url;
+                                } elseif (!empty($cat->image_url)) {
+                                    $catImg = $cat->image_url;
+                                }
+                                $fallbackCatImg = asset('images/solina/hero-editorial.jpg');
+                            @endphp
+                            <a href="{{ route('shop.index', ['category' => $cat->slug]) }}" class="solina-drawer-cat-card {{ request('category') === $cat->slug ? 'is-active' : '' }}">
+                                <img src="{{ $catImg ?: $fallbackCatImg }}" alt="{{ $cat->name }}" loading="lazy" onerror="this.onerror=null; this.src='{{ $fallbackCatImg }}';">
+                                <div class="solina-drawer-cat-overlay">
+                                    <span class="solina-drawer-cat-title">{{ $cat->name }}</span>
+                                    <small class="solina-drawer-cat-meta">{{ $cat->products_count }} {{ $cat->products_count > 1 ? __('pièces') : __('pièce') }}</small>
+                                </div>
+                            </a>
+                        @endforeach
+                    </div>
                 </div>
+            </div>
+
+            <div class="solina-drawer-foot">
+                <span class="solina-drawer-brand-sig">✦ &nbsp; SOLINA GALLERY &nbsp; ✦</span>
+                <p class="solina-drawer-note">{{ __('Livraison partout au Maroc · Paiement à la livraison') }}</p>
             </div>
         </div>
     </div>
@@ -3280,92 +3193,50 @@
         </div>
     </div>
 
-    <!-- Offcanvas Mini Cart -->
-    <div class="offcanvas offcanvas-end clk-added-panel" tabindex="-1" id="clkAddedPanel" aria-labelledby="clkAddedPanelTitle">
-        <div class="offcanvas-header">
-            <h2 class="offcanvas-title" id="clkAddedPanelTitle">
-                <span class="clk-added-tick" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg></span>
-                {{ __('Ajouté au panier') }}
+    <!-- Offcanvas Added-to-Cart & Mini Cart Drawers -->
+    <div class="offcanvas offcanvas-end clk-added-panel solina-drawer" tabindex="-1" id="clkAddedPanel" aria-labelledby="clkAddedPanelTitle">
+        <div class="solina-drawer-head">
+            <h2 class="solina-drawer-title d-flex align-items-center gap-2 mb-0" id="clkAddedPanelTitle">
+                <span class="clk-added-tick" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg></span>
+                <span>{{ __('Ajouté au panier') }}</span>
             </h2>
-            <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="{{ __('Fermer') }}"></button>
+            <button type="button" class="solina-drawer-close" data-bs-dismiss="offcanvas" aria-label="{{ __('Fermer') }}">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+                    <line x1="18" y1="6" x2="6" y2="18"></line>
+                    <line x1="6" y1="6" x2="18" y2="18"></line>
+                </svg>
+            </button>
         </div>
-        <div class="offcanvas-body" id="clkAddedPanelBody" aria-live="polite"></div>
+        <div class="offcanvas-body solina-drawer-body p-4" id="clkAddedPanelBody" aria-live="polite"></div>
     </div>
 
-    <div class="offcanvas offcanvas-end border-0 shadow-lg" tabindex="-1" id="miniCart" aria-labelledby="miniCartLabel" style="width: 450px; background: #fafaf9;">
-        <div class="offcanvas-header bg-white border-bottom py-3">
-            <div class="offcanvas-title fw-bold font-heading h5 mb-0" id="miniCartLabel">
-                <i class="fas fa-shopping-bag me-2 text-primary"></i>{{ __('My Cart') }}
-            </div>
-            <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Fermer"></button>
+    <div class="offcanvas offcanvas-end border-0 solina-drawer solina-cart-drawer" tabindex="-1" id="miniCart" aria-labelledby="miniCartLabel" style="width: min(420px, 92vw);">
+        <div class="solina-drawer-head">
+            <h2 class="solina-drawer-title d-flex align-items-center gap-2 mb-0" id="miniCartLabel">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" style="color: var(--solina-gold-dark);" aria-hidden="true">
+                    <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"></path>
+                    <line x1="3" y1="6" x2="21" y2="6"></line>
+                    <path d="M16 10a4 4 0 0 1-8 0"></path>
+                </svg>
+                <span>{{ __('Mon Panier') }}</span>
+            </h2>
+            <button type="button" class="solina-drawer-close" data-bs-dismiss="offcanvas" aria-label="{{ __('Fermer') }}">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+                    <line x1="18" y1="6" x2="6" y2="18"></line>
+                    <line x1="6" y1="6" x2="18" y2="18"></line>
+                </svg>
+            </button>
         </div>
-        <div class="offcanvas-body p-0 d-flex flex-column h-100">
-            <div class="flex-grow-1 overflow-auto p-4" id="mini-cart-items">
-                @php $total = 0; @endphp
-                @forelse(session('cart', []) as $id => $details)
-                    @php $total += $details['price'] * $details['quantity']; @endphp
-                    <div class="cart-item bg-white p-3 rounded-4 shadow-sm mb-3 position-relative border border-light" id="cart-item-{{ $id }}">
-                        <div class="d-flex align-items-center">
-                            <div class="flex-shrink-0 {{ app()->getLocale() === 'ar' ? 'ms-3' : 'me-3' }} position-relative">
-                                @php
-                                    $miniImg = (isset($details['image']) && (str_starts_with($details['image'], 'http') || str_starts_with($details['image'], '/') || str_starts_with($details['image'], 'images/'))) 
-                                        ? asset(ltrim($details['image'], '/')) 
-                                        : (isset($details['image']) ? Storage::url($details['image']) : asset('images/camera/cat_cameras.jpg'));
-                                @endphp
-                                <img src="{{ $miniImg }}" alt="{{ $details['name'] }}" width="80" height="80" class="rounded-3 object-fit-cover" style="width: 80px; height: 80px;" onerror="this.onerror=null; this.src='{{ asset('images/camera/cat_cameras.jpg') }}';">
-                                <span class="position-absolute top-0 {{ app()->getLocale() === 'ar' ? 'end-0' : 'start-0' }} translate-middle badge rounded-pill bg-light text-dark border shadow-sm" style="font-size: 0.7rem;">x{{ $details['quantity'] }}</span>
-                            </div>
-                            <div class="flex-grow-1 min-w-0 overflow-hidden">
-                                <div class="fw-bold mb-1 text-truncate h6 {{ app()->getLocale() === 'ar' ? 'ps-4' : 'pe-4' }}" title="{{ $details['name'] }}">{{ $details['name'] }}</div>
-                                <p class="mb-2 text-muted small">{{ $details['category_name'] ?? __('Product') }}</p>
-                                
-                                <div class="d-flex align-items-center justify-content-between mt-2">
-                                    <span class="text-primary fw-bold" style="font-size: 1.1rem;">{{ currency($details['price']) }}</span>
-                                    
-                                    <div class="quantity-control bg-light rounded-pill d-flex align-items-center px-1 border">
-                                        <button class="btn btn-sm btn-link text-dark text-decoration-none p-1 border-0" onclick="updateQty({{ $id }}, {{ $details['quantity'] - 1 }})" aria-label="{{ __('Diminuer la quantité') }}">
-                                            <i class="fas fa-minus" style="font-size: 0.7rem;"></i>
-                                        </button>
-                                        <input type="text" class="form-control form-control-sm border-0 bg-transparent text-center fw-bold p-0" value="{{ $details['quantity'] }}" readonly style="width: 30px;" aria-label="{{ __('Quantité') }}">
-                                        <button class="btn btn-sm btn-link text-dark text-decoration-none p-1 border-0" onclick="updateQty({{ $id }}, {{ $details['quantity'] + 1 }})" aria-label="{{ __('Augmenter la quantité') }}">
-                                            <i class="fas fa-plus" style="font-size: 0.7rem;"></i>
-                                        </button>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                        <button type="button" class="mini-cart-item-remove position-absolute {{ app()->getLocale() === 'ar' ? 'start-0' : 'end-0' }}" onclick="removeItem({{ $id }})" title="{{ __('Delete') }}" aria-label="{{ __('Delete') }}">
-                            <i class="fas fa-trash-alt"></i>
-                        </button>
-                    </div>
-                @empty
-                    <div class="text-center py-5 mt-5">
-                        <div class="mb-4 bg-white rounded-circle d-inline-flex align-items-center justify-content-center shadow-sm" style="width: 100px; height: 100px;">
-                            <i class="fas fa-shopping-basket fa-3x text-muted opacity-25"></i>
-                        </div>
-                        <div class="fw-bold text-dark h5 mb-2">{{ __('Your cart is empty') }}</div>
-                        <p class="text-muted small mb-4">{{ __("You haven't added anything yet.") }}</p>
-                        <a href="{{ route('shop.index') }}" class="btn btn-primary rounded-pill px-5 shadow-sm">{{ __('Start Shopping') }}</a>
-                    </div>
-                @endforelse
+        <div class="solina-minicart-perks">
+            <i class="fas fa-truck" aria-hidden="true"></i>
+            <span>{{ __('Livraison partout au Maroc · Paiement à la livraison') }}</span>
+        </div>
+        <div class="offcanvas-body solina-drawer-body p-0">
+            <div class="solina-drawer-scroll" id="mini-cart-items">
+                @include('frontend.cart.partials.mini-cart-items')
             </div>
-            
             @if(count(session('cart', [])) > 0)
-            <div class="border-top p-4 bg-white mt-auto shadow-[0_-5px_15px_rgba(0,0,0,0.05)]">
-                <div class="d-flex justify-content-between align-items-end mb-4">
-                    <span class="text-muted small text-uppercase fw-bold ls-1">{{ __('Subtotal') }}</span>
-                    <span class="h4 fw-bold text-dark mb-0 ls-tight" id="mini-cart-total">{{ currency($total) }}</span>
-                </div>
-                <div class="d-grid gap-2">
-                    <a href="{{ route('checkout.index') }}" class="btn btn-primary py-3 rounded-pill fw-bold shadow-sm d-flex justify-content-between align-items-center px-4">
-                        <span>{{ __('Checkout') }}</span>
-                        <i class="fas {{ app()->getLocale() === 'ar' ? 'fa-arrow-left' : 'fa-arrow-right' }}"></i>
-                    </a>
-                    <a href="{{ route('cart.index') }}" class="btn btn-light py-2 rounded-pill fw-bold text-muted small">
-                        {{ __('View cart') }}
-                    </a>
-                </div>
-            </div>
+                @include('frontend.cart.partials.mini-cart-footer', ['total' => collect(session('cart', []))->sum(fn($i) => ($i['price'] ?? 0) * ($i['quantity'] ?? 1))])
             @endif
         </div>
     </div>
@@ -3518,7 +3389,7 @@
             $waCleanPhone = '212' . $waCleanPhone;
         }
 
-        $appName = setting('app_name', 'cameralik');
+        $appName = setting('app_name', 'Solina Gallery');
         $currentLocale = app()->getLocale();
         $isProductPage = (request()->routeIs('shop.show') || trim($__env->yieldContent('meta_type')) === 'product') && isset($product) && $product instanceof \App\Models\Product;
 
@@ -3537,16 +3408,16 @@
             } elseif ($currentLocale === 'en') {
                 $waMessage = "Hello {$appName}, I would like to inquire about your products.";
             } else {
-                $waMessage = 'Bonjour cameralik, je souhaite me renseigner sur vos produits.';
+                $waMessage = "Bonjour {$appName}, je souhaite être conseillé(e) sur vos pièces décoratives.";
             }
         }
     @endphp
     <a href="https://wa.me/{{ $waCleanPhone }}?text={{ rawurlencode($waMessage) }}" 
-       class="whatsapp-float" 
+       class="whatsapp-float solina-wa-float" 
        target="_blank" 
        rel="noopener noreferrer" 
-       aria-label="WhatsApp - Service Client cameralik" 
-       title="WhatsApp - Service Client cameralik">
+       aria-label="WhatsApp — Conciergerie Solina Gallery" 
+       title="Conciergerie WhatsApp — Solina Gallery">
         <span class="whatsapp-float-pulse"></span>
         <span class="whatsapp-online-dot"></span>
         @if(setting('icon_whatsapp_float_image') || setting('icon_whatsapp_float'))
@@ -3556,10 +3427,7 @@
                 <path d="M16.002 0.007C7.168 0.007 0 7.175 0 16.008c0 2.825 0.738 5.578 2.141 7.999L0.086 31.914l8.13-2.052c2.342 1.282 4.978 1.956 7.786 1.956 8.834 0 16.002-7.168 16.002-16.01S24.836 0.007 16.002 0.007zm0 29.317c-2.484 0-4.912-0.669-7.037-1.936l-0.505-0.3-5.234 1.321 1.398-5.093-0.33-0.526C3.003 20.672 2.302 18.384 2.302 16.008c0-7.555 6.145-13.7 13.7-13.7 7.555 0 13.7 6.145 13.7 13.7 0 7.555-6.145 13.7-13.7 13.7zm7.51-10.252c-0.412-0.206-2.438-1.203-2.816-1.34-0.378-0.137-0.653-0.206-0.927 0.206s-1.065 1.34-1.305 1.615c-0.24 0.275-0.481 0.309-0.893 0.103-0.412-0.206-1.741-0.642-3.316-2.046-1.226-1.093-2.054-2.443-2.294-2.855-0.24-0.412-0.026-0.635 0.18-0.84 0.186-0.185 0.412-0.481 0.618-0.721 0.206-0.24 0.275-0.412 0.412-0.687 0.137-0.275 0.069-0.515-0.034-0.721s-0.927-2.233-1.27-3.057c-0.335-0.803-0.675-0.694-0.927-0.707l-0.79-0.014c-0.275 0-0.721 0.103-1.099 0.515s-1.443 1.409-1.443 3.435 1.477 3.985 1.683 4.26c0.206 0.275 2.907 4.439 7.042 6.225 0.984 0.425 1.753 0.679 2.352 0.869 0.988 0.314 1.888 0.27 2.6 0.164 0.794-0.119 2.438-0.996 2.781-1.958 0.344-0.962 0.344-1.786 0.24-1.958-0.103-0.172-0.378-0.275-0.79-0.481z"/>
             </svg>
         @endif
-        <span class="whatsapp-float-tooltip" aria-hidden="true" style="display: none;">
-            <span style="color: #ffffff;">WhatsApp</span>
-            <small style="color: #4ade80;">En ligne</small>
-        </span>
+        <span class="solina-wa-label"><strong>{{ __('Une question ?') }}</strong><small>{{ __('Conseil sur WhatsApp') }}</small></span>
     </a>
 
     @php
@@ -3574,103 +3442,67 @@
         $footerAddress = setting('company_address', '01 Rue 102, Hay Wiam, Al Oulfa, Casablanca 20220');
         $footerIsAr = app()->getLocale() === 'ar';
     @endphp
-    <footer class="clk-footer wina-footer">
+    <footer class="solina-footer">
         <div class="clk-wrap">
-            <div class="clk-footer-top wina-footer-grid">
-                <div class="clk-footer-brand wina-footer-brand">
-                    <a href="{{ url('/') }}" class="wina-footer-logo" aria-label="CameraLik — {{ __('Accueil') }}">
+            <div class="solina-footer-grid">
+                <div>
+                    <a href="{{ url('/') }}" class="text-decoration-none d-inline-block mb-3" aria-label="Solina Gallery — {{ __('Accueil') }}">
                         @include('frontend.partials.logo', ['size' => 38, 'white' => true])
                     </a>
-                    <p>
-                        @if($footerIsAr)
-                            كاميرات، عدسات، إضاءة وصوت لصناع المحتوى والمصورين في المغرب. معرض بالدار البيضاء وتوصيل لجميع المدن.
-                        @else
-                            {{ __('Votre référence au Maroc pour le matériel photo, cinéma, drones, éclairage studio et audio professionnel. Showroom à Casablanca & livraison rapide 24–48h.') }}
-                        @endif
+                    <p style="font-size: 13.5px; line-height: 1.7; color: #C7BCB0; max-width: 310px;">
+                        {{ __('Maison marocaine dédiée aux objets décoratifs d’exception, à l’art de la table et aux pièces de caractère pour sublimer votre intérieur.') }}
                     </p>
-                    <div class="wina-footer-loc">
+                    <div class="d-flex align-items-center gap-2 mt-3" style="font-size: 13px; color: #D2B37D;">
                         <i class="fas fa-location-dot" aria-hidden="true"></i>
                         <span>{{ $footerAddress }}</span>
-                    </div>
-                    <div class="clk-socials wina-socials">
-                        @if($validUrl($sig))
-                            <a href="{{ $sig }}" target="_blank" rel="noopener" aria-label="Instagram">{!! site_icon_html('icon_social_instagram', 'fab fa-instagram', '', '', 15) !!}</a>
-                        @endif
-                        @if($validUrl($sfb))
-                            <a href="{{ $sfb }}" target="_blank" rel="noopener" aria-label="Facebook">{!! site_icon_html('icon_social_facebook', 'fab fa-facebook-f', '', '', 15) !!}</a>
-                        @endif
-                        @if($validUrl($stw))
-                            <a href="{{ $stw }}" target="_blank" rel="noopener" aria-label="X">{!! site_icon_html('icon_social_twitter', 'fab fa-x-twitter', '', '', 15) !!}</a>
-                        @endif
-                        @if($validUrl($sli))
-                            <a href="{{ $sli }}" target="_blank" rel="noopener" aria-label="LinkedIn">{!! site_icon_html('icon_social_linkedin', 'fab fa-linkedin-in', '', '', 15) !!}</a>
-                        @endif
-                        @if($validUrl($swa))
-                            <a href="https://wa.me/{{ preg_replace('/[^0-9]/', '', $swa) }}" target="_blank" rel="noopener" aria-label="WhatsApp">{!! site_icon_html('icon_social_whatsapp', 'fab fa-whatsapp', '', '', 15) !!}</a>
-                        @endif
                     </div>
                 </div>
 
                 <nav aria-labelledby="footShop">
-                    <h2 id="footShop">{{ __('Départements') }}</h2>
+                    <h2 id="footShop">{{ __('Collections') }}</h2>
                     <ul>
-                        <li><a href="{{ route('shop.index') }}">{{ __('Catalogue complet') }}</a></li>
-                        <li><a href="{{ route('shop.index', ['category' => 'camera']) }}">{{ __('Caméras & Boîtiers') }}</a></li>
-                        <li><a href="{{ route('shop.index', ['category' => 'objectifs']) }}">{{ __('Objectifs & Optiques') }}</a></li>
-                        <li><a href="{{ route('shop.index', ['category' => 'stabilisateurs']) }}">{{ __('Stabilisateurs & Rigs') }}</a></li>
-                        <li><a href="{{ route('shop.index', ['category' => 'lumieres-materiel-de-studio']) }}">{{ __('Éclairage Studio') }}</a></li>
-                        <li><a href="{{ route('shop.index', ['category' => 'son']) }}">{{ __('Audio & Podcast') }}</a></li>
+                        <li><a href="{{ route('shop.index') }}">{{ __('Toute la boutique') }}</a></li>
+                        <li><a href="{{ route('shop.index', ['category' => 'cloches-et-presentoirs']) }}">{{ __('Cloches & Présentoirs') }}</a></li>
+                        <li><a href="{{ route('shop.index', ['category' => 'art-de-la-table']) }}">{{ __('Art de la Table') }}</a></li>
+                        <li><a href="{{ route('shop.index', ['category' => 'sculptures-et-statuettes']) }}">{{ __('Sculptures & Statuettes') }}</a></li>
+                        <li><a href="{{ route('shop.index', ['category' => 'vases-et-luminaire']) }}">{{ __('Vases & Bougeoirs') }}</a></li>
                     </ul>
                 </nav>
 
                 <nav aria-labelledby="footHelp">
-                    <h2 id="footHelp">{{ __('Services & Pro') }}</h2>
+                    <h2 id="footHelp">{{ __('Maison Solina') }}</h2>
                     <ul>
-                        <li><a href="{{ route('contact') }}#contactForm">{{ __('Devis Proforma & INDH') }}</a></li>
-                        <li><a href="{{ route('contact') }}">{{ __('Conseil technique') }}</a></li>
-                        <li><a href="{{ route('about') }}">{{ __('À propos de Cameralik') }}</a></li>
+                        <li><a href="{{ route('about') }}">{{ __('À propos') }}</a></li>
+                        <li><a href="{{ route('contact') }}">{{ __('Nous contacter') }}</a></li>
                         <li><a href="{{ route('cart.index') }}">{{ __('Mon panier') }}</a></li>
                         @auth
-                            <li><a href="{{ route('customer.dashboard') }}">{{ __('Espace client') }}</a></li>
+                            <li><a href="{{ route('customer.dashboard') }}">{{ __('Mon compte') }}</a></li>
                         @else
-                            <li><a href="{{ route('login') }}">{{ __('Connexion client') }}</a></li>
+                            <li><a href="{{ route('login') }}">{{ __('Connexion') }}</a></li>
                         @endauth
                     </ul>
                 </nav>
 
-                <div class="wina-footer-contact">
-                    <h2>{{ __('Assistance Directe') }}</h2>
-                    <div class="wina-footer-contact-cards">
-                        <a href="tel:{{ preg_replace('/[^0-9+]/', '', $footerPhone) }}" class="wina-contact-item">
-                            <i class="fas fa-phone" aria-hidden="true"></i>
-                            <div>
-                                <small>{{ __('Ligne directe') }}</small>
-                                <strong>{{ $footerPhone }}</strong>
-                            </div>
-                        </a>
-                        <a href="mailto:{{ $footerEmail }}" class="wina-contact-item">
-                            <i class="fas fa-envelope" aria-hidden="true"></i>
-                            <div>
-                                <small>{{ __('Service commercial') }}</small>
-                                <strong>{{ $footerEmail }}</strong>
-                            </div>
-                        </a>
-                    </div>
+                <div>
+                    <h2>{{ __('Service Client') }}</h2>
+                    <ul class="mb-3">
+                        <li><a href="tel:{{ preg_replace('/[^0-9+]/', '', $footerPhone) }}"><i class="fas fa-phone me-2" style="color: #D2B37D;"></i>{{ $footerPhone }}</a></li>
+                        <li><a href="mailto:{{ $footerEmail }}"><i class="fas fa-envelope me-2" style="color: #D2B37D;"></i>{{ $footerEmail }}</a></li>
+                    </ul>
                     @if($validUrl($swa) || !empty($headerWhatsapp))
-                        <a href="https://wa.me/{{ preg_replace('/[^0-9]/', '', $swa ?: $headerWhatsapp) }}" target="_blank" rel="noopener" class="wina-footer-wa">
+                        <a href="https://wa.me/{{ preg_replace('/[^0-9]/', '', $swa ?: $headerWhatsapp) }}" target="_blank" rel="noopener" class="solina-btn-outline" style="border-color: rgba(210,179,125,0.45); color: #FAF7F2; background: transparent; padding: 9px 18px; font-size: 12.5px;">
                             <i class="fab fa-whatsapp" aria-hidden="true"></i>
-                            <span>{{ __('Discuter sur WhatsApp') }}</span>
+                            <span>{{ __('Conseiller WhatsApp') }}</span>
                         </a>
                     @endif
                 </div>
             </div>
 
-            <div class="clk-footer-bottom wina-footer-bottom">
-                <span>&copy; {{ date('Y') }} {{ setting('app_name', 'cameralik') }}. {{ __('Tous droits réservés.') }}</span>
-                <div class="wina-footer-trust">
-                    <span><i class="fas fa-truck-fast" aria-hidden="true"></i> {{ __('Expédition 24–48h Maroc') }}</span>
-                    <span><i class="fas fa-file-invoice" aria-hidden="true"></i> {{ __('Facturation ICE') }}</span>
-                    <span><i class="fas fa-shield-halved" aria-hidden="true"></i> {{ __('Garantie Officielle') }}</span>
+            <div class="solina-footer-bottom">
+                <span>&copy; {{ date('Y') }} {{ setting('app_name', 'Solina Gallery') }}. {{ __('Tous droits réservés.') }}</span>
+                <div class="d-flex flex-wrap gap-3">
+                    <span><i class="fas fa-truck me-1" style="color: #D2B37D;"></i> {{ __('Livraison partout au Maroc') }}</span>
+                    <span><i class="fas fa-hand-holding-dollar me-1" style="color: #D2B37D;"></i> {{ __('Paiement à la livraison') }}</span>
                 </div>
             </div>
         </div>
@@ -3919,9 +3751,17 @@
             const notInCartOverlayLabel = isAr ? 'أضف' : 'Ajouter';
 
             // 1. Featured cards on Homepage and elsewhere with data-product-id
-            const buttons = document.querySelectorAll(`button[data-product-id="${numId}"]:not(.pcard-quick-cart-btn):not(.pcard-overlay-btn):not(.pdp-add-btn)`);
+            const buttons = document.querySelectorAll(`button[data-product-id="${numId}"]:not(.pcard-quick-cart-btn):not(.pcard-overlay-btn):not(.pdp-add-btn):not(.solina-pcard-wish)`);
             buttons.forEach(b => {
                 b.disabled = false;
+                if (b.classList.contains('solina-pcard-bag')) {
+                    b.classList.toggle('is-in-cart', !!inCart);
+                    b.innerHTML = inCart
+                        ? '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"></polyline></svg>'
+                        : '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"></path><line x1="3" y1="6" x2="21" y2="6"></line><path d="M16 10a4 4 0 0 1-8 0"></path></svg>';
+                    b.setAttribute('title', inCart ? inCartLabel : notInCartLabel);
+                    return;
+                }
                 if (b.classList.contains('clk-add-btn') || b.classList.contains('clk-mini-add')) {
                     b.classList.remove('is-focusing');
                     b.classList.toggle('is-in-cart', !!inCart);
@@ -4276,7 +4116,7 @@
                     toast: true,
                     position: 'top-end',
                     icon: 'error',
-                    title: error.message || '{{ __('Error updating cart') }}',
+                    title: error.message || 'Erreur lors de la mise à jour du panier',
                     showConfirmButton: false,
                     timer: 2500
                 });
@@ -4285,14 +4125,16 @@
 
         function removeItem(id) {
             Swal.fire({
-                title: '{{ __('Remove from cart?') }}',
-                text: "{{ __('Do you want to remove this item?') }}",
-                icon: 'warning',
+                title: 'Retirer cette pièce ?',
+                text: 'Souhaitez-vous retirer cette pièce de votre panier ?',
+                icon: 'question',
                 showCancelButton: true,
-                confirmButtonColor: '#ea5f12',
-                cancelButtonColor: '#6b7280',
-                confirmButtonText: '{{ __('Yes, remove!') }}',
-                cancelButtonText: '{{ __('Cancel') }}'
+                confirmButtonColor: '#1C1713',
+                cancelButtonColor: '#8A8178',
+                confirmButtonText: 'Retirer',
+                cancelButtonText: 'Annuler',
+                background: '#FBF9F5',
+                color: '#1C1713'
             }).then((result) => {
                 if (result.isConfirmed) {
                     fetch('{{ route('cart.remove', [], false) }}', {
@@ -4314,7 +4156,7 @@
                         // Update /cart header badge if present
                         const headerBadge = document.getElementById('cart-header-badge');
                         if (headerBadge && data.cartCount !== undefined) {
-                            headerBadge.textContent = `${data.cartCount} ${data.cartCount > 1 ? '{{ __('articles') }}' : '{{ __('article') }}'}`;
+                            headerBadge.textContent = `${data.cartCount} ${data.cartCount > 1 ? 'pièces sélectionnées' : 'pièce sélectionnée'}`;
                         }
 
                         // Update floating checkout button
@@ -4363,11 +4205,11 @@
                             toast: true,
                             position: 'top-end',
                             icon: 'success',
-                            title: '{{ __('Item removed!') }}',
+                            title: 'Pièce retirée du panier',
                             showConfirmButton: false,
                             timer: 2000,
-                            background: '#101010',
-                            color: '#fff'
+                            background: '#1C1713',
+                            color: '#FBF9F5'
                         });
                     })
                     .catch(error => {
@@ -4407,7 +4249,7 @@
                     })
                     .then(r => r.text())
                     .then(footerHtml => {
-                        const existingFooter = cartOffcanvas.querySelector('.border-top.p-4.bg-white');
+                        const existingFooter = cartOffcanvas.querySelector('#miniCartFooter, .solina-minicart-footer, .border-top.p-4.bg-white');
                         if(existingFooter && footerHtml.trim()) {
                             existingFooter.outerHTML = footerHtml;
                         } else if(!existingFooter && footerHtml.trim()) {
@@ -5399,10 +5241,14 @@
             window.addEventListener('resize', function () { if (window.innerWidth < 992 && isOpen()) close(false); });
         }
 
-        // Header search: live autocomplete + "/" to focus from anywhere
+        // Header search: Solina Gallery live autocomplete + "/" shortcut + keyboard navigation
         function initCameralikSearch() {
+            var wrap = document.getElementById('solinaSearchWrap');
+            var toggle = document.getElementById('solinaSearchToggle');
             var form = document.getElementById('clkSearchPanel');
             var input = document.getElementById('headerSearchInput');
+            var clearBtn = document.getElementById('solinaSearchClear');
+            var suggestBox = document.getElementById('clkSearchSuggest');
             var tagsBox = document.getElementById('clkSearchTags');
             var liveBox = document.getElementById('clkSearchLiveResults');
             var liveFooter = document.getElementById('clkSearchLiveFooter');
@@ -5412,6 +5258,8 @@
             var timer = null;
             var abortCtrl = null;
             var cache = new Map();
+            var activeIdx = -1;
+            var fallbackImg = '{{ asset("images/solina/hero-editorial.jpg") }}';
 
             function esc(str) {
                 return String(str || '').replace(/[&<>"']/g, function (m) {
@@ -5419,27 +5267,93 @@
                 });
             }
 
+            function showDiscovery() {
+                activeIdx = -1;
+                if (liveBox) { liveBox.innerHTML = ''; liveBox.classList.add('d-none'); }
+                if (liveFooter) liveFooter.classList.add('d-none');
+                if (tagsBox) tagsBox.classList.remove('d-none');
+            }
+
+            function updateKeyboardHighlight(items) {
+                items.forEach(function (el, idx) {
+                    el.classList.toggle('is-focused', idx === activeIdx);
+                });
+                if (activeIdx >= 0 && items[activeIdx]) {
+                    items[activeIdx].scrollIntoView({ block: 'nearest' });
+                }
+            }
+
+            window.solinaSetSearchOpen = function (open) {
+                if (!wrap) return;
+                wrap.classList.toggle('is-open', !!open);
+                if (toggle) {
+                    toggle.classList.toggle('is-active', !!open);
+                    toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+                }
+                if (open) {
+                    form.classList.add('is-open');
+                    if (input.value.trim().length === 0) {
+                        showDiscovery();
+                    }
+                    setTimeout(function () { input.focus(); }, 60);
+                } else {
+                    form.classList.remove('is-open');
+                    form.classList.remove('is-loading');
+                    activeIdx = -1;
+                }
+            };
+
             function renderLive(data, q) {
                 if (!liveBox) return;
+                activeIdx = -1;
                 var items = Array.isArray(data && data.products) ? data.products : [];
+                var cats = Array.isArray(data && data.categories) ? data.categories : [];
                 if (tagsBox) tagsBox.classList.add('d-none');
                 liveBox.classList.remove('d-none');
 
-                if (items.length === 0) {
-                    liveBox.innerHTML = '<div class="clk-live-empty">{{ __("Aucun produit trouvé pour") }} « ' + esc(q) + ' »</div>';
-                    if (liveFooter) liveFooter.classList.add('d-none');
-                } else {
-                    liveBox.innerHTML = items.map(function (p) {
-                        var price = p.sale_price || p.price || '';
-                        return '<a href="' + esc(p.url) + '" class="clk-live-item">'
-                            + '<img src="' + esc(p.image) + '" alt="" width="44" height="44" loading="lazy">'
-                            + '<div class="clk-live-meta">'
-                            + '<span class="clk-live-cat">' + esc(p.category) + '</span>'
-                            + '<strong class="clk-live-name">' + esc(p.name) + '</strong>'
-                            + '</div>'
-                            + '<span class="clk-live-price">' + esc(price) + '</span>'
+                var html = '';
+                if (cats.length > 0) {
+                    html += '<div class="solina-live-cats">';
+                    html += cats.map(function (c) {
+                        return '<a href="' + esc(c.url) + '" class="solina-search-cat-pill">'
+                            + '<span>' + esc(c.name) + '</span>'
+                            + '<small>' + esc(c.count) + '</small>'
                             + '</a>';
                     }).join('');
+                    html += '</div>';
+                }
+
+                if (items.length === 0) {
+                    var popular = Array.isArray(data && data.popular) ? data.popular : [];
+                    html += '<div class="solina-live-empty">'
+                        + '<p>{{ __("Aucune pièce trouvée pour") }} « <strong>' + esc(q) + '</strong> »</p>';
+                    if (popular.length > 0) {
+                        html += '<div class="solina-search-chips justify-content-center">';
+                        html += popular.slice(0, 5).map(function (tag) {
+                            return '<button type="button" class="solina-search-chip" data-solina-query="' + esc(tag) + '">' + esc(tag) + '</button>';
+                        }).join('');
+                        html += '</div>';
+                    }
+                    html += '</div>';
+                    liveBox.innerHTML = html;
+                    if (liveFooter) liveFooter.classList.add('d-none');
+                } else {
+                    html += items.map(function (p) {
+                        var price = p.sale_price || p.price || '';
+                        return '<a href="' + esc(p.url) + '" class="solina-live-item clk-live-item">'
+                            + '<span class="solina-live-thumb">'
+                            + '<img src="' + esc(p.image || fallbackImg) + '" alt="" width="50" height="50" loading="lazy" onerror="this.onerror=null;this.src=\'' + esc(fallbackImg) + '\';">'
+                            + '</span>'
+                            + '<div class="solina-live-meta">'
+                            + '<span class="solina-live-cat">' + esc(p.category) + '</span>'
+                            + '<strong class="solina-live-name">' + esc(p.name) + '</strong>'
+                            + '</div>'
+                            + '<div class="solina-live-right">'
+                            + '<span class="solina-live-price">' + esc(price) + '</span>'
+                            + '</div>'
+                            + '</a>';
+                    }).join('');
+                    liveBox.innerHTML = html;
                     if (liveFooter) {
                         liveFooter.href = (data && data.all_url) || ('{{ route("shop.index", [], false) }}?q=' + encodeURIComponent(q));
                         if (liveCount) liveCount.textContent = (data && data.count) || items.length;
@@ -5449,55 +5363,127 @@
                 form.classList.add('is-open');
             }
 
-            input.addEventListener('focus', function() {
-                if (input.value.trim().length > 0 && liveBox && liveBox.children.length > 0) {
+            if (clearBtn) {
+                clearBtn.addEventListener('click', function () {
+                    input.value = '';
+                    clearBtn.classList.add('d-none');
+                    form.classList.remove('has-text');
+                    form.classList.remove('is-loading');
+                    if (abortCtrl) abortCtrl.abort();
+                    if (timer) clearTimeout(timer);
+                    showDiscovery();
                     form.classList.add('is-open');
+                    input.focus();
+                });
+            }
+
+            if (suggestBox) {
+                suggestBox.addEventListener('click', function (e) {
+                    var chip = e.target.closest('[data-solina-query]');
+                    if (!chip) return;
+                    e.preventDefault();
+                    var q = chip.getAttribute('data-solina-query') || '';
+                    input.value = q;
+                    input.dispatchEvent(new Event('input', { bubbles: true }));
+                    input.focus();
+                });
+            }
+
+            input.addEventListener('focus', function () {
+                form.classList.add('is-open');
+                if (input.value.trim().length === 0) {
+                    showDiscovery();
                 }
             });
-            document.addEventListener('click', function(e) {
-                if (!form.contains(e.target)) form.classList.remove('is-open');
+
+            document.addEventListener('click', function (e) {
+                var inWrap = wrap ? wrap.contains(e.target) : form.contains(e.target);
+                var inToggle = toggle && toggle.contains(e.target);
+                if (!inWrap && !inToggle) {
+                    if (wrap && wrap.classList.contains('is-open')) {
+                        window.solinaSetSearchOpen(false);
+                    } else {
+                        form.classList.remove('is-open');
+                    }
+                }
             });
-            input.addEventListener('keydown', function(e) {
-                if (e.key === 'Escape') { form.classList.remove('is-open'); input.blur(); }
+
+            input.addEventListener('keydown', function (e) {
+                if (e.key === 'Escape') {
+                    window.solinaSetSearchOpen(false);
+                    input.blur();
+                    return;
+                }
+                if (liveBox && !liveBox.classList.contains('d-none')) {
+                    var items = Array.prototype.slice.call(liveBox.querySelectorAll('.solina-live-item'));
+                    if (items.length > 0 && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) {
+                        e.preventDefault();
+                        if (e.key === 'ArrowDown') {
+                            activeIdx = (activeIdx + 1) % items.length;
+                        } else {
+                            activeIdx = activeIdx <= 0 ? items.length - 1 : activeIdx - 1;
+                        }
+                        updateKeyboardHighlight(items);
+                        return;
+                    }
+                    if (e.key === 'Enter' && activeIdx >= 0 && items[activeIdx]) {
+                        e.preventDefault();
+                        window.location.href = items[activeIdx].href;
+                    }
+                }
             });
-            input.addEventListener('input', function() {
+
+            input.addEventListener('input', function () {
                 var q = input.value.trim();
                 form.classList.toggle('has-text', q.length > 0);
+                if (clearBtn) clearBtn.classList.toggle('d-none', q.length === 0);
                 if (timer) clearTimeout(timer);
                 if (q.length === 0) {
-                    if (liveBox) { liveBox.innerHTML = ''; liveBox.classList.add('d-none'); }
-                    if (liveFooter) liveFooter.classList.add('d-none');
-                    form.classList.remove('is-open');
+                    if (abortCtrl) abortCtrl.abort();
+                    form.classList.remove('is-loading');
+                    showDiscovery();
+                    form.classList.add('is-open');
                     return;
                 }
                 timer = setTimeout(function () {
                     if (cache.has(q)) {
+                        form.classList.remove('is-loading');
                         renderLive(cache.get(q), q);
                         return;
                     }
                     if (abortCtrl) abortCtrl.abort();
                     abortCtrl = new AbortController();
+                    form.classList.add('is-loading');
                     fetch('{{ route("shop.search.live", [], false) }}?q=' + encodeURIComponent(q), {
                         signal: abortCtrl.signal,
                         headers: { 'Accept': 'application/json' }
                     })
                     .then(function (r) { return r.json(); })
                     .then(function (data) {
+                        form.classList.remove('is-loading');
                         cache.set(q, data);
                         renderLive(data, q);
                     })
                     .catch(function (err) {
-                        if (err && err.name !== 'AbortError') console.error(err);
+                        if (err && err.name !== 'AbortError') {
+                            form.classList.remove('is-loading');
+                            console.error(err);
+                        }
                     });
-                }, 200);
+                }, 180);
             });
-            form.addEventListener('submit', function(e) {
+
+            form.addEventListener('submit', function (e) {
                 if (!input.value.trim()) { e.preventDefault(); input.focus(); }
             });
-            document.addEventListener('keydown', function(e) {
+
+            document.addEventListener('keydown', function (e) {
                 var t = e.target;
                 var typing = t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.tagName === 'SELECT' || t.isContentEditable);
-                if (e.key === '/' && !typing && !e.metaKey && !e.ctrlKey) { e.preventDefault(); input.focus(); }
+                if (e.key === '/' && !typing && !e.metaKey && !e.ctrlKey) {
+                    e.preventDefault();
+                    window.solinaSetSearchOpen(true);
+                }
             });
 
             // Rayon rail: vertical wheel scrolls it sideways, fades show there is more
@@ -5623,6 +5609,39 @@
             initCameralikMotion();
             initCameralikScroll();
         }
+    </script>
+    <script>
+        (function() {
+            const toggle = document.getElementById('solinaSearchToggle');
+            const wrap = document.getElementById('solinaSearchWrap');
+            if (toggle && wrap) {
+                toggle.addEventListener('click', function() {
+                    const shouldOpen = !wrap.classList.contains('is-open');
+                    if (typeof window.solinaSetSearchOpen === 'function') {
+                        window.solinaSetSearchOpen(shouldOpen);
+                    } else {
+                        wrap.classList.toggle('is-open', shouldOpen);
+                        toggle.classList.toggle('is-active', shouldOpen);
+                        toggle.setAttribute('aria-expanded', shouldOpen ? 'true' : 'false');
+                    }
+                });
+            }
+            // Close navigation sidebar smoothly when clicking same-page hash links (e.g., #collections)
+            const navDrawer = document.getElementById('mobileNavDrawer');
+            if (navDrawer) {
+                navDrawer.querySelectorAll('a[href*="#"]').forEach(function(link) {
+                    link.addEventListener('click', function() {
+                        try {
+                            const targetUrl = new URL(link.href, window.location.origin);
+                            if (targetUrl.pathname === window.location.pathname && targetUrl.hash && typeof bootstrap !== 'undefined' && bootstrap.Offcanvas) {
+                                const inst = bootstrap.Offcanvas.getInstance(navDrawer);
+                                if (inst) inst.hide();
+                            }
+                        } catch (e) {}
+                    });
+                });
+            }
+        })();
     </script>
     @stack('scripts')
 

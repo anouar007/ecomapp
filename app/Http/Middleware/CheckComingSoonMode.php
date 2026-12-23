@@ -67,7 +67,7 @@ class CheckComingSoonMode
         // 3. Allow authenticated staff and administrators
         if (auth()->check()) {
             $user = auth()->user();
-            if ($user->hasRole('Admin') || $user->can('manage_settings') || $user->can('manage_orders') || ($user->is_admin ?? false)) {
+            if ($user->hasRole('Super Admin') || $user->hasRole('Admin') || $user->can('manage_settings') || $user->can('manage_orders') || ($user->is_admin ?? false)) {
                 return $next($request);
             }
         }

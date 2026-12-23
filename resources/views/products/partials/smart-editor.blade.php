@@ -783,7 +783,7 @@
             <i class="fas fa-magic text-danger me-1.5"></i> Description Enrichie Officielle & Fiche Technique
         </label>
         <span class="badge bg-danger-subtle text-danger border border-danger-subtle small px-2.5 py-1">
-            <i class="fas fa-check-circle me-1"></i>Format Officiel Cinema & Photo
+            <i class="fas fa-check-circle me-1"></i>Format officiel Solina
         </span>
     </div>
 

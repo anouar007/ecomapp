@@ -13,34 +13,26 @@ use Illuminate\Support\Str;
 class ProductSearchService
 {
     /**
-     * Common camera & audiovisual synonym mappings.
+     * Home decor & tableware synonym mappings for Solina Gallery.
      */
     protected static array $synonyms = [
-        'micro' => ['son', 'audio', 'microphone', 'cravate', 'hf', 'lavalier', 'rode', 'dji mic'],
-        'microphone' => ['son', 'audio', 'micro', 'cravate', 'hf', 'lavalier', 'rode'],
-        'gimbal' => ['stabilisateur', 'stabilisateurs', 'ronin', 'rs', 'osmo'],
-        'stabilisateur' => ['gimbal', 'ronin', 'rs', 'osmo', 'stabilisateurs'],
-        'tripod' => ['trépied', 'trepied', 'monopied'],
-        'trepied' => ['tripod', 'trépied', 'monopied'],
-        'trépied' => ['tripod', 'trepied', 'monopied'],
-        'lens' => ['objectif', 'objectifs', 'optique'],
-        'lentille' => ['objectif', 'objectifs', 'optique'],
-        'optique' => ['objectif', 'objectifs', 'lens'],
-        'sd' => ['carte mémoire', 'carte', 'sandisk', 'sdxc', 'lexar'],
-        'carte sd' => ['carte mémoire', 'carte', 'sandisk', 'sdxc', 'lexar'],
-        'carte' => ['carte mémoire', 'sd', 'sdxc', 'lexar', 'sandisk'],
-        'lighting' => ['éclairage', 'lumière', 'led', 'godox', 'studio', 'aputure'],
-        'lumiere' => ['éclairage', 'lumieres', 'led', 'godox', 'studio', 'aputure'],
-        'lumieres' => ['éclairage', 'lumière', 'led', 'godox', 'studio', 'aputure'],
-        'eclairage' => ['lumières', 'lumière', 'led', 'godox', 'studio', 'aputure'],
-        'éclairage' => ['lumières', 'lumière', 'led', 'godox', 'studio', 'aputure'],
-        'action cam' => ['insta360', 'gopro', 'action', 'dji action'],
-        'pocket' => ['osmo pocket', 'dji pocket', 'pocket 3'],
-        'pocket3' => ['pocket 3', 'osmo pocket 3', 'dji pocket 3'],
-        'podcast' => ['audio', 'micro', 'son', 'rode'],
-        'sac' => ['housse', 'valise', 'sac à dos', 'transport'],
-        'cage' => ['smallrig', 'rig', 'chassis'],
-        'batterie' => ['chargeur', 'accu', 'alimentation'],
+        'cloche' => ['verre', 'dôme', 'dome', 'présentoir', 'patisserie', 'gâteau'],
+        'dome' => ['cloche', 'verre', 'présentoir'],
+        'dôme' => ['cloche', 'verre', 'présentoir'],
+        'presentoir' => ['présentoir', 'coupelles', 'plateau', 'coupe', 'service'],
+        'présentoir' => ['presentoir', 'coupelles', 'plateau', 'coupe', 'service'],
+        'coupe' => ['coupelles', 'présentoir', 'bol', 'pied'],
+        'statue' => ['statuette', 'sculpture', 'golfeur', 'figurine', 'laiton'],
+        'statuette' => ['sculpture', 'golfeur', 'laiton', 'objet'],
+        'sculpture' => ['statuette', 'laiton', 'objet'],
+        'couverts' => ['porte-couverts', 'table', 'ménagère', 'service'],
+        'plateau' => ['miroir', 'présentoir', 'laiton', 'service'],
+        'miroir' => ['plateau', 'laiton', 'ciselé'],
+        'vase' => ['cannelé', 'champagne', 'fleurs', 'bougeoirs'],
+        'bougie' => ['bougeoir', 'bougeoirs', 'travertin', 'luminaire'],
+        'bougeoir' => ['bougeoirs', 'travertin', 'laiton'],
+        'or' => ['doré', 'laiton', 'champagne'],
+        'argent' => ['argenté', 'acier', 'métal'],
     ];
 
     /**
@@ -63,15 +55,13 @@ class ProductSearchService
      * Curated popular searches for zero-result states and quick discovery chips.
      */
     protected static array $popularSearches = [
-        'Sony A7 IV',
-        'DJI Osmo Pocket 3',
-        'Insta360 Ace Pro 2',
-        'Canon EOS R6 Mark II',
-        'Objectif 50mm f/1.8',
-        'Microphone RODE Wireless',
-        'Stabilisateur DJI RS 4',
-        'Lumière Godox LED',
-        'Carte SD 128GB'
+        'Cloche en verre',
+        'Présentoir',
+        'Statuette',
+        'Porte-couverts',
+        'Plateau miroir',
+        'Vase champagne',
+        'Bougeoirs travertin',
     ];
 
     /**
@@ -573,7 +563,7 @@ class ProductSearchService
             ];
         }
 
-        $cacheKey = 'live_search_v4_' . md5(mb_strtolower($raw));
+        $cacheKey = 'live_search_solina_v1_' . md5(mb_strtolower($raw));
         return Cache::remember($cacheKey, 180, function () use ($raw, $limit) {
             $categories = self::getMatchingCategories($raw, 3);
             $query = self::buildQuery($raw);
@@ -588,7 +578,7 @@ class ProductSearchService
                     'id' => $product->id,
                     'name' => $product->name,
                     'sku' => $product->sku ?: '',
-                    'category' => $product->category_name ?? 'Matériel Caméra',
+                    'category' => $product->category_name ?? 'Collection Solina',
                     'price' => $product->formatted_price,
                     'is_sale' => $product->isOnSale(),
                     'sale_price' => $product->isOnSale() ? $product->formatted_sale_price : null,

@@ -41,7 +41,7 @@ class LoginController extends Controller
             ]);
             
             $user = auth()->user();
-            if ($user->hasRole('Admin') || $user->hasRole('Staff')) {
+            if ($user->hasRole('Super Admin') || $user->hasRole('Admin') || $user->hasRole('Staff')) {
                 return redirect()->intended(route('dashboard'));
             }
             
