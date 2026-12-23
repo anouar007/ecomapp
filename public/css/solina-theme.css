@@ -4787,3 +4787,167 @@ html body .solina-checkout-page #btn-total-label {
 .solina-added-continue-btn:hover {
     color: var(--solina-ink);
 }
+
+/* =========================================================================
+   16. QUICK VARIANT PICKER MODAL (#solinaVariantModal)
+   ========================================================================= */
+#solinaVariantModal {
+    z-index: 2000010 !important;
+}
+
+body:has(#solinaVariantModal.show) .modal-backdrop {
+    z-index: 2000005 !important;
+}
+
+.solina-vmodal-dialog {
+    max-width: 440px;
+}
+
+.solina-vmodal-content {
+    background: var(--solina-surface-card) !important;
+    border: 1px solid var(--solina-border) !important;
+    border-radius: 12px !important;
+    overflow: hidden;
+    box-shadow: 0 24px 60px rgba(28, 23, 19, 0.2) !important;
+}
+
+.solina-vmodal-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 14px;
+    padding: 20px 22px;
+    background: var(--solina-bg);
+    border-bottom: 1px solid var(--solina-border);
+}
+
+.solina-vmodal-thumb {
+    width: 64px;
+    height: 64px;
+    border-radius: 8px;
+    background: var(--solina-cream);
+    border: 1px solid var(--solina-border);
+    overflow: hidden;
+    flex-shrink: 0;
+}
+
+.solina-vmodal-thumb img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+
+.solina-vmodal-eyebrow {
+    display: block;
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--solina-gold-dark);
+    margin-bottom: 3px;
+}
+
+.solina-vmodal-title {
+    font-family: var(--solina-serif) !important;
+    font-size: 20px;
+    font-weight: 600;
+    line-height: 1.15;
+    color: var(--solina-ink);
+    margin: 0 0 4px;
+}
+
+.solina-vmodal-price {
+    font-family: var(--solina-price-font) !important;
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--solina-ink);
+}
+
+.solina-vmodal-body {
+    padding: 20px 22px;
+    max-height: 320px;
+    overflow-y: auto;
+}
+
+.solina-vmodal-list {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+}
+
+.solina-vmodal-option {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    width: 100%;
+    padding: 12px 14px;
+    background: #FFFFFF;
+    border: 1px solid var(--solina-border-strong);
+    border-radius: 8px;
+    cursor: pointer;
+    text-align: left;
+    transition: border-color 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.solina-vmodal-option:hover:not(:disabled) {
+    border-color: var(--solina-gold);
+    background: var(--solina-bg);
+}
+
+.solina-vmodal-option.is-selected {
+    border-color: var(--solina-ink);
+    background: var(--solina-cream);
+    box-shadow: 0 0 0 1px var(--solina-ink);
+}
+
+.solina-vmodal-option:disabled {
+    opacity: 0.48;
+    cursor: not-allowed;
+}
+
+.solina-vmodal-swatch {
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    border: 1px solid rgba(28, 23, 19, 0.2);
+    flex-shrink: 0;
+}
+
+.solina-vmodal-opt-name {
+    font-size: 13.5px;
+    font-weight: 600;
+    color: var(--solina-ink);
+}
+
+.solina-vmodal-opt-stock {
+    font-size: 11px;
+    color: var(--solina-muted);
+    margin-left: 6px;
+}
+
+.solina-vmodal-opt-price {
+    font-family: var(--solina-price-font) !important;
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--solina-ink);
+    white-space: nowrap;
+}
+
+.solina-vmodal-foot {
+    padding: 16px 22px 20px;
+    background: var(--solina-surface-card);
+    border-top: 1px solid var(--solina-border);
+}
+
+.solina-vmodal-submit {
+    display: inline-flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px 20px;
+    border-radius: 6px;
+    font-size: 11.5px;
+    letter-spacing: 0.14em;
+    border: 0;
+}

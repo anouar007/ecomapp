@@ -3231,6 +3231,38 @@
         <div class="offcanvas-body solina-drawer-body p-0" id="clkAddedPanelBody" aria-live="polite"></div>
     </div>
 
+    {{-- Quick Variant Picker Modal (for Product Cards & Proposed Panier Cards) --}}
+    <div class="modal fade" id="solinaVariantModal" tabindex="-1" aria-labelledby="solinaVariantModalTitle" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered solina-vmodal-dialog">
+            <div class="modal-content solina-vmodal-content">
+                <div class="solina-vmodal-head">
+                    <div class="d-flex align-items-center gap-3 min-w-0">
+                        <div class="solina-vmodal-thumb">
+                            <img id="solinaVModalImg" src="{{ asset('images/solina/hero-editorial.jpg') }}" alt="" width="64" height="64">
+                        </div>
+                        <div class="min-w-0">
+                            <span class="solina-vmodal-eyebrow">{{ __('Choisir une option') }}</span>
+                            <h3 class="solina-vmodal-title" id="solinaVariantModalTitle"></h3>
+                            <div class="solina-vmodal-price" id="solinaVModalPrice"></div>
+                        </div>
+                    </div>
+                    <button type="button" class="solina-drawer-close" data-bs-dismiss="modal" aria-label="{{ __('Fermer') }}">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
+                    </button>
+                </div>
+                <div class="solina-vmodal-body">
+                    <div class="solina-vmodal-list" id="solinaVModalList"></div>
+                </div>
+                <div class="solina-vmodal-foot">
+                    <button type="button" class="solina-btn-primary solina-vmodal-submit w-100" id="solinaVModalSubmit">
+                        <span>{{ __('Ajouter au panier') }}</span>
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <div class="offcanvas offcanvas-end border-0 solina-drawer solina-cart-drawer" tabindex="-1" id="miniCart" aria-labelledby="miniCartLabel" style="width: min(420px, 92vw);">
         <div class="solina-drawer-head">
             <h2 class="solina-drawer-title d-flex align-items-center gap-2 mb-0" id="miniCartLabel">
@@ -3961,6 +3993,10 @@
                 if (shotCard) shotCard.classList.remove('is-focusing');
                 if (!response.ok || !data.success) {
                     if (btn) btn.innerHTML = originalHtml;
+                    if (data.requires_variant && Array.isArray(data.variants) && data.variants.length > 0 && typeof window.openSolinaVariantModal === 'function') {
+                        window.openSolinaVariantModal(data.product, data.variants, quantity, btn);
+                        return data;
+                    }
                     throw new Error(data.message || '{{ __('Error adding to cart') }}');
                 }
 
@@ -4013,7 +4049,7 @@
                     const panelCount = document.getElementById('clkAddedCount');
                     if (panelCount && data.cartCount !== undefined) {
                         const n = parseInt(data.cartCount) || 0;
-                        panelCount.textContent = `${n} ${n > 1 ? '{{ __('articles') }}' : '{{ __('article') }}'}`;
+                        panelCount.textContent = `${n} ${n > 1 ? 'pièces' : 'pièce'}`;
                     }
                 }
 
@@ -4038,6 +4074,101 @@
                     });
                 }
             });
+        };
+
+        window.openSolinaVariantModal = function(product, variants, quantity, triggerBtn) {
+            const modalEl = document.getElementById('solinaVariantModal');
+            if (!modalEl || typeof bootstrap === 'undefined' || !bootstrap.Modal) {
+                if (product && product.url) window.location.href = product.url;
+                return;
+            }
+            const imgEl = document.getElementById('solinaVModalImg');
+            const titleEl = document.getElementById('solinaVariantModalTitle');
+            const priceEl = document.getElementById('solinaVModalPrice');
+            const listEl = document.getElementById('solinaVModalList');
+            const submitBtn = document.getElementById('solinaVModalSubmit');
+
+            titleEl.textContent = product ? product.name : '';
+            const fallbackProductImg = (product && product.image) ? product.image : '{{ asset('images/solina/hero-editorial.jpg') }}';
+            imgEl.onerror = function() {
+                if (this.src !== fallbackProductImg) {
+                    this.src = fallbackProductImg;
+                } else {
+                    this.onerror = null;
+                    this.src = '{{ asset('images/solina/hero-editorial.jpg') }}';
+                }
+            };
+            imgEl.src = fallbackProductImg;
+
+            let selectedId = null;
+            const firstAvail = variants.find(v => v.in_stock) || variants[0];
+            if (firstAvail) selectedId = firstAvail.id;
+
+            function renderSelection(v) {
+                priceEl.textContent = v.formatted_price || '';
+                if (v.image) imgEl.src = v.image;
+                submitBtn.disabled = !v.in_stock;
+            }
+
+            listEl.innerHTML = '';
+            variants.forEach(v => {
+                const opt = document.createElement('button');
+                opt.type = 'button';
+                opt.className = 'solina-vmodal-option' + (v.id === selectedId ? ' is-selected' : '');
+                opt.disabled = !v.in_stock;
+
+                const left = document.createElement('span');
+                left.className = 'd-inline-flex align-items-center gap-2 min-w-0';
+                if (v.color_code) {
+                    const sw = document.createElement('span');
+                    sw.className = 'solina-vmodal-swatch';
+                    sw.style.backgroundColor = v.color_code;
+                    left.appendChild(sw);
+                }
+                const nameSpan = document.createElement('span');
+                nameSpan.className = 'solina-vmodal-opt-name';
+                nameSpan.textContent = v.name;
+                left.appendChild(nameSpan);
+
+                if (!v.in_stock) {
+                    const st = document.createElement('span');
+                    st.className = 'solina-vmodal-opt-stock';
+                    st.textContent = '(Rupture)';
+                    left.appendChild(st);
+                }
+
+                const right = document.createElement('span');
+                right.className = 'solina-vmodal-opt-price';
+                right.textContent = v.formatted_price;
+
+                opt.appendChild(left);
+                opt.appendChild(right);
+
+                opt.addEventListener('click', function() {
+                    selectedId = v.id;
+                    listEl.querySelectorAll('.solina-vmodal-option').forEach(el => el.classList.remove('is-selected'));
+                    opt.classList.add('is-selected');
+                    renderSelection(v);
+                });
+                listEl.appendChild(opt);
+            });
+
+            if (firstAvail) renderSelection(firstAvail);
+
+            const instance = bootstrap.Modal.getOrCreateInstance(modalEl);
+            submitBtn.onclick = function() {
+                if (!selectedId) return;
+                instance.hide();
+                window.addToCart(product.id, quantity || 1, triggerBtn, true, selectedId);
+            };
+            modalEl.style.zIndex = '2000010';
+            instance.show();
+            setTimeout(function() {
+                const backdrops = document.querySelectorAll('.modal-backdrop');
+                if (backdrops.length) {
+                    backdrops[backdrops.length - 1].style.zIndex = '2000005';
+                }
+            }, 0);
         };
 
         // Global safeguard: Intercept any form submitting to /cart/add to prevent page refreshes

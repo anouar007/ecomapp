@@ -113,10 +113,48 @@ class CartController extends Controller
             } elseif ($product->has_variants && $product->variants()->exists()) {
                 $errorMsg = app()->getLocale() === 'ar' ? 'يرجى اختيار خيار / نوع قبل الإضافة إلى السلة' : (app()->getLocale() === 'en' ? 'Please select an option before adding to cart' : 'Veuillez sélectionner une option avant d\'ajouter au panier');
                 if ($isAjax) {
+                    $activeVariants = $product->variants()
+                        ->where('status', 'active')
+                        ->orderBy('sort_order')
+                        ->orderBy('id')
+                        ->get(['id', 'name', 'price', 'stock', 'color_code', 'image']);
+                    if ($activeVariants->isEmpty()) {
+                        $activeVariants = $product->variants()->orderBy('id')->get(['id', 'name', 'price', 'stock', 'color_code', 'image']);
+                    }
+
                     return response()->json([
                         'success' => false,
                         'message' => $errorMsg,
-                        'requires_variant' => true
+                        'requires_variant' => true,
+                        'product' => [
+                            'id' => $product->id,
+                            'name' => $product->name,
+                            'image' => $product->thumbnail,
+                            'url' => route('shop.show', $product->slug ?: $product->id),
+                        ],
+                        'variants' => $activeVariants->map(function ($v) use ($product) {
+                            $vImg = $product->thumbnail;
+                            if (!empty($v->image)) {
+                                $cleanVImg = ltrim($v->image, '/');
+                                if (str_starts_with($v->image, 'http')) {
+                                    $vImg = $v->image;
+                                } elseif (str_starts_with($cleanVImg, 'images/') || file_exists(public_path($cleanVImg))) {
+                                    $vImg = asset($cleanVImg);
+                                } else {
+                                    $vImg = \Illuminate\Support\Facades\Storage::url($v->image);
+                                }
+                            }
+                            return [
+                                'id' => $v->id,
+                                'name' => $v->name,
+                                'price' => (float) $v->price,
+                                'formatted_price' => currency($v->price),
+                                'stock' => (int) $v->stock,
+                                'in_stock' => (int) $v->stock > 0,
+                                'color_code' => $v->color_code,
+                                'image' => $vImg,
+                            ];
+                        })->values(),
                     ], 422);
                 }
                 return back()->with('error', $errorMsg);
