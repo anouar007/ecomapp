@@ -318,6 +318,17 @@ class CartController extends Controller
         $inCartIds = \App\Services\CrossSellService::cartProductIds();
         $suggestions = \App\Services\CrossSellService::goesWith($product, 3, $inCartIds, \App\Services\CrossSellService::cartDepartments());
 
+        if ($suggestions->isEmpty()) {
+            $suggestions = Product::where('status', 'active')
+                ->where('id', '!=', $product->id)
+                ->whereNotIn('id', $inCartIds)
+                ->with(['images', 'productCategory'])
+                ->orderByRaw('CASE WHEN category_id = ? THEN 0 ELSE 1 END', [$product->category_id])
+                ->orderByDesc('id')
+                ->take(3)
+                ->get();
+        }
+
         $total = 0;
         foreach ($cart as $line) {
             $total += $line['price'] * $line['quantity'];

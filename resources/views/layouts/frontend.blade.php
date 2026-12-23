@@ -3228,7 +3228,7 @@
                 </svg>
             </button>
         </div>
-        <div class="offcanvas-body solina-drawer-body p-4" id="clkAddedPanelBody" aria-live="polite"></div>
+        <div class="offcanvas-body solina-drawer-body p-0" id="clkAddedPanelBody" aria-live="polite"></div>
     </div>
 
     <div class="offcanvas offcanvas-end border-0 solina-drawer solina-cart-drawer" tabindex="-1" id="miniCart" aria-labelledby="miniCartLabel" style="width: min(420px, 92vw);">
