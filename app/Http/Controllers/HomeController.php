@@ -192,20 +192,22 @@ class HomeController extends Controller
             'sculptures-et-statuettes' => 'images/solina/univers-sculptures.jpg',
             'art-de-la-table' => 'images/solina/univers-cadeaux.jpg',
         ];
-        $collectionCats = Category::where('status', 'active')
-            ->withCount(['products' => fn ($q) => $q->where('products.status', 'active')])
-            ->orderBy('sort_order')->orderBy('name')
-            ->get();
-        $newestByCat = Product::where('status', 'active')->whereIn('category_id', $collectionCats->pluck('id'))
-            ->latest('id')->get()->unique('category_id')->keyBy('category_id');
-        $collections = $collectionCats->map(fn ($c) => [
-            'name' => $c->name,
-            'url' => route('shop.index', ['category' => $c->slug]),
-            'count' => $c->products_count,
-            'image' => $c->image_url
-                ?: ($newestByCat[$c->id]->thumbnail ?? null)
-                ?: asset($fallbackImages[$c->slug] ?? 'images/solina/hero-editorial.jpg'),
-        ]);
+        $collections = Cache::remember('home_collections_v1', 1800, function () use ($fallbackImages) {
+            $collectionCats = Category::where('status', 'active')
+                ->withCount(['products' => fn ($q) => $q->where('products.status', 'active')])
+                ->orderBy('sort_order')->orderBy('name')
+                ->get();
+            $newestByCat = Product::where('status', 'active')->whereIn('category_id', $collectionCats->pluck('id'))
+                ->latest('id')->get()->unique('category_id')->keyBy('category_id');
+            return $collectionCats->map(fn ($c) => [
+                'name' => $c->name,
+                'url' => route('shop.index', ['category' => $c->slug]),
+                'count' => $c->products_count,
+                'image' => $c->image_url
+                    ?: ($newestByCat[$c->id]->thumbnail ?? null)
+                    ?: asset($fallbackImages[$c->slug] ?? 'images/solina/hero-editorial.jpg'),
+            ])->values()->all();
+        });
 
         return view('frontend.home', compact(
             'collections',

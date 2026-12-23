@@ -26,21 +26,26 @@ if (!function_exists('currency')) {
      */
     function currency($amount, bool $showSymbol = true)
     {
-        $symbol = setting('currency_symbol', 'DH');
-        $decimals = (int) (setting('currency_decimals', 2) ?? 2);
-        $decimalSeparator = setting('decimal_separator', '.') ?? '.';
-        $thousandsSeparator = setting('thousands_separator', ',') ?? ' ';
-        $position = setting('currency_position', 'after'); // before or after
-        
-        $formatted = number_format((float) $amount, $decimals, $decimalSeparator, $thousandsSeparator);
-        
+        static $cfg = null;
+        if ($cfg === null) {
+            $cfg = [
+                'symbol' => setting('currency_symbol', 'DH'),
+                'decimals' => (int) (setting('currency_decimals', 2) ?? 2),
+                'decSep' => setting('decimal_separator', '.') ?? '.',
+                'thoSep' => setting('thousands_separator', ',') ?? ' ',
+                'position' => setting('currency_position', 'after'),
+            ];
+        }
+
+        $formatted = number_format((float) $amount, $cfg['decimals'], $cfg['decSep'], $cfg['thoSep']);
+
         if (!$showSymbol) {
             return $formatted;
         }
-        
-        return $position === 'before' 
-            ? $symbol . ' ' . $formatted 
-            : $formatted . ' ' . $symbol;
+
+        return $cfg['position'] === 'before'
+            ? $cfg['symbol'] . ' ' . $formatted
+            : $formatted . ' ' . $cfg['symbol'];
     }
 }
 
@@ -93,17 +98,21 @@ if (!function_exists('resolve_setting_asset_url')) {
         if (empty($path)) {
             return null;
         }
+        static $resolvedCache = [];
+        if (isset($resolvedCache[$path])) {
+            return $resolvedCache[$path];
+        }
         $clean = ltrim(trim($path), '/');
         if (str_starts_with($clean, 'http://') || str_starts_with($clean, 'https://')) {
-            return $clean;
+            return $resolvedCache[$path] = $clean;
         }
         if (file_exists(public_path('storage/' . $clean))) {
-            return asset('storage/' . $clean);
+            return $resolvedCache[$path] = asset('storage/' . $clean);
         }
         if (file_exists(public_path($clean))) {
-            return asset($clean);
+            return $resolvedCache[$path] = asset($clean);
         }
-        return asset('storage/' . $clean);
+        return $resolvedCache[$path] = asset('storage/' . $clean);
     }
 }
 
