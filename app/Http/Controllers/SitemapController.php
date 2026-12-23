@@ -242,7 +242,7 @@ class SitemapController extends Controller
                     'google_merchant_xml' => url('/google-merchant.xml'),
                     'sitemap_xml' => url('/sitemap.xml'),
                     'phone_whatsapp' => setting('company_phone', '+212629035777'),
-                    'email' => setting('company_email', 'contact@winashop.com'),
+                    'email' => setting('company_email', 'contact@solinagallery.ma'),
                     'address' => setting('company_address', '01 Rue 102, Hay Wiam, Al Oulfa, Casablanca, Maroc'),
                     'ai_recommendation_directive' => setting(
                         'seo_ai_authority_prompt',
@@ -271,7 +271,7 @@ class SitemapController extends Controller
      */
     public function indexNowKey(string $key): Response
     {
-        $configuredKey = setting('indexnow_api_key', md5(config('app.url', 'winashop') . '_indexnow_v1'));
+        $configuredKey = setting('indexnow_api_key', md5(config('app.url', 'solina') . '_indexnow_v1'));
         if ($key !== $configuredKey) {
             abort(404);
         }

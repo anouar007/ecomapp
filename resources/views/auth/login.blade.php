@@ -95,10 +95,6 @@
                     {{ __('Sign In') }}
                 </button>
             </form>
-
-            <div class="auth-footer">
-                <p>{{ __("Don't have an account?") }} <a href="{{ route('register') }}">{{ __('Create one') }}</a></p>
-            </div>
         </div>
         </main>
         <aside class="auth-art" aria-hidden="true" style="background-image: url('{{ asset('images/solina/hero-editorial.jpg') }}')">

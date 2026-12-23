@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta http-equiv="X-UA-Compatible" content="ie=edge">
-    <title>{{ __('Create Account') }} - {{ setting('app_name', 'cameralik') }}</title>
+    <title>{{ __('Create Account') }} - {{ setting('app_name', 'Solina Gallery') }}</title>
     <!-- Favicon -->
     <link rel="icon" href="{{ site_logo_url('favicon') }}" type="image/png">
     <link rel="icon" href="{{ site_logo_url('favicon') }}" sizes="any">
@@ -15,8 +15,9 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Inter+Tight:wght@700;800;900&family=Cairo:wght@400;600;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Cairo:wght@400;600;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="{{ asset('css/auth.css') }}?v={{ filemtime(public_path('css/auth.css')) }}">
+    <link rel="stylesheet" href="{{ asset('css/solina-auth.css') }}?v={{ filemtime(public_path('css/solina-auth.css')) }}">
     @if(app()->getLocale() === 'ar')
     <style>
         .form-check { padding-right: 1.5em; padding-left: 0; }
@@ -24,19 +25,19 @@
     </style>
     @endif
 </head>
-<body>
+<body class="solina-auth">
     <div class="auth-shell">
         <main class="auth-panel">
         <a href="{{ url('/') }}" class="auth-back"><i class="fas {{ app()->getLocale() === 'ar' ? 'fa-arrow-right' : 'fa-arrow-left' }}" aria-hidden="true"></i> {{ __('Retour à la boutique') }}</a>
         <div class="auth-card">
             <div class="auth-header">
                 <div class="auth-logo">
-                    <a href="{{ url('/') }}" title="{{ setting('app_name', 'cameralik') }}">
-                        <img src="{{ site_logo_url('admin') }}" alt="{{ setting('app_name', 'cameralik') }}">
+                    <a href="{{ url('/') }}" title="{{ setting('app_name', 'Solina Gallery') }}">
+                        @include('frontend.partials.logo', ['size' => 48])
                     </a>
                 </div>
                 <h1 class="auth-title">{{ __('Create Account') }}</h1>
-                <p class="auth-subtitle">{{ __('Join') }} {{ setting('app_name', 'cameralik') }} {{ __('and start shopping') }}</p>
+                <p class="auth-subtitle">{{ __('Join') }} {{ setting('app_name', 'Solina Gallery') }} {{ __('and start shopping') }}</p>
             </div>
 
             @if ($errors->any())

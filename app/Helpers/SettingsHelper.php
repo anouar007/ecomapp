@@ -127,11 +127,11 @@ if (!function_exists('app_logo_url')) {
             return resolve_setting_asset_url($companyLogo);
         }
 
-        if (file_exists(public_path('images/camera/logo.png'))) {
-            return asset('images/camera/logo.png');
+        if (file_exists(public_path('images/solina/logo.jpg'))) {
+            return asset('images/solina/logo.jpg');
         }
 
-        return asset('images/camera/hero_cinema_rig.jpg');
+        return asset('images/solina/hero-editorial.jpg');
     }
 }
 
@@ -170,6 +170,13 @@ if (!function_exists('site_logo_url')) {
             }
         }
 
+        if ($slot === 'favicon' && file_exists(public_path('favicon-32x32.png'))) {
+            return asset('favicon-32x32.png');
+        }
+        if ($slot === 'apple_touch' && file_exists(public_path('apple-touch-icon.png'))) {
+            return asset('apple-touch-icon.png');
+        }
+
         return app_logo_url();
     }
 }
@@ -201,8 +208,8 @@ if (!function_exists('app_logo_path')) {
             }
         }
 
-        if (file_exists(public_path('images/camera/logo.png'))) {
-            return public_path('images/camera/logo.png');
+        if (file_exists(public_path('images/solina/logo.jpg'))) {
+            return public_path('images/solina/logo.jpg');
         }
         return null;
     }
