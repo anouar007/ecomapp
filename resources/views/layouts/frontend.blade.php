@@ -3625,6 +3625,113 @@
                 font-weight: 400 !important;
             }
         }
+
+        /* Refined & Pixel-Aligned Floating WhatsApp Button */
+        .whatsapp-float {
+            position: fixed !important;
+            bottom: 24px !important;
+            right: 24px !important;
+            z-index: 99990 !important;
+            width: 58px !important;
+            height: 58px !important;
+            padding: 0 !important;
+            border-radius: 50% !important;
+            background: linear-gradient(135deg, #25d366 0%, #16a34a 100%) !important;
+            border: 2px solid rgba(255, 255, 255, 0.92) !important;
+            color: #ffffff !important;
+            display: flex !important;
+            align-items: center !important;
+            justify-content: center !important;
+            box-shadow: 0 10px 26px rgba(22, 163, 74, 0.36), 0 4px 10px rgba(15, 23, 42, 0.12) !important;
+            transition: transform 0.24s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.24s ease !important;
+        }
+        .whatsapp-float:hover {
+            transform: translateY(-2px) scale(1.06) !important;
+            box-shadow: 0 14px 32px rgba(22, 163, 74, 0.48), 0 6px 14px rgba(15, 23, 42, 0.16) !important;
+        }
+        .whatsapp-float .whatsapp-float-svg,
+        .whatsapp-float i {
+            display: block !important;
+            margin: 0 !important;
+            line-height: 1 !important;
+            width: 28px !important;
+            height: 28px !important;
+        }
+        .whatsapp-float .whatsapp-online-dot {
+            top: 0 !important;
+            right: 0 !important;
+            width: 13px !important;
+            height: 13px !important;
+            background: #22c55e !important;
+            border: 2px solid #ffffff !important;
+        }
+        .whatsapp-float .whatsapp-float-tooltip {
+            position: absolute !important;
+            right: 70px !important;
+            top: 50% !important;
+            bottom: auto !important;
+            transform: translateY(-50%) translateX(6px) !important;
+            background: #0f172a !important;
+            color: #ffffff !important;
+            padding: 7px 12px !important;
+            border-radius: 10px !important;
+            display: flex !important;
+            flex-direction: column !important;
+            align-items: flex-start !important;
+            gap: 1px !important;
+            white-space: nowrap !important;
+            font-size: 0.78rem !important;
+            font-weight: 700 !important;
+            line-height: 1.2 !important;
+            box-shadow: 0 8px 22px rgba(15, 23, 42, 0.24) !important;
+            opacity: 0 !important;
+            visibility: hidden !important;
+            pointer-events: none !important;
+            transition: opacity 0.2s ease, transform 0.2s ease, visibility 0.2s ease !important;
+        }
+        .whatsapp-float:hover .whatsapp-float-tooltip,
+        .whatsapp-float:focus-visible .whatsapp-float-tooltip {
+            opacity: 1 !important;
+            visibility: visible !important;
+            transform: translateY(-50%) translateX(0) !important;
+        }
+        html[dir="rtl"] .whatsapp-float {
+            right: auto !important;
+            left: 24px !important;
+        }
+        html[dir="rtl"] .whatsapp-float .whatsapp-float-tooltip {
+            right: auto !important;
+            left: 70px !important;
+            transform: translateY(-50%) translateX(-6px) !important;
+        }
+        html[dir="rtl"] .whatsapp-float:hover .whatsapp-float-tooltip,
+        html[dir="rtl"] .whatsapp-float:focus-visible .whatsapp-float-tooltip {
+            transform: translateY(-50%) translateX(0) !important;
+        }
+        @media (max-width: 768px) {
+            .whatsapp-float {
+                bottom: calc(18px + env(safe-area-inset-bottom, 0px)) !important;
+                right: 16px !important;
+                width: 52px !important;
+                height: 52px !important;
+            }
+            .whatsapp-float .whatsapp-float-svg,
+            .whatsapp-float i {
+                width: 25px !important;
+                height: 25px !important;
+            }
+            .whatsapp-float .whatsapp-online-dot {
+                width: 11px !important;
+                height: 11px !important;
+            }
+            html[dir="rtl"] .whatsapp-float {
+                right: auto !important;
+                left: 16px !important;
+            }
+            .whatsapp-float .whatsapp-float-tooltip {
+                display: none !important;
+            }
+        }
     </style>
     <div id="floatingCheckoutWrap" class="floating-checkout-wrap {{ $cartInitialCount > 0 ? 'is-visible' : '' }}" aria-live="polite">
         <a href="{{ route('checkout.index') }}" class="floating-checkout-btn" id="floatingCheckoutBtn" title="{{ __('Checkout') }}">
@@ -3688,7 +3795,7 @@
                 <path d="M16.002 0.007C7.168 0.007 0 7.175 0 16.008c0 2.825 0.738 5.578 2.141 7.999L0.086 31.914l8.13-2.052c2.342 1.282 4.978 1.956 7.786 1.956 8.834 0 16.002-7.168 16.002-16.01S24.836 0.007 16.002 0.007zm0 29.317c-2.484 0-4.912-0.669-7.037-1.936l-0.505-0.3-5.234 1.321 1.398-5.093-0.33-0.526C3.003 20.672 2.302 18.384 2.302 16.008c0-7.555 6.145-13.7 13.7-13.7 7.555 0 13.7 6.145 13.7 13.7 0 7.555-6.145 13.7-13.7 13.7zm7.51-10.252c-0.412-0.206-2.438-1.203-2.816-1.34-0.378-0.137-0.653-0.206-0.927 0.206s-1.065 1.34-1.305 1.615c-0.24 0.275-0.481 0.309-0.893 0.103-0.412-0.206-1.741-0.642-3.316-2.046-1.226-1.093-2.054-2.443-2.294-2.855-0.24-0.412-0.026-0.635 0.18-0.84 0.186-0.185 0.412-0.481 0.618-0.721 0.206-0.24 0.275-0.412 0.412-0.687 0.137-0.275 0.069-0.515-0.034-0.721s-0.927-2.233-1.27-3.057c-0.335-0.803-0.675-0.694-0.927-0.707l-0.79-0.014c-0.275 0-0.721 0.103-1.099 0.515s-1.443 1.409-1.443 3.435 1.477 3.985 1.683 4.26c0.206 0.275 2.907 4.439 7.042 6.225 0.984 0.425 1.753 0.679 2.352 0.869 0.988 0.314 1.888 0.27 2.6 0.164 0.794-0.119 2.438-0.996 2.781-1.958 0.344-0.962 0.344-1.786 0.24-1.958-0.103-0.172-0.378-0.275-0.79-0.481z"/>
             </svg>
         @endif
-        <span class="whatsapp-float-tooltip" aria-hidden="true" style="display: none;">
+        <span class="whatsapp-float-tooltip" aria-hidden="true">
             <span style="color: #ffffff;">WhatsApp</span>
             <small style="color: #4ade80;">En ligne</small>
         </span>

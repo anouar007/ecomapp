@@ -14,7 +14,7 @@
   "mainEntity": {
     "@type": "Store",
     "name": "{{ addslashes(setting('app_name', 'Winashop')) }}",
-    "image": "{{ asset('images/camera/hero_winashop.jpg') }}",
+    "image": "{{ asset('images/showroom/showroom-interior-front.jpg') }}",
     "telephone": "+212629035777",
     "email": "contact@winashop.com",
     "address": {
@@ -108,7 +108,7 @@
                         <i class="fab fa-whatsapp"></i>
                         <span>{{ __('Discuter sur WhatsApp') }}</span>
                     </a>
-                    <a href="#showroom-directions" class="btn btn-outline-dark rounded-pill px-4 py-3 fw-bold shadow-sm hover-scale-sm transition-transform d-inline-flex align-items-center justify-content-center gap-2 w-100 w-sm-auto">
+                    <a href="https://maps.google.com/?q=01+Rue+102+Al+Oulfa+Casablanca+Maroc" target="_blank" rel="noopener noreferrer" class="btn btn-outline-dark rounded-pill px-4 py-3 fw-bold shadow-sm hover-scale-sm transition-transform d-inline-flex align-items-center justify-content-center gap-2 w-100 w-sm-auto">
                         <i class="fas fa-location-dot"></i>
                         <span>{{ __('Localiser le Showroom') }}</span>
                     </a>
@@ -144,7 +144,7 @@
                             </p>
                             <div class="d-flex flex-wrap gap-2 align-items-center">
                                 <span class="contact-badge-sub">{{ __('Essais sur place & Prise en main') }}</span>
-                                <a href="#showroom-directions" class="small text-danger fw-bold text-decoration-none">
+                                <a href="https://maps.google.com/?q=01+Rue+102+Al+Oulfa+Casablanca+Maroc" target="_blank" rel="noopener noreferrer" class="small text-danger fw-bold text-decoration-none">
                                     {{ __('Plan d\'accès') }} <i class="fas {{ app()->getLocale() === 'ar' ? 'fa-arrow-left' : 'fa-arrow-right' }} small"></i>
                                 </a>
                             </div>
@@ -357,105 +357,6 @@
                 </div>
             </div>
 
-        </div>
-    </div>
-</section>
-
-{{-- ═════════════════════════════════════════════════════════════════
-     3. SHOWROOM EXPERIENCE & DIRECTIONS
-     ═════════════════════════════════════════════════════════════════ --}}
-<section class="section-py bg-white border-top border-bottom" id="showroom-directions">
-    <div class="container">
-        <div class="row align-items-center g-4 g-lg-5">
-            {{-- Information Column --}}
-            <div class="col-lg-6" data-aos="fade-right">
-                <div class="section-eyebrow-cine mb-2">
-                    <span class="tally-dot"></span>
-                    <span>{{ __('Accès & Essais sur Place') }}</span>
-                </div>
-                <h2 class="section-title mb-3 font-heading">
-                    @if(app()->getLocale() === 'ar')
-                        تفضلوا بزيارة معرضنا بالدار البيضاء
-                    @else
-                        Venez vivre l'expérience dans notre showroom
-                    @endif
-                </h2>
-                <p class="text-muted mb-4 lead fs-6">
-                    @if(app()->getLocale() === 'ar')
-                        نرحب بصناع المحتوى والمخرجين والمصورين في فضاءنا المتخصص بحي الوئام / الألفة بالدار البيضاء. مساحة مخصصة تتيح لكم تجربة الكاميرات واختبار عدسات السينما وتكوين استوديوهاتكم مباشرة قبل الشراء.
-                    @else
-                        Situé à Casablanca (Al Oulfa – Hay Wiam), notre showroom est conçu pour les professionnels de l’image. Venez manipuler les boîtiers, tester les objectifs et calibrez vos rigs et éclairages en conditions réelles.
-                    @endif
-                </p>
-
-                {{-- Access Highlights --}}
-                <div class="row g-2 g-md-3 mb-4">
-                    <div class="col-sm-6">
-                        <div class="about-check-card">
-                            <i class="fas fa-square-parking text-danger fs-5 flex-shrink-0"></i>
-                            <div>
-                                <div class="fw-bold text-dark small">{{ __('Stationnement Facile') }}</div>
-                                <div class="text-muted text-2xs">{{ __('Places disponibles devant le magasin') }}</div>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="col-sm-6">
-                        <div class="about-check-card">
-                            <i class="fas fa-train-subway text-danger fs-5 flex-shrink-0"></i>
-                            <div>
-                                <div class="fw-bold text-dark small">{{ __('Transports en Commun') }}</div>
-                                <div class="text-muted text-2xs">{{ __('À proximité de la ligne Al Oulfa') }}</div>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="col-sm-6">
-                        <div class="about-check-card">
-                            <i class="fas fa-hand-holding-hand text-danger fs-5 flex-shrink-0"></i>
-                            <div>
-                                <div class="fw-bold text-dark small">{{ __('Essais Libres Gratuits') }}</div>
-                                <div class="text-muted text-2xs">{{ __('Testez boîtiers, gimbals et micros') }}</div>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="col-sm-6">
-                        <div class="about-check-card">
-                            <i class="fas fa-box-open text-danger fs-5 flex-shrink-0"></i>
-                            <div>
-                                <div class="fw-bold text-dark small">{{ __('Click & Collect') }}</div>
-                                <div class="text-muted text-2xs">{{ __('Retrait immédiat de vos commandes') }}</div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                {{-- Navigation Action Buttons --}}
-                <div class="d-flex flex-wrap gap-2 gap-sm-3">
-                    <a href="https://maps.google.com/?q=01+Rue+102+Al+Oulfa+Casablanca+Maroc" target="_blank" rel="noopener noreferrer" class="btn btn-outline-dark rounded-pill px-4 py-2.5 fw-bold shadow-sm d-inline-flex align-items-center justify-content-center gap-2 w-100 w-sm-auto">
-                        <i class="fas fa-directions"></i>
-                        <span>{{ __('Ouvrir dans Google Maps') }}</span>
-                    </a>
-                    <a href="{{ $waLink }}?text={{ urlencode('Bonjour Winashop, je souhaite planifier une visite au showroom.') }}" target="_blank" rel="noopener noreferrer" class="btn btn-success rounded-pill px-4 py-2.5 fw-bold shadow-sm d-inline-flex align-items-center justify-content-center gap-2 w-100 w-sm-auto">
-                        <i class="fab fa-whatsapp"></i>
-                        <span>{{ __('Confirmer Ma Visite sur WhatsApp') }}</span>
-                    </a>
-                </div>
-            </div>
-
-            {{-- Visual Showcase Column --}}
-            <div class="col-lg-6" data-aos="fade-left">
-                <div class="about-showroom-visual shadow-xl rounded-4 overflow-hidden position-relative">
-                    <img src="{{ asset('images/camera/hero_winashop.jpg') }}" alt="Showroom Winashop Equipements Casablanca" width="600" height="420" class="w-100 h-100 object-fit-cover" onerror="this.onerror=null; this.src='{{ asset('images/camera/about_showroom.jpg') }}';">
-                    <div class="about-showroom-badge">
-                        <div class="d-flex align-items-center justify-content-between flex-wrap gap-2">
-                            <div class="d-flex align-items-center gap-2">
-                                <span class="about-pulse-dot"></span>
-                                <span class="fw-bold text-white small">{{ __('Showroom Ouvert : Lun–Sam 09h30–19h30') }}</span>
-                            </div>
-                            <span class="badge bg-danger text-white font-mono small rounded-pill">{{ __('Casablanca') }}</span>
-                        </div>
-                    </div>
-                </div>
-            </div>
         </div>
     </div>
 </section>

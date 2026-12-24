@@ -14,7 +14,7 @@
   "mainEntity": {
     "@type": "Store",
     "name": "{{ addslashes(setting('app_name', 'Winashop')) }}",
-    "image": "{{ asset('images/camera/about_showroom.jpg') }}",
+    "image": "{{ asset('images/showroom/showroom-interior-front.jpg') }}",
     "telephone": "+212629035777",
     "email": "contact@winashop.com",
     "address": {
@@ -120,7 +120,7 @@
             <div class="col-lg-6" data-aos="fade-right">
                 <div class="about-showcase-box position-relative">
                     <div class="about-img-frame shadow-lg rounded-4 overflow-hidden position-relative">
-                        <img src="{{ asset('images/camera/about_showroom.jpg') }}" alt="Showroom {{ setting('app_name', 'Winashop') }} Casablanca" width="600" height="400" class="w-100 h-100 object-fit-cover" onerror="this.onerror=null; this.src='{{ asset('images/camera/cat_cameras.jpg') }}';">
+                        <img src="{{ asset('images/showroom/showroom-interior-front.jpg') }}" alt="Showroom {{ setting('app_name', 'Winashop') }} Casablanca" width="600" height="400" class="w-100 h-100 object-fit-cover" onerror="this.onerror=null; this.src='{{ asset('images/camera/cat_cameras.jpg') }}';">
                         <div class="about-img-overlay"></div>
                     </div>
 
@@ -592,15 +592,45 @@
                 </div>
             </div>
 
-            {{-- Showroom Photo Grid with Map Pin Badge --}}
+            {{-- Showroom Photo Gallery Card --}}
             <div class="col-lg-6" data-aos="fade-left">
-                <div class="about-showroom-visual shadow-xl rounded-4 overflow-hidden position-relative">
-                    <img src="{{ asset('images/camera/hero_winashop.jpg') }}" alt="Showroom Winashop Equipements" width="600" height="420" class="w-100 h-100 object-fit-cover" onerror="this.onerror=null; this.src='{{ asset('images/camera/about_showroom.jpg') }}';">
-                    <div class="about-showroom-badge">
-                        <div class="d-flex align-items-center gap-2">
-                            <span class="about-pulse-dot"></span>
-                            <span class="fw-bold text-white small">{{ __('Espace Showroom Ouvert aux Créateurs') }}</span>
+                <div class="bg-white p-2.5 p-md-3 rounded-4 border shadow-lg">
+                    <div class="rounded-3 overflow-hidden position-relative mb-3" style="aspect-ratio: 3 / 2; background: #0f172a; margin-bottom: 14px !important;">
+                        <img id="aboutShowroomMainImg"
+                             src="{{ asset('images/showroom/showroom-canon-sony-dji.jpg') }}"
+                             alt="Espace Canon, Sony & DJI"
+                             class="w-100 h-100 object-fit-cover d-block"
+                             style="transition: opacity 0.2s ease;"
+                             onerror="this.onerror=null; this.src='{{ asset('images/camera/about_showroom.jpg') }}';">
+                        <div class="position-absolute bottom-0 start-0 end-0 p-3 d-flex align-items-center justify-content-between gap-2 flex-wrap"
+                             style="background: linear-gradient(180deg, transparent 0%, rgba(15, 23, 42, 0.85) 100%);">
+                            <div class="d-flex align-items-center gap-2">
+                                <span class="about-pulse-dot"></span>
+                                <span id="aboutShowroomMainCaption" class="fw-bold text-white small">Espace Canon, Sony &amp; DJI</span>
+                            </div>
+                            <span class="badge bg-danger text-white rounded-pill px-2.5 py-1" style="font-size: 0.7rem;">Casablanca</span>
                         </div>
+                    </div>
+                    <div class="row g-2">
+                        @foreach([
+                            ['src' => asset('images/showroom/showroom-canon-sony-dji.jpg'), 'alt' => 'Espace Canon, Sony & DJI'],
+                            ['src' => asset('images/showroom/showroom-insta360-rode-godox.jpg'), 'alt' => 'Espace Insta360, RØDE & Godox'],
+                            ['src' => asset('images/showroom/showroom-interior-front.jpg'), 'alt' => 'Showroom WINA SHOP Casablanca'],
+                            ['src' => asset('images/showroom/showroom-interior-reception.jpg'), 'alt' => 'Accueil'],
+                        ] as $idx => $sImg)
+                            <div class="col-3">
+                                <button type="button"
+                                        class="btn p-0 w-100 rounded-3 overflow-hidden border {{ $idx === 0 ? 'border-danger border-2' : 'border-light-subtle opacity-75' }} js-showroom-thumb"
+                                        data-target="aboutShowroomMainImg"
+                                        data-caption-target="aboutShowroomMainCaption"
+                                        data-src="{{ $sImg['src'] }}"
+                                        data-alt="{{ $sImg['alt'] }}"
+                                        onclick="var m=document.getElementById(this.dataset.target);var c=document.getElementById(this.dataset.captionTarget);if(m){m.src=this.dataset.src;m.alt=this.dataset.alt;}if(c){c.textContent=this.dataset.alt;}this.closest('.row').querySelectorAll('.js-showroom-thumb').forEach(function(b){b.classList.remove('border-danger','border-2');b.classList.add('border-light-subtle','opacity-75');});this.classList.remove('border-light-subtle','opacity-75');this.classList.add('border-danger','border-2');"
+                                        style="aspect-ratio: 3 / 2; transition: all 0.15s ease;">
+                                    <img src="{{ $sImg['src'] }}" alt="{{ $sImg['alt'] }}" class="w-100 h-100 object-fit-cover d-block" loading="lazy">
+                                </button>
+                            </div>
+                        @endforeach
                     </div>
                 </div>
             </div>
