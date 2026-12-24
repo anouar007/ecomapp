@@ -187,10 +187,9 @@
                                 </div>
 
                                 <div class="art-featured-footer">
-                                    <div class="art-author">
-                                        <span class="art-author-dot">{{ strtoupper(substr($featuredArticle->author?->name ?? 'W', 0, 1)) }}</span>
-                                        <span class="art-author-name">{{ $featuredArticle->author?->name ?? setting('app_name', 'WINA SHOP') }}</span>
-                                    </div>
+                                    <span class="art-card-date">
+                                        <i class="far fa-calendar-alt"></i>{{ ($featuredArticle->published_at ?? $featuredArticle->created_at)?->format('d/m/Y') }}
+                                    </span>
                                     <a href="{{ route('articles.public.show', $featuredArticle->slug) }}" class="art-read-btn">
                                         <span>Lire l'article</span>
                                         <i class="fas fa-arrow-right"></i>
@@ -767,33 +766,6 @@ form.art-search-form button.art-search-btn:hover {
     gap: 12px;
     padding-top: 14px;
     border-top: 1px solid #f1f5f9;
-}
-.art-author {
-    display: flex;
-    align-items: center;
-    gap: 9px;
-    min-width: 0;
-}
-.art-author-dot {
-    width: 28px;
-    height: 28px;
-    border-radius: 50%;
-    background: #0f172a;
-    color: #ffffff;
-    font-size: 0.72rem;
-    font-weight: 800;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    flex-shrink: 0;
-}
-.art-author-name {
-    font-size: 0.8rem;
-    font-weight: 600;
-    color: #1e293b;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
 }
 .art-read-btn {
     display: inline-flex;

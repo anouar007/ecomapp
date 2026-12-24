@@ -383,7 +383,7 @@ class ArticleController extends Controller
      */
     public function publicIndex(Request $request)
     {
-        $query = Article::published()->with('author:id,name');
+        $query = Article::published();
 
         if ($request->filled('q')) {
             $term = trim((string) $request->q);
@@ -447,7 +447,6 @@ class ArticleController extends Controller
         $canPreview = auth()->check() && (auth()->user()->hasAnyRole(['Admin', 'Super Admin']) || auth()->user()->can('manage_content'));
 
         $articleQuery = Article::with([
-            'author:id,name',
             'products' => function ($q) {
                 $q->where('products.status', 'active')
                   ->select(['products.id', 'products.name', 'products.slug', 'products.sku', 'products.price', 'products.image'])
