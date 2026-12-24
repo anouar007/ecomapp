@@ -2136,6 +2136,10 @@
                 <span>Remise totale</span>
                 <span id="totalDiscountDisplay" style="font-weight: 600; color: #64748b;">{{ currency(0) }}</span>
             </div>
+            <div class="bill-row" id="posShippingRow" style="display: none;">
+                <span>Frais de livraison</span>
+                <span id="posShippingDisplay" style="font-weight: 600; color: #0f172a;">{{ currency(0) }}</span>
+            </div>
             <div class="bill-total">
                 <span>Total</span>
                 <span id="total" style="color: #dc2626;">{{ currency(0) }}</span>
@@ -2810,6 +2814,13 @@ function computeItemLine(item) {
     return { basePrice: unitPrice, gross, lineDiscount, net };
 }
 
+function getPosDeliveryShippingCost(deliveryType) {
+    const t = String(deliveryType || '').trim().toLowerCase();
+    if (t === 'ozon') return 40;
+    if (t === 'our_team' || t === 'livreur') return 20;
+    return 0;
+}
+
 function computeCartPricing() {
     const cart = window.posState?.cart || [];
     let grossSubtotal = 0;
@@ -2878,7 +2889,9 @@ function computeCartPricing() {
         });
     }
 
-    const total = +Math.max(0, itemsNetSubtotal - globalDiscount).toFixed(2);
+    const selectedDeliveryType = document.getElementById('orderDeliveryType')?.value || '';
+    const shippingCost = getPosDeliveryShippingCost(selectedDeliveryType);
+    const total = +Math.max(0, itemsNetSubtotal - globalDiscount + shippingCost).toFixed(2);
     const totalDiscount = +(itemDiscountsTotal + globalDiscount).toFixed(2);
     const linesById = {};
     lines.forEach(line => {
@@ -2894,6 +2907,7 @@ function computeCartPricing() {
         itemDiscountsTotal,
         itemsNetSubtotal,
         globalDiscount,
+        shippingCost,
         totalDiscount,
         total,
     };
@@ -3953,6 +3967,13 @@ function updateTotals() {
         totalDiscountEl.textContent = totalDiscount > 0 ? '-' + formatCurrency(totalDiscount) : formatCurrency(0);
         totalDiscountEl.style.color = totalDiscount > 0 ? '#16a34a' : '#64748b';
     }
+    const shippingRowEl = document.getElementById('posShippingRow');
+    const shippingDisplayEl = document.getElementById('posShippingDisplay');
+    const shippingCost = pricing.shippingCost || 0;
+    if (shippingRowEl && shippingDisplayEl) {
+        shippingRowEl.style.display = shippingCost > 0 ? '' : 'none';
+        shippingDisplayEl.textContent = shippingCost > 0 ? '+' + formatCurrency(shippingCost) : formatCurrency(0);
+    }
     document.getElementById('total').textContent = formatCurrency(total);
 
     const checkoutBtn = document.getElementById('checkoutBtn');
@@ -4195,7 +4216,9 @@ window.setPosDeliveryType = function(deliveryType) {
     document.querySelectorAll('#posDeliveryTypeGroup .pos-delivery-toggle-btn').forEach(btn => {
         btn.classList.toggle('active', nextType !== '' && btn.dataset.deliveryType === nextType);
     });
-    if (typeof updatePosRequiredSelectionIndicators === 'function') {
+    if (typeof renderCart === 'function') {
+        renderCart();
+    } else if (typeof updatePosRequiredSelectionIndicators === 'function') {
         updatePosRequiredSelectionIndicators();
     }
     if (window.posState?.mobileStep === 5 && typeof renderMobileConfirmSummary === 'function') {
@@ -4711,7 +4734,9 @@ window.selectPaymentMethod = function(method, btn) {
     const cashBox = document.getElementById('cashTenderedBox');
     if (cashBox) cashBox.style.display = 'none';
 
-    if (typeof updatePosRequiredSelectionIndicators === 'function') {
+    if (typeof renderCart === 'function') {
+        renderCart();
+    } else if (typeof updatePosRequiredSelectionIndicators === 'function') {
         updatePosRequiredSelectionIndicators();
     }
     if (window.posState?.mobileStep === 5 && typeof renderMobileConfirmSummary === 'function') {

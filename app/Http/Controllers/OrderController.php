@@ -113,9 +113,22 @@ class OrderController extends Controller
             $query->edited();
         }
 
-        // Filter by delivery status
-        if ($request->filled('status')) {
-            $query->where('status', $request->status);
+        // Filter by delivery status (supports single string, comma-separated, or array status[])
+        $rawStatusInput = $request->input('status');
+        $selectedStatuses = [];
+        if (is_array($rawStatusInput)) {
+            $selectedStatuses = $rawStatusInput;
+        } elseif (is_string($rawStatusInput) && trim($rawStatusInput) !== '') {
+            $selectedStatuses = explode(',', $rawStatusInput);
+        }
+        $selectedStatuses = array_values(array_unique(array_filter(array_map(
+            fn ($s) => strtolower(trim((string) $s)),
+            $selectedStatuses
+        ))));
+        if (count($selectedStatuses) === 1) {
+            $query->where('status', $selectedStatuses[0]);
+        } elseif (count($selectedStatuses) > 1) {
+            $query->whereIn('status', $selectedStatuses);
         }
 
         // Filter by payment status
@@ -242,6 +255,32 @@ class OrderController extends Controller
             $applySearch($query);
         }
 
+        // Search by ordered product name, variant, or SKU
+        $applyProductSearch = null;
+        if ($request->filled('product_search')) {
+            $productSearch = trim((string) $request->input('product_search'));
+            $tokens = array_values(array_filter(preg_split('/\s+/', $productSearch) ?: []));
+            if (!empty($tokens)) {
+                $applyProductSearch = function ($q) use ($tokens) {
+                    $q->whereHas('items', function ($iq) use ($tokens) {
+                        foreach ($tokens as $token) {
+                            $iq->where(function ($sub) use ($token) {
+                                $sub->where('product_name', 'like', "%{$token}%")
+                                    ->orWhere('product_sku', 'like', "%{$token}%")
+                                    ->orWhere('variant_name', 'like', "%{$token}%")
+                                    ->orWhereHas('product', function ($pq) use ($token) {
+                                        $pq->where('name', 'like', "%{$token}%")
+                                           ->orWhere('sku', 'like', "%{$token}%");
+                                    });
+                            });
+                        }
+                    });
+                };
+
+                $applyProductSearch($query);
+            }
+        }
+
         // Base query for top KPI cards synchronized with active filters
         $statsQuery = $isDevis ? Order::devisRequests() : Order::regularOrders();
         if ($isPos) {
@@ -275,6 +314,9 @@ class OrderController extends Controller
         }
         if ($applySearch) {
             $applySearch($statsQuery);
+        }
+        if ($applyProductSearch) {
+            $applyProductSearch($statsQuery);
         }
 
         $editedTotalCount = (clone $statsQuery)->edited()->count();

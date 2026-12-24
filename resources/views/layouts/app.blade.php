@@ -2111,14 +2111,15 @@
                 if (method !== 'GET') return;
                 if (form.dataset.noGlobalLiveSearch === '1') return;
 
-                const searchInput = form.querySelector('input[name="search"], input[type="search"], input[name="q"]');
-                if (!searchInput || form.dataset.liveSearchBound === '1') return;
+                const searchInputs = Array.from(form.querySelectorAll('input[name="search"], input[name="product_search"], input[type="search"], input[name="q"]'));
+                if (searchInputs.length === 0 || form.dataset.liveSearchBound === '1') return;
 
                 const targets = findResultContainers(form);
                 if (targets.length === 0) return;
 
                 form.dataset.liveSearchBound = '1';
-                let lastSubmittedQuery = searchInput.value;
+                const lastValues = new Map();
+                searchInputs.forEach(function (inp) { lastValues.set(inp, inp.value); });
                 let activeController = null;
 
                 function refreshResultsOnly() {
@@ -2167,7 +2168,7 @@
                             });
                         });
 
-                        lastSubmittedQuery = searchInput.value;
+                        searchInputs.forEach(function (inp) { lastValues.set(inp, inp.value); });
                         if (window.history && window.history.replaceState) {
                             window.history.replaceState(null, '', url);
                         }
@@ -2187,21 +2188,25 @@
                     });
                 }
 
-                // 1. Refresh ONLY on space added (or when cleared) without touching the input
-                searchInput.addEventListener('input', function (e) {
-                    const val = searchInput.value;
-                    if ((e.data === ' ' || val.endsWith(' ')) && val !== lastSubmittedQuery) {
-                        refreshResultsOnly();
-                    } else if (val === '' && lastSubmittedQuery !== '') {
-                        refreshResultsOnly();
-                    }
-                });
+                // 1. Refresh ONLY on space added (or when cleared) without touching any search input
+                searchInputs.forEach(function (inp) {
+                    inp.addEventListener('input', function (e) {
+                        const val = inp.value;
+                        const prev = lastValues.get(inp) ?? '';
+                        if ((e.data === ' ' || val.endsWith(' ')) && val !== prev) {
+                            refreshResultsOnly();
+                        } else if (val === '' && prev !== '') {
+                            refreshResultsOnly();
+                        }
+                    });
 
-                // 2. Refresh on focus out (blur) if query changed
-                searchInput.addEventListener('blur', function () {
-                    if (searchInput.value !== lastSubmittedQuery) {
-                        refreshResultsOnly();
-                    }
+                    // 2. Refresh on focus out (blur) if query changed
+                    inp.addEventListener('blur', function () {
+                        const prev = lastValues.get(inp) ?? '';
+                        if (inp.value !== prev) {
+                            refreshResultsOnly();
+                        }
+                    });
                 });
 
                 // 3. Refresh on form submit / filter button click without losing input state (capture phase beats SPA full-page submit)

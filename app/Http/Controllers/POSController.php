@@ -97,11 +97,11 @@ class POSController extends Controller
         if ($query !== '') {
             $matchedIds = \App\Services\ProductSearchService::getSearchProductIds(
                 search: $query,
-                activeOnly: true
+                activeOnly: false
             );
         }
 
-        $productsQuery = Product::where('status', 'active')
+        $productsQuery = Product::query()
             ->when($stockFilter === 'in_stock', function ($q) {
                 $q->where('stock', '>', 0);
             })
@@ -582,11 +582,19 @@ class POSController extends Controller
 
             $orderItems = $this->allocateGlobalDiscountToItems($orderItems, $itemsNetSubtotal, $globalDiscount);
 
-            $total = max(0.0, round($itemsNetSubtotal - $globalDiscount, 2));
+            $orderDeliveryType = Order::normalizeDeliveryType($validated['delivery_type']) ?? 'store';
+            $shippingCost = match ($orderDeliveryType) {
+                'ozon' => 40.0,
+                'our_team' => 20.0,
+                default => 0.0,
+            };
+
+            $itemsTotalAfterDiscount = max(0.0, round($itemsNetSubtotal - $globalDiscount, 2));
+            $total = round($itemsTotalAfterDiscount + $shippingCost, 2);
             $totalDiscount = round($totalItemDiscounts + $globalDiscount, 2);
 
             $tax = 0.0;
-            $subtotalNet = $total;
+            $subtotalNet = $itemsTotalAfterDiscount;
 
             $customerName = trim($validated['customer_name']);
             $customerPhone = !empty($validated['customer_phone']) ? trim($validated['customer_phone']) : null;
@@ -701,7 +709,6 @@ class POSController extends Controller
 
             $notes = trim((string) ($validated['notes'] ?? ''));
             $orderStatus = $validated['status'];
-            $orderDeliveryType = Order::normalizeDeliveryType($validated['delivery_type']) ?? 'store';
             $orderTaxMode = strtolower((string) ($validated['tax_mode'] ?? 'ht')) === 'ttc' ? 'ttc' : 'ht';
             $shouldDeductStock = in_array(strtolower((string) $orderStatus), Order::STOCK_DEDUCTED_STATUSES, true);
 
@@ -735,7 +742,7 @@ class POSController extends Controller
                 'shipping_country' => 'Morocco',
                 'subtotal' => $subtotalNet,
                 'tax' => $tax,
-                'shipping_cost' => 0,
+                'shipping_cost' => $shippingCost,
                 'discount' => $totalDiscount,
                 'total' => $total,
                 'tax_mode' => $orderTaxMode,

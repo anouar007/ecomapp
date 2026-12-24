@@ -158,8 +158,8 @@ class ShopController extends Controller
 
         $bundle = $fileCache->remember($pdpCacheKey, 1800, function () use ($id, $fileCache, $cacheVer) {
             $product = is_numeric($id)
-                ? Product::with(['images', 'productCategory', 'categories', 'variants', 'brand', 'activeTags'])->find($id)
-                : Product::with(['images', 'productCategory', 'categories', 'variants', 'brand', 'activeTags'])->where('slug', $id)->first();
+                ? Product::with(['images', 'productCategory', 'categories', 'variants', 'brand', 'activeTags'])->where('status', 'active')->find($id)
+                : Product::with(['images', 'productCategory', 'categories', 'variants', 'brand', 'activeTags'])->where('status', 'active')->where('slug', $id)->first();
 
             if (!$product) {
                 return null;
@@ -274,7 +274,9 @@ class ShopController extends Controller
      */
     public function json($id)
     {
-        $product = Product::with(['productCategory', 'primaryImage', 'images'])->findOrFail($id);
+        $product = Product::with(['productCategory', 'primaryImage', 'images'])
+            ->where('status', 'active')
+            ->findOrFail($id);
         
         return response()->json([
             'id' => $product->id,

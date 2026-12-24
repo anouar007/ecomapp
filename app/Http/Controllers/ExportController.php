@@ -74,8 +74,21 @@ class ExportController extends Controller
         if ($endDate) {
             $query->whereDate('created_at', '<=', $endDate);
         }
-        if ($request->filled('status')) {
-            $query->where('status', $request->input('status'));
+        $rawStatusInput = $request->input('status');
+        $selectedStatuses = [];
+        if (is_array($rawStatusInput)) {
+            $selectedStatuses = $rawStatusInput;
+        } elseif (is_string($rawStatusInput) && trim($rawStatusInput) !== '') {
+            $selectedStatuses = explode(',', $rawStatusInput);
+        }
+        $selectedStatuses = array_values(array_unique(array_filter(array_map(
+            fn ($s) => strtolower(trim((string) $s)),
+            $selectedStatuses
+        ))));
+        if (count($selectedStatuses) === 1) {
+            $query->where('status', $selectedStatuses[0]);
+        } elseif (count($selectedStatuses) > 1) {
+            $query->whereIn('status', $selectedStatuses);
         }
         if ($request->filled('payment_status')) {
             $query->where('payment_status', $request->input('payment_status'));

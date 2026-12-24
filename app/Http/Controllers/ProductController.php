@@ -1345,5 +1345,30 @@ class ProductController extends Controller
             'message' => 'Marge appliquée à toutes les photos du produit.',
         ]);
     }
+
+    /**
+     * Toggle product visibility on the website (active <-> inactive) from the products list.
+     */
+    public function toggleVisibility(Product $product)
+    {
+        $isCurrentlyActive = strtolower((string) $product->status) === 'active';
+        $newStatus = $isCurrentlyActive ? 'inactive' : 'active';
+
+        $product->update(['status' => $newStatus]);
+
+        \Illuminate\Support\Facades\Cache::forget('frontend_home_data');
+        \Illuminate\Support\Facades\Cache::forget('shop_catalog_categories');
+        \App\Http\Middleware\FastGuestPageCache::flush();
+
+        return response()->json([
+            'success' => true,
+            'product_id' => $product->id,
+            'status' => $newStatus,
+            'is_active' => $newStatus === 'active',
+            'message' => $newStatus === 'active'
+                ? 'Produit visible sur le site web.'
+                : 'Produit masqué sur le site web.',
+        ]);
+    }
 }
 

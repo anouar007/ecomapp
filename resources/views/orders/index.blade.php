@@ -49,8 +49,31 @@
     .order-kpi-top {
         display: flex;
         align-items: center;
-        justify-content: flex-start;
+        justify-content: space-between;
+        gap: 6px;
         margin-bottom: 4px;
+    }
+    .order-kpi-check-wrap {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0;
+        cursor: pointer;
+        flex-shrink: 0;
+        z-index: 2;
+    }
+    .order-kpi-multi-checkbox {
+        width: 15px;
+        height: 15px;
+        margin: 0 !important;
+        cursor: pointer;
+        border: 1.5px solid rgba(15, 23, 42, 0.35);
+        background-color: rgba(255, 255, 255, 0.9);
+        box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08);
+    }
+    .order-kpi-card.active-filter .order-kpi-multi-checkbox:checked {
+        background-color: #0f172a;
+        border-color: #ffffff;
     }
     .order-kpi-card .order-kpi-label {
         font-size: 0.76rem;
@@ -377,8 +400,17 @@
         .order-kpi-top {
             display: flex;
             align-items: center;
-            justify-content: flex-start;
+            justify-content: space-between;
+            width: 100%;
+            gap: 4px;
             margin-bottom: 3px;
+        }
+        .order-kpi-check-wrap {
+            margin-left: auto;
+        }
+        .order-kpi-multi-checkbox {
+            width: 13px;
+            height: 13px;
         }
         .order-kpi-card .order-kpi-label {
             font-size: 0.61rem;
@@ -439,6 +471,38 @@
 @section('title', $pageTitle)
 
 @section('content')
+@php
+    $rawStatusParam = request()->input('status');
+    $selectedStatuses = [];
+    if (is_array($rawStatusParam)) {
+        $selectedStatuses = $rawStatusParam;
+    } elseif (is_string($rawStatusParam) && trim($rawStatusParam) !== '') {
+        $selectedStatuses = explode(',', $rawStatusParam);
+    }
+    $selectedStatuses = array_values(array_unique(array_filter(array_map(
+        fn ($s) => strtolower(trim((string) $s)),
+        $selectedStatuses
+    ))));
+
+    $singleStatusUrl = function (string $stKey) use ($selectedStatuses, $indexRoute): string {
+        $base = request()->except(['status', 'page']);
+        if (count($selectedStatuses) === 1 && $selectedStatuses[0] === $stKey) {
+            return route($indexRoute, $base);
+        }
+        return route($indexRoute, array_merge($base, ['status' => $stKey]));
+    };
+
+    $toggleStatusUrl = function (string $stKey) use ($selectedStatuses, $indexRoute): string {
+        $next = in_array($stKey, $selectedStatuses, true)
+            ? array_values(array_diff($selectedStatuses, [$stKey]))
+            : array_values(array_merge($selectedStatuses, [$stKey]));
+        $base = request()->except(['status', 'page']);
+        if (empty($next)) {
+            return route($indexRoute, $base);
+        }
+        return route($indexRoute, array_merge($base, ['status' => $next]));
+    };
+@endphp
 <div class="orders-index-page">
     <!-- En-tête Exécutif Mobile-First -->
     <div class="orders-hero-card {{ $heroClass }}">
@@ -456,7 +520,7 @@
             </div>
 
             <div class="d-flex align-items-center gap-2 flex-shrink-0 ms-auto">
-                @if(request('status') || request('payment_status') || request('tax_mode') || request('delivery_type') || request('staff_id') || request('store_id') || request('edited') || request('search'))
+                @if(request('status') || request('payment_status') || request('tax_mode') || request('delivery_type') || request('staff_id') || request('store_id') || request('edited') || request('search') || request('product_search'))
                     <a href="{{ route($indexRoute) }}" class="btn btn-sm btn-outline-danger rounded-pill px-3 py-1.5 d-none d-md-inline-flex align-items-center gap-1.5 fw-semibold">
                         <i class="fas fa-rotate-left"></i> <span>Toutes ({{ number_format($stats['total'] ?? 0, 0, ',', ' ') }})</span>
                     </a>
@@ -581,7 +645,7 @@
         <!-- 0. Toutes les commandes (All orders) -->
         <div class="col mb-2">
             <a href="{{ route($indexRoute, request()->except(['status', 'page'])) }}" 
-               class="order-kpi-card kpi-theme-all h-100 {{ !request('status') ? 'active-filter' : '' }}"
+               class="order-kpi-card kpi-theme-all h-100 {{ empty($selectedStatuses) ? 'active-filter' : '' }}"
                title="Voir toutes les commandes">
                 <div>
                     <div class="order-kpi-top">
@@ -597,12 +661,15 @@
 
         <!-- 1. En attente (pending) -->
         <div class="col mb-2">
-            <a href="{{ request('status') === 'pending' ? route($indexRoute, request()->except(['status', 'page'])) : route($indexRoute, array_merge(request()->except('page'), ['status' => 'pending'])) }}" 
-               class="order-kpi-card kpi-theme-pending h-100 {{ request('status') === 'pending' ? 'active-filter' : '' }}"
+            <a href="{{ $singleStatusUrl('pending') }}" 
+               class="order-kpi-card kpi-theme-pending h-100 {{ in_array('pending', $selectedStatuses, true) ? 'active-filter' : '' }}"
                title="Filtrer : Commandes en attente">
                 <div>
                     <div class="order-kpi-top">
                         <span class="order-kpi-label">En attente</span>
+                        <label class="order-kpi-check-wrap" onclick="event.stopPropagation();" title="Sélection multiple">
+                            <input type="checkbox" class="form-check-input order-kpi-multi-checkbox" value="pending" {{ in_array('pending', $selectedStatuses, true) ? 'checked' : '' }} aria-label="Sélection multiple En attente">
+                        </label>
                     </div>
                     <div class="order-kpi-body">
                         <div class="order-kpi-value" id="kpi-pending-orders">{{ number_format($stats['pending'] ?? 0, 0, ',', ' ') }}</div>
@@ -614,12 +681,15 @@
 
         <!-- 1a. En Traitement (en_traitement) -->
         <div class="col mb-2">
-            <a href="{{ request('status') === 'en_traitement' ? route($indexRoute, request()->except(['status', 'page'])) : route($indexRoute, array_merge(request()->except('page'), ['status' => 'en_traitement'])) }}"
-               class="order-kpi-card kpi-theme-en-traitement h-100 {{ request('status') === 'en_traitement' ? 'active-filter' : '' }}"
+            <a href="{{ $singleStatusUrl('en_traitement') }}"
+               class="order-kpi-card kpi-theme-en-traitement h-100 {{ in_array('en_traitement', $selectedStatuses, true) ? 'active-filter' : '' }}"
                title="Filtrer : Commandes en traitement">
                 <div>
                     <div class="order-kpi-top">
                         <span class="order-kpi-label">En Traitement</span>
+                        <label class="order-kpi-check-wrap" onclick="event.stopPropagation();" title="Sélection multiple">
+                            <input type="checkbox" class="form-check-input order-kpi-multi-checkbox" value="en_traitement" {{ in_array('en_traitement', $selectedStatuses, true) ? 'checked' : '' }} aria-label="Sélection multiple En Traitement">
+                        </label>
                     </div>
                     <div class="order-kpi-body">
                         <div class="order-kpi-value" id="kpi-en-traitement-orders">{{ number_format($stats['en_traitement'] ?? 0, 0, ',', ' ') }}</div>
@@ -631,12 +701,15 @@
 
         <!-- 1b. Sur Commande (en_demande) -->
         <div class="col mb-2">
-            <a href="{{ request('status') === 'en_demande' ? route($indexRoute, request()->except(['status', 'page'])) : route($indexRoute, array_merge(request()->except('page'), ['status' => 'en_demande'])) }}" 
-               class="order-kpi-card kpi-theme-en-demande h-100 {{ request('status') === 'en_demande' ? 'active-filter' : '' }}"
+            <a href="{{ $singleStatusUrl('en_demande') }}" 
+               class="order-kpi-card kpi-theme-en-demande h-100 {{ in_array('en_demande', $selectedStatuses, true) ? 'active-filter' : '' }}"
                title="Filtrer : Commandes sur commande">
                 <div>
                     <div class="order-kpi-top">
                         <span class="order-kpi-label">Sur Commande</span>
+                        <label class="order-kpi-check-wrap" onclick="event.stopPropagation();" title="Sélection multiple">
+                            <input type="checkbox" class="form-check-input order-kpi-multi-checkbox" value="en_demande" {{ in_array('en_demande', $selectedStatuses, true) ? 'checked' : '' }} aria-label="Sélection multiple Sur Commande">
+                        </label>
                     </div>
                     <div class="order-kpi-body">
                         <div class="order-kpi-value" id="kpi-en-demande-orders">{{ number_format($stats['en_demande'] ?? 0, 0, ',', ' ') }}</div>
@@ -648,12 +721,15 @@
 
         <!-- 1c. Réservé (reserved) -->
         <div class="col mb-2">
-            <a href="{{ request('status') === 'reserved' ? route($indexRoute, request()->except(['status', 'page'])) : route($indexRoute, array_merge(request()->except('page'), ['status' => 'reserved'])) }}"
-               class="order-kpi-card kpi-theme-reserved h-100 {{ request('status') === 'reserved' ? 'active-filter' : '' }}"
+            <a href="{{ $singleStatusUrl('reserved') }}"
+               class="order-kpi-card kpi-theme-reserved h-100 {{ in_array('reserved', $selectedStatuses, true) ? 'active-filter' : '' }}"
                title="Filtrer : Commandes réservées">
                 <div>
                     <div class="order-kpi-top">
                         <span class="order-kpi-label">Réservé</span>
+                        <label class="order-kpi-check-wrap" onclick="event.stopPropagation();" title="Sélection multiple">
+                            <input type="checkbox" class="form-check-input order-kpi-multi-checkbox" value="reserved" {{ in_array('reserved', $selectedStatuses, true) ? 'checked' : '' }} aria-label="Sélection multiple Réservé">
+                        </label>
                     </div>
                     <div class="order-kpi-body">
                         <div class="order-kpi-value" id="kpi-reserved-orders">{{ number_format($stats['reserved'] ?? 0, 0, ',', ' ') }}</div>
@@ -665,12 +741,15 @@
 
         <!-- 2. En cours (processing) -->
         <div class="col mb-2">
-            <a href="{{ request('status') === 'processing' ? route($indexRoute, request()->except(['status', 'page'])) : route($indexRoute, array_merge(request()->except('page'), ['status' => 'processing'])) }}" 
-               class="order-kpi-card kpi-theme-processing h-100 {{ request('status') === 'processing' ? 'active-filter' : '' }}"
+            <a href="{{ $singleStatusUrl('processing') }}" 
+               class="order-kpi-card kpi-theme-processing h-100 {{ in_array('processing', $selectedStatuses, true) ? 'active-filter' : '' }}"
                title="Filtrer : Commandes en cours de préparation">
                 <div>
                     <div class="order-kpi-top">
                         <span class="order-kpi-label">En cours</span>
+                        <label class="order-kpi-check-wrap" onclick="event.stopPropagation();" title="Sélection multiple">
+                            <input type="checkbox" class="form-check-input order-kpi-multi-checkbox" value="processing" {{ in_array('processing', $selectedStatuses, true) ? 'checked' : '' }} aria-label="Sélection multiple En cours">
+                        </label>
                     </div>
                     <div class="order-kpi-body">
                         <div class="order-kpi-value" id="kpi-processing-orders">{{ number_format($stats['processing'] ?? 0, 0, ',', ' ') }}</div>
@@ -682,12 +761,15 @@
 
         <!-- 2b. Prête (ready) -->
         <div class="col mb-2">
-            <a href="{{ request('status') === 'ready' ? route($indexRoute, request()->except(['status', 'page'])) : route($indexRoute, array_merge(request()->except('page'), ['status' => 'ready'])) }}"
-               class="order-kpi-card kpi-theme-ready h-100 {{ request('status') === 'ready' ? 'active-filter' : '' }}"
+            <a href="{{ $singleStatusUrl('ready') }}"
+               class="order-kpi-card kpi-theme-ready h-100 {{ in_array('ready', $selectedStatuses, true) ? 'active-filter' : '' }}"
                title="Filtrer : Commandes prêtes">
                 <div>
                     <div class="order-kpi-top">
                         <span class="order-kpi-label">Prête</span>
+                        <label class="order-kpi-check-wrap" onclick="event.stopPropagation();" title="Sélection multiple">
+                            <input type="checkbox" class="form-check-input order-kpi-multi-checkbox" value="ready" {{ in_array('ready', $selectedStatuses, true) ? 'checked' : '' }} aria-label="Sélection multiple Prête">
+                        </label>
                     </div>
                     <div class="order-kpi-body">
                         <div class="order-kpi-value" id="kpi-ready-orders">{{ number_format($stats['ready'] ?? 0, 0, ',', ' ') }}</div>
@@ -699,12 +781,15 @@
 
         <!-- 3. Expédiée (shipped) -->
         <div class="col mb-2">
-            <a href="{{ request('status') === 'shipped' ? route($indexRoute, request()->except(['status', 'page'])) : route($indexRoute, array_merge(request()->except('page'), ['status' => 'shipped'])) }}" 
-               class="order-kpi-card kpi-theme-shipped h-100 {{ request('status') === 'shipped' ? 'active-filter' : '' }}"
+            <a href="{{ $singleStatusUrl('shipped') }}" 
+               class="order-kpi-card kpi-theme-shipped h-100 {{ in_array('shipped', $selectedStatuses, true) ? 'active-filter' : '' }}"
                title="Filtrer : Commandes expédiées en acheminement">
                 <div>
                     <div class="order-kpi-top">
                         <span class="order-kpi-label">Expédiée</span>
+                        <label class="order-kpi-check-wrap" onclick="event.stopPropagation();" title="Sélection multiple">
+                            <input type="checkbox" class="form-check-input order-kpi-multi-checkbox" value="shipped" {{ in_array('shipped', $selectedStatuses, true) ? 'checked' : '' }} aria-label="Sélection multiple Expédiée">
+                        </label>
                     </div>
                     <div class="order-kpi-body">
                         <div class="order-kpi-value" id="kpi-shipped-orders">{{ number_format($stats['shipped'] ?? 0, 0, ',', ' ') }}</div>
@@ -716,12 +801,15 @@
 
         <!-- 4. Livrée (delivered) -->
         <div class="col mb-2">
-            <a href="{{ request('status') === 'delivered' ? route($indexRoute, request()->except(['status', 'page'])) : route($indexRoute, array_merge(request()->except('page'), ['status' => 'delivered'])) }}" 
-               class="order-kpi-card kpi-theme-delivered h-100 {{ request('status') === 'delivered' ? 'active-filter' : '' }}"
+            <a href="{{ $singleStatusUrl('delivered') }}" 
+               class="order-kpi-card kpi-theme-delivered h-100 {{ in_array('delivered', $selectedStatuses, true) ? 'active-filter' : '' }}"
                title="Filtrer : Commandes livrées avec succès">
                 <div>
                     <div class="order-kpi-top">
                         <span class="order-kpi-label">Livrée</span>
+                        <label class="order-kpi-check-wrap" onclick="event.stopPropagation();" title="Sélection multiple">
+                            <input type="checkbox" class="form-check-input order-kpi-multi-checkbox" value="delivered" {{ in_array('delivered', $selectedStatuses, true) ? 'checked' : '' }} aria-label="Sélection multiple Livrée">
+                        </label>
                     </div>
                     <div class="order-kpi-body">
                         <div class="order-kpi-value" id="kpi-delivered-orders">{{ number_format($stats['delivered'] ?? 0, 0, ',', ' ') }}</div>
@@ -733,12 +821,15 @@
 
         <!-- 6. Retour (retour) -->
         <div class="col mb-2">
-            <a href="{{ request('status') === 'retour' ? route($indexRoute, request()->except(['status', 'page'])) : route($indexRoute, array_merge(request()->except('page'), ['status' => 'retour'])) }}" 
-               class="order-kpi-card kpi-theme-retour h-100 {{ request('status') === 'retour' ? 'active-filter' : '' }}"
+            <a href="{{ $singleStatusUrl('retour') }}" 
+               class="order-kpi-card kpi-theme-retour h-100 {{ in_array('retour', $selectedStatuses, true) ? 'active-filter' : '' }}"
                title="Filtrer : Commandes retournées">
                 <div>
                     <div class="order-kpi-top">
                         <span class="order-kpi-label">Retour</span>
+                        <label class="order-kpi-check-wrap" onclick="event.stopPropagation();" title="Sélection multiple">
+                            <input type="checkbox" class="form-check-input order-kpi-multi-checkbox" value="retour" {{ in_array('retour', $selectedStatuses, true) ? 'checked' : '' }} aria-label="Sélection multiple Retour">
+                        </label>
                     </div>
                     <div class="order-kpi-body">
                         <div class="order-kpi-value" id="kpi-retour-orders">{{ number_format($stats['retour'] ?? 0, 0, ',', ' ') }}</div>
@@ -750,12 +841,15 @@
 
         <!-- 5. Annulée (cancelled) -->
         <div class="col mb-2">
-            <a href="{{ request('status') === 'cancelled' ? route($indexRoute, request()->except(['status', 'page'])) : route($indexRoute, array_merge(request()->except('page'), ['status' => 'cancelled'])) }}" 
-               class="order-kpi-card kpi-theme-cancelled h-100 {{ request('status') === 'cancelled' ? 'active-filter' : '' }}"
+            <a href="{{ $singleStatusUrl('cancelled') }}" 
+               class="order-kpi-card kpi-theme-cancelled h-100 {{ in_array('cancelled', $selectedStatuses, true) ? 'active-filter' : '' }}"
                title="Filtrer : Commandes annulées ou rejetées">
                 <div>
                     <div class="order-kpi-top">
                         <span class="order-kpi-label">Annulée</span>
+                        <label class="order-kpi-check-wrap" onclick="event.stopPropagation();" title="Sélection multiple">
+                            <input type="checkbox" class="form-check-input order-kpi-multi-checkbox" value="cancelled" {{ in_array('cancelled', $selectedStatuses, true) ? 'checked' : '' }} aria-label="Sélection multiple Annulée">
+                        </label>
                     </div>
                     <div class="order-kpi-body">
                         <div class="order-kpi-value" id="kpi-cancelled-orders">{{ number_format($stats['cancelled'] ?? 0, 0, ',', ' ') }}</div>
@@ -769,9 +863,9 @@
     <!-- Barre de filtres unifiée + Raccourcis tactiles (Desktop & Mobile) -->
     <div class="orders-toolbar-card">
         <form method="GET" action="{{ route($indexRoute) }}" id="orderFilterForm">
-            <!-- Row 1 : Champ Recherche + Bouton Toggle Mobile + Actions Desktop -->
-            <div class="orders-toolbar-top d-flex align-items-center gap-2 flex-nowrap flex-md-wrap">
-                <div class="brand-search-wrapper position-relative flex-grow-1 min-w-0" style="min-width: 140px;">
+            <!-- Row 1 : Champ Recherche + Recherche Produit + Bouton Toggle Mobile + Actions Desktop -->
+            <div class="orders-toolbar-top d-flex align-items-center gap-2 flex-wrap">
+                <div class="brand-search-wrapper position-relative flex-grow-1 min-w-0" style="min-width: 170px;">
                     <i class="fas fa-search"></i>
                     <input type="text" name="search" class="form-control {{ request('search') ? 'pe-5' : '' }}"
                            placeholder="Client, téléphone, ville, email, N° commande..."
@@ -783,10 +877,22 @@
                     @endif
                 </div>
 
+                <div class="brand-search-wrapper position-relative flex-grow-1 min-w-0" style="min-width: 170px;">
+                    <i class="fas fa-box-open"></i>
+                    <input type="text" name="product_search" class="form-control {{ request('product_search') ? 'pe-5' : '' }}"
+                           placeholder="Rechercher par produit, SKU..."
+                           value="{{ request('product_search') }}">
+                    @if(request('product_search'))
+                        <a href="{{ request()->fullUrlWithQuery(['product_search' => null]) }}" class="orders-search-clear" title="Effacer la recherche produit">
+                            <i class="fas fa-times"></i>
+                        </a>
+                    @endif
+                </div>
+
                 @php
                     $hasDateFilter = request('date_preset') || request('date_from') || request('date_to') || request('date');
-                    $hasActiveFilters = request('status') || request('payment_status') || request('tax_mode') || request('delivery_type') || request('staff_id') || request('store_id') || request()->boolean('edited') || $hasDateFilter;
-                    $activeFilterCount = collect(['status', 'payment_status', 'tax_mode', 'delivery_type', 'staff_id', 'store_id', 'edited', 'date_preset', 'date_from', 'date_to', 'date'])->filter(fn($k) => request()->filled($k))->count();
+                    $hasActiveFilters = !empty($selectedStatuses) || request('payment_status') || request('tax_mode') || request('delivery_type') || request('staff_id') || request('store_id') || request()->boolean('edited') || $hasDateFilter;
+                    $activeFilterCount = (count($selectedStatuses) > 0 ? 1 : 0) + collect(['payment_status', 'tax_mode', 'delivery_type', 'staff_id', 'store_id', 'edited', 'date_preset', 'date_from', 'date_to', 'date'])->filter(fn($k) => request()->filled($k))->count();
                 @endphp
 
                 <!-- Bouton Drawer Filtres Mobile (d-md-none) -->
@@ -807,7 +913,7 @@
                     <span class="badge bg-light text-secondary border px-2.5 py-2">
                         {{ $orders->total() }} résultat{{ $orders->total() > 1 ? 's' : '' }}
                     </span>
-                    @if(request('search') || $hasActiveFilters)
+                    @if(request('search') || request('product_search') || $hasActiveFilters)
                         <a href="{{ route($indexRoute) }}" class="btn btn-sm btn-light border text-danger fw-semibold" title="Réinitialiser tous les filtres">
                             <i class="fas fa-times me-1"></i>Réinitialiser
                         </a>
@@ -881,30 +987,71 @@
             <!-- Row 2 : Filtres Déroulants Structurés (Toujours visibles sur Desktop, repliables sur Mobile) -->
             <div class="collapse d-md-block {{ $hasActiveFilters ? 'show' : '' }} mt-2.5 pt-2.5 border-top" id="orderFiltersCollapse">
                 <div class="row g-2 align-items-end">
-                    <!-- Statut de livraison -->
+                    <!-- Statut de livraison (Multi-sélection) -->
+                    @php
+                        $statusNames = [
+                            'pending' => '⏳ En attente',
+                            'en_traitement' => '🔄 En Traitement',
+                            'en_demande' => '📋 Sur Commande',
+                            'reserved' => '🔖 Réservé',
+                            'processing' => '⚙️ En cours',
+                            'ready' => '📦 Prête',
+                            'shipped' => '🚚 Expédiée',
+                            'delivered' => '✅ Livrée',
+                            'retour' => '↩️ Retour',
+                            'cancelled' => '❌ Annulée'
+                        ];
+                        $statusMultiBtnLabel = 'Tous les statuts';
+                        if (count($selectedStatuses) === 1) {
+                            $statusMultiBtnLabel = $statusNames[$selectedStatuses[0]] ?? ucfirst($selectedStatuses[0]);
+                        } elseif (count($selectedStatuses) > 1) {
+                            $statusMultiBtnLabel = count($selectedStatuses) . ' statuts sélectionnés';
+                        }
+                    @endphp
                     <div class="col-6 col-md-4 col-xl-2">
                         <div class="orders-filter-field">
-                            <span class="orders-filter-label">Statut</span>
-                            <select name="status" id="orderStatusFilterSelect" class="form-select form-select-sm fw-semibold">
-                                <option value="">Tous les statuts</option>
-                                @php
-                                    $statusNames = [
-                                        'pending' => '⏳ En attente',
-                                        'en_traitement' => '🔄 En Traitement',
-                                        'en_demande' => '📋 Sur Commande',
-                                        'reserved' => '🔖 Réservé',
-                                        'processing' => '⚙️ En cours',
-                                        'ready' => '📦 Prête',
-                                        'shipped' => '🚚 Expédiée',
-                                        'delivered' => '✅ Livrée',
-                                        'retour' => '↩️ Retour',
-                                        'cancelled' => '❌ Annulée'
-                                    ];
-                                @endphp
-                                @foreach($statusNames as $stKey => $stLabel)
-                                    <option value="{{ $stKey }}" {{ request('status') == $stKey ? 'selected' : '' }}>{{ $stLabel }}</option>
+                            <span class="orders-filter-label">Statut(s)</span>
+                            <div id="orderStatusHiddenInputs">
+                                @foreach($selectedStatuses as $stVal)
+                                    <input type="hidden" name="status[]" value="{{ $stVal }}">
                                 @endforeach
-                            </select>
+                            </div>
+                            <div class="dropdown w-100">
+                                <button type="button"
+                                        id="orderStatusMultiBtn"
+                                        class="form-select form-select-sm fw-semibold text-start text-truncate dropdown-toggle"
+                                        data-bs-toggle="dropdown"
+                                        data-bs-auto-close="outside"
+                                        aria-expanded="false">
+                                    {{ $statusMultiBtnLabel }}
+                                </button>
+                                <div class="dropdown-menu p-2 shadow-lg border rounded-3" style="min-width: 230px; z-index: 1060;" aria-labelledby="orderStatusMultiBtn">
+                                    <div class="d-flex justify-content-between align-items-center px-1 pb-1.5 mb-1.5 border-bottom">
+                                        <span class="small fw-bold text-muted text-uppercase" style="font-size: 0.68rem;">Sélection multiple</span>
+                                        <button type="button" class="btn btn-link btn-sm p-0 text-danger text-decoration-none fw-semibold" id="orderStatusMultiClearBtn" style="font-size: 0.72rem;">
+                                            Tout effacer
+                                        </button>
+                                    </div>
+                                    <div class="d-flex flex-column gap-1" style="max-height: 250px; overflow-y: auto;">
+                                        @foreach($statusNames as $stKey => $stLabel)
+                                            <label class="d-flex align-items-center gap-2 px-2 py-1 rounded-2 cursor-pointer mb-0" style="font-size: 0.8rem; cursor: pointer;" for="multi_st_{{ $stKey }}">
+                                                <input type="checkbox"
+                                                       id="multi_st_{{ $stKey }}"
+                                                       class="form-check-input m-0 js-status-multi-checkbox"
+                                                       value="{{ $stKey }}"
+                                                       data-label="{{ $stLabel }}"
+                                                       {{ in_array($stKey, $selectedStatuses, true) ? 'checked' : '' }}>
+                                                <span class="fw-semibold text-dark">{{ $stLabel }}</span>
+                                            </label>
+                                        @endforeach
+                                    </div>
+                                    <div class="pt-2 mt-1.5 border-top d-flex gap-1.5">
+                                        <button type="button" class="btn btn-sm btn-dark w-100 fw-semibold rounded-pill" id="orderStatusMultiApplyBtn">
+                                            <i class="fas fa-check me-1"></i>Appliquer
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
                         </div>
                     </div>
 
@@ -1067,6 +1214,11 @@
                     Recherche : "{{ request('search') }}" <i class="fas fa-times text-muted ms-0.5"></i>
                 </a>
             @endif
+            @if(request('product_search'))
+                <a href="{{ request()->fullUrlWithQuery(['product_search' => null]) }}" class="badge bg-white text-dark border rounded-pill px-2.5 py-1.5 text-decoration-none d-inline-flex align-items-center gap-1 shadow-2xs" title="Supprimer ce filtre">
+                    Produit : "{{ request('product_search') }}" <i class="fas fa-times text-muted ms-0.5"></i>
+                </a>
+            @endif
 
             @if(request()->boolean('edited'))
                 <a href="{{ request()->fullUrlWithQuery(['edited' => null]) }}" class="badge bg-white text-dark border rounded-pill px-2.5 py-1.5 text-decoration-none d-inline-flex align-items-center gap-1 shadow-2xs" title="Supprimer ce filtre">
@@ -1074,7 +1226,7 @@
                 </a>
             @endif
 
-            @if(request('status'))
+            @if(!empty($selectedStatuses))
                 @php
                     $statusBadgeLabels = [
                         'pending' => 'En attente',
@@ -1085,12 +1237,15 @@
                         'ready' => 'Prête',
                         'shipped' => 'Expédiée',
                         'delivered' => 'Livrée',
+                        'retour' => 'Retour',
                         'cancelled' => 'Annulée'
                     ];
                 @endphp
-                <a href="{{ request()->fullUrlWithQuery(['status' => null]) }}" class="badge bg-white text-dark border rounded-pill px-2.5 py-1.5 text-decoration-none d-inline-flex align-items-center gap-1 shadow-2xs" title="Supprimer ce filtre">
-                    Livraison : {{ $statusBadgeLabels[request('status')] ?? request('status') }} <i class="fas fa-times text-muted ms-0.5"></i>
-                </a>
+                @foreach($selectedStatuses as $stVal)
+                    <a href="{{ $toggleStatusUrl($stVal) }}" class="badge bg-white text-dark border rounded-pill px-2.5 py-1.5 text-decoration-none d-inline-flex align-items-center gap-1 shadow-2xs" title="Supprimer ce filtre">
+                        Livraison : {{ $statusBadgeLabels[$stVal] ?? $stVal }} <i class="fas fa-times text-muted ms-0.5"></i>
+                    </a>
+                @endforeach
             @endif
 
             @if(request('payment_status'))
@@ -3035,39 +3190,109 @@
     });
 
     function syncOrderStatusFilterColor() {
-        const sel = document.getElementById('orderStatusFilterSelect');
-        if (!sel) return;
-        const themeMap = {
-            'pending':       { bg: '#c06700', border: '#9e5400', color: '#ffffff' },
-            'en_traitement': { bg: '#ffc708', border: '#d9a400', color: '#1e293b' },
-            'en_demande':    { bg: '#c61aff', border: '#a800e0', color: '#ffffff' },
-            'reserved':   { bg: '#7c3aed', border: '#6d28d9', color: '#ffffff' },
-            'processing': { bg: '#2563eb', border: '#1d4ed8', color: '#ffffff' },
-            'ready':      { bg: 'rgb(133 144 0)', border: 'rgb(107 116 0)', color: '#ffffff' },
-            'shipped':    { bg: '#0093ac', border: '#0e7490', color: '#ffffff' },
-            'delivered':  { bg: 'rgb(70 163 0)', border: 'rgb(56 130 0)', color: '#ffffff' },
-            'cancelled':  { bg: '#dc2626', border: '#b91c1c', color: '#ffffff' },
-            'retour':     { bg: '#ea580c', border: '#c2410c', color: '#ffffff' }
-        };
-        const theme = themeMap[sel.value] || null;
-        if (theme) {
-            sel.style.backgroundColor = theme.bg;
-            sel.style.borderColor = theme.border;
-            sel.style.color = theme.color;
-        } else {
-            sel.style.removeProperty('background-color');
-            sel.style.removeProperty('border-color');
-            sel.style.removeProperty('color');
+        const btn = document.getElementById('orderStatusMultiBtn');
+        const hiddenWrap = document.getElementById('orderStatusHiddenInputs');
+        const checkboxes = Array.from(document.querySelectorAll('.js-status-multi-checkbox'));
+        if (!btn || !hiddenWrap) return;
+
+        const checked = checkboxes.filter(cb => cb.checked);
+        hiddenWrap.innerHTML = '';
+        checked.forEach(cb => {
+            const inp = document.createElement('input');
+            inp.type = 'hidden';
+            inp.name = 'status[]';
+            inp.value = cb.value;
+            hiddenWrap.appendChild(inp);
+        });
+
+        if (checked.length === 0) {
+            btn.textContent = 'Tous les statuts';
+            btn.style.removeProperty('background-color');
+            btn.style.removeProperty('border-color');
+            btn.style.removeProperty('color');
+            return;
         }
+
+        if (checked.length === 1) {
+            btn.textContent = checked[0].dataset.label || checked[0].value;
+            const themeMap = {
+                'pending':       { bg: '#c06700', border: '#9e5400', color: '#ffffff' },
+                'en_traitement': { bg: '#ffc708', border: '#d9a400', color: '#1e293b' },
+                'en_demande':    { bg: '#c61aff', border: '#a800e0', color: '#ffffff' },
+                'reserved':      { bg: '#7c3aed', border: '#6d28d9', color: '#ffffff' },
+                'processing':    { bg: '#2563eb', border: '#1d4ed8', color: '#ffffff' },
+                'ready':         { bg: 'rgb(133 144 0)', border: 'rgb(107 116 0)', color: '#ffffff' },
+                'shipped':       { bg: '#0093ac', border: '#0e7490', color: '#ffffff' },
+                'delivered':     { bg: 'rgb(70 163 0)', border: 'rgb(56 130 0)', color: '#ffffff' },
+                'retour':        { bg: '#ea580c', border: '#c2410c', color: '#ffffff' },
+                'cancelled':     { bg: '#dc2626', border: '#b91c1c', color: '#ffffff' }
+            };
+            const theme = themeMap[checked[0].value] || null;
+            if (theme) {
+                btn.style.backgroundColor = theme.bg;
+                btn.style.borderColor = theme.border;
+                btn.style.color = theme.color;
+            }
+            return;
+        }
+
+        btn.textContent = checked.length + ' statuts sélectionnés';
+        btn.style.backgroundColor = '#0f172a';
+        btn.style.borderColor = '#0f172a';
+        btn.style.color = '#ffffff';
     }
 
     (function () {
         function initOrdersIndexView() {
             initStatusDropdowns();
-            const statusFilterSel = document.getElementById('orderStatusFilterSelect');
-            if (statusFilterSel) {
-                syncOrderStatusFilterColor();
-                statusFilterSel.addEventListener('change', syncOrderStatusFilterColor);
+            syncOrderStatusFilterColor();
+
+            const multiCheckboxes = document.querySelectorAll('.js-status-multi-checkbox');
+            multiCheckboxes.forEach(cb => {
+                if (cb.dataset.bound === '1') return;
+                cb.dataset.bound = '1';
+                cb.addEventListener('change', syncOrderStatusFilterColor);
+            });
+
+            if (!window._orderKpiMultiBound) {
+                window._orderKpiMultiBound = true;
+                document.addEventListener('change', function(e) {
+                    const kpiCb = e.target.closest('.order-kpi-multi-checkbox');
+                    if (!kpiCb) return;
+                    const val = kpiCb.value;
+                    const isChecked = kpiCb.checked;
+                    document.querySelectorAll('.js-status-multi-checkbox').forEach(dropCb => {
+                        if (dropCb.value === val) dropCb.checked = isChecked;
+                    });
+                    syncOrderStatusFilterColor();
+                    const form = document.getElementById('orderFilterForm');
+                    if (form) form.requestSubmit();
+                });
+            }
+
+            const clearBtn = document.getElementById('orderStatusMultiClearBtn');
+            if (clearBtn && clearBtn.dataset.bound !== '1') {
+                clearBtn.dataset.bound = '1';
+                clearBtn.addEventListener('click', function() {
+                    document.querySelectorAll('.js-status-multi-checkbox').forEach(cb => { cb.checked = false; });
+                    syncOrderStatusFilterColor();
+                    const btn = document.getElementById('orderStatusMultiBtn');
+                    if (btn && window.bootstrap) bootstrap.Dropdown.getOrCreateInstance(btn).hide();
+                    const form = document.getElementById('orderFilterForm');
+                    if (form) form.requestSubmit();
+                });
+            }
+
+            const applyBtn = document.getElementById('orderStatusMultiApplyBtn');
+            if (applyBtn && applyBtn.dataset.bound !== '1') {
+                applyBtn.dataset.bound = '1';
+                applyBtn.addEventListener('click', function() {
+                    syncOrderStatusFilterColor();
+                    const btn = document.getElementById('orderStatusMultiBtn');
+                    if (btn && window.bootstrap) bootstrap.Dropdown.getOrCreateInstance(btn).hide();
+                    const form = document.getElementById('orderFilterForm');
+                    if (form) form.requestSubmit();
+                });
             }
         }
         if (document.readyState === 'loading') {
@@ -3075,6 +3300,7 @@
         } else {
             initOrdersIndexView();
         }
+        document.addEventListener('spa:navigated', initOrdersIndexView);
     })();
 
     document.addEventListener('DOMContentLoaded', function() {

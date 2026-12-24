@@ -620,10 +620,14 @@
                                 $st = strtolower($product->status);
                                 $isActive = in_array($st, ['active', 'actif']);
                             @endphp
-                            <span class="badge-status {{ $isActive ? 'badge-status-active' : 'badge-status-inactive' }}">
+                            <button type="button"
+                                    class="badge-status {{ $isActive ? 'badge-status-active' : 'badge-status-inactive' }} border-0 js-toggle-product-visibility"
+                                    data-product-id="{{ $product->id }}"
+                                    style="cursor: pointer;"
+                                    title="{{ $isActive ? 'Visible sur le site — cliquer pour masquer' : 'Masqué sur le site — cliquer pour afficher' }}">
                                 <span class="status-dot {{ $isActive ? 'dot-green' : 'dot-gray' }}"></span>
-                                {{ $isActive ? 'Actif' : 'Inactif' }}
-                            </span>
+                                <span class="js-vis-label">{{ $isActive ? 'Actif' : 'Inactif' }}</span>
+                            </button>
                         </td>
                         <td class="col-dates">
                             <div class="prod-dates-cell">
@@ -646,6 +650,13 @@
                                    data-bs-toggle="tooltip">
                                     <i class="fas fa-eye"></i>
                                 </a>
+                                <button type="button"
+                                        class="action-btn js-toggle-product-visibility js-toggle-vis-action-btn"
+                                        data-product-id="{{ $product->id }}"
+                                        style="background: {{ $isActive ? '#fff7ed' : '#ecfdf5' }}; color: {{ $isActive ? '#c2410c' : '#059669' }}; border-color: {{ $isActive ? '#fed7aa' : '#a7f3d0' }};"
+                                        title="{{ $isActive ? 'Masquer sur le site web' : 'Afficher sur le site web' }}">
+                                    <i class="fas {{ $isActive ? 'fa-eye-slash' : 'fa-globe' }}"></i>
+                                </button>
                                 <button type="button" 
                                         class="action-btn action-btn-4k" 
                                         title="Trouver image 4K Studio" 
@@ -1369,6 +1380,84 @@
             input.style.opacity = '1';
             input.value = origVal;
             alert('Impossible de mettre à jour l\'ordre d\'affichage.');
+        });
+    }
+
+    if (!window._prodVisToggleBound) {
+        window._prodVisToggleBound = true;
+        document.addEventListener('click', function (e) {
+            const btn = e.target.closest('.js-toggle-product-visibility');
+            if (!btn) return;
+            const productId = btn.dataset.productId;
+            if (!productId || btn.dataset.loading === '1') return;
+
+            const allBtns = document.querySelectorAll(`.js-toggle-product-visibility[data-product-id="${productId}"]`);
+            allBtns.forEach(b => {
+                b.dataset.loading = '1';
+                b.style.opacity = '0.6';
+            });
+
+            fetch(`/products/${productId}/toggle-visibility`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Accept': 'application/json',
+                    'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || ''
+                },
+                body: JSON.stringify({})
+            })
+            .then(r => r.json().then(d => ({ ok: r.ok, data: d })))
+            .then(res => {
+                if (!res.ok || !res.data || !res.data.success) {
+                    throw new Error((res.data && res.data.message) || 'Erreur lors de la mise à jour');
+                }
+                const isActive = !!res.data.is_active;
+                allBtns.forEach(b => {
+                    if (b.classList.contains('badge-status')) {
+                        b.classList.toggle('badge-status-active', isActive);
+                        b.classList.toggle('badge-status-inactive', !isActive);
+                        b.title = isActive ? 'Visible sur le site — cliquer pour masquer' : 'Masqué sur le site — cliquer pour afficher';
+                        const dot = b.querySelector('.status-dot');
+                        if (dot) {
+                            dot.classList.toggle('dot-green', isActive);
+                            dot.classList.toggle('dot-gray', !isActive);
+                        }
+                        const lbl = b.querySelector('.js-vis-label');
+                        if (lbl) lbl.textContent = isActive ? 'Actif' : 'Inactif';
+                    } else if (b.classList.contains('mobile-status-pill')) {
+                        b.classList.toggle('active', isActive);
+                        b.classList.toggle('inactive', !isActive);
+                        b.title = isActive ? 'Visible sur le site — cliquer pour masquer' : 'Masqué sur le site — cliquer pour afficher';
+                        const dot = b.querySelector('.status-dot');
+                        if (dot) {
+                            dot.classList.toggle('dot-green', isActive);
+                            dot.classList.toggle('dot-gray', !isActive);
+                        }
+                        const lbl = b.querySelector('.js-vis-label');
+                        if (lbl) lbl.textContent = isActive ? 'Actif' : 'Inactif';
+                    } else if (b.classList.contains('js-toggle-vis-action-btn')) {
+                        b.title = isActive ? 'Masquer sur le site web' : 'Afficher sur le site web';
+                        b.style.background = isActive ? '#fff7ed' : '#ecfdf5';
+                        b.style.color = isActive ? '#c2410c' : '#059669';
+                        b.style.borderColor = isActive ? '#fed7aa' : '#a7f3d0';
+                        const ic = b.querySelector('i');
+                        if (ic) ic.className = 'fas ' + (isActive ? 'fa-eye-slash' : 'fa-globe');
+                    }
+                });
+            })
+            .catch(err => {
+                if (window.Swal) {
+                    Swal.fire({ icon: 'error', title: 'Erreur', text: err.message || 'Impossible de modifier la visibilité.' });
+                } else {
+                    alert(err.message || 'Impossible de modifier la visibilité.');
+                }
+            })
+            .finally(() => {
+                allBtns.forEach(b => {
+                    delete b.dataset.loading;
+                    b.style.opacity = '1';
+                });
+            });
         });
     }
 

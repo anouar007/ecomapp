@@ -116,10 +116,14 @@
                 $st = strtolower($product->status);
                 $isActive = in_array($st, ['active', 'actif']);
             @endphp
-            <span class="mobile-status-pill {{ $isActive ? 'active' : 'inactive' }}">
+            <button type="button"
+                    class="mobile-status-pill {{ $isActive ? 'active' : 'inactive' }} border-0 js-toggle-product-visibility"
+                    data-product-id="{{ $product->id }}"
+                    style="cursor: pointer;"
+                    title="{{ $isActive ? 'Visible sur le site — cliquer pour masquer' : 'Masqué sur le site — cliquer pour afficher' }}">
                 <span class="status-dot {{ $isActive ? 'dot-green' : 'dot-gray' }}"></span>
-                {{ $isActive ? 'Actif' : 'Inactif' }}
-            </span>
+                <span class="js-vis-label">{{ $isActive ? 'Actif' : 'Inactif' }}</span>
+            </button>
             <div class="prod-order-quick-wrap d-inline-flex align-items-center gap-1 bg-light rounded-pill px-2 py-0.5 border" title="Ordre d'affichage sur la boutique (1 = premier)">
                 <span class="text-muted fw-bold" style="font-size: 0.65rem;">Ordre</span>
                 <input type="number" 
