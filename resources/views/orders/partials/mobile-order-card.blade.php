@@ -258,6 +258,18 @@
                 <span class="mobile-order-cust-name text-truncate {{ $order->is_blacklisted ? 'text-danger' : '' }}" style="{{ $order->is_blacklisted ? 'color: #dc2626 !important;' : '' }}">
                     {{ $order->customer_name ?: 'Client invité' }}
                 </span>
+                @php $mobPriorCount = (int) ($priorOrderCount ?? 0); @endphp
+                @if($mobPriorCount === 1)
+                    <span class="order-repeat-badge is-returning" title="Ce client a déjà passé 1 commande précédente">
+                        <i class="fas fa-user-check"></i>
+                        <span>Déjà client</span>
+                    </span>
+                @elseif($mobPriorCount > 1)
+                    <span class="order-repeat-badge is-vip" title="Ce client a déjà passé {{ $mobPriorCount }} commandes précédentes">
+                        <i class="fas fa-crown"></i>
+                        <span>Fidèle · {{ $mobPriorCount + 1 }} cmds</span>
+                    </span>
+                @endif
                 @if($order->is_blacklisted)
                     <span class="badge bg-danger text-white fw-bold py-0.5 px-1.5 d-none" style="font-size: 0.65rem;" title="Client sur liste noire : {{ $order->blacklist_reason ?: 'Sans motif' }}">
                         <i class="fas fa-ban me-0.5"></i>Liste Noire

@@ -379,6 +379,13 @@ Route::middleware('auth')->group(function () {
         Route::post('banners/position/{position}', [\App\Http\Controllers\BannerController::class, 'savePosition'])->name('banners.save-position');
         Route::resource('banners', \App\Http\Controllers\BannerController::class);
 
+        Route::get('dashboard/articles/search-products', [\App\Http\Controllers\ArticleController::class, 'searchProducts'])->name('articles.search-products');
+        Route::post('dashboard/articles/upload-image', [\App\Http\Controllers\ArticleController::class, 'uploadEditorImage'])->name('articles.upload-image');
+        Route::post('dashboard/articles/categories', [\App\Http\Controllers\ArticleController::class, 'storeCategory'])->name('articles.categories.store');
+        Route::delete('dashboard/articles/categories/{articleCategory}', [\App\Http\Controllers\ArticleController::class, 'destroyCategory'])->name('articles.categories.destroy');
+        Route::post('dashboard/articles/{article}/toggle-publish', [\App\Http\Controllers\ArticleController::class, 'togglePublish'])->name('articles.toggle-publish');
+        Route::resource('dashboard/articles', \App\Http\Controllers\ArticleController::class)->names('articles')->except(['show']);
+
         Route::get('home-sections', [\App\Http\Controllers\HomeSectionController::class, 'index'])->name('home-sections.index');
         Route::post('home-sections', [\App\Http\Controllers\HomeSectionController::class, 'update'])->name('home-sections.update');
         Route::get('home-sections/search-products', [\App\Http\Controllers\HomeSectionController::class, 'searchProducts'])->name('home-sections.search');

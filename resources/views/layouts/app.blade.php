@@ -1357,6 +1357,12 @@
             @endcan
             @if(auth()->check() && (auth()->user()->hasAnyRole(['Admin', 'Super Admin']) || auth()->user()->can('manage_content')))
             <li class="sidebar-menu-item" data-section="marketing">
+                <a href="{{ route('articles.index') }}" class="sidebar-menu-link {{ request()->routeIs('articles.*') ? 'active' : '' }}" data-tooltip="Articles & Blog SEO">
+                    <i class="fas fa-newspaper"></i>
+                    <span>Articles & Blog SEO</span>
+                </a>
+            </li>
+            <li class="sidebar-menu-item" data-section="marketing">
                 <a href="{{ route('banners.index') }}" class="sidebar-menu-link {{ request()->routeIs('banners.*') ? 'active' : '' }}" data-tooltip="Slider & Bannières">
                     <i class="fas fa-sliders-h"></i>
                     <span>Slider & Bannières</span>

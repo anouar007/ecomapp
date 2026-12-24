@@ -206,7 +206,69 @@ class HomeController extends Controller
      */
     public function about()
     {
-        return view('frontend.about');
+        $pickRealCategoryImage = function (array $categoryKeywords, array $preferredProductTerms, string $fallback): string {
+            // 1. Prefer an iconic flagship in-stock product matching the category's signature gear
+            $flagship = Product::where('status', 'active')
+                ->where('stock', '>', 0)
+                ->whereHas('productCategory', function ($q) use ($categoryKeywords) {
+                    $q->where(function ($sub) use ($categoryKeywords) {
+                        foreach ($categoryKeywords as $kw) {
+                            $sub->orWhere('name', 'like', "%{$kw}%")
+                                ->orWhere('slug', 'like', "%{$kw}%");
+                        }
+                    });
+                })
+                ->where(function ($q) use ($preferredProductTerms) {
+                    foreach ($preferredProductTerms as $term) {
+                        $q->orWhere('name', 'like', "%{$term}%");
+                    }
+                })
+                ->with(['images', 'primaryImage'])
+                ->orderByDesc('price')
+                ->take(5)
+                ->get()
+                ->first(function (Product $p) {
+                    $thumb = (string) $p->thumbnail;
+                    return $thumb !== '' && !str_contains($thumb, 'images/camera/cat_');
+                });
+
+            if ($flagship?->thumbnail) {
+                return $flagship->thumbnail;
+            }
+
+            // 2. Fallback to the highest-value active in-stock product in that category
+            $product = Product::where('status', 'active')
+                ->where('stock', '>', 0)
+                ->whereHas('productCategory', function ($q) use ($categoryKeywords) {
+                    $q->where(function ($sub) use ($categoryKeywords) {
+                        foreach ($categoryKeywords as $kw) {
+                            $sub->orWhere('name', 'like', "%{$kw}%")
+                                ->orWhere('slug', 'like', "%{$kw}%");
+                        }
+                    });
+                })
+                ->with(['images', 'primaryImage'])
+                ->orderByDesc('price')
+                ->take(5)
+                ->get()
+                ->first(function (Product $p) {
+                    $thumb = (string) $p->thumbnail;
+                    return $thumb !== '' && !str_contains($thumb, 'images/camera/cat_');
+                });
+
+            return $product?->thumbnail ?: $fallback;
+        };
+
+        $aboutCategoryImages = [
+            'cameras'     => $pickRealCategoryImage(['camera', 'caméra'], ['Sony FX3', 'Canon EOS R5', 'Canon EOS R6', 'Sony Alpha 7'], asset('images/camera/cat_cameras.jpg')),
+            'lenses'      => $pickRealCategoryImage(['objectif', 'lenses', 'optique'], ['24-70mm', '70-200mm', '50mm f/1.2', 'GM II'], asset('images/camera/hero_lens_optics.jpg')),
+            'lighting'    => $pickRealCategoryImage(['lumière', 'lumiere', 'studio', 'éclairage'], ['AD600PRO', 'LA600R', 'SL150', 'Amaran'], asset('images/camera/cat_lighting.jpg')),
+            'audio'       => $pickRealCategoryImage(['son', 'podcast', 'audio', 'micro'], ['RodeCaster', 'Wireless PRO', 'NTG5', 'PodMic'], asset('images/camera/cat_audio.jpg')),
+            'gimbals'     => $pickRealCategoryImage(['stabilisateur', 'trépied', 'trepied', 'gimbal'], ['DJI RS 4 Pro', 'DJI RS 4', 'DJI RS 3 Pro', 'Ronin'], asset('images/camera/cat_gimbals.jpg')),
+            'accessories' => $pickRealCategoryImage(['accessoire', 'batterie', 'carte mémoire', 'sac'], ['Sandisk Extreme Pro', 'SmallRig', 'V-Mount', 'CFexpress'], asset('images/camera/shop_hero_banner.jpg')),
+        ];
+
+        return view('frontend.about', compact('aboutCategoryImages'));
     }
 
     /**

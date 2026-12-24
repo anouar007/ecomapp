@@ -94,7 +94,11 @@ class SitemapController extends Controller
                 ? \App\Models\Page::where('is_published', true)->select(['id', 'slug', 'updated_at'])->get()
                 : collect();
 
-            return view('sitemap', compact('products', 'categories', 'brands', 'pages', 'baseUrl'))->render();
+            $articles = class_exists(\App\Models\Article::class)
+                ? \App\Models\Article::published()->select(['id', 'title', 'slug', 'featured_image', 'published_at', 'updated_at'])->latest('published_at')->get()
+                : collect();
+
+            return view('sitemap', compact('products', 'categories', 'brands', 'pages', 'articles', 'baseUrl'))->render();
         });
 
         return response($content, 200)

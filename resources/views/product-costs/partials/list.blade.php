@@ -20,6 +20,7 @@
                     : ($product->cost_price !== null && (float) $product->cost_price > 0));
                 $thumbUrl = $product->thumbnail;
                 $cleanTitle = html_entity_decode((string) $product->name, ENT_QUOTES | ENT_HTML5, 'UTF-8');
+                $batchesByVariant = $hasVariants ? $batches->groupBy(fn ($b) => (int) ($b->variant_id ?: 0)) : collect();
             @endphp
 
             <div class="pcost-item-card {{ $isComplete ? 'is-complete' : 'is-missing' }}"
@@ -51,6 +52,13 @@
                                     <span class="pcost-sku-chip">{{ $product->sku }}</span>
                                 @endif
 
+                                @if($hasVariants)
+                                    <span class="pcost-arrivage-summary-chip">
+                                        <i class="fas fa-code-branch"></i>
+                                        <span>{{ $product->variants->count() }} variantes</span>
+                                    </span>
+                                @endif
+
                                 @if($hasBatches)
                                     <span class="pcost-arrivage-summary-chip">
                                         <i class="fas fa-truck-ramp-box"></i>
@@ -77,9 +85,36 @@
                         </div>
                     </div>
 
-                    {{-- Right Summary / Fallback Cost Input --}}
+                    {{-- Right Summary / Actions --}}
                     <div class="pcost-entry-side">
-                        @if($hasBatches)
+                        @if($hasVariants)
+                            <div class="d-flex align-items-center justify-content-end gap-2 flex-wrap">
+                                @if($hasBatches)
+                                    <div class="text-end me-1">
+                                        <div class="text-muted" style="font-size: 0.68rem; font-weight: 600;">Coût moyen actif</div>
+                                        <div class="fw-bold text-dark" style="font-size: 0.92rem; font-variant-numeric: tabular-nums;" id="pcost-avg-cost-{{ $product->id }}">
+                                            {{ ($product->cost_price !== null && (float) $product->cost_price > 0) ? number_format((float) $product->cost_price, 2, '.', ' ') . ' DH' : 'Non défini' }}
+                                        </div>
+                                    </div>
+                                @endif
+                                @if($product->variants->count() > 1)
+                                    <button type="button"
+                                            class="btn btn-sm pcost-copy-variants-btn"
+                                            onclick="copyFirstVariantCost({{ $product->id }})"
+                                            title="Appliquer le 1er coût saisi à toutes les variantes">
+                                        <i class="fas fa-clone me-1"></i>Même coût partout
+                                    </button>
+                                @endif
+                                <button type="button"
+                                        class="btn pcost-save-btn"
+                                        id="pcost-save-btn-{{ $product->id }}"
+                                        data-product-id="{{ $product->id }}"
+                                        onclick="saveSingleProductCost({{ $product->id }})">
+                                    <i class="fas fa-check-double"></i>
+                                    <span>Enregistrer ({{ $product->variants->count() }})</span>
+                                </button>
+                            </div>
+                        @elseif($hasBatches)
                             <div class="d-flex align-items-center justify-content-end gap-2.5 flex-wrap">
                                 <div class="text-end">
                                     <div class="text-muted" style="font-size: 0.68rem; font-weight: 600;">Coût moyen actif</div>
@@ -99,7 +134,7 @@
                                     </button>
                                 @endif
                             </div>
-                        @elseif(!$hasVariants)
+                        @else
                             <div class="pcost-input-row">
                                 <div class="input-group pcost-input-group">
                                     <input type="number"
@@ -125,146 +160,172 @@
                                     <span>Enregistrer</span>
                                 </button>
                             </div>
-                        @else
-                            <div class="d-flex align-items-center justify-content-end gap-2 flex-wrap">
-                                @if($product->variants->count() > 1)
-                                    <button type="button"
-                                            class="btn btn-sm pcost-copy-variants-btn"
-                                            onclick="copyFirstVariantCost({{ $product->id }})"
-                                            title="Copier le 1er coût sur toutes les variantes">
-                                        <i class="fas fa-clone me-1"></i>Même coût partout
-                                    </button>
-                                @endif
-                                <button type="button"
-                                        class="btn pcost-save-btn"
-                                        id="pcost-save-btn-{{ $product->id }}"
-                                        data-product-id="{{ $product->id }}"
-                                        onclick="saveSingleProductCost({{ $product->id }})">
-                                    <i class="fas fa-check"></i>
-                                    <span>Enregistrer ({{ $product->variants->count() }})</span>
-                                </button>
-                            </div>
                         @endif
                     </div>
                 </div>
 
-                {{-- Per-Arrivage (StockBatch) List: Reference, Date, Quantity Available, and Editable Cost --}}
-                @if($hasBatches)
-                    <div class="pcost-batches-list">
-                        @foreach($batches as $batch)
-                            @php
-                                $remQty = (int) $batch->remaining_quantity;
-                                $initQty = (int) $batch->initial_quantity;
-                                $bCost = (float) $batch->unit_cost;
-                                $fifoLabel = match($batch->status) {
-                                    'selling' => 'En vente FIFO',
-                                    'active' => 'Prochain FIFO',
-                                    'waiting' => 'En file',
-                                    'sold_out' => 'Épuisé',
-                                    default => ucfirst((string) $batch->status),
-                                };
-                                $fifoTone = match($batch->status) {
-                                    'selling', 'active' => 'is-active-fifo',
-                                    'waiting' => 'is-waiting-fifo',
-                                    'sold_out' => 'is-soldout-fifo',
-                                    default => 'is-waiting-fifo',
-                                };
-                            @endphp
-                            <div class="pcost-batch-row {{ $remQty <= 0 ? 'is-depleted' : '' }} {{ $bCost <= 0 ? 'is-unpriced' : '' }}"
-                                 id="pcost-batch-row-{{ $batch->id }}">
-                                <div class="pcost-batch-meta min-w-0">
-                                    <div class="d-flex align-items-center gap-2 flex-wrap">
-                                        <span class="pcost-batch-ref">
-                                            <i class="fas fa-layer-group text-muted me-1"></i>{{ $batch->reference ?: ('LOT #' . $batch->id) }}
-                                        </span>
-                                        <span class="pcost-fifo-tag {{ $fifoTone }}">{{ $fifoLabel }}</span>
-                                        @if($batch->variant?->name)
-                                            <span class="pcost-sku-chip">{{ html_entity_decode((string) $batch->variant->name, ENT_QUOTES | ENT_HTML5, 'UTF-8') }}</span>
-                                        @endif
-                                        @if($batch->arrived_at)
-                                            <span class="text-muted" style="font-size: 0.73rem;">
-                                                <i class="far fa-calendar me-1"></i>{{ $batch->arrived_at->format('d/m/Y') }}
-                                            </span>
-                                        @endif
-                                        @if($batch->store?->name)
-                                            <span class="text-muted" style="font-size: 0.73rem;">
-                                                <i class="fas fa-warehouse me-1"></i>{{ $batch->store->name }}
-                                            </span>
-                                        @endif
-                                        @if(!empty($batch->supplier_name))
-                                            <span class="text-muted" style="font-size: 0.73rem;">
-                                                <i class="fas fa-building me-1"></i>{{ $batch->supplier_name }}
-                                            </span>
-                                        @endif
-                                    </div>
-                                </div>
-
-                                <div class="pcost-batch-controls">
-                                    {{-- Quantity Available from this Arrivage --}}
-                                    <span class="pcost-avail-pill {{ $remQty > 0 ? 'has-stock' : 'no-stock' }}"
-                                          title="Quantité disponible sur la quantité initiale reçue dans cet arrivage">
-                                        <strong>{{ $remQty }} dispo</strong>
-                                        <span class="opacity-75">/ {{ $initQty }}</span>
-                                    </span>
-
-                                    {{-- Coût d'Achat of this Arrivage --}}
-                                    <div class="input-group pcost-input-group pcost-batch-input-group">
-                                        <input type="number"
-                                               step="0.01"
-                                               min="0"
-                                               inputmode="decimal"
-                                               class="form-control pcost-number-input pcost-batch-input"
-                                               id="pcost-batch-input-{{ $batch->id }}"
-                                               data-product-id="{{ $product->id }}"
-                                               data-batch-id="{{ $batch->id }}"
-                                               data-initial="{{ $bCost > 0 ? number_format($bCost, 2, '.', '') : '' }}"
-                                               value="{{ $bCost > 0 ? number_format($bCost, 2, '.', '') : '' }}"
-                                               placeholder="Coût..."
-                                               aria-label="Coût d'achat arrivage {{ $batch->reference }}">
-                                        <span class="input-group-text pcost-currency-addon">DH</span>
-                                    </div>
-
-                                    <button type="button"
-                                            class="btn pcost-batch-save-btn"
-                                            id="pcost-batch-save-{{ $batch->id }}"
-                                            onclick="saveSingleBatchCost({{ $batch->id }}, {{ $product->id }})"
-                                            title="Enregistrer le coût de cet arrivage">
-                                        <i class="fas fa-check"></i>
-                                        <span class="d-none d-sm-inline">OK</span>
-                                    </button>
-                                </div>
-                            </div>
-                        @endforeach
-                    </div>
-                @elseif($hasVariants)
-                    {{-- Fallback Per-Variant Cost Inputs when product has 0 arrivages --}}
-                    <div class="pcost-variants-box">
+                @if($hasVariants)
+                    {{-- Per-Variant Cost & Arrivage Management --}}
+                    <div class="pcost-variants-list">
                         @foreach($product->variants as $variant)
                             @php
                                 $cleanVarName = html_entity_decode((string) $variant->name, ENT_QUOTES | ENT_HTML5, 'UTF-8');
+                                $varBatches = $batchesByVariant->get((int) $variant->id, collect());
+                                $varHasBatches = $varBatches->isNotEmpty();
+                                $varAvail = $varHasBatches ? (int) $varBatches->sum('remaining_quantity') : (int) ($variant->stock ?? 0);
+                                $varHasUnpriced = $varHasBatches && $varBatches->contains(fn ($b) => (float) $b->unit_cost <= 0);
+                                $varComplete = !$varHasUnpriced && ($variant->cost_price !== null && (float) $variant->cost_price > 0);
                             @endphp
-                            <div class="pcost-variant-row">
-                                <div class="min-w-0">
-                                    <span class="fw-semibold text-dark" style="font-size: 0.83rem;">{{ $cleanVarName }}</span>
-                                    @if(!empty($variant->sku))
-                                        <span class="pcost-sku-chip ms-1">{{ $variant->sku }}</span>
+                            <div class="pcost-variant-card {{ $varComplete ? 'is-complete' : 'is-missing' }}"
+                                 id="pcost-variant-card-{{ $variant->id }}">
+                                <div class="pcost-variant-card-header">
+                                    <div class="d-flex align-items-center gap-2 flex-wrap min-w-0">
+                                        <span class="pcost-status-pill {{ $varComplete ? 'is-ok' : 'is-todo' }}"
+                                              id="pcost-variant-badge-{{ $variant->id }}">
+                                            @if($varComplete)
+                                                <i class="fas fa-check-circle"></i> <span>Renseigné</span>
+                                            @else
+                                                <i class="fas fa-clock"></i> <span>À renseigner</span>
+                                            @endif
+                                        </span>
+                                        <span class="pcost-variant-name">{{ $cleanVarName }}</span>
+                                        @if(!empty($variant->sku))
+                                            <span class="pcost-sku-chip">{{ $variant->sku }}</span>
+                                        @endif
+                                        <span class="pcost-avail-pill {{ $varAvail > 0 ? 'has-stock' : 'no-stock' }}">
+                                            <strong>{{ $varAvail }} en stock</strong>
+                                        </span>
+                                        @if($varHasBatches)
+                                            <span class="pcost-meta-chip">
+                                                <i class="fas fa-layer-group"></i> {{ $varBatches->count() }} {{ $varBatches->count() > 1 ? 'arrivages' : 'arrivage' }}
+                                            </span>
+                                        @endif
+                                    </div>
+
+                                    @if(!$varHasBatches)
+                                        <div class="d-flex align-items-center gap-2">
+                                            <div class="input-group pcost-input-group pcost-variant-input-group">
+                                                <input type="number"
+                                                       step="0.01"
+                                                       min="0"
+                                                       inputmode="decimal"
+                                                       class="form-control pcost-number-input pcost-variant-input pcost-variant-primary-input"
+                                                       data-product-id="{{ $product->id }}"
+                                                       data-variant-id="{{ $variant->id }}"
+                                                       data-initial="{{ $variant->cost_price !== null ? number_format((float) $variant->cost_price, 2, '.', '') : '' }}"
+                                                       value="{{ $variant->cost_price !== null ? number_format((float) $variant->cost_price, 2, '.', '') : '' }}"
+                                                       placeholder="0.00"
+                                                       aria-label="Coût d'achat variante {{ $cleanVarName }}">
+                                                <span class="input-group-text pcost-currency-addon">DH</span>
+                                            </div>
+                                        </div>
                                     @endif
                                 </div>
-                                <div class="input-group pcost-input-group pcost-variant-input-group">
-                                    <input type="number"
-                                           step="0.01"
-                                           min="0"
-                                           inputmode="decimal"
-                                           class="form-control pcost-number-input pcost-variant-input"
-                                           data-product-id="{{ $product->id }}"
-                                           data-variant-id="{{ $variant->id }}"
-                                           data-initial="{{ $variant->cost_price !== null ? number_format((float) $variant->cost_price, 2, '.', '') : '' }}"
-                                           value="{{ $variant->cost_price !== null ? number_format((float) $variant->cost_price, 2, '.', '') : '' }}"
-                                           placeholder="0.00"
-                                           aria-label="Coût d'achat variante {{ $cleanVarName }}">
-                                    <span class="input-group-text pcost-currency-addon">DH</span>
+
+                                @if($varHasBatches)
+                                    <div class="pcost-variant-batches">
+                                        @foreach($varBatches as $batch)
+                                            @if($loop->index === 1)
+                                                @php
+                                                    $varOlderUnpriced = $varBatches->slice(1)->filter(fn ($b) => (float) $b->unit_cost <= 0)->count();
+                                                @endphp
+                                                <div class="pcost-older-toggle-row">
+                                                    <button type="button"
+                                                            class="pcost-toggle-batches-btn"
+                                                            id="pcost-toggle-batches-v-{{ $variant->id }}"
+                                                            data-total-count="{{ $varBatches->count() }}"
+                                                            onclick="toggleOlderBatches('v-{{ $variant->id }}')"
+                                                            aria-expanded="false"
+                                                            aria-controls="pcost-older-batches-v-{{ $variant->id }}">
+                                                        <i class="fas fa-layer-group"></i>
+                                                        <span class="pcost-toggle-label">Voir tous les arrivages et stocks ({{ $varBatches->count() }})</span>
+                                                        @if($varOlderUnpriced > 0)
+                                                            <span class="pcost-older-todo-pill">{{ $varOlderUnpriced }} à renseigner</span>
+                                                        @endif
+                                                        <i class="fas fa-chevron-down pcost-toggle-chevron"></i>
+                                                    </button>
+                                                </div>
+                                                <div class="pcost-older-batches d-none" id="pcost-older-batches-v-{{ $variant->id }}">
+                                            @endif
+
+                                            @include('product-costs.partials.batch-row', [
+                                                'batch' => $batch,
+                                                'product' => $product,
+                                                'isLatest' => ($loop->first && $varBatches->count() > 1),
+                                                'isVariantPrimary' => $loop->first,
+                                                'hideVariantChip' => true,
+                                            ])
+
+                                            @if($loop->last && $varBatches->count() > 1)
+                                                </div>
+                                            @endif
+                                        @endforeach
+                                    </div>
+                                @endif
+                            </div>
+                        @endforeach
+
+                        @if($batchesByVariant->has(0))
+                            @php $unassignedBatches = $batchesByVariant->get(0); @endphp
+                            <div class="pcost-variant-card">
+                                <div class="pcost-variant-card-header">
+                                    <div class="d-flex align-items-center gap-2 flex-wrap">
+                                        <span class="pcost-variant-name text-muted">Arrivages sans variante assignée</span>
+                                        <span class="pcost-meta-chip">{{ $unassignedBatches->count() }} {{ $unassignedBatches->count() > 1 ? 'lots' : 'lot' }}</span>
+                                    </div>
+                                </div>
+                                <div class="pcost-variant-batches">
+                                    @foreach($unassignedBatches as $batch)
+                                        @include('product-costs.partials.batch-row', [
+                                            'batch' => $batch,
+                                            'product' => $product,
+                                            'isLatest' => false,
+                                            'isVariantPrimary' => false,
+                                            'hideVariantChip' => true,
+                                        ])
+                                    @endforeach
                                 </div>
                             </div>
+                        @endif
+                    </div>
+                @elseif($hasBatches)
+                    {{-- Simple Product Per-Arrivage List: Latest Arrivage shown by default; older arrivages behind toggle button --}}
+                    <div class="pcost-batches-list">
+                        @foreach($batches as $batch)
+                            @if($loop->index === 1)
+                                @php
+                                    $olderUnpricedCount = $batches->slice(1)->filter(fn ($b) => (float) $b->unit_cost <= 0)->count();
+                                @endphp
+                                <div class="pcost-older-toggle-row">
+                                    <button type="button"
+                                            class="pcost-toggle-batches-btn"
+                                            id="pcost-toggle-batches-{{ $product->id }}"
+                                            data-total-count="{{ $batches->count() }}"
+                                            onclick="toggleOlderBatches('{{ $product->id }}')"
+                                            aria-expanded="false"
+                                            aria-controls="pcost-older-batches-{{ $product->id }}">
+                                        <i class="fas fa-layer-group"></i>
+                                        <span class="pcost-toggle-label">Voir tous les arrivages et stocks ({{ $batches->count() }})</span>
+                                        @if($olderUnpricedCount > 0)
+                                            <span class="pcost-older-todo-pill">{{ $olderUnpricedCount }} à renseigner</span>
+                                        @endif
+                                        <i class="fas fa-chevron-down pcost-toggle-chevron"></i>
+                                    </button>
+                                </div>
+                                <div class="pcost-older-batches d-none" id="pcost-older-batches-{{ $product->id }}">
+                            @endif
+
+                            @include('product-costs.partials.batch-row', [
+                                'batch' => $batch,
+                                'product' => $product,
+                                'isLatest' => ($loop->first && $batches->count() > 1),
+                                'isVariantPrimary' => false,
+                                'hideVariantChip' => false,
+                            ])
+
+                            @if($loop->last && $batches->count() > 1)
+                                </div>
+                            @endif
                         @endforeach
                     </div>
                 @endif

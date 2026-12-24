@@ -441,6 +441,27 @@
             flex-shrink: 0;
         }
     }
+    .order-repeat-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        font-size: 0.67rem;
+        font-weight: 800;
+        padding: 2px 8px;
+        border-radius: 999px !important;
+        line-height: 1.25;
+        white-space: nowrap;
+    }
+    .order-repeat-badge.is-returning {
+        background: #eff6ff;
+        color: #1d4ed8;
+        border: 1px solid #bfdbfe;
+    }
+    .order-repeat-badge.is-vip {
+        background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%);
+        color: #92400e;
+        border: 1px solid #f59e0b;
+    }
 </style>
 @endpush
 
@@ -1370,6 +1391,7 @@
                 'showChannelBadge' => $isAllChannel,
                 'canViewBenefit' => $canViewBenefit ?? false,
                 'orderBenefit' => ($orderBenefits ?? [])[$order->id] ?? null,
+                'priorOrderCount' => ($priorOrderCounts ?? [])[$order->id] ?? 0,
             ])
         @empty
             <div class="text-center py-5 bg-white rounded-4 border p-4 shadow-sm">
@@ -1517,6 +1539,18 @@
                                 <div class="min-w-0">
                                     <div class="d-flex align-items-center gap-1.5 flex-wrap">
                                         <span class="fw-bold {{ $order->is_blacklisted ? 'text-danger' : 'text-dark' }}" style="font-size: 0.92rem; {{ $order->is_blacklisted ? 'color: #dc2626 !important;' : '' }}">{{ $order->customer_name ?: 'Client invité' }}</span>
+                                        @php $priorCount = (int) (($priorOrderCounts ?? [])[$order->id] ?? 0); @endphp
+                                        @if($priorCount === 1)
+                                            <span class="order-repeat-badge is-returning" title="Ce client a déjà passé 1 commande précédente">
+                                                <i class="fas fa-user-check"></i>
+                                                <span>Déjà client</span>
+                                            </span>
+                                        @elseif($priorCount > 1)
+                                            <span class="order-repeat-badge is-vip" title="Ce client a déjà passé {{ $priorCount }} commandes précédentes">
+                                                <i class="fas fa-crown"></i>
+                                                <span>Fidèle · {{ $priorCount + 1 }} cmds</span>
+                                            </span>
+                                        @endif
                                         @if($order->is_blacklisted)
                                             <span class="badge bg-danger text-white border border-danger-subtle fw-bold d-none" style="font-size: 0.68rem; padding: 2px 7px;" title="Client sur liste noire : {{ $order->blacklist_reason ?: 'Sans motif spécifié' }}">
                                                 <i class="fas fa-ban me-1"></i>Liste Noire

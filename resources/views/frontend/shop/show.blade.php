@@ -1652,6 +1652,45 @@
         </div>
         @endif
 
+        @php
+            $productArticles = $product->articles()
+                ->published()
+                ->orderByDesc('published_at')
+                ->limit(3)
+                ->get();
+        @endphp
+        @if($productArticles->isNotEmpty())
+            <div class="pdp-section-card mt-4">
+                <h2 class="pdp-section-title">
+                    <i class="fas fa-newspaper me-2 text-accent"></i>
+                    Tests &amp; Articles sur ce produit <span class="pdp-section-count">({{ $productArticles->count() }})</span>
+                </h2>
+                <div class="row g-3">
+                    @foreach($productArticles as $pArt)
+                        <div class="col-md-4">
+                            <a href="{{ route('articles.public.show', $pArt->slug) }}" class="card h-100 border rounded-3 text-decoration-none overflow-hidden bg-white">
+                                <div class="bg-light p-2 d-flex align-items-center justify-content-center" style="height: 130px;">
+                                    <img src="{{ $pArt->image_url }}" alt="{{ $pArt->title }}" style="max-width: 100%; max-height: 114px; object-fit: contain;" loading="lazy">
+                                </div>
+                                <div class="card-body p-3">
+                                    <div class="d-flex align-items-center gap-2 mb-1">
+                                        @if($pArt->category)
+                                            <span class="badge bg-light text-dark border" style="font-size: 0.68rem;">{{ $pArt->category }}</span>
+                                        @endif
+                                        @if($pArt->review_rating)
+                                            <span class="badge bg-warning text-dark" style="font-size: 0.68rem;">★ {{ number_format((float) $pArt->review_rating, 1) }}/5</span>
+                                        @endif
+                                    </div>
+                                    <div class="fw-bold text-dark small mb-1" style="line-height: 1.35;">{{ $pArt->title }}</div>
+                                    <div class="text-danger fw-bold" style="font-size: 0.75rem;">Lire le test <i class="fas fa-arrow-right ms-1"></i></div>
+                                </div>
+                            </a>
+                        </div>
+                    @endforeach
+                </div>
+            </div>
+        @endif
+
         {{-- REVIEWS --}}
         <div class="row g-4 mt-4">
             <div class="col-lg-8">

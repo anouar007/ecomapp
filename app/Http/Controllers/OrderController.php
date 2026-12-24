@@ -386,7 +386,125 @@ class OrderController extends Controller
             $stats['benefit_revenue'] = $filteredBenefit['revenue'];
         }
 
-        return view('orders.index', compact('orders', 'stats', 'stores', 'staffUsers', 'channel', 'indexRoute', 'canViewBenefit', 'orderBenefits'));
+        $priorOrderCounts = $this->computePriorOrderCounts($orders->getCollection());
+
+        return view('orders.index', compact('orders', 'stats', 'stores', 'staffUsers', 'channel', 'indexRoute', 'canViewBenefit', 'orderBenefits', 'priorOrderCounts'));
+    }
+
+    /**
+     * Compute how many prior regular orders each order's customer already placed before that order.
+     *
+     * @return array<int, int>
+     */
+    protected function computePriorOrderCounts($orders): array
+    {
+        if ($orders->isEmpty()) {
+            return [];
+        }
+
+        $normalizePhone = static function (?string $phone): ?string {
+            $digits = preg_replace('/\D+/', '', (string) $phone);
+            if (strlen($digits) < 8) {
+                return null;
+            }
+            return strlen($digits) > 9 ? substr($digits, -9) : $digits;
+        };
+
+        $userIds = [];
+        $phones = [];
+        $emails = [];
+
+        foreach ($orders as $o) {
+            if (!empty($o->user_id)) {
+                $userIds[] = (int) $o->user_id;
+            }
+            $np = $normalizePhone($o->customer_phone);
+            if ($np !== null) {
+                $phones[] = $np;
+            }
+            $em = strtolower(trim((string) $o->customer_email));
+            if ($em !== '') {
+                $emails[] = $em;
+            }
+        }
+
+        $userIds = array_values(array_unique($userIds));
+        $phones = array_values(array_unique($phones));
+        $emails = array_values(array_unique($emails));
+
+        if (empty($userIds) && empty($phones) && empty($emails)) {
+            return [];
+        }
+
+        $candidates = Order::regularOrders()
+            ->select(['id', 'user_id', 'customer_phone', 'customer_email', 'created_at'])
+            ->where(function ($q) use ($userIds, $phones, $emails) {
+                if (!empty($userIds)) {
+                    $q->orWhereIn('user_id', $userIds);
+                }
+                if (!empty($emails)) {
+                    $q->orWhereIn(DB::raw('LOWER(TRIM(customer_email))'), $emails);
+                }
+                foreach ($phones as $ph) {
+                    $q->orWhere('customer_phone', 'like', '%' . $ph);
+                }
+            })
+            ->get();
+
+        $byUser = [];
+        $byPhone = [];
+        $byEmail = [];
+
+        foreach ($candidates as $c) {
+            $entry = [
+                'id' => (int) $c->id,
+                'ts' => $c->created_at ? $c->created_at->getTimestamp() : 0,
+            ];
+            if (!empty($c->user_id)) {
+                $byUser[(int) $c->user_id][$entry['id']] = $entry;
+            }
+            $np = $normalizePhone($c->customer_phone);
+            if ($np !== null) {
+                $byPhone[$np][$entry['id']] = $entry;
+            }
+            $em = strtolower(trim((string) $c->customer_email));
+            if ($em !== '') {
+                $byEmail[$em][$entry['id']] = $entry;
+            }
+        }
+
+        $result = [];
+        foreach ($orders as $o) {
+            $matched = [];
+            if (!empty($o->user_id) && isset($byUser[(int) $o->user_id])) {
+                $matched += $byUser[(int) $o->user_id];
+            }
+            $np = $normalizePhone($o->customer_phone);
+            if ($np !== null && isset($byPhone[$np])) {
+                $matched += $byPhone[$np];
+            }
+            $em = strtolower(trim((string) $o->customer_email));
+            if ($em !== '' && isset($byEmail[$em])) {
+                $matched += $byEmail[$em];
+            }
+
+            $curId = (int) $o->id;
+            $curTs = $o->created_at ? $o->created_at->getTimestamp() : 0;
+            $priorCount = 0;
+
+            foreach ($matched as $mId => $m) {
+                if ($mId === $curId) {
+                    continue;
+                }
+                if ($m['ts'] < $curTs || ($m['ts'] === $curTs && $mId < $curId)) {
+                    $priorCount++;
+                }
+            }
+
+            $result[$curId] = $priorCount;
+        }
+
+        return $result;
     }
 
     /**

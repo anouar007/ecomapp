@@ -334,7 +334,7 @@
             <div class="col-md-6 col-lg-4">
                 <div class="about-category-card">
                     <div class="about-cat-img-wrap">
-                        <img src="{{ asset('images/camera/cat_cameras.jpg') }}" alt="Caméras et Boîtiers" width="400" height="180" class="about-cat-img" onerror="this.onerror=null; this.src='{{ asset('images/camera/hero_winashop.jpg') }}';">
+                        <img src="{{ asset('images/about/cat-cameras.jpg') }}" alt="Caméras et Boîtiers" width="400" height="180" class="about-cat-img" style="object-fit: cover;" onerror="this.onerror=null; this.src='{{ asset('images/camera/cat_cameras.jpg') }}';">
                         <span class="about-cat-badge">Sony · Canon · Nikon · Fuji</span>
                     </div>
                     <div class="about-cat-body">
@@ -354,7 +354,7 @@
             <div class="col-md-6 col-lg-4">
                 <div class="about-category-card">
                     <div class="about-cat-img-wrap">
-                        <img src="{{ asset('images/camera/hero_lens_optics.jpg') }}" alt="Objectifs & Optiques" width="400" height="180" class="about-cat-img" onerror="this.onerror=null; this.src='{{ asset('images/camera/cat_cameras.jpg') }}';">
+                        <img src="{{ asset('images/about/cat-lenses.jpg') }}" alt="Objectifs & Optiques" width="400" height="180" class="about-cat-img" style="object-fit: cover;" onerror="this.onerror=null; this.src='{{ asset('images/camera/cat_cameras.jpg') }}';">
                         <span class="about-cat-badge">Primes · Zooms · Filtres ND</span>
                     </div>
                     <div class="about-cat-body">
@@ -374,7 +374,7 @@
             <div class="col-md-6 col-lg-4">
                 <div class="about-category-card">
                     <div class="about-cat-img-wrap">
-                        <img src="{{ asset('images/camera/cat_lighting.jpg') }}" alt="Éclairage et Studio" width="400" height="180" class="about-cat-img" onerror="this.onerror=null; this.src='{{ asset('images/camera/banner_studio_lighting.jpg') }}';">
+                        <img src="{{ asset('images/about/cat-lighting.jpg') }}" alt="Éclairage et Studio" width="400" height="180" class="about-cat-img" style="object-fit: cover;" onerror="this.onerror=null; this.src='{{ asset('images/camera/cat_lighting.jpg') }}';">
                         <span class="about-cat-badge">Amaran · Nicefoto · Softboxes</span>
                     </div>
                     <div class="about-cat-body">
@@ -394,7 +394,7 @@
             <div class="col-md-6 col-lg-4">
                 <div class="about-category-card">
                     <div class="about-cat-img-wrap">
-                        <img src="{{ asset('images/camera/cat_audio.jpg') }}" alt="Son et Podcast" width="400" height="180" class="about-cat-img" onerror="this.onerror=null; this.src='{{ asset('images/camera/banner_mic_sound.jpg') }}';">
+                        <img src="{{ asset('images/about/cat-audio.jpg') }}" alt="Son et Podcast" width="400" height="180" class="about-cat-img" style="object-fit: cover;" onerror="this.onerror=null; this.src='{{ asset('images/camera/cat_audio.jpg') }}';">
                         <span class="about-cat-badge">Micros HF · Podcast · Studio</span>
                     </div>
                     <div class="about-cat-body">
@@ -414,7 +414,7 @@
             <div class="col-md-6 col-lg-4">
                 <div class="about-category-card">
                     <div class="about-cat-img-wrap">
-                        <img src="{{ asset('images/camera/cat_gimbals.jpg') }}" alt="Stabilisateurs & Trépieds" width="400" height="180" class="about-cat-img" onerror="this.onerror=null; this.src='{{ asset('images/camera/hero_cinema_rig.jpg') }}';">
+                        <img src="{{ asset('images/about/cat-gimbals.jpg') }}" alt="Stabilisateurs & Trépieds" width="400" height="180" class="about-cat-img" style="object-fit: cover;" onerror="this.onerror=null; this.src='{{ asset('images/camera/cat_gimbals.jpg') }}';">
                         <span class="about-cat-badge">DJI Ronin · Manbily · Carbone</span>
                     </div>
                     <div class="about-cat-body">
@@ -434,7 +434,7 @@
             <div class="col-md-6 col-lg-4">
                 <div class="about-category-card">
                     <div class="about-cat-img-wrap">
-                        <img src="{{ asset('images/camera/shop_hero_banner.jpg') }}" alt="Accessoires & Occasion" width="400" height="180" class="about-cat-img" onerror="this.onerror=null; this.src='{{ asset('images/camera/cat_cameras.jpg') }}';">
+                        <img src="{{ asset('images/about/cat-accessories.jpg') }}" alt="Accessoires & Occasion" width="400" height="180" class="about-cat-img" style="object-fit: cover;" onerror="this.onerror=null; this.src='{{ asset('images/camera/cat_cameras.jpg') }}';">
                         <span class="about-cat-badge">V-Mount · SD V90 · Occasion</span>
                     </div>
                     <div class="about-cat-body">

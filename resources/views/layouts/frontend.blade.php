@@ -3110,6 +3110,7 @@
                     <nav class="d-none d-lg-flex align-items-center gap-3 gap-xl-4 ms-1 flex-nowrap">
                         <a href="{{ route('home') }}" class="nav-link-item text-decoration-none fw-bold {{ request()->routeIs('home') ? 'text-dark active' : 'text-secondary' }}" style="font-size: 13.5px; letter-spacing: 0.5px; white-space: nowrap;">ACCUEIL</a>
                         <a href="{{ route('shop.index') }}" class="nav-link-item text-decoration-none fw-bold {{ request()->routeIs('shop.*') && !request('category') ? 'text-dark active' : 'text-secondary' }}" style="font-size: 13.5px; letter-spacing: 0.5px; white-space: nowrap;">BOUTIQUE</a>
+                        <a href="{{ route('articles.public.index') }}" class="nav-link-item text-decoration-none fw-bold {{ request()->routeIs('articles.public.*') ? 'text-dark active' : 'text-secondary' }}" style="font-size: 13.5px; letter-spacing: 0.5px; white-space: nowrap;">ARTICLES</a>
                         <a href="{{ route('about') }}" class="nav-link-item text-decoration-none fw-bold {{ request()->routeIs('about') ? 'text-dark active' : 'text-secondary' }}" style="font-size: 13.5px; letter-spacing: 0.5px; white-space: nowrap;">À PROPOS</a>
                         <a href="{{ route('contact') }}" class="nav-link-item text-decoration-none fw-bold {{ request()->routeIs('contact') ? 'text-dark active' : 'text-secondary' }}" style="font-size: 13.5px; letter-spacing: 0.5px; white-space: nowrap;">CONTACT</a>
                     </nav>
@@ -3244,6 +3245,7 @@
             <nav class="d-flex flex-column gap-2">
                 <a href="{{ route('home') }}" class="nav-link py-2 px-3 rounded fw-bold text-dark text-decoration-none {{ request()->routeIs('home') ? 'active text-danger' : '' }}" style="{{ request()->routeIs('home') ? 'background-color: #dcdcdc !important;' : '' }}">ACCUEIL</a>
                 <a href="{{ route('shop.index') }}" class="nav-link py-2 px-3 rounded fw-bold text-dark text-decoration-none {{ request()->routeIs('shop.*') && !request('category') ? 'active text-danger' : '' }}" style="{{ request()->routeIs('shop.*') && !request('category') ? 'background-color: #dcdcdc !important;' : '' }}">BOUTIQUE</a>
+                <a href="{{ route('articles.public.index') }}" class="nav-link py-2 px-3 rounded fw-bold text-dark text-decoration-none {{ request()->routeIs('articles.public.*') ? 'active text-danger' : '' }}" style="{{ request()->routeIs('articles.public.*') ? 'background-color: #dcdcdc !important;' : '' }}">ARTICLES</a>
                 <a href="{{ route('about') }}" class="nav-link py-2 px-3 rounded fw-bold text-dark text-decoration-none {{ request()->routeIs('about') ? 'active text-danger' : '' }}" style="{{ request()->routeIs('about') ? 'background-color: #dcdcdc !important;' : '' }}">À PROPOS</a>
                 <a href="{{ route('contact') }}" class="nav-link py-2 px-3 rounded fw-bold text-dark text-decoration-none {{ request()->routeIs('contact') ? 'active text-danger' : '' }}" style="{{ request()->routeIs('contact') ? 'background-color: #dcdcdc !important;' : '' }}">CONTACT</a>
             </nav>
@@ -3872,6 +3874,7 @@
                     <p class="fw-bold text-white mb-4 text-uppercase ls-1 h6">{{ __('Shop') }}</p>
                     <ul class="list-unstyled">
                         <li><a href="{{ route('shop.index') }}" class="footer-link small">{{ __('Featured Products') }}</a></li>
+                        <li><a href="{{ route('articles.public.index') }}" class="footer-link small">Articles & Actualités</a></li>
                         <li><a href="{{ route('about') }}" class="footer-link small">{{ __('About') }} {{ setting('app_name', 'WINA SHOP') }}</a></li>
                         <li><a href="{{ route('contact') }}" class="footer-link small">{{ __('Contact & Showroom') }}</a></li>
                     </ul>

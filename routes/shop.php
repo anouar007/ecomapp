@@ -23,6 +23,10 @@ Route::get('/a-propos', function() { return redirect()->route('about'); });
 Route::get('/contact', [\App\Http\Controllers\HomeController::class, 'contact'])->name('contact');
 Route::post('/contact', [\App\Http\Controllers\HomeController::class, 'sendContact'])->middleware('throttle:10,1')->name('contact.send');
 
+// Articles / Blog & Actualités (Public SEO)
+Route::get('/articles', [\App\Http\Controllers\ArticleController::class, 'publicIndex'])->name('articles.public.index');
+Route::get('/articles/{slug}', [\App\Http\Controllers\ArticleController::class, 'publicShow'])->name('articles.public.show');
+
 // Shop & Products
 Route::get('/shop', [\App\Http\Controllers\ShopController::class, 'index'])->middleware('throttle:90,1')->name('shop.index');
 Route::get('/shop/search/live', [\App\Http\Controllers\ShopController::class, 'liveSearch'])->middleware('throttle:90,1')->name('shop.search.live');
@@ -85,5 +89,5 @@ Route::post('/presence/leave', function(\Illuminate\Http\Request $request) {
 
 // Dynamic Frontend Pages (Catch-all)
 Route::get('/{slug?}', [\App\Http\Controllers\FrontendController::class, 'show'])
-    ->where('slug', '^(?!api|dashboard|pos|products|product-costs|categories|orders|devis-requests|checkout-upsell|invoices|customers|inventory|coupons|roles|permissions|users|activity-logs|settings|my-account|login|register|logout).*')
+    ->where('slug', '^(?!api|dashboard|pos|products|product-costs|categories|orders|devis-requests|checkout-upsell|invoices|customers|inventory|coupons|roles|permissions|users|activity-logs|settings|articles|my-account|login|register|logout).*')
     ->name('frontend.page');

@@ -351,6 +351,65 @@
         border-color: #111827;
         color: #ffffff;
     }
+    .pcost-latest-badge {
+        font-size: 0.65rem;
+        font-weight: 700;
+        padding: 2px 7px;
+        border-radius: 999px !important;
+        background: #eff6ff;
+        color: #1d4ed8;
+        border: 1px solid #bfdbfe;
+        white-space: nowrap;
+    }
+    .pcost-older-toggle-row {
+        display: flex;
+        align-items: center;
+        justify-content: flex-start;
+    }
+    .pcost-toggle-batches-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        padding: 5px 12px;
+        border-radius: 999px !important;
+        border: 1px solid #cbd5e1;
+        background: #ffffff;
+        color: #334155;
+        font-size: 0.75rem;
+        font-weight: 700;
+        cursor: pointer;
+        transition: all 0.15s ease;
+    }
+    .pcost-toggle-batches-btn:hover {
+        background: #f1f5f9;
+        border-color: #94a3b8;
+        color: #0f172a;
+    }
+    .pcost-toggle-batches-btn[aria-expanded="true"] {
+        background: #0f172a;
+        border-color: #0f172a;
+        color: #ffffff;
+    }
+    .pcost-toggle-batches-btn[aria-expanded="true"] .pcost-toggle-chevron {
+        transform: rotate(180deg);
+    }
+    .pcost-toggle-chevron {
+        font-size: 0.68rem;
+        transition: transform 0.15s ease;
+    }
+    .pcost-older-todo-pill {
+        font-size: 0.66rem;
+        font-weight: 700;
+        padding: 1px 7px;
+        border-radius: 999px !important;
+        background: #fef3c7;
+        color: #b45309;
+    }
+    .pcost-older-batches {
+        display: flex;
+        flex-direction: column;
+        gap: 7px;
+    }
 
     .pcost-entry-side {
         flex-shrink: 0;
@@ -420,23 +479,51 @@
         color: #0f172a;
     }
 
-    .pcost-variants-box {
+    .pcost-variants-list {
         margin-top: 10px;
         padding-top: 10px;
         border-top: 1px dashed #e5e7eb;
-        display: grid;
-        grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+        display: flex;
+        flex-direction: column;
+        gap: 9px;
+    }
+    .pcost-variant-card {
+        padding: 10px 12px;
+        border-radius: 12px;
+        background: #f8fafc;
+        border: 1px solid #e2e8f0;
+        display: flex;
+        flex-direction: column;
         gap: 8px;
     }
-    .pcost-variant-row {
+    .pcost-variant-card.is-missing {
+        border-left: 3px solid #f59e0b;
+    }
+    .pcost-variant-card.is-complete {
+        border-left: 3px solid #10b981;
+    }
+    .pcost-variant-card-header {
         display: flex;
         align-items: center;
         justify-content: space-between;
         gap: 10px;
-        padding: 7px 10px;
-        border-radius: 9px;
-        background: #f8fafc;
-        border: 1px solid #eceef2;
+        flex-wrap: wrap;
+    }
+    .pcost-variant-name {
+        font-size: 0.85rem;
+        font-weight: 700;
+        color: #0f172a;
+    }
+    .pcost-variant-batches {
+        display: flex;
+        flex-direction: column;
+        gap: 7px;
+    }
+    .pcost-variant-batches .pcost-batch-row {
+        background: #ffffff;
+    }
+    .pcost-variant-batches .pcost-batch-row.is-unpriced {
+        background: #fffbeb;
     }
     .pcost-variant-input-group {
         width: 148px;
@@ -755,6 +842,20 @@
                     vInp.value = formatted;
                     vInp.dataset.initial = formatted;
                 }
+                var vCard = document.getElementById('pcost-variant-card-' + v.id);
+                var vBadge = document.getElementById('pcost-variant-badge-' + v.id);
+                var vHasUnpricedBatch = vCard ? vCard.querySelectorAll('.pcost-batch-row.is-unpriced').length > 0 : false;
+                var vOk = !vHasUnpricedBatch && v.cost_price !== null && v.cost_price !== undefined && Number(v.cost_price) > 0;
+                if (vCard) {
+                    vCard.classList.toggle('is-complete', vOk);
+                    vCard.classList.toggle('is-missing', !vOk);
+                }
+                if (vBadge) {
+                    vBadge.className = 'pcost-status-pill ' + (vOk ? 'is-ok' : 'is-todo');
+                    vBadge.innerHTML = vOk
+                        ? '<i class="fas fa-check-circle"></i> <span>Renseigné</span>'
+                        : '<i class="fas fa-clock"></i> <span>À renseigner</span>';
+                }
             });
         }
 
@@ -796,28 +897,32 @@
     function collectCardPayload(productId) {
         var card = document.getElementById('pcost-card-' + productId);
         if (!card) return null;
-        var hasBatches = card.dataset.hasBatches === '1';
-        var hasVariants = card.dataset.hasVariants === '1';
+        var batchInputs = card.querySelectorAll('.pcost-batch-input');
+        var variantInputs = card.querySelectorAll('.pcost-variant-input');
 
-        if (hasBatches) {
-            var batchCosts = {};
-            card.querySelectorAll('.pcost-batch-input').forEach(function (bInp) {
-                var bid = bInp.dataset.batchId;
-                var raw = String(bInp.value ?? '').trim();
-                batchCosts[bid] = raw === '' ? 0 : parseFloat(raw);
-            });
-            return { product_id: Number(productId), batch_costs: batchCosts };
+        if (batchInputs.length > 0 || variantInputs.length > 0) {
+            var payload = { product_id: Number(productId) };
+            if (batchInputs.length > 0) {
+                var batchCosts = {};
+                batchInputs.forEach(function (bInp) {
+                    var bid = bInp.dataset.batchId;
+                    var raw = String(bInp.value ?? '').trim();
+                    batchCosts[bid] = raw === '' ? 0 : parseFloat(raw);
+                });
+                payload.batch_costs = batchCosts;
+            }
+            if (variantInputs.length > 0) {
+                var variantCosts = {};
+                variantInputs.forEach(function (vInp) {
+                    var vid = vInp.dataset.variantId;
+                    var raw = String(vInp.value ?? '').trim();
+                    variantCosts[vid] = raw === '' ? null : parseFloat(raw);
+                });
+                payload.variant_costs = variantCosts;
+            }
+            return payload;
         }
 
-        if (hasVariants) {
-            var variantCosts = {};
-            card.querySelectorAll('.pcost-variant-input').forEach(function (vInp) {
-                var vid = vInp.dataset.variantId;
-                var raw = String(vInp.value ?? '').trim();
-                variantCosts[vid] = raw === '' ? null : parseFloat(raw);
-            });
-            return { product_id: Number(productId), variant_costs: variantCosts };
-        }
         var inp = document.getElementById('pcost-input-' + productId);
         var rawVal = inp ? String(inp.value ?? '').trim() : '';
         return { product_id: Number(productId), cost_price: rawVal === '' ? null : parseFloat(rawVal) };
@@ -870,7 +975,9 @@
             showPcostToast('success', data.message || 'Arrivage enregistré');
 
             if (focusNextOnSuccess) {
-                var allInputs = Array.from(document.querySelectorAll('#pcostListContainer .pcost-number-input'));
+                var allInputs = Array.from(document.querySelectorAll('#pcostListContainer .pcost-number-input')).filter(function (el) {
+                    return el.offsetParent !== null;
+                });
                 var idx = allInputs.indexOf(bInp);
                 if (idx >= 0 && idx + 1 < allInputs.length) {
                     allInputs[idx + 1].focus();
@@ -887,10 +994,26 @@
         }
     };
 
+    window.toggleOlderBatches = function (key) {
+        var box = document.getElementById('pcost-older-batches-' + key);
+        var btn = document.getElementById('pcost-toggle-batches-' + key);
+        if (!box || !btn) return;
+        var isHidden = box.classList.contains('d-none');
+        box.classList.toggle('d-none', !isHidden);
+        btn.setAttribute('aria-expanded', isHidden ? 'true' : 'false');
+        var label = btn.querySelector('.pcost-toggle-label');
+        if (label) {
+            var totalCount = btn.dataset.totalCount || '';
+            label.textContent = isHidden
+                ? 'Masquer les autres arrivages'
+                : ('Voir tous les arrivages et stocks (' + totalCount + ')');
+        }
+    };
+
     window.copyFirstVariantCost = function (productId) {
         var card = document.getElementById('pcost-card-' + productId);
         if (!card) return;
-        var inputs = Array.from(card.querySelectorAll('.pcost-variant-input'));
+        var inputs = Array.from(card.querySelectorAll('.pcost-variant-primary-input'));
         if (inputs.length < 2) return;
         var firstNonEmpty = inputs.find(function (i) { return String(i.value || '').trim() !== ''; }) || inputs[0];
         var val = firstNonEmpty.value;
@@ -936,7 +1059,9 @@
             showPcostToast('success', 'Coût d\'achat enregistré');
 
             if (focusNextOnSuccess) {
-                var allInputs = Array.from(document.querySelectorAll('#pcostListContainer .pcost-number-input'));
+                var allInputs = Array.from(document.querySelectorAll('#pcostListContainer .pcost-number-input')).filter(function (el) {
+                    return el.offsetParent !== null;
+                });
                 var activeEl = document.activeElement;
                 var idx = allInputs.indexOf(activeEl);
                 if (idx >= 0 && idx + 1 < allInputs.length) {

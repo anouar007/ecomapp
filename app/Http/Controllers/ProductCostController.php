@@ -132,6 +132,7 @@ class ProductCostController extends Controller
                     'status',
                 ])
                 ->with(['store:id,name', 'variant:id,name,sku'])
+                ->reorder()
                 ->orderByDesc('arrived_at')
                 ->orderByDesc('id');
             },
@@ -175,7 +176,7 @@ class ProductCostController extends Controller
         $updatedBatch = $fifoService->updateBatchUnitCost($stockBatch, (float) $validated['unit_cost']);
         $product = Product::with([
             'variants' => fn ($q) => $q->select(['id', 'product_id', 'cost_price'])->orderBy('sort_order')->orderBy('id'),
-            'stockBatches' => fn ($q) => $q->select(['id', 'product_id', 'variant_id', 'unit_cost', 'remaining_quantity'])->orderByDesc('arrived_at')->orderByDesc('id'),
+            'stockBatches' => fn ($q) => $q->select(['id', 'product_id', 'variant_id', 'unit_cost', 'remaining_quantity'])->reorder()->orderByDesc('arrived_at')->orderByDesc('id'),
         ])->findOrFail($updatedBatch->product_id);
 
         if ($oldUnitCost !== round((float) $updatedBatch->unit_cost, 2) && class_exists(ActivityLog::class)) {
@@ -355,7 +356,7 @@ class ProductCostController extends Controller
 
             $fresh = $product->fresh([
                 'variants' => fn ($q) => $q->select(['id', 'product_id', 'cost_price'])->orderBy('sort_order')->orderBy('id'),
-                'stockBatches' => fn ($q) => $q->select(['id', 'product_id', 'variant_id', 'unit_cost', 'remaining_quantity'])->orderByDesc('arrived_at')->orderByDesc('id'),
+                'stockBatches' => fn ($q) => $q->select(['id', 'product_id', 'variant_id', 'unit_cost', 'remaining_quantity'])->reorder()->orderByDesc('arrived_at')->orderByDesc('id'),
             ]);
             $freshCost = $fresh->cost_price !== null ? round((float) $fresh->cost_price, 2) : null;
 

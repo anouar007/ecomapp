@@ -57,6 +57,42 @@
     <lastmod>{{ now()->toAtomString() }}</lastmod>
   </url>
 
+  {{-- Articles / Blog Index --}}
+  @php $articlesIndexUrl = $siteUrl . '/articles'; @endphp
+  <url>
+    <loc>{{ $articlesIndexUrl }}</loc>
+    <xhtml:link rel="alternate" hreflang="fr-MA" href="{{ $articlesIndexUrl }}"/>
+    <xhtml:link rel="alternate" hreflang="ar-MA" href="{{ $articlesIndexUrl }}"/>
+    <xhtml:link rel="alternate" hreflang="en-MA" href="{{ $articlesIndexUrl }}"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="{{ $articlesIndexUrl }}"/>
+    <changefreq>daily</changefreq>
+    <priority>0.85</priority>
+    <lastmod>{{ now()->toAtomString() }}</lastmod>
+  </url>
+
+  {{-- Published Articles --}}
+  @if(isset($articles))
+  @foreach($articles as $article)
+  @php $artUrl = $siteUrl . '/articles/' . $article->slug; @endphp
+  <url>
+    <loc>{{ $artUrl }}</loc>
+    <xhtml:link rel="alternate" hreflang="fr-MA" href="{{ $artUrl }}"/>
+    <xhtml:link rel="alternate" hreflang="ar-MA" href="{{ $artUrl }}"/>
+    <xhtml:link rel="alternate" hreflang="en-MA" href="{{ $artUrl }}"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="{{ $artUrl }}"/>
+    <changefreq>weekly</changefreq>
+    <priority>0.80</priority>
+    <lastmod>{{ ($article->updated_at ?? $article->published_at ?? now())->toAtomString() }}</lastmod>
+    @if(!empty($article->featured_image))
+    <image:image>
+      <image:loc>{{ $article->image_url }}</image:loc>
+      <image:title>{{ $article->title }}</image:title>
+    </image:image>
+    @endif
+  </url>
+  @endforeach
+  @endif
+
   {{-- Category Pages --}}
   @foreach($categories as $category)
   @if($category->slug)

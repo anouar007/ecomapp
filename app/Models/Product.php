@@ -1002,6 +1002,14 @@ class Product extends Model
     }
 
     /**
+     * Get editorial review & guide articles linked to this product.
+     */
+    public function articles()
+    {
+        return $this->belongsToMany(Article::class, 'article_product')->withTimestamps();
+    }
+
+    /**
      * Get all variants for this product.
      */
     public function variants()
