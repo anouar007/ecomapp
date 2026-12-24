@@ -123,24 +123,6 @@
       <image:caption>{{ htmlspecialchars($product->name . ' au Maroc — Achat, Prix & Garantie WINA SHOP Casablanca | شراء ' . $product->name . ' في المغرب | Buy ' . $product->name . ' Morocco', ENT_XML1, 'UTF-8') }}</image:caption>
     </image:image>
     @endif
-
-    {{-- Additional Gallery Images --}}
-    @if($product->relationLoaded('images') && $product->images)
-    @foreach($product->images->take(4) as $galImg)
-    @if(!empty($galImg->image_path))
-    @php
-      $galUrl = str_starts_with($galImg->image_path, 'http') 
-        ? preg_replace('#^https?://[^/]+#', $siteUrl, $galImg->image_path)
-        : ($siteUrl . '/storage/' . ltrim($galImg->image_path, '/'));
-    @endphp
-    <image:image>
-      <image:loc>{{ $galUrl }}</image:loc>
-      <image:title>{{ htmlspecialchars($product->name . ' - Vue détaillée', ENT_XML1, 'UTF-8') }}</image:title>
-      <image:caption>{{ htmlspecialchars($product->name . ' matériel professionnel garanti au Maroc', ENT_XML1, 'UTF-8') }}</image:caption>
-    </image:image>
-    @endif
-    @endforeach
-    @endif
   </url>
   @endforeach
 

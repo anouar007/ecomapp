@@ -1183,6 +1183,7 @@
         height: auto !important;
         min-height: 0 !important;
         aspect-ratio: 16 / 9 !important;
+        border: none !important;
         background-color: #0b0f19;
     }
     .hero-winashop-section .hero-main-swiper,
@@ -1219,6 +1220,7 @@
         height: auto !important;
         min-height: 0 !important;
         aspect-ratio: 16 / 9 !important;
+        border: none !important;
         background-color: #111827;
     }
     @media (min-width: 576px) and (max-width: 991.98px) {

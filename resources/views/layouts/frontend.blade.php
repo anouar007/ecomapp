@@ -177,6 +177,10 @@
         $metaDesc = trim($__env->yieldContent('meta_description', setting('app_description', 'Votre référence au Maroc pour le matériel photo & vidéo professionnel — Caméras Sony, Canon, drones & stabilisateurs DJI, optiques et éclairage studio.')));
         $cleanMetaTitle = htmlspecialchars(strip_tags(html_entity_decode($metaTitle, ENT_QUOTES | ENT_HTML5, 'UTF-8')), ENT_QUOTES, 'UTF-8');
         $cleanMetaDesc = htmlspecialchars(strip_tags(html_entity_decode($metaDesc, ENT_QUOTES | ENT_HTML5, 'UTF-8')), ENT_QUOTES, 'UTF-8');
+        $ogDescRaw = trim($__env->yieldContent('og_description', ''));
+        $cleanOgDesc = $ogDescRaw !== ''
+            ? htmlspecialchars(strip_tags(html_entity_decode($ogDescRaw, ENT_QUOTES | ENT_HTML5, 'UTF-8')), ENT_QUOTES, 'UTF-8')
+            : $cleanMetaDesc;
     @endphp
 
     <!-- Open Graph / Facebook / WhatsApp / iMessage / Telegram Link Previews -->
@@ -184,7 +188,7 @@
     <meta property="og:site_name" content="{{ $siteTitle }}">
     <meta property="og:url" content="{{ $metaUrl }}">
     <meta property="og:title" content="{!! $cleanMetaTitle !!}">
-    <meta property="og:description" content="{!! $cleanMetaDesc !!}">
+    <meta property="og:description" content="{!! $cleanOgDesc !!}">
     <meta property="og:image" content="{{ $resolvedOgImage }}">
     <meta property="og:image:secure_url" content="{{ $resolvedOgSecure }}">
     <meta property="og:image:type" content="{{ $ogMime }}">
@@ -200,7 +204,7 @@
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:url" content="{{ $metaUrl }}">
     <meta name="twitter:title" content="{!! $cleanMetaTitle !!}">
-    <meta name="twitter:description" content="{!! $cleanMetaDesc !!}">
+    <meta name="twitter:description" content="{!! $cleanOgDesc !!}">
     <meta name="twitter:image" content="{{ $resolvedOgImage }}">
     <meta name="twitter:image:alt" content="{!! $cleanMetaTitle !!}">
     <meta name="twitter:site" content="@yield('twitter_site', '@winashop.ma')">

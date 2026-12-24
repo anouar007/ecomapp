@@ -11,7 +11,9 @@
     $cardCompactKeywords = method_exists($product, 'getCompactSeoKeywordsString') ? $product->getCompactSeoKeywordsString(14) : $product->name;
     $cardAltTitle = $product->name . ' — Prix Maroc WINA SHOP | شراء في المغرب | Buy in Morocco';
 @endphp
-<div class="featured-pro-card selection-card product-card-tag-container h-100 d-flex flex-column justify-content-between position-relative" itemscope itemtype="https://schema.org/Product">
+@php $emitCardMicrodata = !request()->routeIs('shop.show'); @endphp
+<div class="featured-pro-card selection-card product-card-tag-container h-100 d-flex flex-column justify-content-between position-relative" @if($emitCardMicrodata) itemscope itemtype="https://schema.org/Product" @endif>
+    @if($emitCardMicrodata)
     <meta itemprop="name" content="{{ $product->name }}">
     <meta itemprop="sku" content="{{ $product->sku ?: ('WINA-' . $product->id) }}">
     <meta itemprop="keywords" content="{{ $cardCompactKeywords }}">
@@ -23,6 +25,7 @@
         <link itemprop="availability" href="{{ $product->isInStock() ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock' }}">
         <link itemprop="itemCondition" href="{{ str_contains(strtolower($product->name), 'occasion') ? 'https://schema.org/UsedCondition' : 'https://schema.org/NewCondition' }}">
     </div>
+    @endif
     {{-- Product Image with clean white background --}}
     <div class="featured-pro-img-box mb-2 position-relative">
         @foreach(\App\Models\ProductTag::VALID_POSITIONS as $cornerPos)
@@ -55,7 +58,7 @@
         @endforeach
 
         <a href="{{ $cardUrl }}" class="w-100 h-100 d-flex align-items-center justify-content-center" aria-label="{{ $product->name }}" title="{{ $cardAltTitle }}">
-            <img itemprop="image" src="{{ $product->card_thumbnail }}" alt="{{ $cardAltTitle }}" width="220" height="220" loading="lazy" decoding="async" onerror="if(!this.dataset.triedThumb){this.dataset.triedThumb='1';this.src='{{ $product->thumbnail }}';}else{this.onerror=null;this.src='{{ asset('images/camera/cat_cameras.jpg') }}';}" @if($product->primary_image_padding_style) style="padding: {{ $product->primary_image_padding_style }} !important;" @endif>
+            <img @if($emitCardMicrodata) itemprop="image" @endif src="{{ $product->card_thumbnail }}" alt="{{ $cardAltTitle }}" width="220" height="220" loading="lazy" decoding="async" onerror="if(!this.dataset.triedThumb){this.dataset.triedThumb='1';this.src='{{ $product->thumbnail }}';}else{this.onerror=null;this.src='{{ asset('images/camera/cat_cameras.jpg') }}';}" @if($product->primary_image_padding_style) style="padding: {{ $product->primary_image_padding_style }} !important;" @endif>
         </a>
     </div>
 

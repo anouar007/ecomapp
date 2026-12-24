@@ -829,32 +829,23 @@
         }
     }
 
-    $allImages = [$product->thumbnail];
-    if ($product->relationLoaded('images') && $product->images) {
-        foreach ($product->images as $img) {
-            if (!empty($img->image_path)) {
-                $imgPath = $img->image_path;
-                if (str_starts_with($imgPath, 'http://') || str_starts_with($imgPath, 'https://')) {
-                    $allImages[] = $imgPath;
-                } elseif (str_starts_with($imgPath, 'images/') || str_starts_with($imgPath, '/images/')) {
-                    $allImages[] = asset(ltrim($imgPath, '/'));
-                } elseif (str_starts_with($imgPath, 'storage/') || str_starts_with($imgPath, '/storage/')) {
-                    $allImages[] = asset(ltrim($imgPath, '/'));
-                } else {
-                    $allImages[] = asset('storage/' . ltrim($imgPath, '/'));
-                }
-            }
-        }
-    }
-    $allImages = array_values(array_unique(array_filter($allImages)));
     $productShareUrl = route('shop.show', $product->slug ?: $product->id);
-    $productMetaImage = !empty($allImages[0]) ? $allImages[0] : $product->thumbnail;
+    $productMetaImage = $product->thumbnail;
+    $allImages = array_values(array_filter([$productMetaImage]));
+
+    $sharePriceText = 'Prix : ' . currency((float) $product->final_price);
+    if ($product->isOnSale() && (float) $product->price > (float) $product->final_price) {
+        $sharePriceText .= ' (au lieu de ' . currency((float) $product->price) . ')';
+    }
+    $shareStockText = $product->isInStock() ? 'En stock' : 'Sur commande';
+    $shareOgDescription = $sharePriceText . ' • ' . $shareStockText . ' — ' . \Illuminate\Support\Str::limit($cleanDesc, 140);
 @endphp
 
 @section('meta_url', $productShareUrl)
 @section('canonical_url', $productShareUrl)
 @section('meta_title', $product->name . ' — Prix au Maroc, Achat & Garantie | ' . setting('app_name', 'WINA SHOP'))
 @section('meta_description', $cleanDesc)
+@section('og_description', $shareOgDescription)
 @section('meta_keywords', $productKeywords)
 @section('meta_type', 'product')
 @section('meta_image', $productMetaImage)
@@ -867,6 +858,7 @@
 <meta property="product:brand" content="{{ $brandGuess }}">
 <meta property="product:retailer_item_id" content="{{ $product->sku ?? ('PROD-' . $product->id) }}">
 @if(!empty($productMetaImage))
+<meta name="thumbnail" content="{{ $productMetaImage }}">
 <link rel="preload" as="image" href="{{ $productMetaImage }}" fetchpriority="high">
 @endif
 @endsection
@@ -999,33 +991,7 @@
       "bestRating": "5",
       "worstRating": "1"
     }
-    @if(!empty($similarProductsSchema))
-    ,"isSimilarTo": {!! json_encode($similarProductsSchema, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) !!}
-    @endif
-    @if(!empty($suggestedProductsSchema))
-    ,"isRelatedTo": {!! json_encode($suggestedProductsSchema, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) !!}
-    @endif
   },
-  @if(!empty($similarProductsSchema) || !empty($suggestedProductsSchema))
-  @php
-      $combinedRelatedList = array_merge($similarProductsSchema, $suggestedProductsSchema);
-      $itemListElements = [];
-      foreach ($combinedRelatedList as $idxPos => $relItem) {
-          $itemListElements[] = [
-              '@type' => 'ListItem',
-              'position' => $idxPos + 1,
-              'item' => $relItem,
-          ];
-      }
-  @endphp
-  {
-    "@context": "https://schema.org",
-    "@type": "ItemList",
-    "name": {!! json_encode('Produits similaires et suggestions pour ' . $product->name . ' — WINA SHOP Maroc', JSON_UNESCAPED_UNICODE) !!},
-    "numberOfItems": {{ count($itemListElements) }},
-    "itemListElement": {!! json_encode($itemListElements, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) !!}
-  },
-  @endif
   {
     "@context": "https://schema.org",
     "@type": "FAQPage",
