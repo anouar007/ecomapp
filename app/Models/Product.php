@@ -14,6 +14,7 @@ class Product extends Model
         'sku',
         'slug',
         'description',
+        'specifications',
         'price',
         'cost_price',
         'sale_price',
@@ -51,6 +52,7 @@ class Product extends Model
         'min_stock' => 'integer',
         'sort_order' => 'integer',
         'sale_end_date' => 'datetime',
+        'specifications' => 'array',
     ];
 
     /**

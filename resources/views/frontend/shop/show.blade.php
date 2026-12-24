@@ -1183,9 +1183,16 @@
 
         {{-- DEDICATED PRODUCT DESCRIPTION CONTAINER --}}
         @php
+            $productSpecs = collect($product->specifications ?? [])
+                ->filter(fn($s) => is_array($s) && !empty(trim((string)($s['label'] ?? ''))) && !empty(trim((string)($s['value'] ?? ''))))
+                ->values();
             $cleanDescription = $product->clean_description;
+            $hasSpecs = $productSpecs->isNotEmpty();
+            $hasDesc = !empty($cleanDescription) || !empty(trim($product->description ?? ''));
         @endphp
-        @if(!empty($cleanDescription) || !empty(trim($product->description ?? '')))
+
+        @if($hasSpecs || $hasDesc)
+        @if($hasDesc)
         @php
             // Spec lines ("• Capteur : …") shown as a camera menu
             $menuSpecs = collect($extractedSpecs ?? [])->map(fn ($sp) => [$sp['name'], $sp['value']]);
@@ -1222,52 +1229,81 @@
             </div>
         </section>
         @endif
+        @endif
 
-        <div class="pdp-description-wrapper mt-4" id="pdp-full-description">
-            <div class="pdp-section-card pdp-description-card">
-                <div class="pdp-description-header d-flex align-items-center justify-content-between pb-3 mb-4 border-bottom flex-wrap gap-2">
-                    <h2 class="pdp-section-title mb-0 d-flex align-items-center">
-                        <i class="fas fa-file-lines me-2 text-danger"></i>
-                        <span>{{ __('Description détaillée') }}</span>
-                    </h2>
-                    <span class="badge bg-light text-muted border px-3 py-2 rounded-pill small">
-                        <i class="fas fa-check-double text-success me-1"></i>{{ __('Fiche technique officielle') }}
-                    </span>
-                </div>
-                <div class="pdp-description-collapsible is-collapsed" id="pdpDescriptionCollapsible">
-                    <div class="pdp-description pdp-description--clean entry-content" id="pdpDescriptionContent">
-                        @if(strip_tags($product->description) !== $product->description)
-                            {!! $product->lighthouse_safe_description_html !!}
-                        @else
-                            @foreach(explode("\n\n", $cleanDescription) as $para)
-                                @if(trim($para))
-                                    <p class="pdp-clean-p">{!! nl2br(e(trim($para))) !!}</p>
+        <div class="row g-4 mt-4 align-items-start pdp-details-row">
+            @if($hasSpecs)
+            <div class="{{ $hasDesc ? 'col-lg-5' : 'col-12' }}">
+                <section class="pdp-section-card pdp-description-card pdp-specs-editorial" aria-labelledby="pdpSpecsHeading">
+                    <div class="pdp-description-header d-flex align-items-center justify-content-between pb-3 mb-3 border-bottom flex-wrap gap-2">
+                        <h2 class="pdp-section-title mb-0 d-flex align-items-center" id="pdpSpecsHeading">
+                            <span>{{ __('Caractéristiques') }}</span>
+                        </h2>
+                        <span class="badge bg-light text-muted border px-3 py-2 rounded-pill small">
+                            {{ $productSpecs->count() }} {{ $productSpecs->count() > 1 ? __('détails') : __('détail') }}
+                        </span>
+                    </div>
+                    <dl class="pdp-specs-dl" id="pdpSpecsList">
+                        @foreach($productSpecs as $specRow)
+                            <div class="pdp-specs-row">
+                                <dt>{{ $specRow['label'] }}</dt>
+                                <dd>{{ $specRow['value'] }}</dd>
+                            </div>
+                        @endforeach
+                    </dl>
+                </section>
+            </div>
+            @endif
+
+            @if($hasDesc)
+            <div class="{{ $hasSpecs ? 'col-lg-7' : 'col-12' }}">
+                <div class="pdp-description-wrapper mt-0" id="pdp-full-description">
+                    <div class="pdp-section-card pdp-description-card">
+                        <div class="pdp-description-header d-flex align-items-center justify-content-between pb-3 mb-4 border-bottom flex-wrap gap-2">
+                            <h2 class="pdp-section-title mb-0 d-flex align-items-center">
+                                <span>{{ __('Description détaillée') }}</span>
+                            </h2>
+                            <span class="badge bg-light text-muted border px-3 py-2 rounded-pill small">
+                                <i class="fas fa-check-double text-success me-1"></i>{{ __('Fiche technique officielle') }}
+                            </span>
+                        </div>
+                        <div class="pdp-description-collapsible is-collapsed" id="pdpDescriptionCollapsible">
+                            <div class="pdp-description pdp-description--clean entry-content" id="pdpDescriptionContent">
+                                @if(strip_tags($product->description) !== $product->description)
+                                    {!! $product->lighthouse_safe_description_html !!}
+                                @else
+                                    @foreach(explode("\n\n", $cleanDescription) as $para)
+                                        @if(trim($para))
+                                            <p class="pdp-clean-p">{!! nl2br(e(trim($para))) !!}</p>
+                                        @endif
+                                    @endforeach
                                 @endif
-                            @endforeach
-                        @endif
+                            </div>
+                        </div>
+
+                        @php
+                            $isAr = app()->getLocale() === 'ar';
+                            $isEn = app()->getLocale() === 'en';
+                            $showMoreText = $isAr ? 'عرض كل الوصف' : ($isEn ? 'Show full description' : 'Voir toute la description');
+                            $showLessText = $isAr ? 'عرض أقل' : ($isEn ? 'Show less' : 'Afficher moins');
+                        @endphp
+                        <div class="text-center pdp-desc-toggle-wrap" id="pdpDescToggleWrap">
+                            <button type="button" 
+                                    class="btn pdp-desc-toggle-btn shadow-none" 
+                                    id="pdpDescToggleBtn" 
+                                    onclick="togglePdpDescription()"
+                                    data-text-more="{{ $showMoreText }}"
+                                    data-text-less="{{ $showLessText }}"
+                                    aria-expanded="false"
+                                    aria-controls="pdpDescriptionCollapsible">
+                                <span id="pdpDescToggleText">{{ $showMoreText }}</span>
+                                <i class="fas fa-chevron-down" id="pdpDescToggleIcon" style="font-size: 0.75rem;"></i>
+                            </button>
+                        </div>
                     </div>
                 </div>
-
-                @php
-                    $isAr = app()->getLocale() === 'ar';
-                    $isEn = app()->getLocale() === 'en';
-                    $showMoreText = $isAr ? 'عرض كل الوصف' : ($isEn ? 'Show full description' : 'Voir toute la description');
-                    $showLessText = $isAr ? 'عرض أقل' : ($isEn ? 'Show less' : 'Afficher moins');
-                @endphp
-                <div class="text-center pdp-desc-toggle-wrap" id="pdpDescToggleWrap">
-                    <button type="button" 
-                            class="btn pdp-desc-toggle-btn shadow-none" 
-                            id="pdpDescToggleBtn" 
-                            onclick="togglePdpDescription()"
-                            data-text-more="{{ $showMoreText }}"
-                            data-text-less="{{ $showLessText }}"
-                            aria-expanded="false"
-                            aria-controls="pdpDescriptionCollapsible">
-                        <span id="pdpDescToggleText">{{ $showMoreText }}</span>
-                        <i class="fas fa-chevron-down" id="pdpDescToggleIcon" style="font-size: 0.75rem;"></i>
-                    </button>
-                </div>
             </div>
+            @endif
         </div>
         @endif
 

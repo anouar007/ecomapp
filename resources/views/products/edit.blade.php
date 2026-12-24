@@ -963,6 +963,8 @@
                     </div>
                 </div>
 
+                @include('products.partials.specifications-repeater', ['specifications' => $product->specifications ?? []])
+
                 <!-- Variations & Déclinaisons de Produit -->
                 <div class="product-form-card" id="productVariationsCard">
                     <div class="product-form-card-header d-flex align-items-center justify-content-between flex-wrap gap-2">

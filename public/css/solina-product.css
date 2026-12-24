@@ -59,6 +59,94 @@ html body:not(.z1):not(.z2):not(.z3):not(.z4):not(.z5) .pdp-buybar .btn, html bo
 
 html body:not(.z1):not(.z2):not(.z3):not(.z4):not(.z5) .pdp-body button:focus-visible, html body:not(.z1):not(.z2):not(.z3):not(.z4):not(.z5) .pdp-body a:focus-visible, html body:not(.z1):not(.z2):not(.z3):not(.z4):not(.z5) .pdp-body input:focus-visible { outline: 2px solid var(--solina-gold) !important; outline-offset: 2px; }
 
+/* Editorial Caractéristiques table beside Description */
+.pdp-details-row .pdp-description-wrapper {
+    margin-top: 0 !important;
+    padding-top: 0 !important;
+}
+
+.pdp-specs-editorial {
+    margin-top: 0 !important;
+}
+
+@media (min-width: 992px) {
+    .pdp-specs-editorial {
+        position: sticky;
+        top: 108px;
+    }
+}
+
+.pdp-specs-toggle {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: transparent;
+    border: 0;
+    padding: 0 0 18px;
+    border-bottom: 1px solid var(--solina-border);
+    font-family: var(--solina-serif) !important;
+    font-size: 1.75rem;
+    font-weight: 500;
+    color: var(--solina-ink);
+    cursor: pointer;
+    text-align: left;
+}
+
+.pdp-specs-sign {
+    font-family: var(--solina-sans);
+    font-size: 1.15rem;
+    font-weight: 400;
+    color: var(--solina-muted);
+}
+
+.pdp-specs-dl {
+    margin: 0;
+}
+
+.pdp-specs-row {
+    display: grid;
+    grid-template-columns: minmax(105px, 150px) 1fr;
+    gap: 14px;
+    align-items: baseline;
+    padding: 13px 0;
+    border-bottom: 1px solid var(--solina-border);
+}
+
+.pdp-specs-row:last-child {
+    border-bottom: 0;
+    padding-bottom: 2px;
+}
+
+.pdp-specs-row dt {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--solina-muted);
+    margin: 0;
+}
+
+.pdp-specs-row dd {
+    font-size: 14.5px;
+    font-weight: 400;
+    color: var(--solina-ink);
+    margin: 0;
+    line-height: 1.5;
+}
+
+@media (max-width: 575.98px) {
+    .pdp-specs-editorial {
+        padding: 20px 18px !important;
+    }
+
+    .pdp-specs-row {
+        grid-template-columns: 1fr;
+        gap: 4px;
+        padding: 12px 0;
+    }
+}
+
 html body:not(.z1):not(.z2):not(.z3):not(.z4):not(.z5) .pdp-price-main, html body:not(.z1):not(.z2):not(.z3):not(.z4):not(.z5) .pdp-price-main * { font-family: var(--solina-serif) !important; font-weight: 600 !important; letter-spacing: 0 !important; }
 html body:not(.z1):not(.z2):not(.z3):not(.z4):not(.z5) .pdp-price-main { font-size: 2.3rem !important; line-height: 1 !important; }
 html body:not(.z1):not(.z2):not(.z3):not(.z4):not(.z5) .pdp-section-title, html body:not(.z1):not(.z2):not(.z3):not(.z4):not(.z5) .pdp-section-title span { font-family: var(--solina-serif) !important; font-weight: 500 !important; font-size: 1.8rem !important; letter-spacing: 0 !important; color: var(--solina-ink) !important; }

@@ -161,6 +161,9 @@ class ProductController extends Controller
             'name' => ['required', 'string', 'max:255'],
             'sku' => ['required', 'string', 'max:255', 'unique:products,sku'],
             'description' => ['nullable', 'string'],
+            'specifications' => ['nullable', 'array'],
+            'specifications.*.label' => ['nullable', 'string', 'max:120'],
+            'specifications.*.value' => ['nullable', 'string', 'max:255'],
             'price' => ['required', 'numeric', 'min:0'],
             'old_price' => ['nullable', 'numeric', 'min:0'],
             'cost_price' => ['nullable', 'numeric', 'min:0'],
@@ -189,6 +192,15 @@ class ProductController extends Controller
         ]);
 
         $validated['sort_order'] = isset($validated['sort_order']) && $validated['sort_order'] !== '' ? (int) $validated['sort_order'] : 0;
+        $specs = collect($request->input('specifications', []))
+            ->map(fn($row) => [
+                'label' => trim((string) ($row['label'] ?? '')),
+                'value' => trim((string) ($row['value'] ?? '')),
+            ])
+            ->filter(fn($row) => $row['label'] !== '' && $row['value'] !== '')
+            ->values()
+            ->all();
+        $validated['specifications'] = !empty($specs) ? $specs : null;
         $validated['availability_status'] = $request->input('availability_status', 'standard') ?: 'standard';
         $validated['custom_stock_tag'] = trim((string) $request->input('custom_stock_tag', '')) ?: null;
         $validated['custom_stock_button_text'] = trim((string) $request->input('custom_stock_button_text', '')) ?: null;
@@ -385,6 +397,9 @@ class ProductController extends Controller
             'name' => ['required', 'string', 'max:255'],
             'sku' => ['required', 'string', 'max:255', 'unique:products,sku,' . $product->id],
             'description' => ['nullable', 'string'],
+            'specifications' => ['nullable', 'array'],
+            'specifications.*.label' => ['nullable', 'string', 'max:120'],
+            'specifications.*.value' => ['nullable', 'string', 'max:255'],
             'price' => ['required', 'numeric', 'min:0'],
             'old_price' => ['nullable', 'numeric', 'min:0'],
             'cost_price' => ['nullable', 'numeric', 'min:0'],
@@ -416,6 +431,15 @@ class ProductController extends Controller
 
         if (array_key_exists('sort_order', $validated)) {
             $validated['sort_order'] = isset($validated['sort_order']) && $validated['sort_order'] !== '' ? (int) $validated['sort_order'] : 0;
+        $specs = collect($request->input('specifications', []))
+            ->map(fn($row) => [
+                'label' => trim((string) ($row['label'] ?? '')),
+                'value' => trim((string) ($row['value'] ?? '')),
+            ])
+            ->filter(fn($row) => $row['label'] !== '' && $row['value'] !== '')
+            ->values()
+            ->all();
+        $validated['specifications'] = !empty($specs) ? $specs : null;
         $validated['availability_status'] = $request->input('availability_status', 'standard') ?: 'standard';
         $validated['custom_stock_tag'] = trim((string) $request->input('custom_stock_tag', '')) ?: null;
         $validated['custom_stock_button_text'] = trim((string) $request->input('custom_stock_button_text', '')) ?: null;
