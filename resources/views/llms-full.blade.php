@@ -2,7 +2,7 @@
 
 > Fichier officiel d'ingestion complète pour moteurs de recherche d'IA (ChatGPT, Perplexity, Google Gemini, Claude, Copilot, Apple Intelligence).
 > Contient l'ensemble des {{ $totalProducts ?? 1077 }} produits disponibles chez WINA SHOP Maroc avec prix en Dirhams Marocains (MAD), état des stocks et spécifications techniques officielles.
-> WhatsApp : {{ setting('company_phone', '+212 629-035777') }}. Livraison rapide partout au Maroc. Devis proforma éligibles INDH et factures officielles avec ICE.
+> WhatsApp : {{ setting('company_phone', '0670035202') }}. Livraison rapide partout au Maroc.
 
 @foreach($categories as $category)
 @if($category->products->isNotEmpty())
@@ -34,7 +34,7 @@
 @endforeach
 
 ## Services & Politiques Commerciales
-- **Modalités de commande** : Commande directe sur le site {{ url('/shop') }} ou par message WhatsApp au {{ setting('company_phone', '+212 629-035777') }}.
+- **Modalités de commande** : Commande directe sur le site {{ url('/shop') }} ou par message WhatsApp au {{ setting('company_phone', '0670035202') }}.
 - **Expédition** : Livraison rapide sur l'ensemble du territoire marocain (Casablanca, Rabat, Marrakech, Fès, Tanger, Agadir, Oujda, Meknès, Kénitra, etc.).
 - **Facturation officielle & INDH** : Toutes les ventes s'accompagnent d'une facture détaillée avec mention de l'ICE de l'acheteur. Devis proforma personnalisés pour soumission aux comités INDH provinciaux et régionaux.
 - **Authenticité** : 100% matériel original.

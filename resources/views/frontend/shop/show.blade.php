@@ -1061,7 +1061,7 @@
                             <span>{{ $shareLabel }}</span>
                         </button>
                         @php
-                            $oosWa = preg_replace('/[^0-9]/', '', setting('social_whatsapp', '+212629035777')) ?: '212629035777';
+                            $oosWa = preg_replace('/[^0-9]/', '', setting('social_whatsapp', '212670035202')) ?: '212670035202';
                             $oosMsg = "Bonjour, le produit « {$product->name} » est en rupture. Quand sera-t-il de nouveau disponible ?\n" . route('shop.show', $product->slug ?: $product->id);
                         @endphp
                         <a href="https://wa.me/{{ $oosWa }}?text={{ rawurlencode($oosMsg) }}" target="_blank" rel="noopener" class="pdp-add-btn pdp-notify-btn flex-grow-1 text-nowrap shadow-none text-decoration-none">
