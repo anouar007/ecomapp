@@ -441,7 +441,7 @@
                     data-en-traitement-reason="{{ $order->en_traitement_reason ?? '' }}"
                     data-cancellation-reason="{{ $order->cancellation_reason ?? '' }}"
                     data-retour-reason="{{ $order->retour_reason ?? '' }}"
-                    data-items='{{ json_encode($order->items->map(fn($it) => ["id" => $it->id, "name" => $it->clean_product_name, "variant" => $it->variant_name, "quantity" => (int) $it->quantity, "delivered_quantity" => (int) ($it->delivered_quantity ?? 0)])->values(), JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_TAG | JSON_HEX_AMP) }}'
+                    data-items='{{ json_encode($order->items->map(fn($it) => ["id" => $it->id, "name" => $it->clean_product_name, "variant" => $it->variant_name, "image" => $it->product_image, "quantity" => (int) $it->quantity, "delivered_quantity" => (int) ($it->delivered_quantity ?? 0)])->values(), JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_TAG | JSON_HEX_AMP) }}'
                     aria-expanded="false"
                     id="mob-status-pill-{{ $order->id }}"
                     style="background: {{ $statusStyle['bg'] }}; color: {{ $statusStyle['color'] }}; border: 1px solid #000000 !important; cursor: pointer;"

@@ -323,7 +323,7 @@
                                             data-en-traitement-reason="{{ $order->en_traitement_reason ?? '' }}"
                                             data-cancellation-reason="{{ $order->cancellation_reason ?? '' }}"
                                             data-retour-reason="{{ $order->retour_reason ?? '' }}"
-                                            data-items='{{ json_encode($order->items->map(fn($it) => ["id" => $it->id, "name" => $it->clean_product_name, "variant" => $it->variant_name, "quantity" => (int) $it->quantity, "delivered_quantity" => (int) ($it->delivered_quantity ?? 0)])->values(), JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_TAG | JSON_HEX_AMP) }}'
+                                            data-items='{{ json_encode($order->items->map(fn($it) => ["id" => $it->id, "name" => $it->clean_product_name, "variant" => $it->variant_name, "image" => $it->product_image, "quantity" => (int) $it->quantity, "delivered_quantity" => (int) ($it->delivered_quantity ?? 0)])->values(), JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_TAG | JSON_HEX_AMP) }}'
                                             aria-expanded="false"
                                             id="show-status-pill-{{ $order->id }}"
                                             title="Changer le statut de la commande">
@@ -2436,42 +2436,82 @@ window.quickUpdateShowStatus = async function(orderId, value) {
             return;
         }
         const esc = (s) => String(s || '').replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+        const fallbackImg = @json(asset('images/camera/cat_cameras.jpg'));
         const rowsHtml = orderItems.map(it => {
             const qty = Math.max(1, parseInt(it.quantity, 10) || 1);
             const deliv = Math.min(qty, Math.max(0, parseInt(it.delivered_quantity, 10) || 0));
-            const checked = deliv > 0 ? 'checked' : '';
+            const isChecked = deliv > 0;
+            const imgUrl = esc(it.image || fallbackImg);
             return `
-                <div class="d-flex align-items-center justify-content-between gap-2 p-2.5 rounded-3 border bg-light-subtle partial-show-deliv-row" data-item-id="${it.id}" data-max-qty="${qty}" style="border-color:#e2e8f0 !important;">
-                    <label class="d-flex align-items-start gap-2.5 mb-0 text-start flex-grow-1" style="cursor:pointer; min-width:0;">
-                        <input type="checkbox" class="form-check-input mt-1 flex-shrink-0 js-show-partial-check" ${checked}>
-                        <span class="min-w-0">
-                            <span class="d-block fw-semibold text-dark text-truncate" style="font-size:0.82rem;">${esc(it.name)}</span>
-                            ${it.variant ? `<span class="badge bg-white text-secondary border mt-0.5" style="font-size:0.66rem;">${esc(it.variant)}</span>` : ''}
-                            <span class="d-block text-muted mt-0.5" style="font-size:0.72rem;">Commandé : <strong>${qty}</strong></span>
+                <div class="d-flex align-items-center justify-content-between partial-show-deliv-row"
+                     data-item-id="${it.id}"
+                     data-max-qty="${qty}"
+                     style="gap:12px; padding:12px 14px; border-radius:12px; border:1px solid ${isChecked ? '#6ee7b7' : '#e2e8f0'} !important; background:${isChecked ? '#ecfdf5' : '#ffffff'}; transition: background-color 0.15s ease, border-color 0.15s ease;">
+                    <label class="d-flex align-items-center mb-0 text-start flex-grow-1" style="gap:12px; cursor:pointer; min-width:0;">
+                        <input type="checkbox" class="form-check-input m-0 flex-shrink-0 js-show-partial-check" ${isChecked ? 'checked' : ''} style="width:18px; height:18px; cursor:pointer; accent-color:#059669;">
+                        <div style="width:48px; height:48px; border-radius:10px; overflow:hidden; background:#ffffff; border:1px solid #e2e8f0; flex-shrink:0; padding:4px; display:flex; align-items:center; justify-content:center;">
+                            <img src="${imgUrl}" alt="${esc(it.name)}" style="width:100%; height:100%; object-fit:contain;" onerror="this.onerror=null; this.src='${esc(fallbackImg)}';">
+                        </div>
+                        <span class="min-w-0 flex-grow-1">
+                            <span class="d-block fw-semibold text-dark" style="font-size:0.84rem; line-height:1.35; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden;">${esc(it.name)}</span>
+                            <span class="d-flex align-items-center flex-wrap mt-1.5" style="gap:6px;">
+                                ${it.variant ? `<span class="badge bg-white text-secondary border px-2 py-0.5" style="font-size:0.66rem;">${esc(it.variant)}</span>` : ''}
+                                <span class="badge bg-light text-secondary border px-2 py-0.5" style="font-size:0.67rem;">Commandé : <strong class="text-dark">${qty}</strong></span>
+                            </span>
                         </span>
                     </label>
-                    <div class="d-flex align-items-center gap-1 flex-shrink-0">
-                        <span class="text-muted small me-1" style="font-size:0.72rem;">Livré :</span>
-                        <input type="number" class="form-control form-control-sm text-center fw-bold js-show-partial-qty" min="0" max="${qty}" value="${deliv > 0 ? deliv : 0}" style="width:62px; height:32px; border-radius:8px;" ${deliv > 0 ? '' : 'disabled'}>
-                        <span class="text-muted small" style="font-size:0.72rem;">/ ${qty}</span>
+                    <div class="d-flex align-items-center flex-shrink-0" style="gap:6px; padding-left:6px;">
+                        <span class="text-muted d-none d-sm-inline" style="font-size:0.73rem; font-weight:600;">Livré</span>
+                        <input type="number" class="form-control form-control-sm text-center fw-bold js-show-partial-qty" min="0" max="${qty}" value="${isChecked ? deliv : 0}" style="width:54px; height:34px; border-radius:9px; border-color:${isChecked ? '#6ee7b7' : '#cbd5e1'}; background:#ffffff;" ${isChecked ? '' : 'disabled'}>
+                        <span class="text-muted fw-semibold" style="font-size:0.76rem; min-width:24px;">/ ${qty}</span>
                     </div>
                 </div>
             `;
         }).join('');
 
         const partialRes = await Swal.fire({
-            title: 'Produits livrés (Livraison incomplète)',
-            width: '560px',
+            title: '<div class="d-flex align-items-center justify-content-center fs-5 fw-bold text-dark" style="gap:10px;"><span class="d-inline-flex align-items-center justify-content-center rounded-circle" style="width:36px; height:36px; background:#ecfdf5; color:#059669; border:1px solid #a7f3d0;"><i class="fas fa-boxes-packing" style="font-size:0.9rem;"></i></span><span>Produits livrés</span></div>',
+            width: '620px',
+            padding: '1.5rem 1.5rem 1.35rem',
             html: `
-                <div class="text-muted small mb-3">Cochez les produits déjà livrés et ajustez la quantité si besoin :</div>
-                <div class="d-flex flex-column gap-2 text-start" style="max-height:310px; overflow-y:auto;">${rowsHtml}</div>
+                <div class="text-muted" style="font-size:0.83rem; margin-bottom:14px;">Sélectionnez les produits déjà livrés et ajustez la quantité si besoin :</div>
+                <div class="d-flex flex-column text-start" style="gap:10px; max-height:340px; overflow-y:auto; padding-right:2px;">${rowsHtml}</div>
             `,
             showCancelButton: true,
-            confirmButtonText: '<i class="fas fa-boxes-packing me-1"></i> Enregistrer',
+            confirmButtonText: '<i class="fas fa-check me-1"></i> Enregistrer',
             cancelButtonText: 'Annuler',
             confirmButtonColor: '#059669',
             focusConfirm: false,
             didOpen: () => {
+                const htmlBox = Swal.getHtmlContainer();
+                if (htmlBox) {
+                    htmlBox.style.margin = '10px 0 0 0';
+                    htmlBox.style.padding = '0';
+                }
+                const actionsBox = Swal.getActions();
+                if (actionsBox) {
+                    actionsBox.style.marginTop = '18px';
+                    actionsBox.style.gap = '10px';
+                }
+                const confirmBtn = Swal.getConfirmButton();
+                if (confirmBtn) {
+                    confirmBtn.style.setProperty('background', '#059669', 'important');
+                    confirmBtn.style.setProperty('border-color', '#047857', 'important');
+                    confirmBtn.style.setProperty('border-radius', '10px', 'important');
+                    confirmBtn.style.setProperty('padding', '10px 22px', 'important');
+                    confirmBtn.style.setProperty('box-shadow', '0 4px 12px rgba(5, 150, 105, 0.25)', 'important');
+                }
+                const cancelBtn = Swal.getCancelButton();
+                if (cancelBtn) {
+                    cancelBtn.style.setProperty('border-radius', '10px', 'important');
+                    cancelBtn.style.setProperty('padding', '10px 20px', 'important');
+                }
+                const styleRow = (row, checked) => {
+                    row.style.background = checked ? '#ecfdf5' : '#ffffff';
+                    row.style.setProperty('border-color', checked ? '#6ee7b7' : '#e2e8f0', 'important');
+                    const inp = row.querySelector('.js-show-partial-qty');
+                    if (inp) inp.style.borderColor = checked ? '#6ee7b7' : '#cbd5e1';
+                };
                 document.querySelectorAll('.partial-show-deliv-row').forEach(row => {
                     const maxQ = parseInt(row.dataset.maxQty, 10) || 1;
                     const chk = row.querySelector('.js-show-partial-check');
@@ -2485,6 +2525,7 @@ window.quickUpdateShowStatus = async function(orderId, value) {
                                 inp.value = 0;
                                 inp.disabled = true;
                             }
+                            styleRow(row, chk.checked);
                         });
                         inp.addEventListener('input', () => {
                             let v = parseInt(inp.value, 10);
@@ -2493,6 +2534,7 @@ window.quickUpdateShowStatus = async function(orderId, value) {
                             inp.value = v;
                             chk.checked = v > 0;
                             inp.disabled = v === 0;
+                            styleRow(row, chk.checked);
                         });
                     }
                 });

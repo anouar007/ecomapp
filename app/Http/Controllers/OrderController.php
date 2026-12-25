@@ -2116,6 +2116,7 @@ class OrderController extends Controller
                     'id' => $it->id,
                     'product_name' => $it->clean_product_name,
                     'variant_name' => $it->variant_name,
+                    'image' => $it->product_image,
                     'quantity' => (int) $it->quantity,
                     'delivered_quantity' => (int) ($it->delivered_quantity ?? 0),
                     'remaining_quantity' => max(0, (int) $it->quantity - (int) ($it->delivered_quantity ?? 0)),
