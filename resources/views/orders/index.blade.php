@@ -384,6 +384,23 @@
         color: #c2410c;
     }
 
+    .kpi-theme-livraison-incomplete {
+        --kpi-accent: #059669;
+        --kpi-active-border: #047857;
+        --kpi-bg: rgba(16, 185, 129, 0.12);
+        --kpi-border: #6ee7b7;
+        --kpi-text: #065f46;
+        --kpi-ring: rgba(16, 185, 129, 0.28);
+    }
+    .kpi-theme-livraison-incomplete .order-kpi-icon {
+        background: rgba(255, 255, 255, 0.78);
+        color: #059669;
+    }
+    .kpi-theme-livraison-incomplete .order-kpi-badge {
+        background: rgba(255, 255, 255, 0.78);
+        color: #065f46;
+    }
+
     @media (max-width: 767.98px) {
         .order-kpi-card {
             padding: 6px 7px;
@@ -440,6 +457,37 @@
             line-height: 1.15;
             flex-shrink: 0;
         }
+    }
+    .invreq-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        font-size: 0.67rem;
+        font-weight: 800;
+        padding: 2px 8px;
+        border-radius: 999px !important;
+        border: 1px solid transparent;
+        cursor: pointer;
+        white-space: nowrap;
+        transition: all 0.15s ease;
+    }
+    .invreq-pill::after {
+        display: none !important;
+    }
+    .invreq-en_attente {
+        background: #fffbeb;
+        color: #b45309;
+        border-color: #fde68a;
+    }
+    .invreq-created {
+        background: #eff6ff;
+        color: #1d4ed8;
+        border-color: #bfdbfe;
+    }
+    .invreq-sent {
+        background: #ecfdf5;
+        color: #047857;
+        border-color: #a7f3d0;
     }
     .order-repeat-badge {
         display: inline-flex;
@@ -541,7 +589,7 @@
             </div>
 
             <div class="d-flex align-items-center gap-2 flex-shrink-0 ms-auto">
-                @if(request('status') || request('payment_status') || request('tax_mode') || request('delivery_type') || request('staff_id') || request('store_id') || request('edited') || request('search') || request('product_search'))
+                @if(request('status') || request('payment_status') || request('tax_mode') || request('needs_invoice') || request('invoice_request_status') || request('delivery_type') || request('staff_id') || request('store_id') || request('edited') || request('search') || request('product_search'))
                     <a href="{{ route($indexRoute) }}" class="btn btn-sm btn-outline-danger rounded-pill px-3 py-1.5 d-none d-md-inline-flex align-items-center gap-1.5 fw-semibold">
                         <i class="fas fa-rotate-left"></i> <span>Toutes ({{ number_format($stats['total'] ?? 0, 0, ',', ' ') }})</span>
                     </a>
@@ -657,6 +705,7 @@
         $readyPct = $totalOrdersCount > 0 ? round((($stats['ready'] ?? 0) / $totalOrdersCount) * 100, 1) : 0;
         $shippedPct = $totalOrdersCount > 0 ? round(($stats['shipped'] / $totalOrdersCount) * 100, 1) : 0;
         $deliveredPct = $totalOrdersCount > 0 ? round(($stats['delivered'] / $totalOrdersCount) * 100, 1) : 0;
+        $livraisonIncompletePct = $totalOrdersCount > 0 ? round((($stats['livraison_incomplete'] ?? 0) / $totalOrdersCount) * 100, 1) : 0;
         $cancelledPct = $totalOrdersCount > 0 ? round(($stats['cancelled'] / $totalOrdersCount) * 100, 1) : 0;
         $retourPct = $totalOrdersCount > 0 ? round((($stats['retour'] ?? 0) / $totalOrdersCount) * 100, 1) : 0;
     @endphp
@@ -820,7 +869,27 @@
             </a>
         </div>
 
-        <!-- 4. Livrée (delivered) -->
+        <!-- 5. Livraison incomplète (livraison_incomplete) -->
+        <div class="col mb-2">
+            <a href="{{ $singleStatusUrl('livraison_incomplete') }}" 
+               class="order-kpi-card kpi-theme-livraison-incomplete h-100 {{ in_array('livraison_incomplete', $selectedStatuses, true) ? 'active-filter' : '' }}"
+               title="Filtrer : Commandes avec livraison incomplète">
+                <div>
+                    <div class="order-kpi-top">
+                        <span class="order-kpi-label">Livraison incomplète</span>
+                        <label class="order-kpi-check-wrap" onclick="event.stopPropagation();" title="Sélection multiple">
+                            <input type="checkbox" class="form-check-input order-kpi-multi-checkbox" value="livraison_incomplete" {{ in_array('livraison_incomplete', $selectedStatuses, true) ? 'checked' : '' }} aria-label="Sélection multiple Livraison incomplète">
+                        </label>
+                    </div>
+                    <div class="order-kpi-body">
+                        <div class="order-kpi-value" id="kpi-livraison-incomplete-orders">{{ number_format($stats['livraison_incomplete'] ?? 0, 0, ',', ' ') }}</div>
+                        <span class="order-kpi-badge" id="kpi-livraison-incomplete-pct">{{ $livraisonIncompletePct }}%</span>
+                    </div>
+                </div>
+            </a>
+        </div>
+
+        <!-- 6. Livrée (delivered) -->
         <div class="col mb-2">
             <a href="{{ $singleStatusUrl('delivered') }}" 
                class="order-kpi-card kpi-theme-delivered h-100 {{ in_array('delivered', $selectedStatuses, true) ? 'active-filter' : '' }}"
@@ -840,7 +909,7 @@
             </a>
         </div>
 
-        <!-- 6. Retour (retour) -->
+        <!-- 7. Retour (retour) -->
         <div class="col mb-2">
             <a href="{{ $singleStatusUrl('retour') }}" 
                class="order-kpi-card kpi-theme-retour h-100 {{ in_array('retour', $selectedStatuses, true) ? 'active-filter' : '' }}"
@@ -912,8 +981,9 @@
 
                 @php
                     $hasDateFilter = request('date_preset') || request('date_from') || request('date_to') || request('date');
-                    $hasActiveFilters = !empty($selectedStatuses) || request('payment_status') || request('tax_mode') || request('delivery_type') || request('staff_id') || request('store_id') || request()->boolean('edited') || $hasDateFilter;
-                    $activeFilterCount = (count($selectedStatuses) > 0 ? 1 : 0) + collect(['payment_status', 'tax_mode', 'delivery_type', 'staff_id', 'store_id', 'edited', 'date_preset', 'date_from', 'date_to', 'date'])->filter(fn($k) => request()->filled($k))->count();
+                    $hasNeedsInvoiceFilter = request()->boolean('needs_invoice') || request()->filled('invoice_request_status');
+                    $hasActiveFilters = !empty($selectedStatuses) || request('payment_status') || request('tax_mode') || $hasNeedsInvoiceFilter || request('delivery_type') || request('staff_id') || request('store_id') || request()->boolean('edited') || $hasDateFilter;
+                    $activeFilterCount = (count($selectedStatuses) > 0 ? 1 : 0) + collect(['payment_status', 'tax_mode', 'needs_invoice', 'invoice_request_status', 'delivery_type', 'staff_id', 'store_id', 'edited', 'date_preset', 'date_from', 'date_to', 'date'])->filter(fn($k) => request()->filled($k))->count();
                 @endphp
 
                 <!-- Bouton Drawer Filtres Mobile (d-md-none) -->
@@ -987,6 +1057,28 @@
                    class="orders-quick-chip is-ttc {{ $quickTax === 'ttc' ? 'active' : '' }}">
                     <span class="status-dot tax-dot-ttc"></span><span>TTC</span>
                 </a>
+                @php
+                    $quickInvReq = strtolower((string) request('invoice_request_status', ''));
+                    $quickNeedsInv = request()->boolean('needs_invoice') || in_array($quickInvReq, ['all', 'en_attente', 'created', 'sent'], true);
+                @endphp
+                <a href="{{ $quickNeedsInv ? request()->fullUrlWithQuery(['needs_invoice' => null, 'invoice_request_status' => null, 'page' => null]) : request()->fullUrlWithQuery(['needs_invoice' => 1, 'invoice_request_status' => null, 'page' => null]) }}"
+                   class="orders-quick-chip {{ $quickNeedsInv ? 'active' : '' }}">
+                    <i class="fas fa-file-invoice"></i><span>Besoin d'une facture</span>
+                </a>
+                @if($quickNeedsInv)
+                    <a href="{{ $quickInvReq === 'en_attente' ? request()->fullUrlWithQuery(['needs_invoice' => 1, 'invoice_request_status' => null, 'page' => null]) : request()->fullUrlWithQuery(['needs_invoice' => 1, 'invoice_request_status' => 'en_attente', 'page' => null]) }}"
+                       class="orders-quick-chip {{ $quickInvReq === 'en_attente' ? 'active' : '' }}">
+                        <i class="fas fa-clock text-warning"></i><span>Facture : En attente</span>
+                    </a>
+                    <a href="{{ $quickInvReq === 'created' ? request()->fullUrlWithQuery(['needs_invoice' => 1, 'invoice_request_status' => null, 'page' => null]) : request()->fullUrlWithQuery(['needs_invoice' => 1, 'invoice_request_status' => 'created', 'page' => null]) }}"
+                       class="orders-quick-chip {{ $quickInvReq === 'created' ? 'active' : '' }}">
+                        <i class="fas fa-file-circle-check text-primary"></i><span>Facture : Créée</span>
+                    </a>
+                    <a href="{{ $quickInvReq === 'sent' ? request()->fullUrlWithQuery(['needs_invoice' => 1, 'invoice_request_status' => null, 'page' => null]) : request()->fullUrlWithQuery(['needs_invoice' => 1, 'invoice_request_status' => 'sent', 'page' => null]) }}"
+                       class="orders-quick-chip {{ $quickInvReq === 'sent' ? 'active' : '' }}">
+                        <i class="fas fa-paper-plane text-success"></i><span>Facture : Envoyée</span>
+                    </a>
+                @endif
                 <a href="{{ $quickDeliv === 'ozon' ? request()->fullUrlWithQuery(['delivery_type' => null, 'page' => null]) : request()->fullUrlWithQuery(['delivery_type' => 'ozon', 'page' => null]) }}"
                    class="orders-quick-chip {{ $quickDeliv === 'ozon' ? 'active' : '' }}">
                     <i class="fas fa-box-open"></i><span>Ozon</span>
@@ -1006,8 +1098,8 @@
             </div>
 
             <!-- Row 2 : Filtres Déroulants Structurés (Toujours visibles sur Desktop, repliables sur Mobile) -->
-            <div class="collapse d-md-block {{ $hasActiveFilters ? 'show' : '' }} mt-2.5 pt-2.5 border-top" id="orderFiltersCollapse">
-                <div class="row g-2 align-items-end">
+            <div class="collapse d-md-block {{ $hasActiveFilters ? 'show' : '' }}" id="orderFiltersCollapse">
+                <div class="row g-3 align-items-end">
                     <!-- Statut de livraison (Multi-sélection) -->
                     @php
                         $statusNames = [
@@ -1018,6 +1110,7 @@
                             'processing' => '⚙️ En cours',
                             'ready' => '📦 Prête',
                             'shipped' => '🚚 Expédiée',
+                            'livraison_incomplete' => '📦 Livraison incomplète',
                             'delivered' => '✅ Livrée',
                             'retour' => '↩️ Retour',
                             'cancelled' => '❌ Annulée'
@@ -1110,6 +1203,26 @@
                         </div>
                     </div>
 
+                    <!-- Besoin d'une facture / Statut demande -->
+                    @php
+                        $invReqFilterVal = strtolower((string) request('invoice_request_status', ''));
+                        if ($invReqFilterVal === '' && request()->boolean('needs_invoice')) {
+                            $invReqFilterVal = 'all';
+                        }
+                    @endphp
+                    <div class="col-6 col-md-4 col-xl-2">
+                        <div class="orders-filter-field">
+                            <span class="orders-filter-label">Besoin d'une facture</span>
+                            <select name="invoice_request_status" class="form-select form-select-sm fw-semibold">
+                                <option value="">Toutes commandes</option>
+                                <option value="all" {{ $invReqFilterVal === 'all' ? 'selected' : '' }}>Toutes demandes</option>
+                                <option value="en_attente" {{ $invReqFilterVal === 'en_attente' ? 'selected' : '' }}>⏳ En attente</option>
+                                <option value="created" {{ $invReqFilterVal === 'created' ? 'selected' : '' }}>✅ Facture créée</option>
+                                <option value="sent" {{ $invReqFilterVal === 'sent' ? 'selected' : '' }}>📨 Envoyée au client</option>
+                            </select>
+                        </div>
+                    </div>
+
                     <!-- Type de livraison (Store / Livreur / Ozon / Autre) -->
                     <div class="col-6 col-md-4 col-xl-2">
                         <div class="orders-filter-field">
@@ -1175,7 +1288,7 @@
                     </div>
 
                     <!-- Date de début (Du) -->
-                    <div class="col-6 col-md-3 col-xl-3">
+                    <div class="col-6 col-md-3 col-xl-2">
                         <div class="orders-filter-field">
                             <span class="orders-filter-label">Du</span>
                             <input type="date" name="date_from" id="orderDateFrom" class="form-control form-control-sm"
@@ -1185,7 +1298,7 @@
                     </div>
 
                     <!-- Date de fin (Au) -->
-                    <div class="col-6 col-md-3 col-xl-3">
+                    <div class="col-6 col-md-3 col-xl-2">
                         <div class="orders-filter-field">
                             <span class="orders-filter-label">Au</span>
                             <input type="date" name="date_to" id="orderDateTo" class="form-control form-control-sm"
@@ -1195,7 +1308,7 @@
                     </div>
 
                     <!-- Boutons Filtrer / Réinitialiser -->
-                    <div class="col-6 col-md-3 col-xl-3">
+                    <div class="col-12 col-md-12 col-xl-3">
                         <div class="orders-filter-field">
                             <span class="orders-filter-label" aria-hidden="true">&nbsp;</span>
                             <div class="orders-filter-actions">
@@ -1258,6 +1371,7 @@
                         'ready' => 'Prête',
                         'shipped' => 'Expédiée',
                         'delivered' => 'Livrée',
+                        'livraison_incomplete' => 'Livraison incomplète',
                         'retour' => 'Retour',
                         'cancelled' => 'Annulée'
                     ];
@@ -1287,6 +1401,21 @@
             @if(request('tax_mode'))
                 <a href="{{ request()->fullUrlWithQuery(['tax_mode' => null]) }}" class="badge bg-white text-dark border rounded-pill px-2.5 py-1.5 text-decoration-none d-inline-flex align-items-center gap-1 shadow-2xs" title="Supprimer ce filtre">
                     <i class="fas fa-tag {{ strtolower((string) request('tax_mode')) === 'ht' ? 'text-warning' : 'text-primary' }} me-0.5"></i> Régime : {{ strtoupper((string) request('tax_mode')) }} <i class="fas fa-times text-muted ms-0.5"></i>
+                </a>
+            @endif
+
+            @if(request()->boolean('needs_invoice') || request()->filled('invoice_request_status'))
+                @php
+                    $invReqBadgeStatus = strtolower((string) request('invoice_request_status', ''));
+                    $invReqBadgeLabel = match ($invReqBadgeStatus) {
+                        'en_attente' => 'En attente',
+                        'created' => 'Facture créée',
+                        'sent' => 'Envoyée au client',
+                        default => 'Toutes demandes',
+                    };
+                @endphp
+                <a href="{{ request()->fullUrlWithQuery(['needs_invoice' => null, 'invoice_request_status' => null]) }}" class="badge bg-white text-dark border rounded-pill px-2.5 py-1.5 text-decoration-none d-inline-flex align-items-center gap-1 shadow-2xs" title="Supprimer ce filtre">
+                    <i class="fas fa-file-invoice text-danger me-0.5"></i> Facture : {{ $invReqBadgeLabel }} <i class="fas fa-times text-muted ms-0.5"></i>
                 </a>
             @endif
 
@@ -1541,14 +1670,14 @@
                                         <span class="fw-bold {{ $order->is_blacklisted ? 'text-danger' : 'text-dark' }}" style="font-size: 0.92rem; {{ $order->is_blacklisted ? 'color: #dc2626 !important;' : '' }}">{{ $order->customer_name ?: 'Client invité' }}</span>
                                         @php $priorCount = (int) (($priorOrderCounts ?? [])[$order->id] ?? 0); @endphp
                                         @if($priorCount === 1)
-                                            <span class="order-repeat-badge is-returning" title="Ce client a déjà passé 1 commande précédente">
+                                            <span class="order-repeat-badge is-returning" title="Ce client a 1 commande livrée">
                                                 <i class="fas fa-user-check"></i>
                                                 <span>Déjà client</span>
                                             </span>
                                         @elseif($priorCount > 1)
-                                            <span class="order-repeat-badge is-vip" title="Ce client a déjà passé {{ $priorCount }} commandes précédentes">
+                                            <span class="order-repeat-badge is-vip" title="Ce client a {{ $priorCount }} commandes livrées">
                                                 <i class="fas fa-crown"></i>
-                                                <span>Fidèle · {{ $priorCount + 1 }} cmds</span>
+                                                <span>Fidèle · {{ $priorCount }} cmds</span>
                                             </span>
                                         @endif
                                         @if($order->is_blacklisted)
@@ -1573,7 +1702,19 @@
                             </div>
                         </td>
                         <td>
-                            @php $firstItem = $order->items->first(); @endphp
+                            @php
+                                $dtUndeliveredItems = strtolower((string) $order->status) === 'livraison_incomplete'
+                                    ? $order->items->filter(fn($it) => (int) ($it->delivered_quantity ?? 0) < (int) $it->quantity)
+                                    : collect();
+                                $dtPreviewItems = $dtUndeliveredItems->isNotEmpty() ? $dtUndeliveredItems : $order->items;
+                                $firstItem = $dtPreviewItems->first();
+                                $dtFirstDisplayQty = $firstItem
+                                    ? ($dtUndeliveredItems->isNotEmpty()
+                                        ? max(1, (int) $firstItem->quantity - (int) ($firstItem->delivered_quantity ?? 0))
+                                        : (int) $firstItem->quantity)
+                                    : 0;
+                                $dtPreviewOtherCount = max(0, $dtPreviewItems->count() - 1);
+                            @endphp
                             @if($firstItem)
                                 <div class="d-flex align-items-center gap-2">
                                     <div class="position-relative flex-shrink-0" style="width: 40px; height: 40px; border-radius: 8px; overflow: hidden; background: #ffffff; border: 1px solid #e2e8f0; padding: 2px; display: flex; align-items: center; justify-content: center;">
@@ -1582,9 +1723,9 @@
                                              style="width: 100%; height: 100%; object-fit: contain;" 
                                              onerror="this.onerror=null; this.src='{{ asset('images/camera/cat_cameras.jpg') }}';"
                                              loading="lazy">
-                                        @if($order->items->count() > 1)
+                                        @if($dtPreviewOtherCount > 0)
                                             <span class="position-absolute bottom-0 end-0 badge rounded-pill bg-dark text-white fw-bold" style="font-size: 0.58rem; padding: 1px 4px; transform: translate(15%, 15%); box-shadow: 0 1px 3px rgba(0,0,0,0.2);">
-                                                +{{ $order->items->count() - 1 }}
+                                                +{{ $dtPreviewOtherCount }}
                                             </span>
                                         @endif
                                     </div>
@@ -1596,7 +1737,7 @@
                                             @if($firstItem->variant_name)
                                                 <span class="badge bg-light text-secondary border px-1 py-0 me-1" style="font-size: 0.65rem;">{{ $firstItem->variant_name }}</span>
                                             @endif
-                                            <span>x{{ $firstItem->quantity }}</span>
+                                            <span>x{{ $dtFirstDisplayQty }}</span>
                                             @php $orderTotalQty = (int) $order->items->sum('quantity'); @endphp
                                             @if($orderTotalQty > 1)
                                                 <span class="badge order-multi-items-gold-badge px-1.5 py-0 ms-1" style="font-size: 0.64rem;">{{ $orderTotalQty }} art.</span>
@@ -1656,6 +1797,57 @@
                                     </li>
                                 </ul>
                             </div>
+                            @if($order->needs_invoice)
+                                @php
+                                    $invReqStatus = $order->invoice_request_status ?: 'en_attente';
+                                    $invReqLabel = match ($invReqStatus) {
+                                        'created' => 'Facture : Créée',
+                                        'sent' => 'Facture : Envoyée',
+                                        default => 'Facture : En attente',
+                                    };
+                                    $invReqIcon = match ($invReqStatus) {
+                                        'created' => 'fa-file-circle-check',
+                                        'sent' => 'fa-paper-plane',
+                                        default => 'fa-clock',
+                                    };
+                                @endphp
+                                <div class="dropdown d-inline-block mt-1">
+                                    <button type="button"
+                                            class="invreq-pill invreq-{{ $invReqStatus }} dropdown-toggle"
+                                            data-bs-toggle="dropdown"
+                                            data-bs-auto-close="true"
+                                            data-bs-boundary="viewport"
+                                            data-bs-popper-config='{"strategy":"fixed"}'
+                                            aria-expanded="false"
+                                            id="dt-invreq-pill-{{ $order->id }}"
+                                            title="Statut de la facture demandée">
+                                        <i class="fas {{ $invReqIcon }}" id="dt-invreq-icon-{{ $order->id }}"></i>
+                                        <span id="dt-invreq-label-{{ $order->id }}">{{ $invReqLabel }}</span>
+                                        <i class="fas fa-chevron-down"></i>
+                                    </button>
+                                    <ul class="dropdown-menu dropdown-menu-end shadow-lg border rounded-3 p-1.5 status-dropdown-menu text-start" aria-labelledby="dt-invreq-pill-{{ $order->id }}">
+                                        <li class="dropdown-header text-uppercase text-muted fw-bold px-2 py-1" style="font-size: 0.65rem; letter-spacing: 0.05em;">Statut Facture</li>
+                                        <li>
+                                            <button type="button" data-invreq-status="en_attente" class="dropdown-item rounded-2 py-1.5 px-2 d-flex align-items-center justify-content-between {{ $invReqStatus === 'en_attente' ? 'active' : '' }}" onclick="quickUpdateOrder({{ $order->id }}, 'invoice_request_status', 'en_attente')">
+                                                <span><i class="fas fa-clock text-warning me-1.5"></i> En attente</span>
+                                                @if($invReqStatus === 'en_attente') <i class="fas fa-check text-warning small"></i> @endif
+                                            </button>
+                                        </li>
+                                        <li>
+                                            <button type="button" data-invreq-status="created" class="dropdown-item rounded-2 py-1.5 px-2 d-flex align-items-center justify-content-between {{ $invReqStatus === 'created' ? 'active' : '' }}" onclick="quickUpdateOrder({{ $order->id }}, 'invoice_request_status', 'created')">
+                                                <span><i class="fas fa-file-circle-check text-primary me-1.5"></i> Facture créée</span>
+                                                @if($invReqStatus === 'created') <i class="fas fa-check text-primary small"></i> @endif
+                                            </button>
+                                        </li>
+                                        <li>
+                                            <button type="button" data-invreq-status="sent" class="dropdown-item rounded-2 py-1.5 px-2 d-flex align-items-center justify-content-between {{ $invReqStatus === 'sent' ? 'active' : '' }}" onclick="quickUpdateOrder({{ $order->id }}, 'invoice_request_status', 'sent')">
+                                                <span><i class="fas fa-paper-plane text-success me-1.5"></i> Envoyée au client</span>
+                                                @if($invReqStatus === 'sent') <i class="fas fa-check text-success small"></i> @endif
+                                            </button>
+                                        </li>
+                                    </ul>
+                                </div>
+                            @endif
                             <div class="mt-1 {{ (float) ($order->remaining_amount ?? 0) > 0 ? '' : 'd-none' }}" id="dt-order-remaining-wrap-{{ $order->id }}">
                                 <span class="badge bg-warning-subtle text-warning-emphasis border border-warning-subtle rounded-pill px-2 py-0.5" style="font-size: 0.65rem;" id="dt-order-remaining-{{ $order->id }}">
                                     Reste : {{ currency($order->remaining_amount ?? 0) }}
@@ -1706,12 +1898,14 @@
                                     'en_traitement', 'en traitement' => 'en_traitement',
                                     'en_demande' => 'en_demande',
                                     'reserved', 'réservé' => 'reserved',
+                                    'livraison_incomplete', 'livraison incomplète' => 'livraison_incomplete',
                                     'cancelled', 'annulée' => 'cancelled',
                                     'retour' => 'retour',
                                     default => 'pending'
                                 };
                                 $statusDot = match($normalizedStatus) {
                                     'delivered' => 'green',
+                                    'livraison_incomplete' => 'livraison-incomplete',
                                     'shipped' => 'teal',
                                     'ready' => 'lime',
                                     'processing' => 'blue',
@@ -1724,6 +1918,7 @@
                                 };
                                 $statusClass = match($normalizedStatus) {
                                     'delivered' => 'success',
+                                    'livraison_incomplete' => 'livraison_incomplete',
                                     'cancelled' => 'danger',
                                     'retour' => 'retour',
                                     'shipped' => 'info',
@@ -1736,6 +1931,7 @@
                                 };
                                 $statusText = match($normalizedStatus) {
                                     'delivered' => 'Livrée',
+                                    'livraison_incomplete' => 'Livraison incomplète',
                                     'shipped' => 'Expédiée',
                                     'ready' => 'Prête',
                                     'processing' => 'En cours',
@@ -1758,6 +1954,7 @@
                                         data-en-traitement-reason="{{ $order->en_traitement_reason ?? '' }}"
                                         data-cancellation-reason="{{ $order->cancellation_reason ?? '' }}"
                                         data-retour-reason="{{ $order->retour_reason ?? '' }}"
+                                        data-items='{{ json_encode($order->items->map(fn($it) => ["id" => $it->id, "name" => $it->clean_product_name, "variant" => $it->variant_name, "quantity" => (int) $it->quantity, "delivered_quantity" => (int) ($it->delivered_quantity ?? 0)])->values(), JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_TAG | JSON_HEX_AMP) }}'
                                         aria-expanded="false"
                                         id="dt-status-pill-{{ $order->id }}"
                                         title="Changer le statut de livraison">
@@ -1807,6 +2004,12 @@
                                         <button type="button" data-status="shipped" class="dropdown-item rounded-2 py-1.5 px-2 d-flex align-items-center justify-content-between {{ $normalizedStatus === 'shipped' ? 'active' : '' }}" onclick="quickUpdateOrder({{ $order->id }}, 'status', 'shipped')">
                                             <span><span class="status-dot dot-teal me-1.5"></span> Expédiée</span>
                                             @if($normalizedStatus === 'shipped') <i class="fas fa-check text-teal small"></i> @endif
+                                        </button>
+                                    </li>
+                                    <li>
+                                        <button type="button" data-status="livraison_incomplete" class="dropdown-item rounded-2 py-1.5 px-2 d-flex align-items-center justify-content-between {{ $normalizedStatus === 'livraison_incomplete' ? 'active' : '' }}" style="color: #047857;" onclick="quickUpdateOrder({{ $order->id }}, 'status', 'livraison_incomplete')">
+                                            <span><span class="status-dot dot-livraison-incomplete me-1.5"></span> Livraison incomplète</span>
+                                            @if($normalizedStatus === 'livraison_incomplete') <i class="fas fa-check small" style="color: #059669;"></i> @endif
                                         </button>
                                     </li>
                                     <li>
@@ -1907,6 +2110,23 @@
                                       id="dt-retour-reason-text-{{ $order->id }}"
                                       title="{{ $order->retour_reason }}">
                                     <i class="fas fa-rotate-left me-1" style="color: #ea580c;"></i>{{ \Illuminate\Support\Str::limit($order->retour_reason, 55) }}
+                                </span>
+                            </div>
+                            @php
+                                $dtTotalQty = (int) $order->items->sum('quantity');
+                                $dtDelivQty = (int) $order->items->sum('delivered_quantity');
+                                $dtRemQty = max(0, $dtTotalQty - $dtDelivQty);
+                                $dtRemainingList = $order->items->filter(fn($it) => (int) ($it->delivered_quantity ?? 0) < (int) $it->quantity)
+                                    ->map(fn($it) => $it->clean_product_name . ' (reste ' . ((int) $it->quantity - (int) ($it->delivered_quantity ?? 0)) . ')')
+                                    ->implode(', ');
+                            @endphp
+                            <div class="mt-1 {{ $normalizedStatus === 'livraison_incomplete' ? '' : 'd-none' }}" id="dt-partial-delivery-wrap-{{ $order->id }}">
+                                <span class="badge text-wrap text-start px-2 py-1"
+                                      style="font-size: 0.64rem; max-width: 185px; line-height: 1.25; background: #ecfdf5; color: #065f46; border: 1px solid #6ee7b7; cursor: pointer;"
+                                      id="dt-partial-delivery-text-{{ $order->id }}"
+                                      onclick="quickUpdateOrder({{ $order->id }}, 'status', 'livraison_incomplete')"
+                                      title="Reste à livrer : {{ $dtRemainingList ?: 'Aucun' }} (Cliquer pour modifier)">
+                                    <i class="fas fa-boxes-packing me-1" style="color: #059669;"></i>Livrés : {{ $dtDelivQty }}/{{ $dtTotalQty }} · Reste : {{ $dtRemQty }}
                                 </span>
                             </div>
                         </td>
@@ -2235,6 +2455,135 @@
     window.ORDER_EN_TRAITEMENT_PRESETS = @json(\App\Models\Order::EN_TRAITEMENT_REASONS);
     window.ORDER_RETOUR_PRESETS = @json(\App\Models\Order::RETOUR_REASONS);
 
+    async function promptPartialDeliveryItems(items = []) {
+        if (!Array.isArray(items) || items.length === 0) {
+            if (typeof Swal !== 'undefined') {
+                await Swal.fire({
+                    icon: 'warning',
+                    title: 'Aucun produit',
+                    text: 'Cette commande ne contient aucun produit à sélectionner.',
+                    confirmButtonColor: '#4f46e5'
+                });
+            } else {
+                alert('Cette commande ne contient aucun produit.');
+            }
+            return null;
+        }
+
+        const esc = (s) => String(s || '').replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+        const rowsHtml = items.map(it => {
+            const qty = Math.max(1, parseInt(it.quantity, 10) || 1);
+            const deliv = Math.min(qty, Math.max(0, parseInt(it.delivered_quantity, 10) || 0));
+            const checked = deliv > 0 ? 'checked' : '';
+            const val = deliv > 0 ? deliv : qty;
+            return `
+                <div class="d-flex align-items-center justify-content-between gap-2 p-2.5 rounded-3 border bg-light-subtle partial-deliv-row" data-item-id="${it.id}" data-max-qty="${qty}" style="border-color:#e2e8f0 !important;">
+                    <label class="d-flex align-items-start gap-2.5 mb-0 text-start flex-grow-1" style="cursor:pointer; min-width:0;">
+                        <input type="checkbox" class="form-check-input mt-1 flex-shrink-0 js-partial-item-check" ${checked}>
+                        <span class="min-w-0">
+                            <span class="d-block fw-semibold text-dark text-truncate" style="font-size:0.82rem;">${esc(it.name)}</span>
+                            ${it.variant ? `<span class="badge bg-white text-secondary border mt-0.5" style="font-size:0.66rem;">${esc(it.variant)}</span>` : ''}
+                            <span class="d-block text-muted mt-0.5" style="font-size:0.72rem;">Commandé : <strong>${qty}</strong></span>
+                        </span>
+                    </label>
+                    <div class="d-flex align-items-center gap-1 flex-shrink-0">
+                        <span class="text-muted small me-1" style="font-size:0.72rem;">Livré :</span>
+                        <input type="number" class="form-control form-control-sm text-center fw-bold js-partial-item-qty" min="0" max="${qty}" value="${deliv > 0 ? deliv : 0}" style="width:62px; height:32px; border-radius:8px;" ${deliv > 0 ? '' : 'disabled'} data-default-qty="${val}">
+                        <span class="text-muted small" style="font-size:0.72rem;">/ ${qty}</span>
+                    </div>
+                </div>
+            `;
+        }).join('');
+
+        const res = await Swal.fire({
+            title: 'Produits livrés (Livraison incomplète)',
+            width: '560px',
+            html: `
+                <div class="text-muted small mb-3">Cochez les produits déjà livrés et ajustez la quantité si besoin :</div>
+                <div class="d-flex flex-column gap-2 text-start" style="max-height:310px; overflow-y:auto;">${rowsHtml}</div>
+                <div class="mt-3 p-2 rounded-3 d-flex align-items-center justify-content-between small fw-semibold" style="background:#ecfdf5; color:#065f46; border:1px solid #6ee7b7;" id="swal-partial-summary">
+                    <span>Livrés : <strong id="swal-partial-deliv-sum">0</strong></span>
+                    <span>Reste à livrer : <strong id="swal-partial-rem-sum">0</strong></span>
+                </div>
+            `,
+            showCancelButton: true,
+            confirmButtonText: '<i class="fas fa-boxes-packing me-1"></i> Enregistrer',
+            cancelButtonText: 'Annuler',
+            confirmButtonColor: '#059669',
+            focusConfirm: false,
+            didOpen: () => {
+                const updateSummary = () => {
+                    let delivSum = 0;
+                    let totalSum = 0;
+                    document.querySelectorAll('.partial-deliv-row').forEach(row => {
+                        const maxQ = parseInt(row.dataset.maxQty, 10) || 1;
+                        const chk = row.querySelector('.js-partial-item-check');
+                        const inp = row.querySelector('.js-partial-item-qty');
+                        totalSum += maxQ;
+                        if (chk && chk.checked) {
+                            const v = Math.min(maxQ, Math.max(0, parseInt(inp?.value, 10) || 0));
+                            delivSum += v;
+                        }
+                    });
+                    const dEl = document.getElementById('swal-partial-deliv-sum');
+                    const rEl = document.getElementById('swal-partial-rem-sum');
+                    if (dEl) dEl.textContent = `${delivSum} / ${totalSum}`;
+                    if (rEl) rEl.textContent = `${Math.max(0, totalSum - delivSum)}`;
+                };
+
+                document.querySelectorAll('.partial-deliv-row').forEach(row => {
+                    const maxQ = parseInt(row.dataset.maxQty, 10) || 1;
+                    const chk = row.querySelector('.js-partial-item-check');
+                    const inp = row.querySelector('.js-partial-item-qty');
+                    if (chk && inp) {
+                        chk.addEventListener('change', () => {
+                            if (chk.checked) {
+                                inp.disabled = false;
+                                if ((parseInt(inp.value, 10) || 0) <= 0) {
+                                    inp.value = maxQ;
+                                }
+                            } else {
+                                inp.value = 0;
+                                inp.disabled = true;
+                            }
+                            updateSummary();
+                        });
+                        inp.addEventListener('input', () => {
+                            let v = parseInt(inp.value, 10);
+                            if (isNaN(v) || v < 0) v = 0;
+                            if (v > maxQ) v = maxQ;
+                            inp.value = v;
+                            chk.checked = v > 0;
+                            inp.disabled = v === 0;
+                            updateSummary();
+                        });
+                    }
+                });
+                updateSummary();
+            },
+            preConfirm: () => {
+                const map = {};
+                let hasAny = false;
+                document.querySelectorAll('.partial-deliv-row').forEach(row => {
+                    const id = row.dataset.itemId;
+                    const maxQ = parseInt(row.dataset.maxQty, 10) || 1;
+                    const chk = row.querySelector('.js-partial-item-check');
+                    const inp = row.querySelector('.js-partial-item-qty');
+                    const qty = (chk && chk.checked) ? Math.min(maxQ, Math.max(0, parseInt(inp?.value, 10) || 0)) : 0;
+                    map[id] = qty;
+                    if (qty > 0) hasAny = true;
+                });
+                if (!hasAny) {
+                    Swal.showValidationMessage('Veuillez sélectionner au moins un produit livré.');
+                    return false;
+                }
+                return map;
+            }
+        });
+
+        return res.isConfirmed ? res.value : null;
+    }
+
     async function promptRetourReason(existingReason = '') {
         if (typeof Swal === 'undefined') {
             while (true) {
@@ -2509,6 +2858,7 @@
         let cancellationReasonPayload = undefined;
         let enTraitementReasonPayload = undefined;
         let retourReasonPayload = undefined;
+        let deliveredQuantitiesPayload = undefined;
         let partialPaidPayload = undefined;
         let partialDueDatePayload = undefined;
         if (field === 'status' && value === 'cancelled') {
@@ -2535,6 +2885,19 @@
                 return;
             }
             retourReasonPayload = chosenReason;
+        } else if (field === 'status' && value === 'livraison_incomplete') {
+            const sourceStatusPill = document.getElementById(`dt-status-pill-${orderId}`) || document.getElementById(`mob-status-pill-${orderId}`);
+            let orderItems = [];
+            try {
+                orderItems = JSON.parse(sourceStatusPill?.dataset.items || '[]');
+            } catch (e) {
+                orderItems = [];
+            }
+            const chosenMap = await promptPartialDeliveryItems(orderItems);
+            if (chosenMap === null) {
+                return;
+            }
+            deliveredQuantitiesPayload = chosenMap;
         } else if (field === 'payment_status' && value === 'partial') {
             const sourcePayPill = document.getElementById(`dt-pay-pill-${orderId}`) || document.getElementById(`mob-pay-pill-${orderId}`);
             const total = parseFloat(sourcePayPill?.dataset.total ?? '0') || 0;
@@ -2565,10 +2928,10 @@
         // Visual loading indicator on triggering pill (using pointerEvents instead of disabled)
         const dtPillId = field === 'status'
             ? `dt-status-pill-${orderId}`
-            : (field === 'tax_mode' ? `dt-tax-pill-${orderId}` : (field === 'delivery_type' ? `dt-delivery-pill-${orderId}` : `dt-pay-pill-${orderId}`));
+            : (field === 'tax_mode' ? `dt-tax-pill-${orderId}` : (field === 'invoice_request_status' ? `dt-invreq-pill-${orderId}` : (field === 'delivery_type' ? `dt-delivery-pill-${orderId}` : `dt-pay-pill-${orderId}`)));
         const mobPillId = field === 'status'
             ? `mob-status-pill-${orderId}`
-            : (field === 'tax_mode' ? `mob-tax-pill-${orderId}` : (field === 'delivery_type' ? `mob-delivery-pill-${orderId}` : `mob-pay-pill-${orderId}`));
+            : (field === 'tax_mode' ? `mob-tax-pill-${orderId}` : (field === 'invoice_request_status' ? `mob-invreq-pill-${orderId}` : (field === 'delivery_type' ? `mob-delivery-pill-${orderId}` : `mob-pay-pill-${orderId}`)));
         const dtPill = document.getElementById(dtPillId);
         const mobPill = document.getElementById(mobPillId);
         
@@ -2589,6 +2952,8 @@
                 channel: '{{ $channel ?? 'website' }}',
                 filter_edited: urlParams.get('edited') || '',
                 filter_tax_mode: urlParams.get('tax_mode') || '',
+                filter_needs_invoice: urlParams.get('needs_invoice') || '',
+                filter_invoice_request_status: urlParams.get('invoice_request_status') || '',
                 filter_delivery_type: urlParams.get('delivery_type') || '',
                 filter_staff_id: urlParams.get('staff_id') || '',
                 date_from: urlParams.get('date_from') || '{{ $stats['date_from'] ?? '' }}',
@@ -2606,6 +2971,9 @@
             }
             if (retourReasonPayload !== undefined) {
                 bodyPayload.retour_reason = retourReasonPayload;
+            }
+            if (deliveredQuantitiesPayload !== undefined) {
+                bodyPayload.delivered_quantities = deliveredQuantitiesPayload;
             }
             if (partialPaidPayload !== undefined) {
                 bodyPayload.paid_amount = partialPaidPayload;
@@ -2700,6 +3068,7 @@
             'ready': { label: 'Prête', dot: 'lime', badgeClass: 'lime status-pill-ready', textClass: 'text-lime', mobBg: 'rgb(133 144 0)', mobColor: '#ffffff', mobBorder: '#000000' },
             'shipped': { label: 'Expédiée', dot: 'teal', badgeClass: 'info status-pill-shipped', textClass: 'text-teal', mobBg: '#0093ac', mobColor: '#ffffff', mobBorder: '#000000' },
             'delivered': { label: 'Livrée', dot: 'green', badgeClass: 'success status-pill-delivered', textClass: 'text-delivered', mobBg: 'rgb(70 163 0)', mobColor: '#ffffff', mobBorder: '#000000' },
+            'livraison_incomplete': { label: 'Livraison incomplète', dot: 'livraison-incomplete', badgeClass: 'livraison_incomplete status-pill-livraison_incomplete', textClass: 'text-success', mobBg: '#059669', mobColor: '#ffffff', mobBorder: '#000000' },
             'cancelled': { label: 'Annulée', dot: 'red', badgeClass: 'danger status-pill-cancelled', textClass: 'text-danger', mobBg: '#dc2626', mobColor: '#ffffff', mobBorder: '#000000' },
             'retour': { label: 'Retour', dot: 'retour', badgeClass: 'retour status-pill-retour', textClass: 'text-warning-emphasis', mobBg: '#ea580c', mobColor: '#ffffff', mobBorder: '#000000' }
         };
@@ -2712,6 +3081,15 @@
             dtStatusPill.dataset.enTraitementReason = order.en_traitement_reason || '';
             dtStatusPill.dataset.cancellationReason = order.cancellation_reason || '';
             dtStatusPill.dataset.retourReason = order.retour_reason || '';
+            if (Array.isArray(order.items_delivery)) {
+                dtStatusPill.dataset.items = JSON.stringify(order.items_delivery.map(it => ({
+                    id: it.id,
+                    name: it.product_name,
+                    variant: it.variant_name,
+                    quantity: it.quantity,
+                    delivered_quantity: it.delivered_quantity
+                })));
+            }
             dtStatusPill.className = `brand-badge brand-badge-btn ${sInfo.badgeClass} dropdown-toggle`;
             const dtLabel = document.getElementById(`dt-status-label-${orderId}`);
             if (dtLabel) dtLabel.textContent = sInfo.label;
@@ -2752,6 +3130,8 @@
                 'expédiée': 'shipped',
                 'delivered': 'delivered',
                 'livrée': 'delivered',
+                'livraison_incomplete': 'livraison_incomplete',
+                'livraison incomplète': 'livraison_incomplete',
                 'cancelled': 'cancelled',
                 'annulée': 'cancelled',
                 'retour': 'retour'
@@ -2766,6 +3146,7 @@
                 'mobile-order-status-ready',
                 'mobile-order-status-shipped',
                 'mobile-order-status-delivered',
+                'mobile-order-status-livraison_incomplete',
                 'mobile-order-status-cancelled',
                 'mobile-order-status-retour'
             );
@@ -2779,6 +3160,15 @@
             mobStatusPill.dataset.enTraitementReason = order.en_traitement_reason || '';
             mobStatusPill.dataset.cancellationReason = order.cancellation_reason || '';
             mobStatusPill.dataset.retourReason = order.retour_reason || '';
+            if (Array.isArray(order.items_delivery)) {
+                mobStatusPill.dataset.items = JSON.stringify(order.items_delivery.map(it => ({
+                    id: it.id,
+                    name: it.product_name,
+                    variant: it.variant_name,
+                    quantity: it.quantity,
+                    delivered_quantity: it.delivered_quantity
+                })));
+            }
             mobStatusPill.style.background = sInfo.mobBg;
             mobStatusPill.style.color = sInfo.mobColor;
             mobStatusPill.style.setProperty('border', `1px solid ${sInfo.mobBorder}`, 'important');
@@ -2845,6 +3235,36 @@
                 ic.className = 'fas fa-rotate-left me-1';
                 dtRetourText.appendChild(ic);
                 dtRetourText.appendChild(document.createTextNode(truncatedRetour));
+            }
+        }
+
+        // --- Livraison Incomplète Summary ---
+        const showPartialDeliv = st === 'livraison_incomplete';
+        const dtPartialWrap = document.getElementById(`dt-partial-delivery-wrap-${orderId}`);
+        const dtPartialText = document.getElementById(`dt-partial-delivery-text-${orderId}`);
+        if (dtPartialWrap && dtPartialText) {
+            dtPartialWrap.classList.toggle('d-none', !showPartialDeliv);
+            if (showPartialDeliv) {
+                const delivQty = order.delivered_qty ?? 0;
+                const totalQty = order.total_qty ?? 0;
+                const remQty = Math.max(0, totalQty - delivQty);
+                const remNames = Array.isArray(order.items_delivery)
+                    ? order.items_delivery.filter(it => it.remaining_quantity > 0).map(it => `${it.product_name} (reste ${it.remaining_quantity})`).join(', ')
+                    : '';
+                dtPartialText.title = `Reste à livrer : ${remNames || 'Aucun'} (Cliquer pour modifier)`;
+                dtPartialText.innerHTML = `<i class="fas fa-boxes-packing me-1" style="color:#059669;"></i>Livrés : ${delivQty}/${totalQty} · Reste : ${remQty}`;
+            }
+        }
+
+        const mobPartialWrap = document.getElementById(`mob-partial-delivery-wrap-${orderId}`);
+        const mobPartialText = document.getElementById(`mob-partial-delivery-text-${orderId}`);
+        if (mobPartialWrap && mobPartialText) {
+            mobPartialWrap.classList.toggle('d-none', !showPartialDeliv);
+            if (showPartialDeliv && Array.isArray(order.items_delivery)) {
+                const escP = (s) => String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+                const remList = order.items_delivery.filter(it => it.remaining_quantity > 0);
+                const remNames = remList.map(it => `${escP(it.product_name)} (${it.remaining_quantity})`).join(', ');
+                mobPartialText.innerHTML = `Reste à livrer : <strong>${remNames || 'Aucun'}</strong>`;
             }
         }
 
@@ -2937,6 +3357,87 @@
                     }
                 });
             }
+        }
+
+        // --- Need Facture Status Tag ---
+        if (!order.needs_invoice || !order.invoice_request_status) {
+            ['dt', 'mob'].forEach(prefix => {
+                const pill = document.getElementById(`${prefix}-invreq-pill-${orderId}`);
+                if (pill) {
+                    pill.closest('.dropdown')?.remove();
+                }
+            });
+        } else {
+            const ir = order.invoice_request_status;
+            const irLabel = ir === 'created' ? 'Facture : Créée' : (ir === 'sent' ? 'Facture : Envoyée' : 'Facture : En attente');
+            const irIcon = ir === 'created' ? 'fas fa-file-circle-check' : (ir === 'sent' ? 'fas fa-paper-plane' : 'fas fa-clock');
+            const irCheckClass = ir === 'created' ? 'text-primary' : (ir === 'sent' ? 'text-success' : 'text-warning');
+
+            ['dt', 'mob'].forEach(prefix => {
+                let pill = document.getElementById(`${prefix}-invreq-pill-${orderId}`);
+                if (!pill && order.needs_invoice) {
+                    const anchorPill = document.getElementById(prefix === 'dt' ? `dt-tax-pill-${orderId}` : `mob-pay-pill-${orderId}`);
+                    const anchorWrap = anchorPill?.closest('.dropdown');
+                    if (anchorWrap) {
+                        const wrapClass = prefix === 'dt' ? 'dropdown d-inline-block mt-1' : 'dropdown d-inline-block';
+                        const menuAlign = prefix === 'dt' ? 'dropdown-menu-end ' : '';
+                        anchorWrap.insertAdjacentHTML('afterend', `
+                            <div class="${wrapClass}">
+                                <button type="button"
+                                        class="invreq-pill invreq-${ir} dropdown-toggle"
+                                        data-bs-toggle="dropdown"
+                                        data-bs-auto-close="true"
+                                        data-bs-boundary="viewport"
+                                        data-bs-popper-config='{"strategy":"fixed"}'
+                                        aria-expanded="false"
+                                        id="${prefix}-invreq-pill-${orderId}"
+                                        title="Statut de la demande de facture">
+                                    <i class="${irIcon}" id="${prefix}-invreq-icon-${orderId}"></i>
+                                    <span id="${prefix}-invreq-label-${orderId}">${irLabel}</span>
+                                    <i class="fas fa-chevron-down"></i>
+                                </button>
+                                <ul class="dropdown-menu ${menuAlign}shadow-lg border rounded-3 p-1.5 status-dropdown-menu text-start" aria-labelledby="${prefix}-invreq-pill-${orderId}">
+                                    <li class="dropdown-header text-uppercase text-muted fw-bold px-2 py-1" style="font-size: 0.65rem; letter-spacing: 0.05em;">Statut facture</li>
+                                    <li>
+                                        <button type="button" data-invreq-status="en_attente" class="dropdown-item rounded-2 py-1.5 px-2 d-flex align-items-center justify-content-between" onclick="quickUpdateOrder(${orderId}, 'invoice_request_status', 'en_attente')">
+                                            <span><i class="fas fa-clock text-warning me-1.5"></i> En attente</span>
+                                        </button>
+                                    </li>
+                                    <li>
+                                        <button type="button" data-invreq-status="created" class="dropdown-item rounded-2 py-1.5 px-2 d-flex align-items-center justify-content-between" onclick="quickUpdateOrder(${orderId}, 'invoice_request_status', 'created')">
+                                            <span><i class="fas fa-file-circle-check text-primary me-1.5"></i> Facture créée</span>
+                                        </button>
+                                    </li>
+                                    <li>
+                                        <button type="button" data-invreq-status="sent" class="dropdown-item rounded-2 py-1.5 px-2 d-flex align-items-center justify-content-between" onclick="quickUpdateOrder(${orderId}, 'invoice_request_status', 'sent')">
+                                            <span><i class="fas fa-paper-plane text-success me-1.5"></i> Envoyée au client</span>
+                                        </button>
+                                    </li>
+                                </ul>
+                            </div>
+                        `);
+                        pill = document.getElementById(`${prefix}-invreq-pill-${orderId}`);
+                    }
+                }
+                if (!pill) return;
+                pill.className = `invreq-pill invreq-${ir} dropdown-toggle`;
+                const lbl = document.getElementById(`${prefix}-invreq-label-${orderId}`);
+                if (lbl) lbl.textContent = irLabel;
+                const ic = document.getElementById(`${prefix}-invreq-icon-${orderId}`);
+                if (ic) ic.className = irIcon;
+                const menu = pill.closest('.dropdown')?.querySelector('.dropdown-menu');
+                if (menu) {
+                    menu.querySelectorAll('.dropdown-item').forEach(item => {
+                        const isSel = item.dataset.invreqStatus === ir;
+                        item.classList.toggle('active', isSel);
+                        const chk = item.querySelector('.fa-check');
+                        if (chk) chk.remove();
+                        if (isSel) {
+                            item.insertAdjacentHTML('beforeend', ` <i class="fas fa-check ${irCheckClass} small"></i>`);
+                        }
+                    });
+                }
+            });
         }
 
         // --- TTC / HT Fiscal Tag ---
@@ -3149,6 +3650,12 @@
             if (el) el.textContent = new Intl.NumberFormat('fr-FR').format(stats.delivered);
             const pctEl = document.getElementById('kpi-delivered-pct');
             if (pctEl) pctEl.textContent = calcPct(stats.delivered);
+        }
+        if (stats.livraison_incomplete !== undefined) {
+            const el = document.getElementById('kpi-livraison-incomplete-orders');
+            if (el) el.textContent = new Intl.NumberFormat('fr-FR').format(stats.livraison_incomplete);
+            const pctEl = document.getElementById('kpi-livraison-incomplete-pct');
+            if (pctEl) pctEl.textContent = calcPct(stats.livraison_incomplete);
         }
         if (stats.retour !== undefined) {
             const el = document.getElementById('kpi-retour-orders');

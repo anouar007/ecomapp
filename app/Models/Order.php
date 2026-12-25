@@ -19,6 +19,12 @@ class Order extends Model
         'autre' => 'Autre',
     ];
 
+    public const INVOICE_REQUEST_STATUSES = [
+        'en_attente' => 'En attente',
+        'created' => 'Facture créée',
+        'sent' => 'Envoyée au client',
+    ];
+
     /**
      * Order statuses for which inventory must be deducted.
      * Orders in 'pending', 'en_traitement', 'en_demande', or 'cancelled' must NOT deduct stock.
@@ -29,6 +35,7 @@ class Order extends Model
         'ready',
         'shipped',
         'delivered',
+        'livraison_incomplete',
     ];
 
     public const CANCELLATION_REASONS = [
@@ -88,6 +95,8 @@ class Order extends Model
         'coupon_code',
         'total',
         'tax_mode',
+        'needs_invoice',
+        'invoice_request_status',
         'delivery_type',
         'paid_amount',
         'remaining_amount',
@@ -555,6 +564,7 @@ class Order extends Model
             'ready' => 'badge-lime',
             'shipped' => 'badge-primary',
             'delivered' => 'badge-success',
+            'livraison_incomplete' => 'badge-livraison-incomplete',
             'cancelled' => 'badge-danger',
             'retour' => 'badge-retour',
             default => 'badge-secondary',

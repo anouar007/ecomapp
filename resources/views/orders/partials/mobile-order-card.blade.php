@@ -2,6 +2,7 @@
     $stLower = strtolower($order->status);
     $normalizedStatus = match($stLower) {
         'delivered', 'livrée' => 'delivered',
+        'livraison_incomplete', 'livraison incomplète' => 'livraison_incomplete',
         'shipped', 'expédiée' => 'shipped',
         'ready', 'prête', 'prete' => 'ready',
         'processing', 'en cours' => 'processing',
@@ -14,6 +15,7 @@
     };
     $statusStyle = match($normalizedStatus) {
         'delivered' => ['bg' => 'rgb(70 163 0)', 'color' => '#ffffff', 'border' => 'rgb(56 130 0)', 'dot' => 'dot-green', 'text' => 'Livrée'],
+        'livraison_incomplete' => ['bg' => '#059669', 'color' => '#ffffff', 'border' => '#047857', 'dot' => 'dot-livraison-incomplete', 'text' => 'Livraison incomplète'],
         'shipped' => ['bg' => '#0093ac', 'color' => '#ffffff', 'border' => '#0e7490', 'dot' => 'dot-teal', 'text' => 'Expédiée'],
         'ready' => ['bg' => 'rgb(133 144 0)', 'color' => '#ffffff', 'border' => 'rgb(107 116 0)', 'dot' => 'dot-lime', 'text' => 'Prête'],
         'processing' => ['bg' => '#2563eb', 'color' => '#ffffff', 'border' => '#1d4ed8', 'dot' => 'dot-blue', 'text' => 'En cours'],
@@ -195,6 +197,58 @@
                         </li>
                     </ul>
                 </div>
+
+                @if($order->needs_invoice)
+                    @php
+                        $mobInvReqStatus = $order->invoice_request_status ?: 'en_attente';
+                        $mobInvReqLabel = match ($mobInvReqStatus) {
+                            'created' => 'Facture : Créée',
+                            'sent' => 'Facture : Envoyée',
+                            default => 'Facture : En attente',
+                        };
+                        $mobInvReqIcon = match ($mobInvReqStatus) {
+                            'created' => 'fa-file-circle-check',
+                            'sent' => 'fa-paper-plane',
+                            default => 'fa-clock',
+                        };
+                    @endphp
+                    <div class="dropdown d-inline-block">
+                        <button type="button"
+                                class="invreq-pill invreq-{{ $mobInvReqStatus }} dropdown-toggle"
+                                data-bs-toggle="dropdown"
+                                data-bs-auto-close="true"
+                                data-bs-boundary="viewport"
+                                data-bs-popper-config='{"strategy":"fixed"}'
+                                aria-expanded="false"
+                                id="mob-invreq-pill-{{ $order->id }}"
+                                title="Statut de la facture demandée">
+                            <i class="fas {{ $mobInvReqIcon }}" id="mob-invreq-icon-{{ $order->id }}"></i>
+                            <span id="mob-invreq-label-{{ $order->id }}">{{ $mobInvReqLabel }}</span>
+                            <i class="fas fa-chevron-down"></i>
+                        </button>
+                        <ul class="dropdown-menu dropdown-menu-end shadow-lg border rounded-3 p-1.5 status-dropdown-menu text-start" aria-labelledby="mob-invreq-pill-{{ $order->id }}">
+                            <li class="dropdown-header text-uppercase text-muted fw-bold px-2 py-1" style="font-size: 0.65rem; letter-spacing: 0.05em;">Statut Facture</li>
+                            <li>
+                                <button type="button" data-invreq-status="en_attente" class="dropdown-item rounded-2 py-1.5 px-2 d-flex align-items-center justify-content-between {{ $mobInvReqStatus === 'en_attente' ? 'active' : '' }}" onclick="quickUpdateOrder({{ $order->id }}, 'invoice_request_status', 'en_attente')">
+                                    <span><i class="fas fa-clock text-warning me-1.5"></i> En attente</span>
+                                    @if($mobInvReqStatus === 'en_attente') <i class="fas fa-check text-warning small"></i> @endif
+                                </button>
+                            </li>
+                            <li>
+                                <button type="button" data-invreq-status="created" class="dropdown-item rounded-2 py-1.5 px-2 d-flex align-items-center justify-content-between {{ $mobInvReqStatus === 'created' ? 'active' : '' }}" onclick="quickUpdateOrder({{ $order->id }}, 'invoice_request_status', 'created')">
+                                    <span><i class="fas fa-file-circle-check text-primary me-1.5"></i> Facture créée</span>
+                                    @if($mobInvReqStatus === 'created') <i class="fas fa-check text-primary small"></i> @endif
+                                </button>
+                            </li>
+                            <li>
+                                <button type="button" data-invreq-status="sent" class="dropdown-item rounded-2 py-1.5 px-2 d-flex align-items-center justify-content-between {{ $mobInvReqStatus === 'sent' ? 'active' : '' }}" onclick="quickUpdateOrder({{ $order->id }}, 'invoice_request_status', 'sent')">
+                                    <span><i class="fas fa-paper-plane text-success me-1.5"></i> Envoyée au client</span>
+                                    @if($mobInvReqStatus === 'sent') <i class="fas fa-check text-success small"></i> @endif
+                                </button>
+                            </li>
+                        </ul>
+                    </div>
+                @endif
             </div>
             <div class="mt-1 {{ (float) ($order->remaining_amount ?? 0) > 0 ? '' : 'd-none' }}" id="mob-order-remaining-wrap-{{ $order->id }}">
                 <span class="badge bg-warning-subtle text-warning-emphasis border border-warning-subtle rounded-pill px-2 py-0.5"
@@ -260,14 +314,14 @@
                 </span>
                 @php $mobPriorCount = (int) ($priorOrderCount ?? 0); @endphp
                 @if($mobPriorCount === 1)
-                    <span class="order-repeat-badge is-returning" title="Ce client a déjà passé 1 commande précédente">
+                    <span class="order-repeat-badge is-returning" title="Ce client a 1 commande livrée">
                         <i class="fas fa-user-check"></i>
                         <span>Déjà client</span>
                     </span>
                 @elseif($mobPriorCount > 1)
-                    <span class="order-repeat-badge is-vip" title="Ce client a déjà passé {{ $mobPriorCount }} commandes précédentes">
+                    <span class="order-repeat-badge is-vip" title="Ce client a {{ $mobPriorCount }} commandes livrées">
                         <i class="fas fa-crown"></i>
-                        <span>Fidèle · {{ $mobPriorCount + 1 }} cmds</span>
+                        <span>Fidèle · {{ $mobPriorCount }} cmds</span>
                     </span>
                 @endif
                 @if($order->is_blacklisted)
@@ -314,10 +368,21 @@
 
     <!-- Zone 3: Order Items Preview Snippet + Depot -->
     @php
-        $firstItem = $order->items->first();
+        $undeliveredItems = $normalizedStatus === 'livraison_incomplete'
+            ? $order->items->filter(fn($it) => (int) ($it->delivered_quantity ?? 0) < (int) $it->quantity)
+            : collect();
+        $previewItems = $undeliveredItems->isNotEmpty() ? $undeliveredItems : $order->items;
+        $firstItem = $previewItems->first();
+        $firstItemDisplayQty = $firstItem
+            ? ($undeliveredItems->isNotEmpty()
+                ? max(1, (int) $firstItem->quantity - (int) ($firstItem->delivered_quantity ?? 0))
+                : (int) $firstItem->quantity)
+            : 0;
+        $previewOtherCount = max(0, $previewItems->count() - 1);
         $totalItemsCount = $order->items->count();
-        $mobStores = $order->items->pluck('store')->filter()->unique('id');
-        $mobUnassigned = $order->items->whereNull('store_id')->isNotEmpty();
+        $totalQtyCount = (int) $order->items->sum('quantity');
+        $mobStores = $previewItems->pluck('store')->filter()->unique('id');
+        $mobUnassigned = $previewItems->whereNull('store_id')->isNotEmpty();
     @endphp
     @if($firstItem)
         <div class="mobile-order-item-snippet">
@@ -336,11 +401,11 @@
                     @endif
                 </div>
                 <div class="mobile-order-item-meta">
-                    <span class="badge bg-light text-dark border px-1.5 py-0.5">x{{ $firstItem->quantity }}</span>
+                    <span class="badge bg-light text-dark border px-1.5 py-0.5">x{{ $firstItemDisplayQty }}</span>
                     <span class="text-muted">{{ currency($firstItem->price) }}</span>
-                    @if($totalItemsCount > 1)
+                    @if($previewOtherCount > 0)
                         <span class="badge bg-light text-secondary border px-1.5 py-0.5 ms-auto">
-                            +{{ $totalItemsCount - 1 }} autre{{ $totalItemsCount > 2 ? 's' : '' }}
+                            +{{ $previewOtherCount }} autre{{ $previewOtherCount > 1 ? 's' : '' }}
                         </span>
                     @endif
                 </div>
@@ -376,6 +441,7 @@
                     data-en-traitement-reason="{{ $order->en_traitement_reason ?? '' }}"
                     data-cancellation-reason="{{ $order->cancellation_reason ?? '' }}"
                     data-retour-reason="{{ $order->retour_reason ?? '' }}"
+                    data-items='{{ json_encode($order->items->map(fn($it) => ["id" => $it->id, "name" => $it->clean_product_name, "variant" => $it->variant_name, "quantity" => (int) $it->quantity, "delivered_quantity" => (int) ($it->delivered_quantity ?? 0)])->values(), JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_TAG | JSON_HEX_AMP) }}'
                     aria-expanded="false"
                     id="mob-status-pill-{{ $order->id }}"
                     style="background: {{ $statusStyle['bg'] }}; color: {{ $statusStyle['color'] }}; border: 1px solid #000000 !important; cursor: pointer;"
@@ -426,6 +492,12 @@
                     <button type="button" data-status="shipped" class="dropdown-item rounded-2 py-1.5 px-2 d-flex align-items-center justify-content-between {{ $normalizedStatus === 'shipped' ? 'active' : '' }}" onclick="quickUpdateOrder({{ $order->id }}, 'status', 'shipped')">
                         <span><span class="status-dot dot-teal me-1.5"></span> Expédiée</span>
                         @if($normalizedStatus === 'shipped') <i class="fas fa-check text-teal small"></i> @endif
+                    </button>
+                </li>
+                <li>
+                    <button type="button" data-status="livraison_incomplete" class="dropdown-item rounded-2 py-1.5 px-2 d-flex align-items-center justify-content-between {{ $normalizedStatus === 'livraison_incomplete' ? 'active' : '' }}" style="color: #047857;" onclick="quickUpdateOrder({{ $order->id }}, 'status', 'livraison_incomplete')">
+                        <span><span class="status-dot dot-livraison-incomplete me-1.5"></span> Livraison incomplète</span>
+                        @if($normalizedStatus === 'livraison_incomplete') <i class="fas fa-check small" style="color: #059669;"></i> @endif
                     </button>
                 </li>
                 <li>
@@ -544,6 +616,21 @@
         <span id="mob-retour-reason-text-{{ $order->id }}">{{ $order->retour_reason }}</span>
     </div>
 
+    @php
+        $mobRemItems = $order->items->filter(fn($it) => (int) ($it->delivered_quantity ?? 0) < (int) $it->quantity)
+            ->map(fn($it) => $it->clean_product_name . ' (' . ((int) $it->quantity - (int) ($it->delivered_quantity ?? 0)) . ')')
+            ->implode(', ');
+    @endphp
+    <div class="mt-1.5 px-2.5 py-1.5 rounded-3 {{ $normalizedStatus === 'livraison_incomplete' ? '' : 'd-none' }}"
+         id="mob-partial-delivery-wrap-{{ $order->id }}"
+         onclick="quickUpdateOrder({{ $order->id }}, 'status', 'livraison_incomplete')"
+         style="font-size: 0.72rem; line-height: 1.3; background: #ecfdf5; color: #065f46; border: 1px solid #6ee7b7; cursor: pointer;">
+        <i class="fas fa-boxes-packing me-1" style="color: #059669;"></i>
+        <span id="mob-partial-delivery-text-{{ $order->id }}">
+            Reste à livrer : <strong>{{ $mobRemItems ?: 'Aucun' }}</strong>
+        </span>
+    </div>
+
     <!-- Zone 5a: Staff Attribution (Creator / First Confirmer) -->
     @if($order->createdByUser || !$order->isPosOrder() || ($order->confirmedByUser && (int) $order->confirmed_by !== (int) $order->created_by))
         <div class="mobile-order-staff-row {{ (!$order->createdByUser && !$order->confirmedByUser) ? 'd-none' : '' }}" id="mob-staff-row-{{ $order->id }}">
@@ -567,6 +654,9 @@
     <!-- Zone 5b: Bottom Actions Toolbar -->
     <div class="mobile-order-toolbar flex-wrap">
         <div class="d-flex align-items-center gap-1.5 flex-wrap">
+            <span class="mobile-order-items-pill{{ $totalQtyCount > 1 ? ' is-multi-items' : '' }}">
+                <i class="fas fa-box me-1"></i>{{ $totalQtyCount }} article{{ $totalQtyCount > 1 ? 's' : '' }}
+            </span>
             @if($order->invoice)
                 <a href="{{ route('invoices.show', $order->invoice) }}" class="mobile-order-doc-btn">
                     <i class="fas fa-file-invoice text-success"></i>
@@ -578,9 +668,6 @@
                     <span>Devis</span>
                 </a>
             @endif
-            <span class="mobile-order-items-pill{{ $totalItemsCount > 1 ? ' is-multi-items' : '' }}">
-                <i class="fas fa-box {{ $totalItemsCount > 1 ? '' : '' }} me-1"></i>{{ $totalItemsCount }} article{{ $totalItemsCount > 1 ? 's' : '' }}
-            </span>
         </div>
 
         <div class="mobile-action-btns">

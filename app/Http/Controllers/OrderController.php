@@ -142,6 +142,23 @@ class OrderController extends Controller
             $query->where('tax_mode', $taxModeFilter);
         }
 
+        // Filter by Need Facture orders & status
+        $invReqFilter = strtolower((string) $request->input('invoice_request_status', ''));
+        $needsInvoiceFilter = $request->boolean('needs_invoice')
+            || $invReqFilter === 'all'
+            || in_array($invReqFilter, ['en_attente', 'created', 'sent'], true);
+        if ($needsInvoiceFilter) {
+            $query->where('needs_invoice', true);
+            if ($invReqFilter === 'en_attente') {
+                $query->where(function ($q) {
+                    $q->where('invoice_request_status', 'en_attente')
+                        ->orWhereNull('invoice_request_status');
+                });
+            } elseif (in_array($invReqFilter, ['created', 'sent'], true)) {
+                $query->where('invoice_request_status', $invReqFilter);
+            }
+        }
+
         // Filter by Delivery Type tag (store / our_team [Livreur] / ozon / autre)
         $deliveryTypeFilter = Order::normalizeDeliveryType($request->input('delivery_type'));
         if ($deliveryTypeFilter !== null) {
@@ -303,6 +320,17 @@ class OrderController extends Controller
         if (in_array($taxModeFilter, ['ttc', 'ht'], true)) {
             $statsQuery->where('tax_mode', $taxModeFilter);
         }
+        if ($needsInvoiceFilter) {
+            $statsQuery->where('needs_invoice', true);
+            if ($invReqFilter === 'en_attente') {
+                $statsQuery->where(function ($q) {
+                    $q->where('invoice_request_status', 'en_attente')
+                        ->orWhereNull('invoice_request_status');
+                });
+            } elseif (in_array($invReqFilter, ['created', 'sent'], true)) {
+                $statsQuery->where('invoice_request_status', $invReqFilter);
+            }
+        }
         if ($deliveryTypeFilter !== null) {
             $statsQuery->where('delivery_type', $deliveryTypeFilter);
         }
@@ -335,6 +363,7 @@ class OrderController extends Controller
             'ready' => (clone $statsQuery)->where('status', 'ready')->count(),
             'shipped' => (clone $statsQuery)->where('status', 'shipped')->count(),
             'delivered' => (clone $statsQuery)->where('status', 'delivered')->count(),
+            'livraison_incomplete' => (clone $statsQuery)->where('status', 'livraison_incomplete')->count(),
             'cancelled' => (clone $statsQuery)->where('status', 'cancelled')->count(),
             'retour' => (clone $statsQuery)->where('status', 'retour')->count(),
             'revenue' => (float) (clone $query)->whereNotIn('status', ['cancelled', 'retour'])->sum('total'),
@@ -410,37 +439,54 @@ class OrderController extends Controller
             return strlen($digits) > 9 ? substr($digits, -9) : $digits;
         };
 
+        $customerIds = [];
         $userIds = [];
         $phones = [];
         $emails = [];
 
         foreach ($orders as $o) {
-            if (!empty($o->user_id)) {
+            $isWalkInGuest = strcasecmp(trim((string) $o->customer_name), 'Client de passage') === 0;
+            $np = $normalizePhone($o->customer_phone);
+            $em = strtolower(trim((string) $o->customer_email));
+
+            if ($isWalkInGuest && $np === null && $em === '') {
+                continue;
+            }
+            if (!empty($o->customer_id)) {
+                $customerIds[] = (int) $o->customer_id;
+            }
+            // Only use user_id when order was placed by a logged-in website customer (not POS staff)
+            if (!empty($o->user_id) && empty($o->created_by)) {
                 $userIds[] = (int) $o->user_id;
             }
-            $np = $normalizePhone($o->customer_phone);
             if ($np !== null) {
                 $phones[] = $np;
             }
-            $em = strtolower(trim((string) $o->customer_email));
             if ($em !== '') {
                 $emails[] = $em;
             }
         }
 
+        $customerIds = array_values(array_unique($customerIds));
         $userIds = array_values(array_unique($userIds));
         $phones = array_values(array_unique($phones));
         $emails = array_values(array_unique($emails));
 
-        if (empty($userIds) && empty($phones) && empty($emails)) {
+        if (empty($customerIds) && empty($userIds) && empty($phones) && empty($emails)) {
             return [];
         }
 
         $candidates = Order::regularOrders()
-            ->select(['id', 'user_id', 'customer_phone', 'customer_email', 'created_at'])
-            ->where(function ($q) use ($userIds, $phones, $emails) {
+            ->where('status', 'delivered')
+            ->select(['id', 'customer_id', 'user_id', 'created_by', 'customer_phone', 'customer_email', 'created_at'])
+            ->where(function ($q) use ($customerIds, $userIds, $phones, $emails) {
+                if (!empty($customerIds)) {
+                    $q->orWhereIn('customer_id', $customerIds);
+                }
                 if (!empty($userIds)) {
-                    $q->orWhereIn('user_id', $userIds);
+                    $q->orWhere(function ($uq) use ($userIds) {
+                        $uq->whereIn('user_id', $userIds)->whereNull('created_by');
+                    });
                 }
                 if (!empty($emails)) {
                     $q->orWhereIn(DB::raw('LOWER(TRIM(customer_email))'), $emails);
@@ -451,6 +497,7 @@ class OrderController extends Controller
             })
             ->get();
 
+        $byCustomer = [];
         $byUser = [];
         $byPhone = [];
         $byEmail = [];
@@ -460,7 +507,10 @@ class OrderController extends Controller
                 'id' => (int) $c->id,
                 'ts' => $c->created_at ? $c->created_at->getTimestamp() : 0,
             ];
-            if (!empty($c->user_id)) {
+            if (!empty($c->customer_id)) {
+                $byCustomer[(int) $c->customer_id][$entry['id']] = $entry;
+            }
+            if (!empty($c->user_id) && empty($c->created_by)) {
                 $byUser[(int) $c->user_id][$entry['id']] = $entry;
             }
             $np = $normalizePhone($c->customer_phone);
@@ -475,33 +525,31 @@ class OrderController extends Controller
 
         $result = [];
         foreach ($orders as $o) {
+            $isWalkInGuest = strcasecmp(trim((string) $o->customer_name), 'Client de passage') === 0;
+            $np = $normalizePhone($o->customer_phone);
+            $em = strtolower(trim((string) $o->customer_email));
+            $curId = (int) $o->id;
+
+            if ($isWalkInGuest && $np === null && $em === '') {
+                $result[$curId] = 0;
+                continue;
+            }
+
             $matched = [];
-            if (!empty($o->user_id) && isset($byUser[(int) $o->user_id])) {
+            if (!empty($o->customer_id) && isset($byCustomer[(int) $o->customer_id])) {
+                $matched += $byCustomer[(int) $o->customer_id];
+            }
+            if (!empty($o->user_id) && empty($o->created_by) && isset($byUser[(int) $o->user_id])) {
                 $matched += $byUser[(int) $o->user_id];
             }
-            $np = $normalizePhone($o->customer_phone);
             if ($np !== null && isset($byPhone[$np])) {
                 $matched += $byPhone[$np];
             }
-            $em = strtolower(trim((string) $o->customer_email));
             if ($em !== '' && isset($byEmail[$em])) {
                 $matched += $byEmail[$em];
             }
 
-            $curId = (int) $o->id;
-            $curTs = $o->created_at ? $o->created_at->getTimestamp() : 0;
-            $priorCount = 0;
-
-            foreach ($matched as $mId => $m) {
-                if ($mId === $curId) {
-                    continue;
-                }
-                if ($m['ts'] < $curTs || ($m['ts'] === $curTs && $mId < $curId)) {
-                    $priorCount++;
-                }
-            }
-
-            $result[$curId] = $priorCount;
+            $result[$curId] = count($matched);
         }
 
         return $result;
@@ -549,6 +597,7 @@ class OrderController extends Controller
             'discount' => ['nullable', 'numeric', 'min:0'],
             'payment_method' => ['nullable', 'string', 'max:50'],
             'tax_mode' => ['nullable', 'in:ttc,ht'],
+            'invoice_request_status' => ['nullable', 'in:en_attente,created,sent'],
             'delivery_type' => ['nullable', 'in:store,our_team,livreur,ozon,autre'],
             'default_store_id' => ['nullable', 'exists:stores,id'],
             'notes' => ['nullable', 'string'],
@@ -721,12 +770,15 @@ class OrderController extends Controller
             'discount' => 'Remise',
             'total' => 'Total',
             'tax_mode' => 'Régime (TTC/HT)',
+            'needs_invoice' => "Besoin d'une facture",
+            'invoice_request_status' => 'Statut demande facture',
             'delivery_type' => 'Type de livraison',
             'confirmed_by' => 'Confirmée par',
             'confirmed_at' => 'Date confirmation',
             'created_by' => 'Créée par',
             'product_name' => 'Produit',
             'quantity' => 'Quantité',
+            'delivered_quantity' => 'Quantité livrée',
             'price' => 'Prix unitaire',
             'notes' => 'Notes',
             'stock_deducted' => 'Stock déduit',
@@ -746,6 +798,7 @@ class OrderController extends Controller
             'ready' => 'Prête',
             'shipped' => 'Expédiée',
             'delivered' => 'Livrée',
+            'livraison_incomplete' => 'Livraison incomplète',
             'cancelled' => 'Annulée',
             'retour' => 'Retour',
             'paid' => 'Payé',
@@ -762,6 +815,9 @@ class OrderController extends Controller
             'cod' => 'COD',
             'ttc' => 'TTC',
             'ht' => 'HT',
+            'en_attente' => 'En attente',
+            'created' => 'Facture créée',
+            'sent' => 'Envoyée au client',
             'store' => 'Store',
             'our_team' => 'Livreur',
             'ozon' => 'Ozon',
@@ -778,7 +834,7 @@ class OrderController extends Controller
             if (in_array($key, ['confirmed_by', 'created_by', 'en_traitement_by', 'cancelled_by', 'retour_by'], true) && is_numeric($val)) {
                 return User::where('id', (int) $val)->value('name') ?? "Utilisateur #{$val}";
             }
-            if ($key === 'stock_deducted') {
+            if (in_array($key, ['stock_deducted', 'needs_invoice'], true)) {
                 return $val ? 'Oui' : 'Non';
             }
             if (in_array($key, ['subtotal', 'tax', 'shipping_cost', 'discount', 'total'], true) && is_numeric($val)) {
@@ -1012,7 +1068,7 @@ class OrderController extends Controller
         $hasItemsSync = $request->boolean('items_sync') || $request->has('items');
 
         $validated = $request->validate([
-            'status' => ['required', 'in:pending,en_traitement,en_demande,reserved,processing,ready,shipped,delivered,cancelled,retour'],
+            'status' => ['required', 'in:pending,en_traitement,en_demande,reserved,processing,ready,shipped,delivered,livraison_incomplete,cancelled,retour'],
             'en_traitement_reason' => [
                 'required_if:status,en_traitement',
                 'nullable',
@@ -1035,6 +1091,7 @@ class OrderController extends Controller
             'paid_amount' => ['nullable', 'numeric', 'min:0'],
             'payment_due_date' => ['nullable', 'date'],
             'tax_mode' => ['nullable', 'in:ttc,ht'],
+            'invoice_request_status' => ['nullable', 'in:en_attente,created,sent'],
             'delivery_type' => ['nullable', 'in:store,our_team,livreur,ozon,autre'],
             'shipping_cost' => ['nullable', 'numeric', 'min:0'],
             'payment_method' => ['nullable', 'string', 'max:50'],
@@ -1712,7 +1769,9 @@ class OrderController extends Controller
     public function quickUpdateStatus(Request $request, Order $order)
     {
         $validated = $request->validate([
-            'status' => ['nullable', 'in:pending,en_traitement,en_demande,reserved,processing,ready,shipped,delivered,cancelled,retour'],
+            'status' => ['nullable', 'in:pending,en_traitement,en_demande,reserved,processing,ready,shipped,delivered,livraison_incomplete,cancelled,retour'],
+            'delivered_quantities' => ['nullable', 'array'],
+            'delivered_quantities.*' => ['nullable', 'integer', 'min:0'],
             'en_traitement_reason' => ['nullable', 'string', 'max:1000'],
             'cancellation_reason' => ['nullable', 'string', 'max:1000'],
             'retour_reason' => ['nullable', 'string', 'max:1000'],
@@ -1720,6 +1779,7 @@ class OrderController extends Controller
             'paid_amount' => ['nullable', 'numeric', 'min:0'],
             'payment_due_date' => ['nullable', 'date'],
             'tax_mode' => ['nullable', 'in:ttc,ht'],
+            'invoice_request_status' => ['nullable', 'in:en_attente,created,sent'],
             'delivery_type' => ['nullable', 'in:store,our_team,livreur,ozon,autre'],
             'shipping_cost' => ['nullable', 'numeric', 'min:0'],
         ]);
@@ -1757,16 +1817,30 @@ class OrderController extends Controller
             ], 422);
         }
 
+        if (($validated['status'] ?? null) === 'livraison_incomplete') {
+            $delivMap = $validated['delivered_quantities'] ?? [];
+            $hasDeliveredItem = is_array($delivMap) && collect($delivMap)->contains(fn($q) => (int) $q > 0);
+            if (!$hasDeliveredItem) {
+                return response()->json([
+                    'success' => false,
+                    'message' => "Veuillez sélectionner au moins un produit livré.",
+                    'errors' => [
+                        'delivered_quantities' => ["Veuillez sélectionner au moins un produit livré."],
+                    ],
+                ], 422);
+            }
+        }
+
         $hasShippingCost = array_key_exists('shipping_cost', $validated) && $validated['shipping_cost'] !== null;
 
-        if (empty($validated['status']) && empty($validated['payment_status']) && empty($validated['tax_mode']) && empty($validated['delivery_type']) && !$hasShippingCost) {
+        if (empty($validated['status']) && empty($validated['payment_status']) && empty($validated['tax_mode']) && empty($validated['invoice_request_status']) && empty($validated['delivery_type']) && !$hasShippingCost) {
             return response()->json(['success' => false, 'message' => 'Aucun statut, régime ou type de livraison spécifié.'], 422);
         }
 
         $order->load('items.product');
 
         DB::transaction(function () use ($order, $validated, $hasShippingCost, $cleanCancelReason, $cleanEnTraitementReason, $cleanRetourReason) {
-            if (isset($validated['status']) && ($validated['status'] !== $order->status || in_array($validated['status'], ['cancelled', 'en_traitement', 'retour'], true))) {
+            if (isset($validated['status']) && ($validated['status'] !== $order->status || in_array($validated['status'], ['cancelled', 'en_traitement', 'retour', 'livraison_incomplete'], true))) {
                 $originalStatus = $order->status;
                 $newStatus = $validated['status'];
 
@@ -1833,6 +1907,44 @@ class OrderController extends Controller
                     if ($order->invoice) {
                         $order->invoice->update(['payment_status' => 'paid']);
                     }
+                    foreach ($order->items as $item) {
+                        $oldDelivered = (int) ($item->delivered_quantity ?? 0);
+                        $targetQty = (int) $item->quantity;
+                        if ($oldDelivered !== $targetQty) {
+                            $item->delivered_quantity = $targetQty;
+                            $item->save();
+                            ActivityLog::log(
+                                'updated',
+                                $item,
+                                [
+                                    'old' => ['delivered_quantity' => $oldDelivered],
+                                    'new' => ['delivered_quantity' => $targetQty],
+                                ],
+                                "Livraison complète article « {$item->clean_product_name} » (Commande #{$order->order_number}) : {$oldDelivered}/{$targetQty} → {$targetQty}/{$targetQty}"
+                            );
+                        }
+                    }
+                } elseif ($newStatus === 'livraison_incomplete' && !empty($validated['delivered_quantities']) && is_array($validated['delivered_quantities'])) {
+                    foreach ($order->items as $item) {
+                        $reqQty = array_key_exists((string) $item->id, $validated['delivered_quantities'])
+                            ? (int) $validated['delivered_quantities'][(string) $item->id]
+                            : (array_key_exists($item->id, $validated['delivered_quantities']) ? (int) $validated['delivered_quantities'][$item->id] : 0);
+                        $oldDelivered = (int) ($item->delivered_quantity ?? 0);
+                        $clamped = max(0, min((int) $item->quantity, $reqQty));
+                        if ($oldDelivered !== $clamped) {
+                            $item->delivered_quantity = $clamped;
+                            $item->save();
+                            ActivityLog::log(
+                                'updated',
+                                $item,
+                                [
+                                    'old' => ['delivered_quantity' => $oldDelivered],
+                                    'new' => ['delivered_quantity' => $clamped],
+                                ],
+                                "Livraison partielle article « {$item->clean_product_name} » (Commande #{$order->order_number}) : {$oldDelivered}/{$item->quantity} → {$clamped}/{$item->quantity}"
+                            );
+                        }
+                    }
                 }
 
                 $order->syncStockState(Auth::id());
@@ -1852,6 +1964,21 @@ class OrderController extends Controller
 
             if (isset($validated['tax_mode']) && $validated['tax_mode'] !== $order->tax_mode) {
                 $order->tax_mode = $validated['tax_mode'];
+                if ($validated['tax_mode'] === 'ttc' && !$order->needs_invoice) {
+                    $order->needs_invoice = true;
+                    if (empty($order->invoice_request_status)) {
+                        $order->invoice_request_status = 'en_attente';
+                    }
+                } elseif ($validated['tax_mode'] === 'ht') {
+                    $order->needs_invoice = false;
+                    $order->invoice_request_status = null;
+                }
+                $order->save();
+            }
+
+            if (isset($validated['invoice_request_status']) && $validated['invoice_request_status'] !== $order->invoice_request_status) {
+                $order->needs_invoice = true;
+                $order->invoice_request_status = $validated['invoice_request_status'];
                 $order->save();
             }
 
@@ -1890,6 +2017,21 @@ class OrderController extends Controller
         $filterTaxMode = strtolower((string) $request->input('filter_tax_mode', ''));
         if (in_array($filterTaxMode, ['ttc', 'ht'], true)) {
             $statsQuery->where('tax_mode', $filterTaxMode);
+        }
+        $filterInvReqStatus = strtolower((string) $request->input('filter_invoice_request_status', ''));
+        $filterNeedsInvoice = $request->boolean('filter_needs_invoice')
+            || $filterInvReqStatus === 'all'
+            || in_array($filterInvReqStatus, ['en_attente', 'created', 'sent'], true);
+        if ($filterNeedsInvoice) {
+            $statsQuery->where('needs_invoice', true);
+            if ($filterInvReqStatus === 'en_attente') {
+                $statsQuery->where(function ($q) {
+                    $q->where('invoice_request_status', 'en_attente')
+                        ->orWhereNull('invoice_request_status');
+                });
+            } elseif (in_array($filterInvReqStatus, ['created', 'sent'], true)) {
+                $statsQuery->where('invoice_request_status', $filterInvReqStatus);
+            }
         }
         $filterDeliveryType = Order::normalizeDeliveryType($request->input('filter_delivery_type'));
         if ($filterDeliveryType !== null) {
@@ -1932,6 +2074,7 @@ class OrderController extends Controller
             'ready' => (clone $statsQuery)->where('status', 'ready')->count(),
             'shipped' => (clone $statsQuery)->where('status', 'shipped')->count(),
             'delivered' => (clone $statsQuery)->where('status', 'delivered')->count(),
+            'livraison_incomplete' => (clone $statsQuery)->where('status', 'livraison_incomplete')->count(),
             'cancelled' => (clone $statsQuery)->where('status', 'cancelled')->count(),
             'retour' => (clone $statsQuery)->where('status', 'retour')->count(),
             'revenue' => (float) (clone $statsQuery)->whereNotIn('status', ['cancelled', 'retour'])->sum('total'),
@@ -1946,6 +2089,7 @@ class OrderController extends Controller
                 'status' => $order->status,
                 'status_label' => match ($order->status) {
                     'delivered' => 'Livrée',
+                    'livraison_incomplete' => 'Livraison incomplète',
                     'shipped' => 'Expédiée',
                     'ready' => 'Prête',
                     'processing' => 'En cours',
@@ -1966,6 +2110,16 @@ class OrderController extends Controller
                 'retour_reason' => $order->retour_reason,
                 'retour_at_formatted' => $order->retour_at?->format('d/m/Y à H:i'),
                 'retour_by_name' => $order->retourByUser?->name,
+                'delivered_qty' => (int) $order->items->sum('delivered_quantity'),
+                'total_qty' => (int) $order->items->sum('quantity'),
+                'items_delivery' => $order->items->map(fn($it) => [
+                    'id' => $it->id,
+                    'product_name' => $it->clean_product_name,
+                    'variant_name' => $it->variant_name,
+                    'quantity' => (int) $it->quantity,
+                    'delivered_quantity' => (int) ($it->delivered_quantity ?? 0),
+                    'remaining_quantity' => max(0, (int) $it->quantity - (int) ($it->delivered_quantity ?? 0)),
+                ])->values(),
                 'payment_status' => $order->payment_status,
                 'payment_status_label' => match ($order->payment_status) {
                     'paid' => 'Payé',
@@ -1976,6 +2130,8 @@ class OrderController extends Controller
                 },
                 'tax_mode' => $order->normalized_tax_mode,
                 'tax_mode_label' => $order->tax_mode_label,
+                'needs_invoice' => (bool) $order->needs_invoice,
+                'invoice_request_status' => $order->invoice_request_status ?: ($order->needs_invoice ? 'en_attente' : null),
                 'delivery_type' => $order->effective_delivery_type,
                 'delivery_type_label' => $order->effective_delivery_type_label,
                 'shipping_cost' => round((float) ($order->shipping_cost ?? 0), 2),

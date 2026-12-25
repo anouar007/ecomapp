@@ -4126,6 +4126,13 @@ i.fa-sparkles:before {
         background-color: rgba(234, 88, 12, 0.70) !important;
     }
 
+    .mobile-order-card.mobile-order-status-livraison_incomplete,
+    .mobile-order-card.mobile-order-status-livraison_incomplete:hover,
+    .mobile-order-card.mobile-order-status-livraison_incomplete:active {
+        border: 2px solid #059669 !important;
+        background-color: rgba(16, 185, 129, 0.22) !important;
+    }
+
     .mobile-order-card[class*="mobile-order-status-"] .mobile-order-customer {
         background: rgba(255, 255, 255, 0.85);
         border-color: rgba(15, 23, 42, 0.08);
@@ -4373,7 +4380,7 @@ i.fa-sparkles:before {
 
 .mobile-order-items-pill.is-multi-items i,
 .order-multi-items-gold-badge i {
-    color: #713f12 !important;
+    color: #000000 !important;
 }
 
 .mobile-order-toolbar {
@@ -5109,6 +5116,12 @@ i.fa-sparkles:before {
     border-color: #000000 !important;
 }
 
+.brand-badge-btn.status-pill-livraison_incomplete {
+    background: #059669 !important;
+    color: #ffffff !important;
+    border-color: #000000 !important;
+}
+
 .brand-badge-btn[class*="status-pill-"] .status-dot,
 .mobile-order-badge.dropdown-toggle .status-dot {
     background: #ffffff !important;
@@ -5465,15 +5478,15 @@ i.fa-sparkles:before {
 }
 
 .order-channel-pill.is-pos {
-    background: #fef2f2;
-    color: #b91c1c;
-    border-color: #fecaca;
+    color: rgb(254 242 242);
+    background: rgb(255 0 0);
+    border-color: rgb(254, 202, 202);
 }
 
 .order-channel-pill.is-web {
-    background: #eff6ff;
-    color: #1d4ed8;
-    border-color: #bfdbfe;
+    color: rgb(253 253 253);
+    background: rgb(0 112 255);
+    border-color: rgb(255 255 255);
 }
 
 .order-channel-pill.is-compact {
@@ -5826,6 +5839,11 @@ i.fa-sparkles:before {
 .dot-retour {
     background: #ea580c;
     box-shadow: 0 0 0 2.5px rgba(234, 88, 12, 0.26);
+}
+
+.dot-livraison-incomplete {
+    background: #10b981;
+    box-shadow: 0 0 0 2.5px rgba(16, 185, 129, 0.28);
 }
 
 .dot-gray {
@@ -7159,6 +7177,10 @@ dt,
     background: #0093ac;
 }
 
+.order-show-page .order-mobile-progress-fill.fill-livraison_incomplete {
+    background: #059669;
+}
+
 .order-show-page .order-mobile-progress-fill.fill-delivered {
     background: rgb(70 163 0);
 }
@@ -7618,7 +7640,7 @@ dt,
     .mobile-order-card[class*="mobile-order-status-"] .mobile-order-items-pill.is-multi-items {
         background: linear-gradient(135deg, #fef08a 0%, #facc15 55%, #eab308 100%) !important;
         border-color: #ca8a04 !important;
-        color: #713f12 !important;
+        color: #000000 !important;
         font-weight: 700 !important;
     }
 
@@ -7947,25 +7969,25 @@ dt,
 .orders-index-page .orders-quick-chips {
     display: flex;
     align-items: center;
-    gap: 6px;
+    gap: 8px;
     flex-wrap: wrap;
-    margin-top: 10px;
-    padding-top: 10px;
-    border-top: 1px solid #f1f5f9;
+    margin-top: 14px;
+    padding-top: 14px;
+    border-top: 1px solid #eef2f6;
 }
 
 .orders-index-page .orders-quick-chip {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    gap: 5px;
-    height: 30px;
-    padding: 0 12px;
+    gap: 6px;
+    height: 32px;
+    padding: 0 13px;
     border-radius: 9999px !important;
     background: #f8fafc;
     border: 1px solid #e2e8f0;
     color: #475569;
-    font-size: 0.74rem;
+    font-size: 0.75rem;
     font-weight: 600 !important;
     line-height: 1;
     text-decoration: none !important;
@@ -8002,6 +8024,12 @@ dt,
     border-color: #1e3a8a;
 }
 
+.orders-index-page #orderFiltersCollapse {
+    margin-top: 14px;
+    padding-top: 16px;
+    border-top: 1px solid #eef2f6 !important;
+}
+
 .orders-index-page .orders-filter-field {
     display: flex;
     flex-direction: column;
@@ -8012,13 +8040,13 @@ dt,
 
 .orders-index-page .orders-filter-label {
     display: block;
-    font-size: 0.65rem;
+    font-size: 0.66rem;
     font-weight: 700 !important;
     text-transform: uppercase;
-    letter-spacing: 0.04em;
+    letter-spacing: 0.05em;
     color: #64748b;
     line-height: 1.2;
-    margin-bottom: 4px;
+    margin-bottom: 6px;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -8028,44 +8056,58 @@ dt,
 .orders-index-page #orderFiltersCollapse .form-control {
     display: block;
     width: 100%;
-    height: 36px !important;
-    min-height: 36px !important;
+    height: 38px !important;
+    min-height: 38px !important;
     padding-top: 0 !important;
     padding-bottom: 0 !important;
-    font-size: 0.8rem !important;
-    border-radius: 8px !important;
+    font-size: 0.8125rem !important;
+    border-radius: 10px !important;
     background-color: #f8fafc;
     border: 1px solid #e2e8f0;
+    color: #0f172a;
+    transition: border-color 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.orders-index-page #orderFiltersCollapse .form-select:focus,
+.orders-index-page #orderFiltersCollapse .form-control:focus {
+    background-color: #ffffff;
+    border-color: #94a3b8;
+    box-shadow: 0 0 0 3px rgba(15, 23, 42, 0.06);
 }
 
 .orders-index-page #orderFiltersCollapse .form-select {
-    padding-left: 0.65rem !important;
-    padding-right: 1.95rem !important;
-    background-position: right 0.6rem center !important;
+    padding-left: 0.75rem !important;
+    padding-right: 2rem !important;
+    background-position: right 0.65rem center !important;
     text-overflow: ellipsis;
     white-space: nowrap;
 }
 
+.orders-index-page #orderFiltersCollapse #orderStatusMultiBtn::after {
+    display: none !important;
+}
+
 .orders-index-page #orderFiltersCollapse .form-control[type="date"] {
-    padding-left: 0.65rem !important;
+    padding-left: 0.75rem !important;
     padding-right: 0.65rem !important;
 }
 
 .orders-index-page .orders-filter-actions {
     display: flex;
     align-items: center;
-    gap: 6px;
+    gap: 8px;
     width: 100%;
 }
 
 .orders-index-page #orderFiltersCollapse .orders-filter-actions .btn-brand-primary,
 .orders-index-page #orderFiltersCollapse .orders-filter-actions .btn-brand-light {
-    height: 36px !important;
-    min-height: 36px !important;
+    height: 38px !important;
+    min-height: 38px !important;
     padding-top: 0 !important;
     padding-bottom: 0 !important;
-    font-size: 0.8rem !important;
-    border-radius: 8px !important;
+    font-size: 0.8125rem !important;
+    font-weight: 600 !important;
+    border-radius: 10px !important;
     display: inline-flex !important;
     align-items: center !important;
     justify-content: center !important;
@@ -8073,8 +8115,8 @@ dt,
 }
 
 .orders-index-page #orderFiltersCollapse .orders-filter-actions .btn-brand-light {
-    width: 36px !important;
-    flex: 0 0 36px !important;
+    width: 38px !important;
+    flex: 0 0 38px !important;
     padding: 0 !important;
 }
 

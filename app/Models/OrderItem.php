@@ -23,6 +23,7 @@ class OrderItem extends Model
         'discount_type',
         'discount_value',
         'quantity',
+        'delivered_quantity',
         'subtotal',
     ];
 
@@ -33,6 +34,7 @@ class OrderItem extends Model
         'discount_amount' => 'decimal:2',
         'discount_value' => 'decimal:2',
         'quantity' => 'integer',
+        'delivered_quantity' => 'integer',
         'subtotal' => 'decimal:2',
     ];
 
@@ -74,6 +76,11 @@ class OrderItem extends Model
     public function batchAllocations()
     {
         return $this->hasMany(StockBatchAllocation::class, 'order_item_id');
+    }
+
+    public function getRemainingToDeliverAttribute(): int
+    {
+        return max(0, (int) $this->quantity - (int) ($this->delivered_quantity ?? 0));
     }
 
     /**

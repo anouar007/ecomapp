@@ -372,7 +372,7 @@ class POSController extends Controller
             }
         }
 
-        foreach (['save_customer', 'is_partial_payment'] as $boolField) {
+        foreach (['save_customer', 'is_partial_payment', 'needs_invoice'] as $boolField) {
             if ($request->has($boolField) && is_string($request->input($boolField))) {
                 $parsedBool = filter_var($request->input($boolField), FILTER_VALIDATE_BOOLEAN, FILTER_NULL_ON_FAILURE);
                 if ($parsedBool !== null) {
@@ -403,6 +403,7 @@ class POSController extends Controller
             'status' => ['required', 'string', 'in:delivered,pending,en_traitement,en_demande,reserved,processing,ready,shipped'],
             'delivery_type' => ['required', 'string', 'in:store,our_team,livreur,ozon,autre'],
             'tax_mode' => ['nullable', 'string', 'in:ttc,ht'],
+            'needs_invoice' => ['nullable', 'boolean'],
             'notes' => ['nullable', 'string', 'max:500'],
             'discount_amount' => ['nullable', 'numeric', 'min:0'],
             'discount_type' => ['nullable', 'string', 'in:percent,fixed'],
@@ -710,6 +711,7 @@ class POSController extends Controller
             $notes = trim((string) ($validated['notes'] ?? ''));
             $orderStatus = $validated['status'];
             $orderTaxMode = strtolower((string) ($validated['tax_mode'] ?? 'ht')) === 'ttc' ? 'ttc' : 'ht';
+            $needsInvoice = !empty($validated['needs_invoice']);
             $shouldDeductStock = in_array(strtolower((string) $orderStatus), Order::STOCK_DEDUCTED_STATUSES, true);
 
             $uploadedFiles = $request->file('payment_attachments', []);
@@ -746,6 +748,8 @@ class POSController extends Controller
                 'discount' => $totalDiscount,
                 'total' => $total,
                 'tax_mode' => $orderTaxMode,
+                'needs_invoice' => $needsInvoice,
+                'invoice_request_status' => $needsInvoice ? 'en_attente' : null,
                 'delivery_type' => $orderDeliveryType,
                 'paid_amount' => $paidNow,
                 'remaining_amount' => $remainingAmount,

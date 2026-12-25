@@ -1457,6 +1457,18 @@
     box-shadow: 0 1px 3px rgba(234, 88, 12, 0.35);
 }
 
+.pos-tax-toggle-btn.active[data-needs-invoice="0"] {
+    background: #334155;
+    color: #ffffff;
+    box-shadow: 0 1px 3px rgba(51, 65, 85, 0.35);
+}
+
+.pos-tax-toggle-btn.active[data-needs-invoice="1"] {
+    background: #dc2626;
+    color: #ffffff;
+    box-shadow: 0 1px 3px rgba(220, 38, 38, 0.35);
+}
+
 .pos-delivery-toggle-group {
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -2111,6 +2123,17 @@
                     </div>
                 </div>
 
+                <div class="mt-2 pt-2 border-top d-flex align-items-center justify-content-between gap-2" style="border-color: #f1f5f9 !important;">
+                    <input type="hidden" id="orderNeedsInvoice" value="0">
+                    <div style="font-size: 11.5px; color: #334155; font-weight: 700;">
+                        <i class="fas fa-file-invoice me-1 text-danger"></i> Besoin d'une facture
+                    </div>
+                    <div class="pos-tax-toggle-group" id="posNeedsInvoiceGroup" role="group" aria-label="Besoin d'une facture">
+                        <button type="button" class="pos-tax-toggle-btn active" data-needs-invoice="0" onclick="setPosNeedsInvoice(false)">Non</button>
+                        <button type="button" class="pos-tax-toggle-btn" data-needs-invoice="1" onclick="setPosNeedsInvoice(true)">Oui</button>
+                    </div>
+                </div>
+
                 <input type="text" id="orderNotes" class="compact-input mt-2" placeholder="Note interne (optionnel)">
             </div>
 
@@ -2311,6 +2334,7 @@ window.holdCurrentCart = function() {
     setPosOrderStatus('');
     setPosDeliveryType('');
     setPosTaxMode('ht');
+    if (typeof setPosNeedsInvoice === 'function') setPosNeedsInvoice(false);
     document.getElementById('orderNotes').value = '';
     resetCustomerFields();
     renderCart();
@@ -4226,6 +4250,23 @@ window.setPosDeliveryType = function(deliveryType) {
     }
 };
 
+window.setPosNeedsInvoice = function(enabled) {
+    const isYes = !!enabled;
+    const inputEl = document.getElementById('orderNeedsInvoice');
+    if (inputEl) {
+        inputEl.value = isYes ? '1' : '0';
+    }
+    document.querySelectorAll('#posNeedsInvoiceGroup .pos-tax-toggle-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.needsInvoice === (isYes ? '1' : '0'));
+    });
+    if (isYes && document.getElementById('orderTaxMode')?.value !== 'ttc' && typeof window.setPosTaxMode === 'function') {
+        window.setPosTaxMode('ttc');
+    }
+    if (window.posState?.mobileStep === 5 && typeof renderMobileConfirmSummary === 'function') {
+        renderMobileConfirmSummary();
+    }
+};
+
 window.setPosTaxMode = function(mode) {
     const nextMode = String(mode || 'ht').toLowerCase() === 'ttc' ? 'ttc' : 'ht';
     const inputEl = document.getElementById('orderTaxMode');
@@ -4235,6 +4276,9 @@ window.setPosTaxMode = function(mode) {
     document.querySelectorAll('#posTaxModeGroup .pos-tax-toggle-btn').forEach(btn => {
         btn.classList.toggle('active', btn.dataset.taxMode === nextMode);
     });
+    if (nextMode === 'ttc' && document.getElementById('orderNeedsInvoice')?.value !== '1' && typeof window.setPosNeedsInvoice === 'function') {
+        window.setPosNeedsInvoice(true);
+    }
     if (window.posState?.mobileStep === 5 && typeof renderMobileConfirmSummary === 'function') {
         renderMobileConfirmSummary();
     }
@@ -4872,6 +4916,7 @@ window.checkout = function() {
         status: orderStatus,
         delivery_type: deliveryType,
         tax_mode: document.getElementById('orderTaxMode')?.value || 'ht',
+        needs_invoice: document.getElementById('orderNeedsInvoice')?.value === '1',
         notes: document.getElementById('orderNotes')?.value || null,
         discount_amount: parseFloat(document.getElementById('discountAmount')?.value) || 0,
         discount_type: document.getElementById('discountType')?.value || 'fixed',
@@ -5023,6 +5068,7 @@ window.checkout = function() {
             setPosOrderStatus('');
             setPosDeliveryType('');
             setPosTaxMode('ht');
+    if (typeof setPosNeedsInvoice === 'function') setPosNeedsInvoice(false);
             document.getElementById('orderNotes').value = '';
             resetCustomerFields();
             renderCart();

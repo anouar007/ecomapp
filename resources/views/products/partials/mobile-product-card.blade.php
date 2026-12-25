@@ -153,17 +153,13 @@
                 <i class="fas fa-eye"></i>
             </a>
 
-            <!-- Studio 4K -->
-            <button type="button" 
-                    class="mobile-act-btn mobile-act-4k" 
+            <!-- Masquer / Afficher sur le site web -->
+            <button type="button"
+                    class="mobile-act-btn js-toggle-product-visibility js-toggle-vis-action-btn"
                     data-product-id="{{ $product->id }}"
-                    data-product-name="{{ $product->name }}"
-                    data-product-thumbnail="{{ $product->thumbnail }}"
-                    data-product-resolution="{{ $product->image_width ? $product->image_width . '×' . $product->image_height : 'SD' }}"
-                    onclick="open4kFinderFromElement(this)" 
-                    title="Studio 4K Ultra-HD">
-                <i class="fas fa-wand-magic-sparkles"></i>
-                <span>4K</span>
+                    style="background: {{ $isActive ? '#fff7ed' : '#ecfdf5' }}; color: {{ $isActive ? '#c2410c' : '#059669' }}; border-color: {{ $isActive ? '#fed7aa' : '#a7f3d0' }};"
+                    title="{{ $isActive ? 'Masquer sur le site web' : 'Afficher sur le site web' }}">
+                <i class="fas {{ $isActive ? 'fa-eye-slash' : 'fa-globe' }}"></i>
             </button>
 
             <!-- Modifier -->

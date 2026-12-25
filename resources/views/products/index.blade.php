@@ -1442,6 +1442,8 @@
                         b.style.borderColor = isActive ? '#fed7aa' : '#a7f3d0';
                         const ic = b.querySelector('i');
                         if (ic) ic.className = 'fas ' + (isActive ? 'fa-eye-slash' : 'fa-globe');
+                        const actLbl = b.querySelector('.js-vis-action-label');
+                        if (actLbl) actLbl.textContent = isActive ? 'Masquer' : 'Afficher';
                     }
                 });
             })

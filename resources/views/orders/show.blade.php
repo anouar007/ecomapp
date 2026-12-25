@@ -90,6 +90,7 @@
         $showStLower = strtolower((string) $order->status);
         $normalizedShowStatus = match ($showStLower) {
             'delivered', 'livrée' => 'delivered',
+            'livraison_incomplete', 'livraison incomplète' => 'livraison_incomplete',
             'shipped', 'expédiée' => 'shipped',
             'ready', 'prête', 'prete' => 'ready',
             'processing', 'en cours' => 'processing',
@@ -102,6 +103,7 @@
         };
         $showStatusText = match ($normalizedShowStatus) {
             'delivered' => 'Livrée',
+            'livraison_incomplete' => 'Livraison incomplète',
             'shipped' => 'Expédiée',
             'ready' => 'Prête',
             'processing' => 'En cours',
@@ -114,6 +116,7 @@
         };
         $showStatusDot = match ($normalizedShowStatus) {
             'delivered' => 'green',
+            'livraison_incomplete' => 'livraison-incomplete',
             'shipped' => 'teal',
             'ready' => 'lime',
             'processing' => 'blue',
@@ -126,6 +129,7 @@
         };
         $showStatusClass = match ($normalizedShowStatus) {
             'delivered' => 'success',
+            'livraison_incomplete' => 'livraison_incomplete',
             'cancelled' => 'danger',
             'retour' => 'retour',
             'shipped' => 'info',
@@ -319,6 +323,7 @@
                                             data-en-traitement-reason="{{ $order->en_traitement_reason ?? '' }}"
                                             data-cancellation-reason="{{ $order->cancellation_reason ?? '' }}"
                                             data-retour-reason="{{ $order->retour_reason ?? '' }}"
+                                            data-items='{{ json_encode($order->items->map(fn($it) => ["id" => $it->id, "name" => $it->clean_product_name, "variant" => $it->variant_name, "quantity" => (int) $it->quantity, "delivered_quantity" => (int) ($it->delivered_quantity ?? 0)])->values(), JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_TAG | JSON_HEX_AMP) }}'
                                             aria-expanded="false"
                                             id="show-status-pill-{{ $order->id }}"
                                             title="Changer le statut de la commande">
@@ -368,6 +373,12 @@
                                             <button type="button" class="dropdown-item rounded-2 py-1.5 px-2 d-flex align-items-center justify-content-between {{ $normalizedShowStatus === 'shipped' ? 'active' : '' }}" onclick="quickUpdateShowStatus({{ $order->id }}, 'shipped')">
                                                 <span><span class="status-dot dot-teal me-1.5"></span> Expédiée</span>
                                                 @if($normalizedShowStatus === 'shipped') <i class="fas fa-check text-teal small"></i> @endif
+                                            </button>
+                                        </li>
+                                        <li>
+                                            <button type="button" class="dropdown-item rounded-2 py-1.5 px-2 d-flex align-items-center justify-content-between {{ $normalizedShowStatus === 'livraison_incomplete' ? 'active' : '' }}" style="color: #047857;" onclick="quickUpdateShowStatus({{ $order->id }}, 'livraison_incomplete')">
+                                                <span><span class="status-dot dot-livraison-incomplete me-1.5"></span> Livraison incomplète</span>
+                                                @if($normalizedShowStatus === 'livraison_incomplete') <i class="fas fa-check small" style="color: #059669;"></i> @endif
                                             </button>
                                         </li>
                                         <li>
@@ -733,7 +744,7 @@
 
     <!-- Stepper de progression de la commande (Compact App Card sur Mobile, Horizontal Stepper sur Desktop) -->
     @php
-        $steps = ['pending', 'en_traitement', 'en_demande', 'reserved', 'processing', 'ready', 'shipped', 'delivered'];
+        $steps = ['pending', 'en_traitement', 'en_demande', 'reserved', 'processing', 'ready', 'shipped', 'livraison_incomplete', 'delivered'];
         $currentStatusIndex = array_search(strtolower($order->status), $steps);
         if (strtolower($order->status) === 'cancelled') $currentStatusIndex = -1;
         $stepLabels = [
@@ -744,6 +755,7 @@
             'processing' => ['name' => 'En préparation', 'short' => 'Prépa.', 'icon' => 'fa-cog'],
             'ready' => ['name' => 'Prête', 'short' => 'Prête', 'icon' => 'fa-box-open'],
             'shipped' => ['name' => 'Expédiée', 'short' => 'Expédiée', 'icon' => 'fa-truck-fast'],
+            'livraison_incomplete' => ['name' => 'Livraison incomplète', 'short' => 'Partielle', 'icon' => 'fa-boxes-packing'],
             'delivered' => ['name' => 'Livrée', 'short' => 'Livrée', 'icon' => 'fa-circle-check'],
         ];
         $activeStepIdx = ($currentStatusIndex !== false && $currentStatusIndex >= 0) ? (int) $currentStatusIndex : 0;
@@ -1241,6 +1253,27 @@
                                         <span class="badge {{ (int) $item->quantity > 1 ? 'order-multi-items-gold-badge' : 'bg-light text-dark border' }} px-2.5 py-1.5 fw-bold" style="border-radius: 8px;">
                                             x{{ $item->quantity }}
                                         </span>
+                                        @if($normalizedShowStatus === 'livraison_incomplete')
+                                            @php
+                                                $itDeliv = (int) ($item->delivered_quantity ?? 0);
+                                                $itRem = max(0, (int) $item->quantity - $itDeliv);
+                                            @endphp
+                                            <div class="mt-1">
+                                                @if($itRem === 0)
+                                                    <span class="badge bg-success-subtle text-success border border-success-subtle px-2 py-0.5" style="font-size: 0.65rem;">
+                                                        <i class="fas fa-check me-1"></i>Livré
+                                                    </span>
+                                                @elseif($itDeliv > 0)
+                                                    <span class="badge px-2 py-0.5" style="font-size: 0.65rem; background:#ecfdf5; color:#065f46; border:1px solid #6ee7b7;">
+                                                        {{ $itDeliv }}/{{ $item->quantity }} livré · Reste {{ $itRem }}
+                                                    </span>
+                                                @else
+                                                    <span class="badge bg-warning-subtle text-warning-emphasis border border-warning-subtle px-2 py-0.5" style="font-size: 0.65rem;">
+                                                        <i class="fas fa-clock me-1"></i>À livrer ({{ $itRem }})
+                                                    </span>
+                                                @endif
+                                            </div>
+                                        @endif
                                     </td>
                                     <td class="text-end pe-3 py-3 fw-bold text-dark font-heading tabular-nums">
                                         {{ currency($item->subtotal ?? ($item->price * $item->quantity)) }}
@@ -2272,6 +2305,7 @@ window.quickUpdateShowStatus = async function(orderId, value) {
     let cancellationReasonPayload = undefined;
     let enTraitementReasonPayload = undefined;
     let retourReasonPayload = undefined;
+    let deliveredQuantitiesPayload = undefined;
     if (value === 'cancelled') {
         const existingReason = pill?.dataset.cancellationReason || '';
         const presets = @json(\App\Models\Order::CANCELLATION_REASONS);
@@ -2390,6 +2424,100 @@ window.quickUpdateShowStatus = async function(orderId, value) {
                 alert("La raison de mise en traitement est obligatoire.");
             }
         }
+    } else if (value === 'livraison_incomplete') {
+        let orderItems = [];
+        try {
+            orderItems = JSON.parse(pill?.dataset.items || '[]');
+        } catch (e) {
+            orderItems = [];
+        }
+        if (!Array.isArray(orderItems) || orderItems.length === 0) {
+            alert('Cette commande ne contient aucun produit.');
+            return;
+        }
+        const esc = (s) => String(s || '').replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+        const rowsHtml = orderItems.map(it => {
+            const qty = Math.max(1, parseInt(it.quantity, 10) || 1);
+            const deliv = Math.min(qty, Math.max(0, parseInt(it.delivered_quantity, 10) || 0));
+            const checked = deliv > 0 ? 'checked' : '';
+            return `
+                <div class="d-flex align-items-center justify-content-between gap-2 p-2.5 rounded-3 border bg-light-subtle partial-show-deliv-row" data-item-id="${it.id}" data-max-qty="${qty}" style="border-color:#e2e8f0 !important;">
+                    <label class="d-flex align-items-start gap-2.5 mb-0 text-start flex-grow-1" style="cursor:pointer; min-width:0;">
+                        <input type="checkbox" class="form-check-input mt-1 flex-shrink-0 js-show-partial-check" ${checked}>
+                        <span class="min-w-0">
+                            <span class="d-block fw-semibold text-dark text-truncate" style="font-size:0.82rem;">${esc(it.name)}</span>
+                            ${it.variant ? `<span class="badge bg-white text-secondary border mt-0.5" style="font-size:0.66rem;">${esc(it.variant)}</span>` : ''}
+                            <span class="d-block text-muted mt-0.5" style="font-size:0.72rem;">Commandé : <strong>${qty}</strong></span>
+                        </span>
+                    </label>
+                    <div class="d-flex align-items-center gap-1 flex-shrink-0">
+                        <span class="text-muted small me-1" style="font-size:0.72rem;">Livré :</span>
+                        <input type="number" class="form-control form-control-sm text-center fw-bold js-show-partial-qty" min="0" max="${qty}" value="${deliv > 0 ? deliv : 0}" style="width:62px; height:32px; border-radius:8px;" ${deliv > 0 ? '' : 'disabled'}>
+                        <span class="text-muted small" style="font-size:0.72rem;">/ ${qty}</span>
+                    </div>
+                </div>
+            `;
+        }).join('');
+
+        const partialRes = await Swal.fire({
+            title: 'Produits livrés (Livraison incomplète)',
+            width: '560px',
+            html: `
+                <div class="text-muted small mb-3">Cochez les produits déjà livrés et ajustez la quantité si besoin :</div>
+                <div class="d-flex flex-column gap-2 text-start" style="max-height:310px; overflow-y:auto;">${rowsHtml}</div>
+            `,
+            showCancelButton: true,
+            confirmButtonText: '<i class="fas fa-boxes-packing me-1"></i> Enregistrer',
+            cancelButtonText: 'Annuler',
+            confirmButtonColor: '#059669',
+            focusConfirm: false,
+            didOpen: () => {
+                document.querySelectorAll('.partial-show-deliv-row').forEach(row => {
+                    const maxQ = parseInt(row.dataset.maxQty, 10) || 1;
+                    const chk = row.querySelector('.js-show-partial-check');
+                    const inp = row.querySelector('.js-show-partial-qty');
+                    if (chk && inp) {
+                        chk.addEventListener('change', () => {
+                            if (chk.checked) {
+                                inp.disabled = false;
+                                if ((parseInt(inp.value, 10) || 0) <= 0) inp.value = maxQ;
+                            } else {
+                                inp.value = 0;
+                                inp.disabled = true;
+                            }
+                        });
+                        inp.addEventListener('input', () => {
+                            let v = parseInt(inp.value, 10);
+                            if (isNaN(v) || v < 0) v = 0;
+                            if (v > maxQ) v = maxQ;
+                            inp.value = v;
+                            chk.checked = v > 0;
+                            inp.disabled = v === 0;
+                        });
+                    }
+                });
+            },
+            preConfirm: () => {
+                const map = {};
+                let hasAny = false;
+                document.querySelectorAll('.partial-show-deliv-row').forEach(row => {
+                    const id = row.dataset.itemId;
+                    const maxQ = parseInt(row.dataset.maxQty, 10) || 1;
+                    const chk = row.querySelector('.js-show-partial-check');
+                    const inp = row.querySelector('.js-show-partial-qty');
+                    const qty = (chk && chk.checked) ? Math.min(maxQ, Math.max(0, parseInt(inp?.value, 10) || 0)) : 0;
+                    map[id] = qty;
+                    if (qty > 0) hasAny = true;
+                });
+                if (!hasAny) {
+                    Swal.showValidationMessage('Veuillez sélectionner au moins un produit livré.');
+                    return false;
+                }
+                return map;
+            }
+        });
+        if (!partialRes.isConfirmed) return;
+        deliveredQuantitiesPayload = partialRes.value;
     } else if (value === 'retour') {
         const existingReason = pill?.dataset.retourReason || '';
         const presets = @json(\App\Models\Order::RETOUR_REASONS);
@@ -2465,6 +2593,9 @@ window.quickUpdateShowStatus = async function(orderId, value) {
     }
     if (retourReasonPayload !== undefined) {
         bodyPayload.retour_reason = retourReasonPayload;
+    }
+    if (deliveredQuantitiesPayload !== undefined) {
+        bodyPayload.delivered_quantities = deliveredQuantitiesPayload;
     }
 
     const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '{{ csrf_token() }}';
