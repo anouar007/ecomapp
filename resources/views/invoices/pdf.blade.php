@@ -401,8 +401,7 @@
                             @if($invoice->order && $invoice->order->order_number)
                                 <br>Réf. Commande : <strong>{{ $invoice->order->order_number }}</strong>
                             @endif
-                        @elseif($invoice->due_date)
-                            &nbsp;•&nbsp; Échéance : <strong>{{ $invoice->due_date->format('d/m/Y') }}</strong>
+                        @else
                             @if($invoice->order && $invoice->order->order_number)
                                 <br>Réf. Commande : <strong>{{ $invoice->order->order_number }}</strong>
                             @endif

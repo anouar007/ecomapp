@@ -489,18 +489,12 @@
                                 </a>
 
                                 <!-- Bouton Supprimer -->
-                                <form method="POST" 
-                                      action="{{ route('products.destroy', $product->id) }}" 
-                                      class="d-inline m-0 p-0"
-                                      data-confirm-delete="true"
-                                      data-item-type="product"
-                                      data-item-name="{{ $product->name }}">
-                                    @csrf
-                                    @method('DELETE')
-                                    <button type="submit" class="table-action-icon action-delete" title="Supprimer le produit">
-                                        <i class="fas fa-trash-alt"></i>
-                                    </button>
-                                </form>
+                                <button type="button"
+                                        class="table-action-icon action-delete"
+                                        title="Supprimer le produit"
+                                        onclick="deleteProduct({{ $product->id }}, {{ Js::from($product->name) }}, this)">
+                                    <i class="fas fa-trash-alt"></i>
+                                </button>
                             </div>
                         </td>
                     </tr>
@@ -1385,9 +1379,17 @@
                     icon: 'success',
                     timer: 1600,
                     showConfirmButton: false
-                }).then(() => {
-                    window.location.reload();
                 });
+                if (action === 'delete') {
+                    selectedProducts.forEach(id => {
+                        const cb = document.querySelector(`.product-checkbox[value="${id}"]`);
+                        const row = cb ? cb.closest('tr') : null;
+                        if (row) row.remove();
+                    });
+                }
+                if (typeof clearSelection === 'function') {
+                    clearSelection();
+                }
             } else {
                 Swal.fire('Erreur', data.message || 'Une erreur est survenue.', 'error');
             }
@@ -1443,9 +1445,10 @@
                             title: 'Mise à niveau terminée !',
                             text: data.message,
                             icon: 'success'
-                        }).then(() => {
-                            window.location.reload();
                         });
+                        if (typeof clearSelection === 'function') {
+                            clearSelection();
+                        }
                     } else {
                         Swal.fire('Erreur', data.message || 'Une erreur est survenue.', 'error');
                     }
@@ -1979,6 +1982,55 @@
             statusText.innerText = 'Erreur réseau ou serveur.';
             logs.innerHTML += `<div class="text-danger"><i class="fas fa-exclamation-triangle me-1"></i> ${err.message}</div>`;
             Swal.fire('Erreur', 'Erreur de communication : ' + err.message, 'error');
+        });
+    }
+    function deleteProduct(productId, productName, btn) {
+        Swal.fire({
+            title: 'Supprimer le produit ?',
+            text: `Êtes-vous sûr de vouloir supprimer "${productName}" ? Cette action est irréversible.`,
+            icon: 'warning',
+            showCancelButton: true,
+            confirmButtonColor: '#ef4444',
+            cancelButtonColor: '#6b7280',
+            confirmButtonText: 'Oui, supprimer',
+            cancelButtonText: 'Annuler'
+        }).then((result) => {
+            if (!result.isConfirmed) return;
+
+            const token = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '{{ csrf_token() }}';
+
+            fetch(`/products/${productId}`, {
+                method: 'DELETE',
+                headers: {
+                    'X-CSRF-TOKEN': token,
+                    'X-Requested-With': 'XMLHttpRequest',
+                    'Accept': 'application/json'
+                }
+            })
+            .then(res => res.json())
+            .then(data => {
+                if (data.success) {
+                    const row = btn.closest('tr');
+                    if (row) {
+                        row.style.transition = 'opacity 0.25s ease';
+                        row.style.opacity = '0';
+                        setTimeout(() => row.remove(), 250);
+                    }
+                    Swal.fire({
+                        toast: true,
+                        position: 'top-end',
+                        icon: 'success',
+                        title: data.message || 'Produit supprimé',
+                        showConfirmButton: false,
+                        timer: 2000
+                    });
+                } else {
+                    Swal.fire('Erreur', data.message || 'Impossible de supprimer le produit.', 'error');
+                }
+            })
+            .catch(() => {
+                Swal.fire('Erreur', 'Une erreur réseau est survenue.', 'error');
+            });
         });
     }
 </script>

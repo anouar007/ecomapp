@@ -287,14 +287,29 @@ class ProductController extends Controller
                 Storage::disk('public')->delete($product->image);
             }
 
+            $productId = $product->id;
             $product->delete();
 
             DB::commit();
-            
+
+            if (request()->expectsJson()) {
+                return response()->json([
+                    'success' => true,
+                    'message' => 'Produit supprimé avec succès.',
+                    'product_id' => $productId,
+                ]);
+            }
+
             return redirect()->route('products.index')
                 ->with('success', 'Product deleted successfully.');
         } catch (\Exception $e) {
             DB::rollBack();
+            if (request()->expectsJson()) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Failed to delete product: ' . $e->getMessage(),
+                ], 500);
+            }
             return back()->with('error', 'Failed to delete product: ' . $e->getMessage());
         }
     }

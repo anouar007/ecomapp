@@ -810,8 +810,6 @@
                             @endif
                         @elseif($invoice->isQuote())
                             <div class="meta-item"><span class="meta-k">Validité :</span> <span class="meta-v">{{ $invoice->issued_at->addDays(30)->format('d/m/Y') }} (30j)</span></div>
-                        @elseif($invoice->due_date)
-                            <div class="meta-item"><span class="meta-k">Échéance :</span> <span class="meta-v">{{ $invoice->due_date->format('d/m/Y') }}</span></div>
                         @endif
                         @if(!$invoice->isDeliveryNote() && $invoice->order && $invoice->order->order_number)
                             <div class="meta-item"><span class="meta-k">Réf. Commande :</span> <span class="meta-v">{{ $invoice->order->order_number }}</span></div>
