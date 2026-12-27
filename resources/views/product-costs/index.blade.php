@@ -227,6 +227,20 @@
         font-weight: 600;
         color: #64748b;
     }
+    .pcost-sell-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        font-size: 0.69rem;
+        font-weight: 700;
+        padding: 2px 9px;
+        border-radius: 999px !important;
+        background: #eff6ff;
+        color: #1d4ed8;
+        border: 1px solid #bfdbfe;
+        white-space: nowrap;
+        font-variant-numeric: tabular-nums;
+    }
     .pcost-arrivage-summary-chip {
         display: inline-flex;
         align-items: center;
@@ -578,10 +592,18 @@
             padding: 12px;
             border-radius: 14px;
         }
+        .pcost-item-card {
+            padding: 14px;
+            gap: 10px;
+        }
         .pcost-item-main {
             flex-direction: column;
             align-items: stretch;
             gap: 10px;
+        }
+        .pcost-identity {
+            align-items: flex-start;
+            gap: 12px;
         }
         .pcost-input-row {
             width: 100%;
@@ -591,24 +613,77 @@
             width: auto;
         }
         .pcost-save-btn {
-            height: 42px;
-            padding: 0 16px;
+            height: 40px;
+            padding: 0 14px;
         }
         .pcost-variants-box {
             grid-template-columns: 1fr;
         }
-        .pcost-batch-row {
+        .pcost-variant-card {
+            padding: 10px 12px;
+        }
+        .pcost-variant-card-header {
             flex-direction: column;
             align-items: stretch;
             gap: 8px;
         }
+        .pcost-variant-input-group {
+            width: 100%;
+        }
+        .pcost-batch-row {
+            flex-direction: column;
+            align-items: stretch;
+            gap: 10px;
+            padding: 10px 12px;
+        }
         .pcost-batch-controls {
             width: 100%;
-            justify-content: space-between;
+            flex-wrap: nowrap;
+            align-items: center;
+            gap: 6px;
         }
         .pcost-batch-input-group {
             flex: 1 1 auto;
+            min-width: 0;
             width: auto;
+        }
+        .pcost-batch-save-btn {
+            height: 36px;
+            padding: 0 12px;
+            flex-shrink: 0;
+        }
+        .pcost-entry-side {
+            width: 100%;
+            padding-top: 10px;
+            border-top: 1px dashed #e2e8f0;
+        }
+        .pcost-entry-side > div {
+            width: 100%;
+            display: grid !important;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 8px !important;
+            align-items: center;
+        }
+        .pcost-entry-side > div > .text-end {
+            grid-column: 1 / -1;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            text-align: left !important;
+            margin: 0 !important;
+            padding: 6px 10px;
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 10px;
+        }
+        .pcost-entry-side .pcost-copy-variants-btn,
+        .pcost-entry-side .pcost-save-btn {
+            width: 100%;
+            justify-content: center;
+        }
+        .pcost-entry-side > div > .pcost-save-btn:only-child,
+        .pcost-entry-side > div > .text-end + .pcost-save-btn:last-child {
+            grid-column: 1 / -1;
         }
         .pcost-bulk-bar {
             left: 12px;

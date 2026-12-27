@@ -404,6 +404,9 @@ class POSController extends Controller
             'delivery_type' => ['required', 'string', 'in:store,our_team,livreur,ozon,autre'],
             'tax_mode' => ['nullable', 'string', 'in:ttc,ht'],
             'needs_invoice' => ['nullable', 'boolean'],
+            'invoice_request_type' => ['nullable', 'string', 'in:none,client,wina'],
+            'customer_company' => ['nullable', 'string', 'max:255'],
+            'ice' => ['nullable', 'string', 'max:100'],
             'notes' => ['nullable', 'string', 'max:500'],
             'discount_amount' => ['nullable', 'numeric', 'min:0'],
             'discount_type' => ['nullable', 'string', 'in:percent,fixed'],
@@ -711,7 +714,13 @@ class POSController extends Controller
             $notes = trim((string) ($validated['notes'] ?? ''));
             $orderStatus = $validated['status'];
             $orderTaxMode = strtolower((string) ($validated['tax_mode'] ?? 'ht')) === 'ttc' ? 'ttc' : 'ht';
-            $needsInvoice = !empty($validated['needs_invoice']);
+            $rawInvType = strtolower(trim((string) ($validated['invoice_request_type'] ?? '')));
+            $needsInvoice = in_array($rawInvType, ['client', 'wina'], true) || !empty($validated['needs_invoice']);
+            $invoiceRequestType = $needsInvoice
+                ? (in_array($rawInvType, ['client', 'wina'], true) ? $rawInvType : 'client')
+                : null;
+            $customerCompany = trim((string) ($validated['customer_company'] ?? ''));
+            $customerIce = trim((string) ($validated['ice'] ?? ''));
             $shouldDeductStock = in_array(strtolower((string) $orderStatus), Order::STOCK_DEDUCTED_STATUSES, true);
 
             $uploadedFiles = $request->file('payment_attachments', []);
@@ -736,8 +745,10 @@ class POSController extends Controller
                 'created_by' => Auth::id(),
                 'customer_id' => $customer?->id,
                 'customer_name' => $customerName,
+                'customer_company' => $customerCompany !== '' ? $customerCompany : ($customer?->company ?? null),
                 'customer_email' => $customerEmail ?? $customer?->email,
                 'customer_phone' => $customerPhone ?? $customer?->phone,
+                'ice' => $customerIce !== '' ? $customerIce : ($customer?->ice ?? null),
                 'shipping_address' => 'Vente en boutique (POS)',
                 'shipping_city' => $customerCity ?? $customer?->city ?? 'En boutique',
                 'shipping_zip' => '00000',
@@ -749,6 +760,7 @@ class POSController extends Controller
                 'total' => $total,
                 'tax_mode' => $orderTaxMode,
                 'needs_invoice' => $needsInvoice,
+                'invoice_request_type' => $invoiceRequestType,
                 'invoice_request_status' => $needsInvoice ? 'en_attente' : null,
                 'delivery_type' => $orderDeliveryType,
                 'paid_amount' => $paidNow,

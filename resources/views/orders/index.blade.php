@@ -214,6 +214,20 @@
             font-weight: 500;
             box-shadow: 0 1px 2px rgba(202, 138, 4, 0.2) !important;
     }
+    .order-remaining-pill {
+        display: inline-flex;
+        align-items: center;
+        background: #dc2625;
+        color: #ffffff;
+        border: 1px solid #000000;
+        border-radius: 9999px !important;
+        font-size: 0.66rem;
+        font-weight: 700;
+        padding: 3px 9px;
+        line-height: 1.2;
+        white-space: nowrap;
+        font-variant-numeric: tabular-nums;
+    }
     .orders-index-page .orders-hero-subbar {
         display: flex !important;
         flex-wrap: wrap !important;
@@ -461,33 +475,37 @@
     .invreq-pill {
         display: inline-flex;
         align-items: center;
-        gap: 4px;
-        font-size: 0.67rem;
-        font-weight: 800;
-        padding: 2px 8px;
+        gap: 5px;
+        font-size: 0.7rem;
+        font-weight: 700 !important;
+        padding: 4px 10px;
         border-radius: 999px !important;
-        border: 1px solid transparent;
+        border: 1px solid #000000 !important;
+        color: #ffffff !important;
         cursor: pointer;
         white-space: nowrap;
+        line-height: 1.2;
         transition: all 0.15s ease;
     }
     .invreq-pill::after {
         display: none !important;
     }
+    .invreq-pill .status-dot {
+        background: #ffffff !important;
+        box-shadow: 0 0 0 2.5px rgba(255, 255, 255, 0.32) !important;
+    }
+    .invreq-pill i.fa-chevron-down {
+        color: #ffffff !important;
+        font-size: 0.58rem;
+    }
     .invreq-en_attente {
-        background: #fffbeb;
-        color: #b45309;
-        border-color: #fde68a;
+        background: #e06500 !important;
     }
     .invreq-created {
-        background: #eff6ff;
-        color: #1d4ed8;
-        border-color: #bfdbfe;
+        background: #289ff9 !important;
     }
     .invreq-sent {
-        background: #ecfdf5;
-        color: #047857;
-        border-color: #a7f3d0;
+        background: rgb(70 163 0) !important;
     }
     .order-repeat-badge {
         display: inline-flex;
@@ -589,7 +607,7 @@
             </div>
 
             <div class="d-flex align-items-center gap-2 flex-shrink-0 ms-auto">
-                @if(request('status') || request('payment_status') || request('tax_mode') || request('needs_invoice') || request('invoice_request_status') || request('delivery_type') || request('staff_id') || request('store_id') || request('edited') || request('search') || request('product_search'))
+                @if(request('status') || request('payment_status') || request('tax_mode') || request('needs_invoice') || request('invoice_request_status') || request('delivery_type') || request('staff_id') || request('store_id') || request('edited') || request('search') || request('product_search') || request('sort'))
                     <a href="{{ route($indexRoute) }}" class="btn btn-sm btn-outline-danger rounded-pill px-3 py-1.5 d-none d-md-inline-flex align-items-center gap-1.5 fw-semibold">
                         <i class="fas fa-rotate-left"></i> <span>Toutes ({{ number_format($stats['total'] ?? 0, 0, ',', ' ') }})</span>
                     </a>
@@ -1004,7 +1022,7 @@
                     <span class="badge bg-light text-secondary border px-2.5 py-2">
                         {{ $orders->total() }} résultat{{ $orders->total() > 1 ? 's' : '' }}
                     </span>
-                    @if(request('search') || request('product_search') || $hasActiveFilters)
+                    @if(request('search') || request('product_search') || $hasActiveFilters || request()->filled('sort'))
                         <a href="{{ route($indexRoute) }}" class="btn btn-sm btn-light border text-danger fw-semibold" title="Réinitialiser tous les filtres">
                             <i class="fas fa-times me-1"></i>Réinitialiser
                         </a>
@@ -1059,24 +1077,29 @@
                 </a>
                 @php
                     $quickInvReq = strtolower((string) request('invoice_request_status', ''));
-                    $quickNeedsInv = request()->boolean('needs_invoice') || in_array($quickInvReq, ['all', 'en_attente', 'created', 'sent'], true);
+                    $quickNeedsInv = request()->boolean('needs_invoice') || in_array($quickInvReq, ['all', 'client_pending', 'en_attente', 'created', 'sent'], true);
                 @endphp
-                <a href="{{ $quickNeedsInv ? request()->fullUrlWithQuery(['needs_invoice' => null, 'invoice_request_status' => null, 'page' => null]) : request()->fullUrlWithQuery(['needs_invoice' => 1, 'invoice_request_status' => null, 'page' => null]) }}"
-                   class="orders-quick-chip {{ $quickNeedsInv ? 'active' : '' }}">
+                <a href="{{ $quickInvReq === 'client_pending' ? request()->fullUrlWithQuery(['needs_invoice' => null, 'invoice_request_status' => null, 'page' => null]) : request()->fullUrlWithQuery(['needs_invoice' => 1, 'invoice_request_status' => 'client_pending', 'page' => null]) }}"
+                   class="orders-quick-chip {{ $quickInvReq === 'client_pending' ? 'active' : '' }}"
+                   title="Commandes où le client n'a pas encore reçu sa facture">
+                    <i class="fas fa-file-invoice text-danger"></i><span>Client : À envoyer</span>
+                </a>
+                <a href="{{ $quickNeedsInv && $quickInvReq !== 'client_pending' ? request()->fullUrlWithQuery(['needs_invoice' => null, 'invoice_request_status' => null, 'page' => null]) : request()->fullUrlWithQuery(['needs_invoice' => 1, 'invoice_request_status' => null, 'page' => null]) }}"
+                   class="orders-quick-chip {{ $quickNeedsInv && $quickInvReq !== 'client_pending' ? 'active' : '' }}">
                     <i class="fas fa-file-invoice"></i><span>Besoin d'une facture</span>
                 </a>
                 @if($quickNeedsInv)
                     <a href="{{ $quickInvReq === 'en_attente' ? request()->fullUrlWithQuery(['needs_invoice' => 1, 'invoice_request_status' => null, 'page' => null]) : request()->fullUrlWithQuery(['needs_invoice' => 1, 'invoice_request_status' => 'en_attente', 'page' => null]) }}"
                        class="orders-quick-chip {{ $quickInvReq === 'en_attente' ? 'active' : '' }}">
-                        <i class="fas fa-clock text-warning"></i><span>Facture : En attente</span>
+                        <i class="fas fa-clock text-warning"></i><span>À créer</span>
                     </a>
                     <a href="{{ $quickInvReq === 'created' ? request()->fullUrlWithQuery(['needs_invoice' => 1, 'invoice_request_status' => null, 'page' => null]) : request()->fullUrlWithQuery(['needs_invoice' => 1, 'invoice_request_status' => 'created', 'page' => null]) }}"
                        class="orders-quick-chip {{ $quickInvReq === 'created' ? 'active' : '' }}">
-                        <i class="fas fa-file-circle-check text-primary"></i><span>Facture : Créée</span>
+                        <i class="fas fa-file-circle-check text-primary"></i><span>Créée</span>
                     </a>
                     <a href="{{ $quickInvReq === 'sent' ? request()->fullUrlWithQuery(['needs_invoice' => 1, 'invoice_request_status' => null, 'page' => null]) : request()->fullUrlWithQuery(['needs_invoice' => 1, 'invoice_request_status' => 'sent', 'page' => null]) }}"
                        class="orders-quick-chip {{ $quickInvReq === 'sent' ? 'active' : '' }}">
-                        <i class="fas fa-paper-plane text-success"></i><span>Facture : Envoyée</span>
+                        <i class="fas fa-paper-plane text-success"></i><span>Envoyée</span>
                     </a>
                 @endif
                 <a href="{{ $quickDeliv === 'ozon' ? request()->fullUrlWithQuery(['delivery_type' => null, 'page' => null]) : request()->fullUrlWithQuery(['delivery_type' => 'ozon', 'page' => null]) }}"
@@ -1095,6 +1118,36 @@
                    class="orders-quick-chip {{ $quickDeliv === 'autre' ? 'active' : '' }}">
                     <i class="fas fa-truck-arrow-right"></i><span>Autre</span>
                 </a>
+            </div>
+
+            <!-- Quick Sort Bar (Toujours visible sur Mobile et Desktop) -->
+            @php $quickSort = strtolower((string) request('sort', '')); @endphp
+            <div class="orders-quick-chips" aria-label="Options de tri rapide">
+                <span class="text-uppercase fw-bold text-muted d-inline-flex align-items-center gap-1 me-1" style="font-size: 0.66rem; letter-spacing: 0.05em; white-space: nowrap;">
+                    <i class="fas fa-arrow-down-wide-short"></i> Tri :
+                </span>
+                <a href="{{ request()->fullUrlWithQuery(['sort' => null, 'page' => null]) }}"
+                   class="orders-quick-chip {{ $quickSort === '' ? 'active' : '' }}">
+                    <i class="fas fa-clock"></i><span>Plus récentes</span>
+                </a>
+                <a href="{{ $quickSort === 'total_desc' ? request()->fullUrlWithQuery(['sort' => null, 'page' => null]) : request()->fullUrlWithQuery(['sort' => 'total_desc', 'page' => null]) }}"
+                   class="orders-quick-chip {{ $quickSort === 'total_desc' ? 'active' : '' }}">
+                    <i class="fas fa-arrow-down-9-1"></i><span>Total ↓</span>
+                </a>
+                <a href="{{ $quickSort === 'total_asc' ? request()->fullUrlWithQuery(['sort' => null, 'page' => null]) : request()->fullUrlWithQuery(['sort' => 'total_asc', 'page' => null]) }}"
+                   class="orders-quick-chip {{ $quickSort === 'total_asc' ? 'active' : '' }}">
+                    <i class="fas fa-arrow-up-1-9"></i><span>Total ↑</span>
+                </a>
+                @if($canViewBenefit)
+                    <a href="{{ $quickSort === 'benefit_desc' ? request()->fullUrlWithQuery(['sort' => null, 'page' => null]) : request()->fullUrlWithQuery(['sort' => 'benefit_desc', 'page' => null]) }}"
+                       class="orders-quick-chip {{ $quickSort === 'benefit_desc' ? 'active' : '' }}">
+                        <i class="fas fa-coins"></i><span>Bénéfice ↓</span>
+                    </a>
+                    <a href="{{ $quickSort === 'benefit_asc' ? request()->fullUrlWithQuery(['sort' => null, 'page' => null]) : request()->fullUrlWithQuery(['sort' => 'benefit_asc', 'page' => null]) }}"
+                       class="orders-quick-chip {{ $quickSort === 'benefit_asc' ? 'active' : '' }}">
+                        <i class="fas fa-coins"></i><span>Bénéfice ↑</span>
+                    </a>
+                @endif
             </div>
 
             <!-- Row 2 : Filtres Déroulants Structurés (Toujours visibles sur Desktop, repliables sur Mobile) -->
@@ -1216,9 +1269,10 @@
                             <select name="invoice_request_status" class="form-select form-select-sm fw-semibold">
                                 <option value="">Toutes commandes</option>
                                 <option value="all" {{ $invReqFilterVal === 'all' ? 'selected' : '' }}>Toutes demandes</option>
-                                <option value="en_attente" {{ $invReqFilterVal === 'en_attente' ? 'selected' : '' }}>⏳ En attente</option>
-                                <option value="created" {{ $invReqFilterVal === 'created' ? 'selected' : '' }}>✅ Facture créée</option>
-                                <option value="sent" {{ $invReqFilterVal === 'sent' ? 'selected' : '' }}>📨 Envoyée au client</option>
+                                <option value="client_pending" {{ $invReqFilterVal === 'client_pending' ? 'selected' : '' }}>📩 Client : À envoyer</option>
+                                <option value="en_attente" {{ $invReqFilterVal === 'en_attente' ? 'selected' : '' }}>⏳ À créer (En attente)</option>
+                                <option value="created" {{ $invReqFilterVal === 'created' ? 'selected' : '' }}>✅ Créée</option>
+                                <option value="sent" {{ $invReqFilterVal === 'sent' ? 'selected' : '' }}>📨 Envoyée</option>
                             </select>
                         </div>
                     </div>
@@ -1272,7 +1326,7 @@
                     </div>
 
                     <!-- Filtre de Date (Preset) -->
-                    <div class="col-6 col-md-3 col-xl-3">
+                    <div class="col-6 col-md-4 col-xl-2">
                         <div class="orders-filter-field">
                             <span class="orders-filter-label">Période</span>
                             <select name="date_preset" id="orderDatePreset" class="form-select form-select-sm">
@@ -1288,7 +1342,7 @@
                     </div>
 
                     <!-- Date de début (Du) -->
-                    <div class="col-6 col-md-3 col-xl-2">
+                    <div class="col-6 col-md-4 col-xl-2">
                         <div class="orders-filter-field">
                             <span class="orders-filter-label">Du</span>
                             <input type="date" name="date_from" id="orderDateFrom" class="form-control form-control-sm"
@@ -1298,7 +1352,7 @@
                     </div>
 
                     <!-- Date de fin (Au) -->
-                    <div class="col-6 col-md-3 col-xl-2">
+                    <div class="col-6 col-md-4 col-xl-2">
                         <div class="orders-filter-field">
                             <span class="orders-filter-label">Au</span>
                             <input type="date" name="date_to" id="orderDateTo" class="form-control form-control-sm"
@@ -1307,8 +1361,25 @@
                         </div>
                     </div>
 
+                    <!-- Tri (Total / Bénéfice) -->
+                    @php $curSort = strtolower((string) request('sort', '')); @endphp
+                    <div class="col-6 col-md-4 col-xl-2">
+                        <div class="orders-filter-field">
+                            <span class="orders-filter-label">Trier par</span>
+                            <select name="sort" class="form-select form-select-sm fw-semibold" onchange="this.form.submit()">
+                                <option value="">Plus récentes</option>
+                                <option value="total_desc" {{ $curSort === 'total_desc' ? 'selected' : '' }}>Total ↓ (décroissant)</option>
+                                <option value="total_asc" {{ $curSort === 'total_asc' ? 'selected' : '' }}>Total ↑ (croissant)</option>
+                                @if($canViewBenefit)
+                                    <option value="benefit_desc" {{ $curSort === 'benefit_desc' ? 'selected' : '' }}>Bénéfice ↓ (décroissant)</option>
+                                    <option value="benefit_asc" {{ $curSort === 'benefit_asc' ? 'selected' : '' }}>Bénéfice ↑ (croissant)</option>
+                                @endif
+                            </select>
+                        </div>
+                    </div>
+
                     <!-- Boutons Filtrer / Réinitialiser -->
-                    <div class="col-12 col-md-12 col-xl-3">
+                    <div class="col-6 col-md-4 col-xl-2">
                         <div class="orders-filter-field">
                             <span class="orders-filter-label" aria-hidden="true">&nbsp;</span>
                             <div class="orders-filter-actions">
@@ -1337,11 +1408,26 @@
     </div>
 
     <!-- Active Filter Badges with Quick Removal Pills -->
-    @if(request('search') || $hasActiveFilters)
+    @if(request('search') || $hasActiveFilters || request()->filled('sort'))
         <div class="d-flex align-items-center gap-2 flex-wrap mb-3 px-1">
             <span class="text-muted small fw-semibold">
                 <i class="fas fa-filter text-primary me-1"></i> Filtres appliqués :
             </span>
+
+            @if(request()->filled('sort'))
+                @php
+                    $sortLabels = [
+                        'total_desc' => 'Total ↓',
+                        'total_asc' => 'Total ↑',
+                        'benefit_desc' => 'Bénéfice ↓',
+                        'benefit_asc' => 'Bénéfice ↑',
+                    ];
+                    $sortKey = strtolower((string) request('sort'));
+                @endphp
+                <a href="{{ request()->fullUrlWithQuery(['sort' => null, 'page' => null]) }}" class="badge bg-white text-dark border rounded-pill px-2.5 py-1.5 text-decoration-none d-inline-flex align-items-center gap-1 shadow-2xs" title="Supprimer le tri">
+                    <i class="fas fa-arrow-down-wide-short text-primary me-0.5"></i> Tri : {{ $sortLabels[$sortKey] ?? $sortKey }} <i class="fas fa-times text-muted ms-0.5"></i>
+                </a>
+            @endif
 
             @if(request('search'))
                 <a href="{{ request()->fullUrlWithQuery(['search' => null]) }}" class="badge bg-white text-dark border rounded-pill px-2.5 py-1.5 text-decoration-none d-inline-flex align-items-center gap-1 shadow-2xs" title="Supprimer ce filtre">
@@ -1408,9 +1494,10 @@
                 @php
                     $invReqBadgeStatus = strtolower((string) request('invoice_request_status', ''));
                     $invReqBadgeLabel = match ($invReqBadgeStatus) {
-                        'en_attente' => 'En attente',
-                        'created' => 'Facture créée',
-                        'sent' => 'Envoyée au client',
+                        'client_pending' => 'Client : À envoyer',
+                        'en_attente' => 'À créer',
+                        'created' => 'Créée',
+                        'sent' => 'Envoyée',
                         default => 'Toutes demandes',
                     };
                 @endphp
@@ -1559,7 +1646,31 @@
                         <th style="min-width: 130px; padding-left: 1.25rem;">N° Commande</th>
                         <th style="min-width: 220px;">Client</th>
                         <th style="min-width: 180px;">Articles</th>
-                        <th class="text-end" style="min-width: 120px;">Total</th>
+                        @php
+                            $hdrSort = strtolower((string) request('sort', ''));
+                            $nextTotalSort = $hdrSort === 'total_desc' ? 'total_asc' : 'total_desc';
+                            $nextBenefitSort = $hdrSort === 'benefit_desc' ? 'benefit_asc' : 'benefit_desc';
+                        @endphp
+                        <th class="text-end" style="min-width: 145px;">
+                            <div class="d-inline-flex align-items-center justify-content-end gap-2">
+                                <a href="{{ request()->fullUrlWithQuery(['sort' => $nextTotalSort, 'page' => null]) }}"
+                                   class="text-decoration-none {{ in_array($hdrSort, ['total_desc', 'total_asc'], true) ? 'text-primary fw-bold' : 'text-reset' }}"
+                                   title="Trier par Total">
+                                    Total
+                                    <i class="fas {{ $hdrSort === 'total_desc' ? 'fa-sort-down' : ($hdrSort === 'total_asc' ? 'fa-sort-up' : 'fa-sort opacity-50') }} ms-0.5"></i>
+                                </a>
+                                @if($canViewBenefit)
+                                    <span class="text-muted opacity-25">|</span>
+                                    <a href="{{ request()->fullUrlWithQuery(['sort' => $nextBenefitSort, 'page' => null]) }}"
+                                       class="text-decoration-none {{ in_array($hdrSort, ['benefit_desc', 'benefit_asc'], true) ? 'text-success fw-bold' : 'text-muted' }}"
+                                       style="font-size: 0.72rem;"
+                                       title="Trier par Bénéfice">
+                                        Bén.
+                                        <i class="fas {{ $hdrSort === 'benefit_desc' ? 'fa-sort-down' : ($hdrSort === 'benefit_asc' ? 'fa-sort-up' : 'fa-sort opacity-50') }}"></i>
+                                    </a>
+                                @endif
+                            </div>
+                        </th>
                         <th class="text-center" style="min-width: 130px;">Livraison</th>
                         <th class="text-center" style="min-width: 130px;">Paiement</th>
                         <th style="min-width: 100px;">Date</th>
@@ -1568,7 +1679,7 @@
                 </thead>
                 <tbody>
                     @forelse($orders as $order)
-                    <tr>
+                    <tr id="dt-order-row-{{ $order->id }}">
                         <td style="padding-left: 1.25rem;">
                             <div class="d-flex align-items-center gap-1">
                                 <a href="{{ $order->isDevisRequest() ? route('devis-requests.show', $order) : route('orders.show', $order) }}" class="fw-bold text-primary text-decoration-none font-monospace">
@@ -1580,6 +1691,12 @@
                                         title="Copier le N° de commande">
                                     <i class="far fa-copy"></i>
                                 </button>
+                                <span id="dt-client-inv-icon-{{ $order->id }}"
+                                      class="d-inline-flex align-items-center justify-content-center rounded-circle flex-shrink-0 {{ $order->shouldHighlightClientInvoice() ? '' : 'd-none' }}"
+                                      style="width: 22px; height: 22px; background: #dc2625; color: #ffffff; font-size: 0.68rem;"
+                                      title="Facture client à envoyer (non encore envoyée)">
+                                    <i class="fas fa-file-invoice"></i>
+                                </span>
                             </div>
                             @if($order->isDevisRequest())
                                 <div class="d-flex align-items-center gap-1 flex-wrap mt-1">
@@ -1801,9 +1918,9 @@
                                 @php
                                     $invReqStatus = $order->invoice_request_status ?: 'en_attente';
                                     $invReqLabel = match ($invReqStatus) {
-                                        'created' => 'Facture : Créée',
-                                        'sent' => 'Facture : Envoyée',
-                                        default => 'Facture : En attente',
+                                        'created' => 'Créée',
+                                        'sent' => 'Envoyée',
+                                        default => 'En attente',
                                     };
                                     $invReqIcon = match ($invReqStatus) {
                                         'created' => 'fa-file-circle-check',
@@ -1820,10 +1937,13 @@
                                             data-bs-popper-config='{"strategy":"fixed"}'
                                             aria-expanded="false"
                                             id="dt-invreq-pill-{{ $order->id }}"
-                                            title="Statut de la facture demandée">
-                                        <i class="fas {{ $invReqIcon }}" id="dt-invreq-icon-{{ $order->id }}"></i>
+                                            title="Statut de la facture{{ $order->invoice_request_type ? ' (' . ucfirst($order->invoice_request_type) . ')' : '' }}">
+                                        <span class="status-dot" id="dt-invreq-icon-{{ $order->id }}"></span>
                                         <span id="dt-invreq-label-{{ $order->id }}">{{ $invReqLabel }}</span>
-                                        <i class="fas fa-chevron-down"></i>
+                                        @if($order->invoice_request_type)
+                                            <span class="opacity-75" style="font-size: 0.6rem;">({{ ucfirst($order->invoice_request_type) }})</span>
+                                        @endif
+                                        <i class="fas fa-chevron-down ms-0.5"></i>
                                     </button>
                                     <ul class="dropdown-menu dropdown-menu-end shadow-lg border rounded-3 p-1.5 status-dropdown-menu text-start" aria-labelledby="dt-invreq-pill-{{ $order->id }}">
                                         <li class="dropdown-header text-uppercase text-muted fw-bold px-2 py-1" style="font-size: 0.65rem; letter-spacing: 0.05em;">Statut Facture</li>
@@ -1835,13 +1955,13 @@
                                         </li>
                                         <li>
                                             <button type="button" data-invreq-status="created" class="dropdown-item rounded-2 py-1.5 px-2 d-flex align-items-center justify-content-between {{ $invReqStatus === 'created' ? 'active' : '' }}" onclick="quickUpdateOrder({{ $order->id }}, 'invoice_request_status', 'created')">
-                                                <span><i class="fas fa-file-circle-check text-primary me-1.5"></i> Facture créée</span>
+                                                <span><i class="fas fa-file-circle-check text-primary me-1.5"></i> Créée</span>
                                                 @if($invReqStatus === 'created') <i class="fas fa-check text-primary small"></i> @endif
                                             </button>
                                         </li>
                                         <li>
                                             <button type="button" data-invreq-status="sent" class="dropdown-item rounded-2 py-1.5 px-2 d-flex align-items-center justify-content-between {{ $invReqStatus === 'sent' ? 'active' : '' }}" onclick="quickUpdateOrder({{ $order->id }}, 'invoice_request_status', 'sent')">
-                                                <span><i class="fas fa-paper-plane text-success me-1.5"></i> Envoyée au client</span>
+                                                <span><i class="fas fa-paper-plane text-success me-1.5"></i> Envoyée</span>
                                                 @if($invReqStatus === 'sent') <i class="fas fa-check text-success small"></i> @endif
                                             </button>
                                         </li>
@@ -1849,7 +1969,7 @@
                                 </div>
                             @endif
                             <div class="mt-1 {{ (float) ($order->remaining_amount ?? 0) > 0 ? '' : 'd-none' }}" id="dt-order-remaining-wrap-{{ $order->id }}">
-                                <span class="badge bg-warning-subtle text-warning-emphasis border border-warning-subtle rounded-pill px-2 py-0.5" style="font-size: 0.65rem;" id="dt-order-remaining-{{ $order->id }}">
+                                <span class="order-remaining-pill" id="dt-order-remaining-{{ $order->id }}">
                                     Reste : {{ currency($order->remaining_amount ?? 0) }}
                                 </span>
                                 <div class="text-muted {{ $order->payment_due_date ? '' : 'd-none' }}" style="font-size: 0.64rem;" id="dt-order-due-{{ $order->id }}">
@@ -3437,7 +3557,16 @@
             }
         }
 
-        // --- Need Facture Status Tag ---
+        // --- Need Facture Status Tag & Client Invoice Icon ---
+        const dtClientInvIcon = document.getElementById(`dt-client-inv-icon-${orderId}`);
+        if (dtClientInvIcon) {
+            dtClientInvIcon.classList.toggle('d-none', !order.highlight_client_invoice);
+        }
+        const mobClientInvIcon = document.getElementById(`mob-client-inv-icon-${orderId}`);
+        if (mobClientInvIcon) {
+            mobClientInvIcon.classList.toggle('d-none', !order.highlight_client_invoice);
+        }
+
         if (!order.needs_invoice || !order.invoice_request_status) {
             ['dt', 'mob'].forEach(prefix => {
                 const pill = document.getElementById(`${prefix}-invreq-pill-${orderId}`);
@@ -3447,14 +3576,14 @@
             });
         } else {
             const ir = order.invoice_request_status;
-            const irLabel = ir === 'created' ? 'Facture : Créée' : (ir === 'sent' ? 'Facture : Envoyée' : 'Facture : En attente');
+            const irLabel = ir === 'created' ? 'Créée' : (ir === 'sent' ? 'Envoyée' : 'En attente');
             const irIcon = ir === 'created' ? 'fas fa-file-circle-check' : (ir === 'sent' ? 'fas fa-paper-plane' : 'fas fa-clock');
             const irCheckClass = ir === 'created' ? 'text-primary' : (ir === 'sent' ? 'text-success' : 'text-warning');
 
             ['dt', 'mob'].forEach(prefix => {
                 let pill = document.getElementById(`${prefix}-invreq-pill-${orderId}`);
                 if (!pill && order.needs_invoice) {
-                    const anchorPill = document.getElementById(prefix === 'dt' ? `dt-tax-pill-${orderId}` : `mob-pay-pill-${orderId}`);
+                    const anchorPill = document.getElementById(prefix === 'dt' ? `dt-tax-pill-${orderId}` : `mob-tax-pill-${orderId}`);
                     const anchorWrap = anchorPill?.closest('.dropdown');
                     if (anchorWrap) {
                         const wrapClass = prefix === 'dt' ? 'dropdown d-inline-block mt-1' : 'dropdown d-inline-block';
@@ -3470,9 +3599,9 @@
                                         aria-expanded="false"
                                         id="${prefix}-invreq-pill-${orderId}"
                                         title="Statut de la demande de facture">
-                                    <i class="${irIcon}" id="${prefix}-invreq-icon-${orderId}"></i>
+                                    <span class="status-dot" id="${prefix}-invreq-icon-${orderId}"></span>
                                     <span id="${prefix}-invreq-label-${orderId}">${irLabel}</span>
-                                    <i class="fas fa-chevron-down"></i>
+                                    <i class="fas fa-chevron-down ms-0.5"></i>
                                 </button>
                                 <ul class="dropdown-menu ${menuAlign}shadow-lg border rounded-3 p-1.5 status-dropdown-menu text-start" aria-labelledby="${prefix}-invreq-pill-${orderId}">
                                     <li class="dropdown-header text-uppercase text-muted fw-bold px-2 py-1" style="font-size: 0.65rem; letter-spacing: 0.05em;">Statut facture</li>
@@ -3483,12 +3612,12 @@
                                     </li>
                                     <li>
                                         <button type="button" data-invreq-status="created" class="dropdown-item rounded-2 py-1.5 px-2 d-flex align-items-center justify-content-between" onclick="quickUpdateOrder(${orderId}, 'invoice_request_status', 'created')">
-                                            <span><i class="fas fa-file-circle-check text-primary me-1.5"></i> Facture créée</span>
+                                            <span><i class="fas fa-file-circle-check text-primary me-1.5"></i> Créée</span>
                                         </button>
                                     </li>
                                     <li>
                                         <button type="button" data-invreq-status="sent" class="dropdown-item rounded-2 py-1.5 px-2 d-flex align-items-center justify-content-between" onclick="quickUpdateOrder(${orderId}, 'invoice_request_status', 'sent')">
-                                            <span><i class="fas fa-paper-plane text-success me-1.5"></i> Envoyée au client</span>
+                                            <span><i class="fas fa-paper-plane text-success me-1.5"></i> Envoyée</span>
                                         </button>
                                     </li>
                                 </ul>
@@ -3502,7 +3631,7 @@
                 const lbl = document.getElementById(`${prefix}-invreq-label-${orderId}`);
                 if (lbl) lbl.textContent = irLabel;
                 const ic = document.getElementById(`${prefix}-invreq-icon-${orderId}`);
-                if (ic) ic.className = irIcon;
+                if (ic) ic.className = 'status-dot';
                 const menu = pill.closest('.dropdown')?.querySelector('.dropdown-menu');
                 if (menu) {
                     menu.querySelectorAll('.dropdown-item').forEach(item => {

@@ -29,6 +29,8 @@ class ProductCostController extends Controller
                 'products.brand_id',
                 'products.category_id',
                 'products.stock',
+                'products.price',
+                'products.sale_price',
                 'products.cost_price',
                 'products.status',
                 'products.updated_at',
@@ -39,7 +41,7 @@ class ProductCostController extends Controller
                 'brand:id,name',
                 'productCategory:id,name',
                 'variants' => function ($q) {
-                    $q->select(['id', 'product_id', 'name', 'sku', 'stock', 'cost_price', 'status', 'sort_order'])
+                    $q->select(['id', 'product_id', 'name', 'sku', 'stock', 'price', 'cost_price', 'status', 'sort_order'])
                       ->orderBy('sort_order')
                       ->orderBy('id');
                 },
@@ -84,28 +86,12 @@ class ProductCostController extends Controller
             $query->where('products.brand_id', (int) $request->brand);
         }
 
-        // Cost completion status filter (checks product cost, variant costs, and any unpriced arrivage batch)
+        // Cost completion status filter (checks product cost, variant costs, and any unpriced active arrivage batch)
         $costStatus = (string) $request->input('cost_status', 'all');
         if ($costStatus === 'missing') {
-            $query->where(function ($q) {
-                $q->whereNull('products.cost_price')
-                  ->orWhere('products.cost_price', '<=', 0)
-                  ->orWhereHas('variants', function ($sub) {
-                      $sub->whereNull('cost_price')->orWhere('cost_price', '<=', 0);
-                  })
-                  ->orWhereHas('stockBatches', function ($sub) {
-                      $sub->where('unit_cost', '<=', 0);
-                  });
-            });
+            $this->applyMissingCostFilter($query, true);
         } elseif ($costStatus === 'completed') {
-            $query->whereNotNull('products.cost_price')
-                  ->where('products.cost_price', '>', 0)
-                  ->whereDoesntHave('variants', function ($sub) {
-                      $sub->whereNull('cost_price')->orWhere('cost_price', '<=', 0);
-                  })
-                  ->whereDoesntHave('stockBatches', function ($sub) {
-                      $sub->where('unit_cost', '<=', 0);
-                  });
+            $this->applyMissingCostFilter($query, false);
         }
 
         $products = $query->paginate(25)->withQueryString();
@@ -131,7 +117,7 @@ class ProductCostController extends Controller
                     'unit_cost',
                     'status',
                 ])
-                ->with(['store:id,name', 'variant:id,name,sku'])
+                ->with(['store:id,name', 'variant:id,name,sku,price'])
                 ->reorder()
                 ->orderByDesc('arrived_at')
                 ->orderByDesc('id');
@@ -390,22 +376,49 @@ class ProductCostController extends Controller
 
     private function isProductCostComplete(Product $product): bool
     {
-        $hasCost = $product->cost_price !== null && (float) $product->cost_price > 0;
-        if (!$hasCost) {
-            return false;
-        }
         if ($product->variants && $product->variants->isNotEmpty()) {
             if (!$product->variants->every(fn ($v) => $v->cost_price !== null && (float) $v->cost_price > 0)) {
                 return false;
             }
+        } else {
+            $hasCost = $product->cost_price !== null && (float) $product->cost_price > 0;
+            if (!$hasCost) {
+                return false;
+            }
         }
         if ($product->stockBatches && $product->stockBatches->isNotEmpty()) {
-            if ($product->stockBatches->contains(fn ($b) => (float) $b->unit_cost <= 0)) {
+            if ($product->stockBatches->contains(fn ($b) => (int) $b->remaining_quantity > 0 && (float) $b->unit_cost <= 0)) {
                 return false;
             }
         }
 
         return true;
+    }
+
+    private function applyMissingCostFilter($query, bool $missing = true): void
+    {
+        $missingCallback = function ($q) {
+            $q->where(function ($simple) {
+                $simple->whereDoesntHave('variants')
+                    ->where(function ($c) {
+                        $c->whereNull('products.cost_price')
+                            ->orWhere('products.cost_price', '<=', 0);
+                    });
+            })->orWhere(function ($var) {
+                $var->whereHas('variants', function ($sub) {
+                    $sub->whereNull('cost_price')->orWhere('cost_price', '<=', 0);
+                });
+            })->orWhereHas('stockBatches', function ($sub) {
+                $sub->where('remaining_quantity', '>', 0)
+                    ->where('unit_cost', '<=', 0);
+            });
+        };
+
+        if ($missing) {
+            $query->where($missingCallback);
+        } else {
+            $query->whereNot($missingCallback);
+        }
     }
 
     /**
@@ -420,16 +433,9 @@ class ProductCostController extends Controller
             return ['total' => 0, 'completed' => 0, 'missing' => 0, 'pct' => 0];
         }
 
-        $missing = (int) Product::where(function ($q) {
-            $q->whereNull('products.cost_price')
-              ->orWhere('products.cost_price', '<=', 0)
-              ->orWhereHas('variants', function ($sub) {
-                  $sub->whereNull('cost_price')->orWhere('cost_price', '<=', 0);
-              })
-              ->orWhereHas('stockBatches', function ($sub) {
-                  $sub->where('unit_cost', '<=', 0);
-              });
-        })->count();
+        $missingQuery = Product::query();
+        $this->applyMissingCostFilter($missingQuery, true);
+        $missing = (int) $missingQuery->count();
 
         $completed = max(0, $total - $missing);
         $pct = (int) round(($completed / $total) * 100);

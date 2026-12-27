@@ -60,6 +60,49 @@ class ProfitabilityService
     }
 
     /**
+     * Sort an Order Eloquent query by exact FIFO-aware net benefit (orders without complete cost or cancelled sort last).
+     */
+    public function applyOrderBenefitSort($query, string $direction = 'desc'): void
+    {
+        $dir = strtolower($direction) === 'asc' ? 'ASC' : 'DESC';
+        $fifoAlloc = $this->fifoAllocationsSubquery();
+        $costExpr = $this->itemCostSqlExpression();
+        $revExpr = $this->itemRevenueSqlExpression();
+        $hasCostCond = '(COALESCE(fifo_alloc.fifo_cost, 0) > 0 OR COALESCE(product_variants.cost_price, products.cost_price, 0) > 0)';
+        $costedRevExpr = "CASE WHEN {$hasCostCond} THEN {$revExpr} ELSE 0 END";
+
+        $benefitSub = DB::table('order_items')
+            ->join('orders as o_ben', 'order_items.order_id', '=', 'o_ben.id')
+            ->leftJoin('products', 'order_items.product_id', '=', 'products.id')
+            ->leftJoin('product_variants', 'order_items.variant_id', '=', 'product_variants.id')
+            ->leftJoinSub($fifoAlloc, 'fifo_alloc', fn ($join) => $join->on('order_items.id', '=', 'fifo_alloc.order_item_id'))
+            ->groupBy('order_items.order_id', 'o_ben.status', 'o_ben.discount')
+            ->selectRaw("
+                order_items.order_id,
+                CASE
+                    WHEN LOWER(COALESCE(o_ben.status, '')) = 'cancelled'
+                      OR COUNT(*) = 0
+                      OR SUM(CASE WHEN NOT {$hasCostCond} THEN 1 ELSE 0 END) > 0
+                    THEN NULL
+                    ELSE (
+                        SUM({$costedRevExpr})
+                        - GREATEST(0, COALESCE(o_ben.discount, 0) - SUM(CASE WHEN {$hasCostCond} THEN COALESCE(order_items.discount_amount, 0) ELSE 0 END))
+                        - SUM({$costExpr})
+                    )
+                END as computed_benefit
+            ");
+
+        if (empty($query->getQuery()->columns)) {
+            $query->select('orders.*');
+        }
+
+        $query->leftJoinSub($benefitSub, 'order_benefit_sort', fn ($join) => $join->on('orders.id', '=', 'order_benefit_sort.order_id'))
+            ->orderByRaw('CASE WHEN order_benefit_sort.computed_benefit IS NULL THEN 1 ELSE 0 END ASC')
+            ->orderByRaw("order_benefit_sort.computed_benefit {$dir}")
+            ->orderByDesc('orders.id');
+    }
+
+    /**
      * Batch-compute exact FIFO-aware benefit, cost, and margin for a set of order IDs.
      *
      * @param  array<int>  $orderIds

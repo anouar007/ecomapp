@@ -21,29 +21,14 @@
     <div class="pcost-batch-meta min-w-0">
         <div class="d-flex align-items-center gap-2 flex-wrap">
             @if(!empty($isLatest))
-                <span class="pcost-latest-badge">Dernier arrivage</span>
+                <span class="pcost-latest-badge">Dernier</span>
             @endif
-            <span class="pcost-batch-ref">
-                <i class="fas fa-layer-group text-muted me-1"></i>{{ $batch->reference ?: ('LOT #' . $batch->id) }}
-            </span>
-            <span class="pcost-fifo-tag {{ $fifoTone }}">{{ $fifoLabel }}</span>
+            <span class="pcost-batch-ref">{{ $batch->reference ?: ('LOT #' . $batch->id) }}</span>
             @if(empty($hideVariantChip) && $batch->variant?->name)
-                <span class="pcost-sku-chip">{{ html_entity_decode((string) $batch->variant->name, ENT_QUOTES | ENT_HTML5, 'UTF-8') }}</span>
+                <span class="text-muted" style="font-size: 0.73rem;">· {{ html_entity_decode((string) $batch->variant->name, ENT_QUOTES | ENT_HTML5, 'UTF-8') }}</span>
             @endif
             @if($batch->arrived_at)
-                <span class="text-muted" style="font-size: 0.73rem;">
-                    <i class="far fa-calendar me-1"></i>{{ $batch->arrived_at->format('d/m/Y') }}
-                </span>
-            @endif
-            @if($batch->store?->name)
-                <span class="text-muted" style="font-size: 0.73rem;">
-                    <i class="fas fa-warehouse me-1"></i>{{ $batch->store->name }}
-                </span>
-            @endif
-            @if(!empty($batch->supplier_name))
-                <span class="text-muted" style="font-size: 0.73rem;">
-                    <i class="fas fa-building me-1"></i>{{ $batch->supplier_name }}
-                </span>
+                <span class="text-muted" style="font-size: 0.73rem;">· {{ $batch->arrived_at->format('d/m/Y') }}</span>
             @endif
         </div>
     </div>
@@ -52,8 +37,7 @@
         {{-- Quantity Available from this Arrivage --}}
         <span class="pcost-avail-pill {{ $remQty > 0 ? 'has-stock' : 'no-stock' }}"
               title="Quantité disponible sur la quantité initiale reçue dans cet arrivage">
-            <strong>{{ $remQty }} dispo</strong>
-            <span class="opacity-75">/ {{ $initQty }}</span>
+            <strong>{{ $remQty }}</strong> / {{ $initQty }}
         </span>
 
         {{-- Coût d'Achat of this Arrivage --}}

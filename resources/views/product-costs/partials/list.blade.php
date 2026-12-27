@@ -14,7 +14,7 @@
                 $batches = $product->stockBatches ?? collect();
                 $hasBatches = $batches->isNotEmpty();
                 $totalAvailableFromBatches = (int) $batches->sum('remaining_quantity');
-                $hasUnpricedBatch = $hasBatches && $batches->contains(fn ($b) => (float) $b->unit_cost <= 0);
+                $hasUnpricedBatch = $hasBatches && $batches->contains(fn ($b) => (int) $b->remaining_quantity > 0 && (float) $b->unit_cost <= 0);
                 $isComplete = !$hasUnpricedBatch && ($hasVariants
                     ? $product->variants->every(fn ($v) => $v->cost_price !== null && (float) $v->cost_price > 0)
                     : ($product->cost_price !== null && (float) $product->cost_price > 0));
@@ -39,7 +39,7 @@
                              onerror="this.onerror=null; this.src='{{ asset('images/camera/cat_cameras.jpg') }}';">
 
                         <div class="min-w-0 flex-grow-1">
-                            <div class="d-flex align-items-center gap-2 flex-wrap mb-1">
+                            <div class="d-flex align-items-center gap-2 flex-wrap mb-0.5">
                                 <span class="pcost-status-pill {{ $isComplete ? 'is-ok' : 'is-todo' }}" id="pcost-badge-{{ $product->id }}">
                                     @if($isComplete)
                                         <i class="fas fa-check-circle"></i> <span>Renseigné</span>
@@ -47,38 +47,13 @@
                                         <i class="fas fa-clock"></i> <span>À renseigner</span>
                                     @endif
                                 </span>
-
-                                @if(!empty($product->sku))
-                                    <span class="pcost-sku-chip">{{ $product->sku }}</span>
-                                @endif
-
-                                @if($hasVariants)
-                                    <span class="pcost-arrivage-summary-chip">
-                                        <i class="fas fa-code-branch"></i>
-                                        <span>{{ $product->variants->count() }} variantes</span>
-                                    </span>
-                                @endif
-
-                                @if($hasBatches)
-                                    <span class="pcost-arrivage-summary-chip">
-                                        <i class="fas fa-truck-ramp-box"></i>
-                                        <span>{{ $batches->count() }} {{ $batches->count() > 1 ? 'arrivages' : 'arrivage' }}</span>
-                                        <span>•</span>
-                                        <strong>{{ $totalAvailableFromBatches }} dispo</strong>
-                                    </span>
-                                @else
-                                    <span class="pcost-arrivage-summary-chip is-muted">
-                                        <i class="fas fa-box"></i> <span>0 arrivage en stock</span>
-                                    </span>
-                                @endif
-
-                                @if($product->brand?->name)
-                                    <span class="pcost-meta-chip"><i class="fas fa-tag"></i> {{ $product->brand->name }}</span>
-                                @endif
-
-                                @if($product->productCategory?->name)
-                                    <span class="pcost-meta-chip"><i class="fas fa-folder"></i> {{ $product->productCategory->name }}</span>
-                                @endif
+                                @php $prodSellPrice = (float) ($product->active_price ?? $product->price ?? 0); @endphp
+                                <span class="text-muted" style="font-size: 0.74rem;">
+                                    @if(!empty($product->sku))
+                                        <span class="font-monospace">{{ $product->sku }}</span> ·
+                                    @endif
+                                    Vente : <strong class="text-primary">{{ currency($prodSellPrice) }}</strong>
+                                </span>
                             </div>
 
                             <div class="pcost-title" title="{{ $cleanTitle }}">{{ $cleanTitle }}</div>
@@ -173,33 +148,32 @@
                                 $varBatches = $batchesByVariant->get((int) $variant->id, collect());
                                 $varHasBatches = $varBatches->isNotEmpty();
                                 $varAvail = $varHasBatches ? (int) $varBatches->sum('remaining_quantity') : (int) ($variant->stock ?? 0);
-                                $varHasUnpriced = $varHasBatches && $varBatches->contains(fn ($b) => (float) $b->unit_cost <= 0);
+                                $varHasUnpriced = $varHasBatches && $varBatches->contains(fn ($b) => (int) $b->remaining_quantity > 0 && (float) $b->unit_cost <= 0);
                                 $varComplete = !$varHasUnpriced && ($variant->cost_price !== null && (float) $variant->cost_price > 0);
                             @endphp
                             <div class="pcost-variant-card {{ $varComplete ? 'is-complete' : 'is-missing' }}"
                                  id="pcost-variant-card-{{ $variant->id }}">
                                 <div class="pcost-variant-card-header">
-                                    <div class="d-flex align-items-center gap-2 flex-wrap min-w-0">
-                                        <span class="pcost-status-pill {{ $varComplete ? 'is-ok' : 'is-todo' }}"
-                                              id="pcost-variant-badge-{{ $variant->id }}">
-                                            @if($varComplete)
-                                                <i class="fas fa-check-circle"></i> <span>Renseigné</span>
-                                            @else
-                                                <i class="fas fa-clock"></i> <span>À renseigner</span>
-                                            @endif
-                                        </span>
-                                        <span class="pcost-variant-name">{{ $cleanVarName }}</span>
-                                        @if(!empty($variant->sku))
-                                            <span class="pcost-sku-chip">{{ $variant->sku }}</span>
-                                        @endif
-                                        <span class="pcost-avail-pill {{ $varAvail > 0 ? 'has-stock' : 'no-stock' }}">
-                                            <strong>{{ $varAvail }} en stock</strong>
-                                        </span>
-                                        @if($varHasBatches)
-                                            <span class="pcost-meta-chip">
-                                                <i class="fas fa-layer-group"></i> {{ $varBatches->count() }} {{ $varBatches->count() > 1 ? 'arrivages' : 'arrivage' }}
+                                    <div class="min-w-0">
+                                        <div class="d-flex align-items-center gap-2 flex-wrap">
+                                            <span class="pcost-status-pill {{ $varComplete ? 'is-ok' : 'is-todo' }}"
+                                                  id="pcost-variant-badge-{{ $variant->id }}">
+                                                @if($varComplete)
+                                                    <i class="fas fa-check-circle"></i> <span>Renseigné</span>
+                                                @else
+                                                    <i class="fas fa-clock"></i> <span>À renseigner</span>
+                                                @endif
                                             </span>
-                                        @endif
+                                            <span class="pcost-variant-name">{{ $cleanVarName }}</span>
+                                        </div>
+                                        @php $varSellPrice = (float) ($variant->price ?? $product->active_price ?? $product->price ?? 0); @endphp
+                                        <div class="text-muted mt-1" style="font-size: 0.73rem;">
+                                            @if(!empty($variant->sku))
+                                                <span class="font-monospace">{{ $variant->sku }}</span> ·
+                                            @endif
+                                            <span>{{ $varAvail }} en stock</span> ·
+                                            Vente : <strong class="text-primary">{{ currency($varSellPrice) }}</strong>
+                                        </div>
                                     </div>
 
                                     @if(!$varHasBatches)

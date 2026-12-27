@@ -144,20 +144,7 @@ class OrderController extends Controller
 
         // Filter by Need Facture orders & status
         $invReqFilter = strtolower((string) $request->input('invoice_request_status', ''));
-        $needsInvoiceFilter = $request->boolean('needs_invoice')
-            || $invReqFilter === 'all'
-            || in_array($invReqFilter, ['en_attente', 'created', 'sent'], true);
-        if ($needsInvoiceFilter) {
-            $query->where('needs_invoice', true);
-            if ($invReqFilter === 'en_attente') {
-                $query->where(function ($q) {
-                    $q->where('invoice_request_status', 'en_attente')
-                        ->orWhereNull('invoice_request_status');
-                });
-            } elseif (in_array($invReqFilter, ['created', 'sent'], true)) {
-                $query->where('invoice_request_status', $invReqFilter);
-            }
-        }
+        $this->applyInvoiceRequestFilter($query, $invReqFilter, $request->boolean('needs_invoice'));
 
         // Filter by Delivery Type tag (store / our_team [Livreur] / ozon / autre)
         $deliveryTypeFilter = Order::normalizeDeliveryType($request->input('delivery_type'));
@@ -320,17 +307,7 @@ class OrderController extends Controller
         if (in_array($taxModeFilter, ['ttc', 'ht'], true)) {
             $statsQuery->where('tax_mode', $taxModeFilter);
         }
-        if ($needsInvoiceFilter) {
-            $statsQuery->where('needs_invoice', true);
-            if ($invReqFilter === 'en_attente') {
-                $statsQuery->where(function ($q) {
-                    $q->where('invoice_request_status', 'en_attente')
-                        ->orWhereNull('invoice_request_status');
-                });
-            } elseif (in_array($invReqFilter, ['created', 'sent'], true)) {
-                $statsQuery->where('invoice_request_status', $invReqFilter);
-            }
-        }
+        $this->applyInvoiceRequestFilter($statsQuery, $invReqFilter, $request->boolean('needs_invoice'));
         if ($deliveryTypeFilter !== null) {
             $statsQuery->where('delivery_type', $deliveryTypeFilter);
         }
@@ -398,10 +375,24 @@ class OrderController extends Controller
             ->get(['id', 'name', 'email']);
 
         $filteredOrdersQuery = clone $query;
-        $orders = $query->latest()->paginate(15)->withQueryString();
-
         $canViewBenefit = Auth::check() && Auth::user()->hasAnyRole(['Admin', 'Super Admin']);
         $profitabilityService = $canViewBenefit ? app(\App\Services\ProfitabilityService::class) : null;
+
+        $sort = strtolower((string) $request->input('sort', ''));
+        if ($sort === 'total_desc') {
+            $query->orderByDesc('orders.total')->orderByDesc('orders.id');
+        } elseif ($sort === 'total_asc') {
+            $query->orderBy('orders.total', 'asc')->orderByDesc('orders.id');
+        } elseif ($sort === 'benefit_desc' && $canViewBenefit) {
+            $profitabilityService->applyOrderBenefitSort($query, 'desc');
+        } elseif ($sort === 'benefit_asc' && $canViewBenefit) {
+            $profitabilityService->applyOrderBenefitSort($query, 'asc');
+        } else {
+            $sort = '';
+            $query->latest('orders.created_at');
+        }
+
+        $orders = $query->paginate(15)->withQueryString();
         $orderBenefits = $canViewBenefit
             ? $profitabilityService->getOrderBenefitsMap($orders->pluck('id')->all())
             : [];
@@ -420,8 +411,35 @@ class OrderController extends Controller
         return view('orders.index', compact('orders', 'stats', 'stores', 'staffUsers', 'channel', 'indexRoute', 'canViewBenefit', 'orderBenefits', 'priorOrderCounts'));
     }
 
+    private function applyInvoiceRequestFilter($query, string $invReqFilter, bool $needsInvoiceFlag): void
+    {
+        $invReqFilter = strtolower(trim($invReqFilter));
+        $needsInvoiceFilter = $needsInvoiceFlag
+            || in_array($invReqFilter, ['all', 'client_pending', 'en_attente', 'created', 'sent'], true);
+
+        if (!$needsInvoiceFilter) {
+            return;
+        }
+
+        $query->where('needs_invoice', true);
+        if ($invReqFilter === 'client_pending') {
+            $query->where('invoice_request_type', 'client')
+                ->where(function ($q) {
+                    $q->whereNull('invoice_request_status')
+                        ->orWhere('invoice_request_status', '!=', 'sent');
+                });
+        } elseif ($invReqFilter === 'en_attente') {
+            $query->where(function ($q) {
+                $q->where('invoice_request_status', 'en_attente')
+                    ->orWhereNull('invoice_request_status');
+            });
+        } elseif (in_array($invReqFilter, ['created', 'sent'], true)) {
+            $query->where('invoice_request_status', $invReqFilter);
+        }
+    }
+
     /**
-     * Compute how many prior regular orders each order's customer already placed before that order.
+     * Compute how many prior delivered regular orders each order's customer has.
      *
      * @return array<int, int>
      */
@@ -771,7 +789,10 @@ class OrderController extends Controller
             'total' => 'Total',
             'tax_mode' => 'Régime (TTC/HT)',
             'needs_invoice' => "Besoin d'une facture",
+            'invoice_request_type' => 'Type demande facture',
             'invoice_request_status' => 'Statut demande facture',
+            'customer_company' => 'Entreprise',
+            'ice' => 'ICE',
             'delivery_type' => 'Type de livraison',
             'confirmed_by' => 'Confirmée par',
             'confirmed_at' => 'Date confirmation',
@@ -816,8 +837,10 @@ class OrderController extends Controller
             'ttc' => 'TTC',
             'ht' => 'HT',
             'en_attente' => 'En attente',
-            'created' => 'Facture créée',
-            'sent' => 'Envoyée au client',
+            'created' => 'Créée',
+            'sent' => 'Envoyée',
+            'client' => 'Client',
+            'wina' => 'Wina',
             'store' => 'Store',
             'our_team' => 'Livreur',
             'ozon' => 'Ozon',
@@ -1971,6 +1994,7 @@ class OrderController extends Controller
                     }
                 } elseif ($validated['tax_mode'] === 'ht') {
                     $order->needs_invoice = false;
+                    $order->invoice_request_type = null;
                     $order->invoice_request_status = null;
                 }
                 $order->save();
@@ -2019,20 +2043,7 @@ class OrderController extends Controller
             $statsQuery->where('tax_mode', $filterTaxMode);
         }
         $filterInvReqStatus = strtolower((string) $request->input('filter_invoice_request_status', ''));
-        $filterNeedsInvoice = $request->boolean('filter_needs_invoice')
-            || $filterInvReqStatus === 'all'
-            || in_array($filterInvReqStatus, ['en_attente', 'created', 'sent'], true);
-        if ($filterNeedsInvoice) {
-            $statsQuery->where('needs_invoice', true);
-            if ($filterInvReqStatus === 'en_attente') {
-                $statsQuery->where(function ($q) {
-                    $q->where('invoice_request_status', 'en_attente')
-                        ->orWhereNull('invoice_request_status');
-                });
-            } elseif (in_array($filterInvReqStatus, ['created', 'sent'], true)) {
-                $statsQuery->where('invoice_request_status', $filterInvReqStatus);
-            }
-        }
+        $this->applyInvoiceRequestFilter($statsQuery, $filterInvReqStatus, $request->boolean('filter_needs_invoice'));
         $filterDeliveryType = Order::normalizeDeliveryType($request->input('filter_delivery_type'));
         if ($filterDeliveryType !== null) {
             $statsQuery->where('delivery_type', $filterDeliveryType);
@@ -2132,7 +2143,9 @@ class OrderController extends Controller
                 'tax_mode' => $order->normalized_tax_mode,
                 'tax_mode_label' => $order->tax_mode_label,
                 'needs_invoice' => (bool) $order->needs_invoice,
+                'invoice_request_type' => $order->invoice_request_type,
                 'invoice_request_status' => $order->invoice_request_status ?: ($order->needs_invoice ? 'en_attente' : null),
+                'highlight_client_invoice' => $order->shouldHighlightClientInvoice(),
                 'delivery_type' => $order->effective_delivery_type,
                 'delivery_type_label' => $order->effective_delivery_type_label,
                 'shipping_cost' => round((float) ($order->shipping_cost ?? 0), 2),

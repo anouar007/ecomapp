@@ -2493,38 +2493,38 @@ body {
 /* Payment Status Badges & Pills */
 .brand-badge.paid,
 .brand-badge.pay-badge-paid {
-    background: #ecfdf5;
-    color: #047857;
-    border-color: #a7f3d0;
+    background: rgb(70 163 0);
+    color: #ffffff;
+    border-color: #000000;
 }
 
 .brand-badge.partial,
 .brand-badge.pay-badge-partial {
-    background: #eff6ff;
-    color: #1d4ed8;
-    border-color: #bfdbfe;
+    background: #2563eb;
+    color: #ffffff;
+    border-color: #000000;
 }
 
 .brand-badge.pending,
 .brand-badge.pay-badge-pending {
-    background: #fffbeb;
-    color: #b45309;
-    border-color: #fde68a;
+    background: #c06700;
+    color: #ffffff;
+    border-color: #000000;
 }
 
 .brand-badge.failed,
 .brand-badge.pay-badge-failed {
-    background: #fef2f2;
-    color: #b91c1c;
-    border-color: #fecaca;
+    background: #dc2626;
+    color: #ffffff;
+    border-color: #000000;
 }
 
 .brand-badge.refunded,
 .brand-badge.secondary,
 .brand-badge.pay-badge-refunded {
-    background: #f1f5f9;
-    color: #475569;
-    border-color: #cbd5e1;
+    background: #64748b;
+    color: #ffffff;
+    border-color: #000000;
 }
 
 .btn-action-icon {
@@ -4141,21 +4141,22 @@ i.fa-sparkles:before {
 
 .mobile-order-header {
     display: flex;
-    align-items: flex-start;
-    justify-content: space-between;
-    gap: 10px;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 6px;
     margin-bottom: 10px;
 }
 
 .mobile-order-num {
     font-family: var(--font-heading, 'Outfit', sans-serif);
-    font-size: 0.92rem;
+    font-size: 0.9rem;
     font-weight: 700;
     color: #0f172a;
     text-decoration: none !important;
     display: inline-flex;
     align-items: center;
     gap: 5px;
+    white-space: nowrap;
     transition: color 0.15s ease;
 }
 
@@ -4183,6 +4184,7 @@ i.fa-sparkles:before {
     font-size: 0.72rem;
     color: #000000;
     margin-top: 2px;
+    font-weight: 500;
 }
 
 .mobile-order-price-wrap {
@@ -4219,33 +4221,37 @@ i.fa-sparkles:before {
 }
 
 .mobile-order-pay-pill.paid {
-    background: #ecfdf5;
-    color: #047857;
-    border: 1px solid #a7f3d0;
+    background: rgb(70 163 0);
+    color: #ffffff;
+    border: 1px solid #000000;
 }
 
 .mobile-order-pay-pill.partial {
-    background: #eff6ff;
-    color: #1d4ed8;
-    border: 1px solid #bfdbfe;
+    background: #2563eb;
+    color: #ffffff;
+    border: 1px solid #000000;
 }
 
 .mobile-order-pay-pill.pending {
-    background: #fffbeb;
-    color: #b45309;
-    border: 1px solid #fde68a;
+    background: #c06700;
+    color: #ffffff;
+    border: 1px solid #000000;
 }
 
 .mobile-order-pay-pill.failed {
-    background: #fef2f2;
-    color: #b91c1c;
-    border: 1px solid #fecaca;
+    background: #dc2626;
+    color: #ffffff;
+    border: 1px solid #000000;
 }
 
 .mobile-order-pay-pill.refunded {
-    background: #f1f5f9;
-    color: #475569;
-    border: 1px solid #cbd5e1;
+    background: #64748b;
+    color: #ffffff;
+    border: 1px solid #000000;
+}
+
+.mobile-order-pay-pill i {
+    color: #ffffff !important;
 }
 
 .mobile-order-customer {
@@ -5193,7 +5199,7 @@ i.fa-sparkles:before {
 }
 
 .tax-mode-pill.tax-mode-ttc {
-    background: #1e40af !important;
+    background: #001b75 !important;
     color: #ffffff !important;
     border-color: #1e3a8a !important;
 }
@@ -5725,33 +5731,37 @@ i.fa-sparkles:before {
 
 /* Specific Payment Status Badges on Desktop */
 .pay-badge-paid {
-    background: #ecfdf5 !important;
-    color: #047857 !important;
-    border: 1px solid #a7f3d0 !important;
+    background: rgb(70 163 0) !important;
+    color: #ffffff !important;
+    border: 1px solid #000000 !important;
 }
 
 .pay-badge-partial {
-    background: #eff6ff !important;
-    color: #1d4ed8 !important;
-    border: 1px solid #bfdbfe !important;
+    background: #2563eb !important;
+    color: #ffffff !important;
+    border: 1px solid #000000 !important;
 }
 
 .pay-badge-pending {
-    background: #fffbeb !important;
-    color: #b45309 !important;
-    border: 1px solid #fde68a !important;
+    background: #c06700 !important;
+    color: #ffffff !important;
+    border: 1px solid #000000 !important;
 }
 
 .pay-badge-failed {
-    background: #fef2f2 !important;
-    color: #b91c1c !important;
-    border: 1px solid #fecaca !important;
+    background: #dc2626 !important;
+    color: #ffffff !important;
+    border: 1px solid #000000 !important;
 }
 
 .pay-badge-refunded {
-    background: #f1f5f9 !important;
-    color: #475569 !important;
-    border: 1px solid #cbd5e1 !important;
+    background: #64748b !important;
+    color: #ffffff !important;
+    border: 1px solid #000000 !important;
+}
+
+[class*="pay-badge-"] i {
+    color: #ffffff !important;
 }
 
 /* Status dots & indicators */

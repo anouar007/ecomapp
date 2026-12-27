@@ -423,7 +423,9 @@ function renderItemsTable() {
                         <img src="${item.image_url}" class="prod-thumb-row shadow-xs" alt="">
                         <div class="min-w-0">
                             <div class="fw-bold text-dark text-truncate small" title="${item.name}">${item.name}</div>
-                            <div class="text-muted font-monospace" style="font-size: 0.7rem;">SKU: ${item.sku}</div>
+                            <div class="text-muted font-monospace" style="font-size: 0.7rem;">
+                                SKU: ${item.sku} <span class="font-sans text-dark ms-1">• Vente : <strong>${formatDh(item.selling_price || 0)}</strong></span>
+                            </div>
                         </div>
                     </div>
                 </td>

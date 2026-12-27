@@ -687,6 +687,10 @@
                     </div>
                     <div class="d-flex align-items-center gap-3 flex-wrap">
                         <div class="text-end">
+                            <span class="text-muted small d-block">Prix de vente actuel</span>
+                            <strong class="fs-6 text-primary" id="histSellingPrice">—</strong>
+                        </div>
+                        <div class="text-end">
                             <span class="text-muted small d-block">Qté totale disponible</span>
                             <strong class="fs-6 text-success" id="histTotalAvail">—</strong>
                         </div>
@@ -704,13 +708,14 @@
                                 <th class="py-2 small text-secondary">Arrivage / Réf.</th>
                                 <th class="py-2 small text-secondary">Date &amp; Dépôt</th>
                                 <th class="py-2 small text-secondary text-center">Qté Disponible</th>
+                                <th class="py-2 small text-secondary text-end">Prix Vente</th>
                                 <th class="py-2 small text-secondary text-end" style="width: 175px;">Coût d'Achat (DH)</th>
                                 <th class="py-2 small text-secondary text-end">Marge %</th>
                             </tr>
                         </thead>
                         <tbody id="histTableBody" class="divide-y">
                             <tr>
-                                <td colspan="5" class="text-center py-4 text-muted">Chargement des arrivages...</td>
+                                <td colspan="6" class="text-center py-4 text-muted">Chargement des arrivages...</td>
                             </tr>
                         </tbody>
                     </table>
@@ -1032,7 +1037,7 @@ function viewProductShipmentHistory(productId) {
     const saveBtn = document.getElementById('histSaveBatchesBtn');
     if (saveBtn) saveBtn.classList.add('d-none');
 
-    document.getElementById('histTableBody').innerHTML = '<tr><td colspan="5" class="text-center py-4 text-muted"><i class="fas fa-spinner fa-spin me-2"></i> Chargement des arrivages...</td></tr>';
+    document.getElementById('histTableBody').innerHTML = '<tr><td colspan="6" class="text-center py-4 text-muted"><i class="fas fa-spinner fa-spin me-2"></i> Chargement des arrivages...</td></tr>';
 
     fetch(`/reports/profitability/products/${productId}/batches`, {
         headers: { 'Accept': 'application/json', 'X-Requested-With': 'XMLHttpRequest' }
@@ -1041,13 +1046,14 @@ function viewProductShipmentHistory(productId) {
         .then(data => {
             document.getElementById('histSku').textContent = data.product.sku;
             document.getElementById('histProdName').textContent = data.product.name;
+            document.getElementById('histSellingPrice').textContent = data.product.selling_price_formatted || '—';
             document.getElementById('histActiveCost').textContent = data.product.active_cost_formatted;
             document.getElementById('histTotalAvail').textContent = (data.product.total_available_from_batches ?? 0) + ' unité(s)';
 
             const tbody = document.getElementById('histTableBody');
             const batches = Array.isArray(data.batches) ? data.batches : [];
             if (batches.length === 0) {
-                tbody.innerHTML = '<tr><td colspan="5" class="text-center py-4 text-muted"><i class="fas fa-box-open me-1 opacity-50"></i> Aucun arrivage enregistré pour cet article.</td></tr>';
+                tbody.innerHTML = '<tr><td colspan="6" class="text-center py-4 text-muted"><i class="fas fa-box-open me-1 opacity-50"></i> Aucun arrivage enregistré pour cet article.</td></tr>';
                 return;
             }
 
@@ -1074,6 +1080,9 @@ function viewProductShipmentHistory(productId) {
                         </td>
                         <td class="py-2.5 text-center">
                             <span class="badge ${availCls} border rounded-pill px-2.5 py-1 fw-bold">${rem} dispo / ${init}</span>
+                        </td>
+                        <td class="py-2.5 text-end small fw-bold text-dark">
+                            ${new Intl.NumberFormat('fr-FR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(Number(item.selling_price || 0))} DH
                         </td>
                         <td class="py-2.5 text-end">
                             <div class="input-group input-group-sm ms-auto" style="max-width: 155px;">

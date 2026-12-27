@@ -21,9 +21,21 @@ class Order extends Model
 
     public const INVOICE_REQUEST_STATUSES = [
         'en_attente' => 'En attente',
-        'created' => 'Facture créée',
-        'sent' => 'Envoyée au client',
+        'created' => 'Créée',
+        'sent' => 'Envoyée',
     ];
+
+    public const INVOICE_REQUEST_TYPES = [
+        'client' => 'Client',
+        'wina' => 'Wina',
+    ];
+
+    public function shouldHighlightClientInvoice(): bool
+    {
+        return (bool) $this->needs_invoice
+            && $this->invoice_request_type === 'client'
+            && ($this->invoice_request_status ?: 'en_attente') !== 'sent';
+    }
 
     /**
      * Order statuses for which inventory must be deducted.
@@ -96,6 +108,7 @@ class Order extends Model
         'total',
         'tax_mode',
         'needs_invoice',
+        'invoice_request_type',
         'invoice_request_status',
         'delivery_type',
         'paid_amount',

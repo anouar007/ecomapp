@@ -214,6 +214,7 @@
                                     </div>
                                     <div class="text-muted small d-flex align-items-center gap-1.5 flex-wrap" style="font-size: 0.72rem;">
                                         <span>SKU: <span class="font-monospace text-secondary">{{ $item->product->sku ?? 'SANS SKU' }}</span></span>
+                                        <span>· Vente : <strong class="text-dark">{{ currency($item->product->active_price ?? 0) }}</strong></span>
                                         @if($batch)
                                             <a href="{{ route('inventory.arrivals', ['product_id' => $item->product_id]) }}" class="text-primary text-decoration-none">
                                                 · File FIFO <i class="fas fa-arrow-up-right-from-square" style="font-size: 0.62rem;"></i>

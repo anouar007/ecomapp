@@ -29,30 +29,49 @@
 @endphp
 
 <div class="mobile-order-card mobile-order-status-{{ $normalizedStatus }} my-2" id="mobile-order-card-{{ $order->id }}">
-    <!-- Top Row: Order Number, Date and Price -->
+    <!-- Top Header: Clean 3-Row Stack (ID+Total, Date+Channel+Benefit, Tax+Payment+Facture) -->
     <div class="mobile-order-header">
-        <div>
-            <div class="d-flex align-items-center gap-1.5 flex-wrap">
-                <a href="{{ route('orders.show', $order) }}" class="mobile-order-num" title="Voir la commande">
+        {{-- Row 1: Order Number + Copy & Total Price --}}
+        <div class="d-flex align-items-center justify-content-between gap-2 w-100">
+            <div class="d-flex align-items-center gap-1 min-w-0">
+                <a href="{{ route('orders.show', $order) }}" class="mobile-order-num text-truncate" title="Voir la commande">
                     <i class="fas fa-receipt text-danger opacity-75"></i>
                     #{{ $order->order_number }}
                 </a>
                 <button type="button" 
-                        class="mobile-copy-btn" 
+                        class="mobile-copy-btn flex-shrink-0" 
                         onclick="copyOrderNumber('{{ $order->order_number }}', this)" 
                         title="Copier le N°">
                     <i class="far fa-copy"></i>
                 </button>
-                @if($order->isDevisRequest())
-                    <span class="badge {{ $order->isDevisFacture() ? 'bg-success-subtle text-success border-success-subtle' : 'bg-secondary-subtle text-dark border-secondary-subtle' }} border rounded-pill px-2 py-0.5" style="font-size: 0.65rem;">
-                        <i class="fas {{ $order->isDevisFacture() ? 'fa-file-invoice' : 'fa-file-signature' }} me-1"></i>{{ $order->isDevisFacture() ? 'Facture' : 'Devis' }}
-                    </span>
-                @endif
+                <span id="mob-client-inv-icon-{{ $order->id }}"
+                      class="d-inline-flex align-items-center justify-content-center rounded-circle flex-shrink-0 {{ $order->shouldHighlightClientInvoice() ? '' : 'd-none' }}"
+                      style="width: 22px; height: 22px; background: #dc2625; color: #ffffff; font-size: 0.68rem;"
+                      title="Facture client à envoyer (non encore envoyée)">
+                    <i class="fas fa-file-invoice"></i>
+                </span>
+            </div>
+            <div class="mobile-order-price tabular-nums flex-shrink-0" id="mob-order-total-{{ $order->id }}">
+                {{ $order->formatted_total }}
+            </div>
+        </div>
+
+        {{-- Row 2: Channel, Date, Status Chips & Benefit --}}
+        <div class="d-flex align-items-center justify-content-between gap-1.5 flex-wrap w-100">
+            <div class="d-flex align-items-center gap-1.5 flex-wrap min-w-0">
                 @if(!empty($showChannelBadge))
                     @php $cardIsPos = $order->isPosOrder(); @endphp
                     <span class="order-channel-pill is-compact {{ $cardIsPos ? 'is-pos' : 'is-web' }}">
                         <i class="fas {{ $cardIsPos ? 'fa-cash-register' : 'fa-globe' }}"></i>
                         <span>{{ $cardIsPos ? 'POS' : 'Site Web' }}</span>
+                    </span>
+                @endif
+                <span class="mobile-order-date m-0">
+                    <i class="far fa-clock me-1 opacity-75"></i>{{ $order->created_at->format('d/m/Y') }} à {{ $order->created_at->format('H:i') }}
+                </span>
+                @if($order->isDevisRequest())
+                    <span class="badge {{ $order->isDevisFacture() ? 'bg-success-subtle text-success border-success-subtle' : 'bg-secondary-subtle text-dark border-secondary-subtle' }} border rounded-pill px-2 py-0.5" style="font-size: 0.65rem;">
+                        <i class="fas {{ $order->isDevisFacture() ? 'fa-file-invoice' : 'fa-file-signature' }} me-1"></i>{{ $order->isDevisFacture() ? 'Facture' : 'Devis' }}
                     </span>
                 @endif
                 @if($order->is_edited)
@@ -70,193 +89,7 @@
                     </span>
                 @endif
             </div>
-            <div class="mobile-order-date">
-                <i class="far fa-clock me-1 opacity-75"></i>{{ $order->created_at->format('d/m/Y') }} à {{ $order->created_at->format('H:i') }}
-            </div>
-        </div>
 
-        <div class="mobile-order-price-wrap tabular-nums">
-            <div class="mobile-order-price" id="mob-order-total-{{ $order->id }}">
-                {{ $order->formatted_total }}
-            </div>
-            @php
-                $mobTaxMode = $order->normalized_tax_mode;
-                $payStatus = strtolower($order->payment_status);
-                $isPaid = in_array($payStatus, ['paid', 'payé']);
-                $payPillClass = match($payStatus) {
-                    'paid', 'payé' => 'paid',
-                    'partial', 'partiel' => 'partial',
-                    'failed', 'échoué' => 'failed',
-                    'refunded', 'remboursé' => 'refunded',
-                    default => 'pending'
-                };
-                $payPillLabel = match($payStatus) {
-                    'paid', 'payé' => 'Payé',
-                    'partial', 'partiel' => 'Avance',
-                    'failed', 'échoué' => 'Échoué',
-                    'refunded', 'remboursé' => 'Remboursé',
-                    default => 'En attente'
-                };
-                $payPillIcon = match($payStatus) {
-                    'paid', 'payé' => 'fa-check-circle',
-                    'partial', 'partiel' => 'fa-circle-half-stroke',
-                    'failed', 'échoué' => 'fa-exclamation-circle',
-                    'refunded', 'remboursé' => 'fa-undo',
-                    default => 'fa-clock'
-                };
-            @endphp
-            <div class="mobile-order-price-badges d-flex align-items-center justify-content-end gap-1 flex-wrap mt-1">
-                <div class="dropdown d-inline-block">
-                    <button type="button"
-                            class="tax-mode-pill tax-mode-{{ $mobTaxMode }} dropdown-toggle"
-                            data-bs-toggle="dropdown"
-                            data-bs-auto-close="true"
-                            data-bs-boundary="viewport"
-                            data-bs-popper-config='{"strategy":"fixed"}'
-                            aria-expanded="false"
-                            id="mob-tax-pill-{{ $order->id }}"
-                            title="Changer le régime TTC / HT">
-                        <span id="mob-tax-label-{{ $order->id }}">{{ $order->tax_mode_label }}</span>
-                        <i class="fas fa-chevron-down"></i>
-                    </button>
-                    <ul class="dropdown-menu dropdown-menu-end shadow-lg border rounded-3 p-1.5 status-dropdown-menu tax-dropdown-menu text-start" aria-labelledby="mob-tax-pill-{{ $order->id }}">
-                        <li class="dropdown-header text-uppercase text-muted fw-bold px-2 py-1" style="font-size: 0.65rem; letter-spacing: 0.05em;">Régime fiscal</li>
-                        <li>
-                            <button type="button" data-tax-mode="ttc" class="dropdown-item rounded-2 py-1.5 px-2 d-flex align-items-center justify-content-between {{ $mobTaxMode === 'ttc' ? 'active' : '' }}" onclick="quickUpdateOrder({{ $order->id }}, 'tax_mode', 'ttc')">
-                                <span><span class="status-dot tax-dot-ttc me-1.5"></span> TTC</span>
-                                @if($mobTaxMode === 'ttc') <i class="fas fa-check text-primary small"></i> @endif
-                            </button>
-                        </li>
-                        <li>
-                            <button type="button" data-tax-mode="ht" class="dropdown-item rounded-2 py-1.5 px-2 d-flex align-items-center justify-content-between {{ $mobTaxMode === 'ht' ? 'active' : '' }}" onclick="quickUpdateOrder({{ $order->id }}, 'tax_mode', 'ht')">
-                                <span><span class="status-dot tax-dot-ht me-1.5"></span> HT</span>
-                                @if($mobTaxMode === 'ht') <i class="fas fa-check text-warning small"></i> @endif
-                            </button>
-                        </li>
-                    </ul>
-                </div>
-
-                @php
-                    $mobNormPayStatus = match($payStatus) {
-                        'paid', 'payé' => 'paid',
-                        'partial', 'partiel' => 'partial',
-                        'failed', 'échoué' => 'failed',
-                        'refunded', 'remboursé' => 'refunded',
-                        default => 'pending'
-                    };
-                @endphp
-                <!-- Interactive Payment Status Dropdown -->
-                <div class="dropdown d-inline-block">
-                    <button type="button"
-                            class="mobile-order-pay-pill {{ $payPillClass }} dropdown-toggle"
-                            data-bs-toggle="dropdown"
-                            data-bs-auto-close="true"
-                            data-bs-boundary="viewport"
-                            data-bs-popper-config='{"strategy":"fixed"}'
-                            data-total="{{ round((float) $order->total, 2) }}"
-                            data-paid-amount="{{ round((float) ($order->paid_amount ?? 0), 2) }}"
-                            data-due-date="{{ $order->payment_due_date?->format('Y-m-d') ?? '' }}"
-                            aria-expanded="false"
-                            id="mob-pay-pill-{{ $order->id }}"
-                            title="Changer le statut de paiement">
-                        <i class="fas {{ $payPillIcon }}" id="mob-pay-icon-{{ $order->id }}"></i>
-                        <span id="mob-pay-label-{{ $order->id }}">{{ $payPillLabel }}</span>
-                        <i class="fas fa-chevron-down ms-0.5" style="font-size: 0.55rem;"></i>
-                    </button>
-                    <ul class="dropdown-menu dropdown-menu-end shadow-lg border rounded-3 p-1.5 status-dropdown-menu text-start" aria-labelledby="mob-pay-pill-{{ $order->id }}">
-                        <li class="dropdown-header text-uppercase text-muted fw-bold px-2 py-1" style="font-size: 0.65rem; letter-spacing: 0.05em;">Statut de paiement</li>
-                        <li>
-                            <button type="button" data-payment-status="pending" class="dropdown-item rounded-2 py-1.5 px-2 d-flex align-items-center justify-content-between {{ $mobNormPayStatus === 'pending' ? 'active' : '' }}" onclick="quickUpdateOrder({{ $order->id }}, 'payment_status', 'pending')">
-                                <span><span class="status-dot dot-amber me-1.5"></span> En attente</span>
-                                @if($mobNormPayStatus === 'pending') <i class="fas fa-check text-warning small"></i> @endif
-                            </button>
-                        </li>
-                        <li>
-                            <button type="button" data-payment-status="partial" class="dropdown-item rounded-2 py-1.5 px-2 d-flex align-items-center justify-content-between {{ $mobNormPayStatus === 'partial' ? 'active' : '' }}" onclick="quickUpdateOrder({{ $order->id }}, 'payment_status', 'partial')">
-                                <span><span class="status-dot dot-blue me-1.5"></span> Avance</span>
-                                @if($mobNormPayStatus === 'partial') <i class="fas fa-check text-primary small"></i> @endif
-                            </button>
-                        </li>
-                        <li>
-                            <button type="button" data-payment-status="paid" class="dropdown-item rounded-2 py-1.5 px-2 d-flex align-items-center justify-content-between {{ $mobNormPayStatus === 'paid' ? 'active' : '' }}" onclick="quickUpdateOrder({{ $order->id }}, 'payment_status', 'paid')">
-                                <span><span class="status-dot dot-green me-1.5"></span> Payé</span>
-                                @if($mobNormPayStatus === 'paid') <i class="fas fa-check text-success small"></i> @endif
-                            </button>
-                        </li>
-                        <li>
-                            <button type="button" data-payment-status="failed" class="dropdown-item rounded-2 py-1.5 px-2 d-flex align-items-center justify-content-between {{ $mobNormPayStatus === 'failed' ? 'active' : '' }}" onclick="quickUpdateOrder({{ $order->id }}, 'payment_status', 'failed')">
-                                <span><span class="status-dot dot-red me-1.5"></span> Échoué</span>
-                                @if($mobNormPayStatus === 'failed') <i class="fas fa-check text-danger small"></i> @endif
-                            </button>
-                        </li>
-                        <li>
-                            <button type="button" data-payment-status="refunded" class="dropdown-item rounded-2 py-1.5 px-2 d-flex align-items-center justify-content-between {{ $mobNormPayStatus === 'refunded' ? 'active' : '' }}" onclick="quickUpdateOrder({{ $order->id }}, 'payment_status', 'refunded')">
-                                <span><span class="status-dot dot-gray me-1.5"></span> Remboursé</span>
-                                @if($mobNormPayStatus === 'refunded') <i class="fas fa-check text-secondary small"></i> @endif
-                            </button>
-                        </li>
-                    </ul>
-                </div>
-
-                @if($order->needs_invoice)
-                    @php
-                        $mobInvReqStatus = $order->invoice_request_status ?: 'en_attente';
-                        $mobInvReqLabel = match ($mobInvReqStatus) {
-                            'created' => 'Facture : Créée',
-                            'sent' => 'Facture : Envoyée',
-                            default => 'Facture : En attente',
-                        };
-                        $mobInvReqIcon = match ($mobInvReqStatus) {
-                            'created' => 'fa-file-circle-check',
-                            'sent' => 'fa-paper-plane',
-                            default => 'fa-clock',
-                        };
-                    @endphp
-                    <div class="dropdown d-inline-block">
-                        <button type="button"
-                                class="invreq-pill invreq-{{ $mobInvReqStatus }} dropdown-toggle"
-                                data-bs-toggle="dropdown"
-                                data-bs-auto-close="true"
-                                data-bs-boundary="viewport"
-                                data-bs-popper-config='{"strategy":"fixed"}'
-                                aria-expanded="false"
-                                id="mob-invreq-pill-{{ $order->id }}"
-                                title="Statut de la facture demandée">
-                            <i class="fas {{ $mobInvReqIcon }}" id="mob-invreq-icon-{{ $order->id }}"></i>
-                            <span id="mob-invreq-label-{{ $order->id }}">{{ $mobInvReqLabel }}</span>
-                            <i class="fas fa-chevron-down"></i>
-                        </button>
-                        <ul class="dropdown-menu dropdown-menu-end shadow-lg border rounded-3 p-1.5 status-dropdown-menu text-start" aria-labelledby="mob-invreq-pill-{{ $order->id }}">
-                            <li class="dropdown-header text-uppercase text-muted fw-bold px-2 py-1" style="font-size: 0.65rem; letter-spacing: 0.05em;">Statut Facture</li>
-                            <li>
-                                <button type="button" data-invreq-status="en_attente" class="dropdown-item rounded-2 py-1.5 px-2 d-flex align-items-center justify-content-between {{ $mobInvReqStatus === 'en_attente' ? 'active' : '' }}" onclick="quickUpdateOrder({{ $order->id }}, 'invoice_request_status', 'en_attente')">
-                                    <span><i class="fas fa-clock text-warning me-1.5"></i> En attente</span>
-                                    @if($mobInvReqStatus === 'en_attente') <i class="fas fa-check text-warning small"></i> @endif
-                                </button>
-                            </li>
-                            <li>
-                                <button type="button" data-invreq-status="created" class="dropdown-item rounded-2 py-1.5 px-2 d-flex align-items-center justify-content-between {{ $mobInvReqStatus === 'created' ? 'active' : '' }}" onclick="quickUpdateOrder({{ $order->id }}, 'invoice_request_status', 'created')">
-                                    <span><i class="fas fa-file-circle-check text-primary me-1.5"></i> Facture créée</span>
-                                    @if($mobInvReqStatus === 'created') <i class="fas fa-check text-primary small"></i> @endif
-                                </button>
-                            </li>
-                            <li>
-                                <button type="button" data-invreq-status="sent" class="dropdown-item rounded-2 py-1.5 px-2 d-flex align-items-center justify-content-between {{ $mobInvReqStatus === 'sent' ? 'active' : '' }}" onclick="quickUpdateOrder({{ $order->id }}, 'invoice_request_status', 'sent')">
-                                    <span><i class="fas fa-paper-plane text-success me-1.5"></i> Envoyée au client</span>
-                                    @if($mobInvReqStatus === 'sent') <i class="fas fa-check text-success small"></i> @endif
-                                </button>
-                            </li>
-                        </ul>
-                    </div>
-                @endif
-            </div>
-            <div class="mt-1 {{ (float) ($order->remaining_amount ?? 0) > 0 ? '' : 'd-none' }}" id="mob-order-remaining-wrap-{{ $order->id }}">
-                <span class="badge bg-warning-subtle text-warning-emphasis border border-warning-subtle rounded-pill px-2 py-0.5"
-                      style="font-size: 0.62rem;"
-                      id="mob-order-remaining-{{ $order->id }}">
-                    Reste : {{ currency($order->remaining_amount ?? 0) }}
-                </span>
-            </div>
             @if(!empty($canViewBenefit) && !empty($orderBenefit))
                 @php
                     $mbCancelled = !empty($orderBenefit['is_cancelled']);
@@ -273,7 +106,7 @@
                             ? 'Bénéfice ' . (!empty($orderBenefit['is_fifo']) ? 'FIFO' : 'catalogue') . ' • Coût : ' . currency($mbCost) . ' • CA articles : ' . currency($mbRev) . (!empty($orderBenefit['has_missing_cost']) ? ' (coût manquant sur certains articles)' : '')
                             : 'Prix d\'achat non défini pour les articles de cette commande');
                 @endphp
-                <div class="mt-1 d-flex justify-content-end" id="mob-order-benefit-{{ $order->id }}">
+                <div class="d-flex align-items-center flex-shrink-0" id="mob-order-benefit-{{ $order->id }}">
                     <span class="order-benefit-pill {{ $mbPillClass }}" style="font-size: 0.63rem; padding: 2px 7px;" title="{{ $mbTitle }}">
                         @if($mbCancelled)
                             <span>—</span>
@@ -286,6 +119,190 @@
                     </span>
                 </div>
             @endif
+        </div>
+
+        {{-- Row 3: Payment Status, Tax Mode, Invoice Request --}}
+        @php
+            $mobTaxMode = $order->normalized_tax_mode;
+            $payStatus = strtolower($order->payment_status);
+            $isPaid = in_array($payStatus, ['paid', 'payé']);
+            $payPillClass = match($payStatus) {
+                'paid', 'payé' => 'paid',
+                'partial', 'partiel' => 'partial',
+                'failed', 'échoué' => 'failed',
+                'refunded', 'remboursé' => 'refunded',
+                default => 'pending'
+            };
+            $payPillLabel = match($payStatus) {
+                'paid', 'payé' => 'Payé',
+                'partial', 'partiel' => 'Avance',
+                'failed', 'échoué' => 'Échoué',
+                'refunded', 'remboursé' => 'Remboursé',
+                default => 'En attente'
+            };
+            $payPillIcon = match($payStatus) {
+                'paid', 'payé' => 'fa-check-circle',
+                'partial', 'partiel' => 'fa-circle-half-stroke',
+                'failed', 'échoué' => 'fa-exclamation-circle',
+                'refunded', 'remboursé' => 'fa-undo',
+                default => 'fa-clock'
+            };
+        @endphp
+        <div class="mobile-order-price-badges d-flex align-items-center gap-1.5 flex-wrap w-100">
+            @php
+                $mobNormPayStatus = match($payStatus) {
+                    'paid', 'payé' => 'paid',
+                    'partial', 'partiel' => 'partial',
+                    'failed', 'échoué' => 'failed',
+                    'refunded', 'remboursé' => 'refunded',
+                    default => 'pending'
+                };
+            @endphp
+            <!-- Interactive Payment Status Dropdown -->
+            <div class="dropdown d-inline-block">
+                <button type="button"
+                        class="mobile-order-pay-pill {{ $payPillClass }} dropdown-toggle"
+                        data-bs-toggle="dropdown"
+                        data-bs-auto-close="true"
+                        data-bs-boundary="viewport"
+                        data-bs-popper-config='{"strategy":"fixed"}'
+                        data-total="{{ round((float) $order->total, 2) }}"
+                        data-paid-amount="{{ round((float) ($order->paid_amount ?? 0), 2) }}"
+                        data-due-date="{{ $order->payment_due_date?->format('Y-m-d') ?? '' }}"
+                        aria-expanded="false"
+                        id="mob-pay-pill-{{ $order->id }}"
+                        title="Changer le statut de paiement">
+                    <i class="fas {{ $payPillIcon }}" id="mob-pay-icon-{{ $order->id }}"></i>
+                    <span id="mob-pay-label-{{ $order->id }}">{{ $payPillLabel }}</span>
+                    <i class="fas fa-chevron-down ms-0.5" style="font-size: 0.55rem;"></i>
+                </button>
+                <ul class="dropdown-menu dropdown-menu-end shadow-lg border rounded-3 p-1.5 status-dropdown-menu text-start" aria-labelledby="mob-pay-pill-{{ $order->id }}">
+                    <li class="dropdown-header text-uppercase text-muted fw-bold px-2 py-1" style="font-size: 0.65rem; letter-spacing: 0.05em;">Statut de paiement</li>
+                    <li>
+                        <button type="button" data-payment-status="pending" class="dropdown-item rounded-2 py-1.5 px-2 d-flex align-items-center justify-content-between {{ $mobNormPayStatus === 'pending' ? 'active' : '' }}" onclick="quickUpdateOrder({{ $order->id }}, 'payment_status', 'pending')">
+                            <span><span class="status-dot dot-amber me-1.5"></span> En attente</span>
+                            @if($mobNormPayStatus === 'pending') <i class="fas fa-check text-warning small"></i> @endif
+                        </button>
+                    </li>
+                    <li>
+                        <button type="button" data-payment-status="partial" class="dropdown-item rounded-2 py-1.5 px-2 d-flex align-items-center justify-content-between {{ $mobNormPayStatus === 'partial' ? 'active' : '' }}" onclick="quickUpdateOrder({{ $order->id }}, 'payment_status', 'partial')">
+                            <span><span class="status-dot dot-blue me-1.5"></span> Avance</span>
+                            @if($mobNormPayStatus === 'partial') <i class="fas fa-check text-primary small"></i> @endif
+                        </button>
+                    </li>
+                    <li>
+                        <button type="button" data-payment-status="paid" class="dropdown-item rounded-2 py-1.5 px-2 d-flex align-items-center justify-content-between {{ $mobNormPayStatus === 'paid' ? 'active' : '' }}" onclick="quickUpdateOrder({{ $order->id }}, 'payment_status', 'paid')">
+                            <span><span class="status-dot dot-green me-1.5"></span> Payé</span>
+                            @if($mobNormPayStatus === 'paid') <i class="fas fa-check text-success small"></i> @endif
+                        </button>
+                    </li>
+                    <li>
+                        <button type="button" data-payment-status="failed" class="dropdown-item rounded-2 py-1.5 px-2 d-flex align-items-center justify-content-between {{ $mobNormPayStatus === 'failed' ? 'active' : '' }}" onclick="quickUpdateOrder({{ $order->id }}, 'payment_status', 'failed')">
+                            <span><span class="status-dot dot-red me-1.5"></span> Échoué</span>
+                            @if($mobNormPayStatus === 'failed') <i class="fas fa-check text-danger small"></i> @endif
+                        </button>
+                    </li>
+                    <li>
+                        <button type="button" data-payment-status="refunded" class="dropdown-item rounded-2 py-1.5 px-2 d-flex align-items-center justify-content-between {{ $mobNormPayStatus === 'refunded' ? 'active' : '' }}" onclick="quickUpdateOrder({{ $order->id }}, 'payment_status', 'refunded')">
+                            <span><span class="status-dot dot-gray me-1.5"></span> Remboursé</span>
+                            @if($mobNormPayStatus === 'refunded') <i class="fas fa-check text-secondary small"></i> @endif
+                        </button>
+                    </li>
+                </ul>
+            </div>
+
+            <!-- Régime Fiscal (TTC / HT) after Payment Status -->
+            <div class="dropdown d-inline-block">
+                <button type="button"
+                        class="tax-mode-pill tax-mode-{{ $mobTaxMode }} dropdown-toggle"
+                        data-bs-toggle="dropdown"
+                        data-bs-auto-close="true"
+                        data-bs-boundary="viewport"
+                        data-bs-popper-config='{"strategy":"fixed"}'
+                        aria-expanded="false"
+                        id="mob-tax-pill-{{ $order->id }}"
+                        title="Changer le régime TTC / HT">
+                    <span id="mob-tax-label-{{ $order->id }}">{{ $order->tax_mode_label }}</span>
+                    <i class="fas fa-chevron-down"></i>
+                </button>
+                <ul class="dropdown-menu dropdown-menu-end shadow-lg border rounded-3 p-1.5 status-dropdown-menu tax-dropdown-menu text-start" aria-labelledby="mob-tax-pill-{{ $order->id }}">
+                    <li class="dropdown-header text-uppercase text-muted fw-bold px-2 py-1" style="font-size: 0.65rem; letter-spacing: 0.05em;">Régime fiscal</li>
+                    <li>
+                        <button type="button" data-tax-mode="ttc" class="dropdown-item rounded-2 py-1.5 px-2 d-flex align-items-center justify-content-between {{ $mobTaxMode === 'ttc' ? 'active' : '' }}" onclick="quickUpdateOrder({{ $order->id }}, 'tax_mode', 'ttc')">
+                            <span><span class="status-dot tax-dot-ttc me-1.5"></span> TTC</span>
+                            @if($mobTaxMode === 'ttc') <i class="fas fa-check text-primary small"></i> @endif
+                        </button>
+                    </li>
+                    <li>
+                        <button type="button" data-tax-mode="ht" class="dropdown-item rounded-2 py-1.5 px-2 d-flex align-items-center justify-content-between {{ $mobTaxMode === 'ht' ? 'active' : '' }}" onclick="quickUpdateOrder({{ $order->id }}, 'tax_mode', 'ht')">
+                            <span><span class="status-dot tax-dot-ht me-1.5"></span> HT</span>
+                            @if($mobTaxMode === 'ht') <i class="fas fa-check text-warning small"></i> @endif
+                        </button>
+                    </li>
+                </ul>
+            </div>
+
+                @if($order->needs_invoice)
+                    @php
+                        $mobInvReqStatus = $order->invoice_request_status ?: 'en_attente';
+                        $mobInvReqLabel = match ($mobInvReqStatus) {
+                            'created' => 'Créée',
+                            'sent' => 'Envoyée',
+                            default => 'En attente',
+                        };
+                        $mobInvReqIcon = match ($mobInvReqStatus) {
+                            'created' => 'fa-file-circle-check',
+                            'sent' => 'fa-paper-plane',
+                            default => 'fa-clock',
+                        };
+                    @endphp
+                    <div class="dropdown d-inline-block">
+                        <button type="button"
+                                class="invreq-pill invreq-{{ $mobInvReqStatus }} dropdown-toggle"
+                                data-bs-toggle="dropdown"
+                                data-bs-auto-close="true"
+                                data-bs-boundary="viewport"
+                                data-bs-popper-config='{"strategy":"fixed"}'
+                                aria-expanded="false"
+                                id="mob-invreq-pill-{{ $order->id }}"
+                                title="Statut de la facture{{ $order->invoice_request_type ? ' (' . ucfirst($order->invoice_request_type) . ')' : '' }}">
+                            <span class="status-dot" id="mob-invreq-icon-{{ $order->id }}"></span>
+                            <span id="mob-invreq-label-{{ $order->id }}">{{ $mobInvReqLabel }}</span>
+                            @if($order->invoice_request_type)
+                                <span class="opacity-75" style="font-size: 0.6rem;">({{ ucfirst($order->invoice_request_type) }})</span>
+                            @endif
+                            <i class="fas fa-chevron-down ms-0.5"></i>
+                        </button>
+                        <ul class="dropdown-menu dropdown-menu-end shadow-lg border rounded-3 p-1.5 status-dropdown-menu text-start" aria-labelledby="mob-invreq-pill-{{ $order->id }}">
+                            <li class="dropdown-header text-uppercase text-muted fw-bold px-2 py-1" style="font-size: 0.65rem; letter-spacing: 0.05em;">Statut Facture</li>
+                            <li>
+                                <button type="button" data-invreq-status="en_attente" class="dropdown-item rounded-2 py-1.5 px-2 d-flex align-items-center justify-content-between {{ $mobInvReqStatus === 'en_attente' ? 'active' : '' }}" onclick="quickUpdateOrder({{ $order->id }}, 'invoice_request_status', 'en_attente')">
+                                    <span><i class="fas fa-clock text-warning me-1.5"></i> En attente</span>
+                                    @if($mobInvReqStatus === 'en_attente') <i class="fas fa-check text-warning small"></i> @endif
+                                </button>
+                            </li>
+                            <li>
+                                <button type="button" data-invreq-status="created" class="dropdown-item rounded-2 py-1.5 px-2 d-flex align-items-center justify-content-between {{ $mobInvReqStatus === 'created' ? 'active' : '' }}" onclick="quickUpdateOrder({{ $order->id }}, 'invoice_request_status', 'created')">
+                                    <span><i class="fas fa-file-circle-check text-primary me-1.5"></i> Créée</span>
+                                    @if($mobInvReqStatus === 'created') <i class="fas fa-check text-primary small"></i> @endif
+                                </button>
+                            </li>
+                            <li>
+                                <button type="button" data-invreq-status="sent" class="dropdown-item rounded-2 py-1.5 px-2 d-flex align-items-center justify-content-between {{ $mobInvReqStatus === 'sent' ? 'active' : '' }}" onclick="quickUpdateOrder({{ $order->id }}, 'invoice_request_status', 'sent')">
+                                    <span><i class="fas fa-paper-plane text-success me-1.5"></i> Envoyée</span>
+                                    @if($mobInvReqStatus === 'sent') <i class="fas fa-check text-success small"></i> @endif
+                                </button>
+                            </li>
+                        </ul>
+                    </div>
+                @endif
+        </div>
+
+        {{-- Row 4: Remaining Amount under Payment Status --}}
+        <div class="d-flex align-items-center w-100 {{ (float) ($order->remaining_amount ?? 0) > 0 ? '' : 'd-none' }}" id="mob-order-remaining-wrap-{{ $order->id }}">
+            <span class="order-remaining-pill" id="mob-order-remaining-{{ $order->id }}">
+                Reste : {{ currency($order->remaining_amount ?? 0) }}
+            </span>
         </div>
     </div>
 

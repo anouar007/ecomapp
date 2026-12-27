@@ -1457,16 +1457,24 @@
     box-shadow: 0 1px 3px rgba(234, 88, 12, 0.35);
 }
 
-.pos-tax-toggle-btn.active[data-needs-invoice="0"] {
+.pos-tax-toggle-btn.active[data-needs-invoice="0"],
+.pos-tax-toggle-btn.active[data-invoice-type="none"] {
     background: #334155;
     color: #ffffff;
     box-shadow: 0 1px 3px rgba(51, 65, 85, 0.35);
 }
 
-.pos-tax-toggle-btn.active[data-needs-invoice="1"] {
+.pos-tax-toggle-btn.active[data-needs-invoice="1"],
+.pos-tax-toggle-btn.active[data-invoice-type="client"] {
     background: #dc2626;
     color: #ffffff;
     box-shadow: 0 1px 3px rgba(220, 38, 38, 0.35);
+}
+
+.pos-tax-toggle-btn.active[data-invoice-type="wina"] {
+    background: #0f766e;
+    color: #ffffff;
+    box-shadow: 0 1px 3px rgba(15, 118, 110, 0.35);
 }
 
 .pos-delivery-toggle-group {
@@ -2123,14 +2131,22 @@
                     </div>
                 </div>
 
-                <div class="mt-2 pt-2 border-top d-flex align-items-center justify-content-between gap-2" style="border-color: #f1f5f9 !important;">
-                    <input type="hidden" id="orderNeedsInvoice" value="0">
-                    <div style="font-size: 11.5px; color: #334155; font-weight: 700;">
-                        <i class="fas fa-file-invoice me-1 text-danger"></i> Besoin d'une facture
+                <div class="mt-2 pt-2 border-top" style="border-color: #f1f5f9 !important;">
+                    <div class="d-flex align-items-center justify-content-between gap-2">
+                        <input type="hidden" id="orderNeedsInvoice" value="0">
+                        <input type="hidden" id="orderInvoiceRequestType" value="none">
+                        <div style="font-size: 11.5px; color: #334155; font-weight: 700;">
+                            <i class="fas fa-file-invoice me-1 text-danger"></i> Besoin d'une facture
+                        </div>
+                        <div class="pos-tax-toggle-group" id="posNeedsInvoiceGroup" role="group" aria-label="Besoin d'une facture">
+                            <button type="button" class="pos-tax-toggle-btn active" data-invoice-type="none" onclick="setPosInvoiceType('none')">Non</button>
+                            <button type="button" class="pos-tax-toggle-btn" data-invoice-type="client" onclick="setPosInvoiceType('client')">Client</button>
+                            <button type="button" class="pos-tax-toggle-btn" data-invoice-type="wina" onclick="setPosInvoiceType('wina')">Wina</button>
+                        </div>
                     </div>
-                    <div class="pos-tax-toggle-group" id="posNeedsInvoiceGroup" role="group" aria-label="Besoin d'une facture">
-                        <button type="button" class="pos-tax-toggle-btn active" data-needs-invoice="0" onclick="setPosNeedsInvoice(false)">Non</button>
-                        <button type="button" class="pos-tax-toggle-btn" data-needs-invoice="1" onclick="setPosNeedsInvoice(true)">Oui</button>
+                    <div id="posInvoiceCompanyFields" class="d-none mt-2 pt-2 border-top d-flex flex-column gap-1.5" style="border-color: #f1f5f9 !important;">
+                        <input type="text" id="orderCustomerCompany" class="compact-input" placeholder="Nom de l'entreprise / Société">
+                        <input type="text" id="orderCustomerIce" class="compact-input" placeholder="ICE (Identifiant Commun de l'Entreprise)">
                     </div>
                 </div>
 
@@ -4250,21 +4266,35 @@ window.setPosDeliveryType = function(deliveryType) {
     }
 };
 
-window.setPosNeedsInvoice = function(enabled) {
-    const isYes = !!enabled;
+window.setPosInvoiceType = function(type) {
+    const raw = String(type || 'none').toLowerCase();
+    const nextType = (raw === 'client' || raw === 'wina') ? raw : 'none';
+    const isNeeded = nextType !== 'none';
     const inputEl = document.getElementById('orderNeedsInvoice');
     if (inputEl) {
-        inputEl.value = isYes ? '1' : '0';
+        inputEl.value = isNeeded ? '1' : '0';
+    }
+    const typeEl = document.getElementById('orderInvoiceRequestType');
+    if (typeEl) {
+        typeEl.value = nextType;
     }
     document.querySelectorAll('#posNeedsInvoiceGroup .pos-tax-toggle-btn').forEach(btn => {
-        btn.classList.toggle('active', btn.dataset.needsInvoice === (isYes ? '1' : '0'));
+        btn.classList.toggle('active', btn.dataset.invoiceType === nextType);
     });
-    if (isYes && document.getElementById('orderTaxMode')?.value !== 'ttc' && typeof window.setPosTaxMode === 'function') {
+    const companyBox = document.getElementById('posInvoiceCompanyFields');
+    if (companyBox) {
+        companyBox.classList.toggle('d-none', !isNeeded);
+    }
+    if (isNeeded && document.getElementById('orderTaxMode')?.value !== 'ttc' && typeof window.setPosTaxMode === 'function') {
         window.setPosTaxMode('ttc');
     }
     if (window.posState?.mobileStep === 5 && typeof renderMobileConfirmSummary === 'function') {
         renderMobileConfirmSummary();
     }
+};
+
+window.setPosNeedsInvoice = function(enabled) {
+    window.setPosInvoiceType(enabled ? 'client' : 'none');
 };
 
 window.setPosTaxMode = function(mode) {
@@ -4276,8 +4306,8 @@ window.setPosTaxMode = function(mode) {
     document.querySelectorAll('#posTaxModeGroup .pos-tax-toggle-btn').forEach(btn => {
         btn.classList.toggle('active', btn.dataset.taxMode === nextMode);
     });
-    if (nextMode === 'ttc' && document.getElementById('orderNeedsInvoice')?.value !== '1' && typeof window.setPosNeedsInvoice === 'function') {
-        window.setPosNeedsInvoice(true);
+    if (nextMode === 'ttc' && (document.getElementById('orderInvoiceRequestType')?.value || 'none') === 'none' && typeof window.setPosInvoiceType === 'function') {
+        window.setPosInvoiceType('client');
     }
     if (window.posState?.mobileStep === 5 && typeof renderMobileConfirmSummary === 'function') {
         renderMobileConfirmSummary();
@@ -4917,6 +4947,9 @@ window.checkout = function() {
         delivery_type: deliveryType,
         tax_mode: document.getElementById('orderTaxMode')?.value || 'ht',
         needs_invoice: document.getElementById('orderNeedsInvoice')?.value === '1',
+        invoice_request_type: document.getElementById('orderInvoiceRequestType')?.value || 'none',
+        customer_company: document.getElementById('orderCustomerCompany')?.value?.trim() || null,
+        ice: document.getElementById('orderCustomerIce')?.value?.trim() || null,
         notes: document.getElementById('orderNotes')?.value || null,
         discount_amount: parseFloat(document.getElementById('discountAmount')?.value) || 0,
         discount_type: document.getElementById('discountType')?.value || 'fixed',
