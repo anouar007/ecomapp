@@ -258,23 +258,13 @@ class Invoice extends Model
      */
     public static function generateInvoiceNumber(): string
     {
-        $year = date('Y');
-        $month = date('m');
-        
-        // Get the last invoice number for this month
-        $lastInvoice = self::where('invoice_number', 'LIKE', "INV-{$year}-{$month}-%")
-            ->orderBy('invoice_number', 'desc')
+        $lastSequential = self::where('invoice_number', 'REGEXP', '^INV-[0-9]+$')
+            ->orderByRaw('CAST(SUBSTRING(invoice_number, 5) AS UNSIGNED) DESC')
             ->first();
 
-        if ($lastInvoice) {
-            // Extract the sequence number and increment it
-            $lastNumber = (int) substr($lastInvoice->invoice_number, -4);
-            $nextNumber = $lastNumber + 1;
-        } else {
-            $nextNumber = 1;
-        }
+        $nextNumber = $lastSequential ? ((int) substr($lastSequential->invoice_number, 4)) + 1 : 1;
 
-        return sprintf('INV-%s-%s-%04d', $year, $month, $nextNumber);
+        return sprintf('INV-%04d', $nextNumber);
     }
 
     /**
