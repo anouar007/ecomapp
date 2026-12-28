@@ -607,13 +607,16 @@
     </div>
 
     <!-- Alertes Erreurs -->
-    @if(isset($errors) && $errors->any())
-        <div class="alert alert-danger border-0 rounded-4 shadow-sm mb-4">
+    @if((isset($errors) && $errors->any()) || session('error'))
+        <div class="alert alert-danger border-0 rounded-4 shadow-sm mb-4" id="productErrorAlert" role="alert">
             <div class="d-flex align-items-start gap-3">
-                <i class="fas fa-exclamation-circle fs-5 mt-1"></i>
-                <div>
-                    <h6 class="fw-bold mb-1">Veuillez corriger les erreurs suivantes :</h6>
+                <i class="fas fa-exclamation-triangle fs-5 mt-1 text-danger"></i>
+                <div class="flex-grow-1">
+                    <h6 class="fw-bold mb-1">Impossible d'enregistrer les modifications — veuillez vérifier :</h6>
                     <ul class="mb-0 ps-3 small">
+                        @if(session('error'))
+                            <li class="fw-semibold">{{ session('error') }}</li>
+                        @endif
                         @foreach($errors->all() as $error)
                             <li>{{ $error }}</li>
                         @endforeach
@@ -621,6 +624,14 @@
                 </div>
             </div>
         </div>
+        <script>
+            document.addEventListener('DOMContentLoaded', function() {
+                const alertEl = document.getElementById('productErrorAlert');
+                if (alertEl) {
+                    alertEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                }
+            });
+        </script>
     @endif
 
     <form action="{{ route('products.update', $product) }}" method="POST" enctype="multipart/form-data" id="productForm" novalidate>

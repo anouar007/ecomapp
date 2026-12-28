@@ -237,10 +237,7 @@ class ProductController extends Controller
             'custom_btn_border' => ['nullable', 'string', 'max:50'],
             'sort_order' => ['nullable', 'integer', 'min:0', 'max:999999'],
             'image_padding' => ['nullable', 'string', 'max:50'],
-        ], [
-            'old_price.numeric' => "L'ancien prix doit être un nombre valide.",
-            'old_price.min' => "L'ancien prix ne peut pas être négatif.",
-        ]);
+        ], $this->productValidationMessages(), $this->productValidationAttributes());
 
         $validated['sort_order'] = isset($validated['sort_order']) && $validated['sort_order'] !== '' ? (int) $validated['sort_order'] : 0;
         $validated['force_in_stock'] = $request->has('force_in_stock')
@@ -405,9 +402,9 @@ class ProductController extends Controller
 
             return redirect()->route('products.index')
                 ->with('success', 'Product created successfully.');
-        } catch (\Exception $e) {
+        } catch (\Throwable $e) {
             DB::rollBack();
-            return back()->with('error', 'Failed to create product: ' . $e->getMessage())->withInput();
+            return back()->with('error', $this->formatProductExceptionMessage($e, true))->withInput();
         }
     }
 
@@ -489,10 +486,7 @@ class ProductController extends Controller
             'image_padding' => ['nullable', 'string', 'max:50'],
             'remove_images' => ['nullable', 'array'],
             'remove_images.*' => ['exists:product_images,id'],
-        ], [
-            'old_price.numeric' => "L'ancien prix doit être un nombre valide.",
-            'old_price.min' => "L'ancien prix ne peut pas être négatif.",
-        ]);
+        ], $this->productValidationMessages(), $this->productValidationAttributes());
 
         if (array_key_exists('sort_order', $validated)) {
             $validated['sort_order'] = isset($validated['sort_order']) && $validated['sort_order'] !== '' ? (int) $validated['sort_order'] : 0;
@@ -761,10 +755,79 @@ class ProductController extends Controller
             return redirect()->to($redirectUrl)
                 ->with('success', 'Produit mis à jour avec succès.')
                 ->with('updated_product_id', $product->id);
-        } catch (\Exception $e) {
+        } catch (\Throwable $e) {
             DB::rollBack();
-            return back()->with('error', 'Failed to update product: ' . $e->getMessage())->withInput();
+            return back()->with('error', $this->formatProductExceptionMessage($e, false))->withInput();
         }
+    }
+
+    private function productValidationMessages(): array
+    {
+        return [
+            'name.required' => 'Le nom du produit est obligatoire.',
+            'name.max' => 'Le nom du produit ne doit pas dépasser 255 caractères.',
+            'sku.required' => 'Le SKU (référence) est obligatoire.',
+            'sku.unique' => 'Ce SKU est déjà utilisé par un autre produit. Veuillez saisir une référence unique.',
+            'price.required' => 'Le prix de vente est obligatoire.',
+            'price.numeric' => 'Le prix de vente doit être un nombre valide.',
+            'price.min' => 'Le prix de vente ne peut pas être négatif.',
+            'old_price.numeric' => "L'ancien prix doit être un nombre valide.",
+            'old_price.min' => "L'ancien prix ne peut pas être négatif.",
+            'cost_price.numeric' => "Le prix d'achat doit être un nombre valide.",
+            'cost_price.min' => "Le prix d'achat ne peut pas être négatif.",
+            'stock.required' => 'La quantité en stock est obligatoire.',
+            'stock.integer' => 'La quantité en stock doit être un nombre entier.',
+            'stock.min' => 'La quantité en stock ne peut pas être négative.',
+            'min_stock.required' => 'Le seuil de stock minimum est obligatoire.',
+            'min_stock.integer' => 'Le seuil de stock minimum doit être un nombre entier.',
+            'min_stock.min' => 'Le seuil de stock minimum ne peut pas être négatif.',
+            'category_id.exists' => 'La catégorie sélectionnée est invalide.',
+            'category_ids.*.exists' => 'Une des catégories sélectionnées est invalide.',
+            'brand_id.exists' => 'La marque sélectionnée est invalide.',
+            'images.*.image' => 'Chaque fichier envoyé doit être une image valide (JPG, PNG, WEBP, GIF).',
+            'images.*.max' => 'Chaque image ne doit pas dépasser 2 Mo.',
+            'status.required' => 'Le statut du produit (Actif / Inactif) est obligatoire.',
+            'status.in' => 'Le statut sélectionné est invalide.',
+        ];
+    }
+
+    private function productValidationAttributes(): array
+    {
+        return [
+            'name' => 'nom du produit',
+            'sku' => 'SKU',
+            'price' => 'prix de vente',
+            'old_price' => 'ancien prix',
+            'cost_price' => "prix d'achat",
+            'stock' => 'stock',
+            'min_stock' => 'stock minimum',
+            'category_id' => 'catégorie',
+            'brand_id' => 'marque',
+            'images.*' => 'image',
+            'status' => 'statut',
+        ];
+    }
+
+    private function formatProductExceptionMessage(\Throwable $e, bool $isCreate): string
+    {
+        $raw = $e->getMessage();
+        if (str_contains($raw, 'product_variants_sku_unique')) {
+            return "Le SKU d'une des variantes est déjà utilisé par un autre produit ou une autre variante. Veuillez modifier le SKU en doublon.";
+        }
+        if (str_contains($raw, 'products_sku_unique')) {
+            return "Ce SKU est déjà utilisé par un autre produit. Veuillez saisir une référence unique.";
+        }
+        if (str_contains($raw, 'products_slug_unique')) {
+            return "Un produit avec un nom ou lien URL similaire existe déjà. Veuillez modifier légèrement le nom du produit.";
+        }
+        if (str_contains($raw, 'Data too long')) {
+            return "Une des valeurs saisies dépasse la longueur maximale autorisée.";
+        }
+        $prefix = $isCreate
+            ? "Impossible de créer le produit : "
+            : "Impossible de mettre à jour le produit : ";
+
+        return $prefix . $raw;
     }
 
     /**
