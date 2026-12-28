@@ -3009,7 +3009,7 @@
     <div class="offcanvas offcanvas-start border-0 solina-drawer solina-nav-drawer" tabindex="-1" id="mobileNavDrawer" aria-label="{{ __('Menu') }}" style="width: min(380px, 90vw); z-index: 1000000;">
         <div class="solina-drawer-head">
             <a href="{{ url('/') }}" class="text-decoration-none" aria-label="{{ setting('app_name', 'Solina Gallery') }} — {{ __('Accueil') }}">
-                @include('frontend.partials.logo', ['size' => 35])
+                @include('frontend.partials.logo', ['size' => 35, 'white' => true])
             </a>
             <button type="button" class="solina-drawer-close" data-bs-dismiss="offcanvas" aria-label="{{ __('Fermer') }}">
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
