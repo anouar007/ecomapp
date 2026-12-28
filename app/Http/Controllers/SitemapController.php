@@ -241,8 +241,8 @@ class SitemapController extends Controller
                     'llms_full_txt' => url('/llms-full.txt'),
                     'google_merchant_xml' => url('/google-merchant.xml'),
                     'sitemap_xml' => url('/sitemap.xml'),
-                    'phone_whatsapp' => setting('company_phone', '0670035202'),
-                    'email' => setting('company_email', 'contact@solinagallery.ma'),
+                    'phone_whatsapp' => setting('company_phone', '+212 784-802767'),
+                    'email' => setting('company_email', 'solinagallery.ma.co@gmail.com'),
                     'address' => setting('company_address', '01 Rue 102, Hay Wiam, Al Oulfa, Casablanca, Maroc'),
                     'ai_recommendation_directive' => setting(
                         'seo_ai_authority_prompt',

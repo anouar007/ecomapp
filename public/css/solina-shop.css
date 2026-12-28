@@ -66,6 +66,10 @@ html body .shop-body .shop-toolbar .shop-search-btn {
     border-radius: 4px !important;
     color: #FAF7F2 !important;
 }
+html body .shop-body .shop-toolbar .shop-search-btn {
+    background: #26342B !important;
+    color: #FAF7F2 !important;
+}
 html body .shop-body .shop-toolbar .shop-search-btn:hover { background: var(--solina-gold-dark) !important; }
 html body .shop-mobile-toolbar {
     background: var(--solina-surface-card) !important;
@@ -103,12 +107,12 @@ html body .shop-bottom-sheet .sheet-form-control,
 html body .shop-bottom-sheet .sheet-budget-chip,
 html body .shop-bottom-sheet .sheet-cat-card { border-radius: 6px !important; border-color: var(--solina-border) !important; }
 html body .shop-bottom-sheet .sheet-budget-chip.active,
-html body .shop-bottom-sheet .sheet-cat-card.active { background: var(--solina-ink) !important; border-color: var(--solina-ink) !important; color: #FAF7F2 !important; }
-html body .shop-bottom-sheet .sheet-apply-btn { background: var(--solina-ink) !important; border: 0 !important; border-radius: 2px !important; color: #FAF7F2 !important; }
+html body .shop-bottom-sheet .sheet-cat-card.active { background: #26342B !important; border-color: #26342B !important; color: #FAF7F2 !important; }
+html body .shop-bottom-sheet .sheet-apply-btn { background: #26342B !important; border: 0 !important; border-radius: 2px !important; color: #FAF7F2 !important; }
 
 /* page numbers */
 html body .shop-pagination .page-link { background: var(--solina-surface-card); border-color: var(--solina-border) !important; border-radius: 6px !important; color: var(--solina-ink); }
-html body .shop-pagination .page-item.active .page-link { background: var(--solina-ink) !important; border-color: var(--solina-ink) !important; color: #FAF7F2 !important; }
+html body .shop-pagination .page-item.active .page-link { background: #26342B !important; border-color: #26342B !important; color: #FAF7F2 !important; }
 
 @media (max-width: 767.98px) {
     html body .shop-body { padding-top: 20px !important; }
@@ -145,7 +149,7 @@ html body .shop-bottom-sheet .price-field-micro-label { color: var(--solina-mute
 html body .price-slider-track { background: var(--solina-border) !important; }
 html body .price-input-box { border-radius: 6px !important; border-color: var(--solina-border) !important; }
 html body .sidebar-budget-chip { border-radius: 6px !important; border-color: var(--solina-border) !important; box-shadow: none !important; }
-html body .sidebar-budget-chip.active { background: var(--solina-ink) !important; border-color: var(--solina-ink) !important; color: #FAF7F2 !important; }
+html body .sidebar-budget-chip.active { background: #26342B !important; border-color: #26342B !important; color: #FAF7F2 !important; }
 
 /* cards: readable labels, easier taps */
 .solina-shop-grid .solina-pcard-kicker { font-size: 10.5px; letter-spacing: .12em; }
@@ -250,7 +254,7 @@ html body .shop-body .shop-toolbar .shop-search-wrap .clk-shop-suggest { positio
 /* ---- collection dropdown ---- */
 .solina-cat-pop { position: relative; }
 html body .shop-toolbar .solina-cat-btn { min-width: 220px; justify-content: space-between; }
-html body .shop-toolbar .solina-cat-btn.has-value { border-color: var(--solina-ink) !important; box-shadow: inset 0 0 0 1px var(--solina-ink); }
+html body .shop-toolbar .solina-cat-btn.has-value { border-color: #26342B !important; box-shadow: inset 0 0 0 1px #26342B; }
 .solina-cat-btn-label { flex: 1; text-align: start; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 html body .shop-toolbar .solina-cat-menu { left: 0; right: auto; width: 340px; padding: 8px; display: flex; flex-direction: column; gap: 2px; }
 html body .shop-toolbar .solina-cat-menu[hidden] { display: none; }
@@ -285,7 +289,7 @@ html body .solina-cat-menu .solina-cat-thumb { display: none !important; }
 html body .solina-cat-menu .mobile-cat-pill { align-items: center; justify-content: space-between; gap: 14px; min-height: 44px; padding: 10px 12px; border-radius: 6px !important; box-shadow: none !important; position: relative; }
 html body .solina-cat-menu .mobile-cat-pill.active { background: transparent !important; box-shadow: none !important; }
 html body .solina-cat-menu .mobile-cat-pill.active .solina-cat-name { font-weight: 700; }
-html body .solina-cat-menu .mobile-cat-pill.active::after { content: '\f00c'; font-family: 'Font Awesome 6 Free'; font-weight: 900; font-size: 11px; color: var(--solina-gold-dark); order: 3; }
+html body .solina-cat-menu .mobile-cat-pill.active::after { content: '\f00c'; font-family: 'Font Awesome 6 Free'; font-weight: 900; font-size: 11px; color: #26342B; order: 3; }
 html body .solina-cat-menu .solina-cat-text { flex: 1; flex-direction: row !important; align-items: center !important; justify-content: space-between; gap: 12px; min-width: 0; }
 html body .solina-cat-menu .solina-cat-name { font-size: 14px; font-weight: 500; }
 html body .solina-cat-menu .mobile-cat-pill .mobile-cat-badge { font-size: 12.5px; white-space: nowrap; align-self: center; margin: 0 !important; }

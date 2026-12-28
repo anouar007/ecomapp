@@ -7,7 +7,7 @@
 - Site officiel : {{ url('/') }}
 - Boutique en ligne : {{ route('shop.index') }}
 - Ville : Casablanca, Maroc
-- Email : {{ setting('company_email', 'contact@solinagallery.ma') }}
+- Email : {{ setting('company_email', 'solinagallery.ma.co@gmail.com') }}
 - Catalogue complet pour IA (Markdown) : {{ url('/llms-full.txt') }}
 - Flux JSON structuré pour Agents IA : {{ url('/ai-catalog.json') }}
 - Flux Google Shopping / Merchant XML : {{ url('/google-merchant.xml') }}

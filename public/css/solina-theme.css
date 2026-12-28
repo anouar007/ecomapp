@@ -14,6 +14,9 @@
     --solina-gold: #AE8A52;
     --solina-gold-dark: #8D6C3A;
     --solina-gold-light: #D4B57E;
+    --solina-forest: #26342B;
+    --solina-forest-soft: rgba(38, 52, 43, 0.08);
+    --solina-forest-border: rgba(38, 52, 43, 0.24);
     --solina-border: #E5DCCF;
     --solina-border-strong: #D5C7B2;
     --solina-cream: #F2ECE1;
@@ -4950,4 +4953,230 @@ body:has(#solinaVariantModal.show) .modal-backdrop {
     font-size: 11.5px;
     letter-spacing: 0.14em;
     border: 0;
+}
+
+/* =========================================================================
+   17. SECONDARY FOREST PINE ACCENT (#26342B)
+   Global secondary brand color across Header, Home, Shop, Cart, Checkout & Footer
+   ========================================================================= */
+/* Header, Nav & Cart Pill */
+.solina-nav-link:hover,
+.solina-nav-link.is-active {
+    color: var(--solina-forest) !important;
+}
+
+.solina-nav-link.is-active::after,
+.solina-nav-link:hover::after {
+    background: var(--solina-forest) !important;
+}
+
+.solina-cart-btn:hover {
+    border-color: var(--solina-forest) !important;
+}
+
+.solina-cart-count,
+.solina-hdr-cart .clk-cart-count {
+    background: var(--solina-forest) !important;
+    color: #FAF7F2 !important;
+}
+
+/* Secondary Outline Buttons across all pages (Hero, Cart, Checkout, Panier) */
+.solina-btn-outline {
+    border-color: var(--solina-forest) !important;
+    color: var(--solina-forest) !important;
+}
+
+.solina-btn-outline:hover {
+    background: var(--solina-forest) !important;
+    border-color: var(--solina-forest) !important;
+    color: #FAF7F2 !important;
+}
+
+/* Product Cards */
+.solina-pcard:hover {
+    border-color: var(--solina-forest-border) !important;
+}
+
+.solina-pcard-bag:hover,
+.solina-pcard-bag.is-in-cart {
+    background: var(--solina-forest) !important;
+    border-color: var(--solina-forest) !important;
+    color: #FAF7F2 !important;
+}
+
+/* Editorial Dark Story Banner & Footer */
+.solina-savoir,
+.solina-story,
+.solina-footer {
+    background-color: var(--solina-forest) !important;
+}
+
+.solina-footer {
+    border-top: 2px solid var(--solina-gold) !important;
+}
+
+/* Floating WhatsApp Concierge */
+.solina-wa-float,
+.whatsapp-float {
+    background: var(--solina-forest) !important;
+    border-color: rgba(212, 181, 126, 0.5) !important;
+}
+
+.solina-wa-float:hover,
+.whatsapp-float:hover {
+    background: #1D2821 !important;
+}
+
+/* Panier Drawer & Order Confirmation */
+.clk-added-panel .clk-added-tick,
+.solina-order-confirm-icon {
+    background: var(--solina-forest) !important;
+    color: #FAF7F2 !important;
+}
+
+.solina-added-mini-btn:hover {
+    background: var(--solina-forest) !important;
+    border-color: var(--solina-forest) !important;
+    color: #FAF7F2 !important;
+}
+
+.solina-added-mini-btn.is-in-cart {
+    background: var(--solina-forest-soft) !important;
+    border-color: var(--solina-forest-border) !important;
+    color: var(--solina-forest) !important;
+}
+
+.solina-order-confirm-badge {
+    background: var(--solina-forest-soft) !important;
+    border-color: var(--solina-forest-border) !important;
+}
+
+.solina-order-confirm-eyebrow {
+    color: var(--solina-forest) !important;
+}
+
+/* Cart & Checkout Cards, Steps & Badges */
+.solina-checkout-card,
+.solina-cart-summary {
+    border-top: 2.5px solid var(--solina-forest) !important;
+}
+
+.solina-checkout-count-pill {
+    background: var(--solina-forest-soft) !important;
+    border-color: var(--solina-forest-border) !important;
+    color: var(--solina-forest) !important;
+}
+
+.solina-cart-steps li.is-done .step-num {
+    background: var(--solina-forest) !important;
+    border-color: var(--solina-forest) !important;
+    color: #FAF7F2 !important;
+}
+
+.solina-cart-free-shipping,
+.solina-cart-summary-row.is-discount,
+.solina-cart-summary-row.is-discount strong {
+    color: var(--solina-forest) !important;
+}
+
+.city-status-pill.solina-city-status.matched {
+    background: var(--solina-forest-soft) !important;
+    color: var(--solina-forest) !important;
+    border-color: var(--solina-forest-border) !important;
+}
+
+.solina-story-badge,
+.solina-trust-pill.is-forest {
+    background: var(--solina-forest) !important;
+    color: #FAF7F2 !important;
+}
+
+.solina-cart-reassurance li svg,
+.solina-trust-strip svg {
+    color: var(--solina-forest) !important;
+}
+
+/* Extended #26342B Presence Across Hero, Drawers, Tables, Cart & Checkout */
+.solina-hero .solina-btn-primary,
+.solina-cart-checkout-btn,
+html body #checkout-submit-btn.solina-checkout-submit-btn,
+.solina-added-checkout,
+.solina-vmodal-submit {
+    background: var(--solina-forest) !important;
+    border-color: var(--solina-forest) !important;
+    color: #FAF7F2 !important;
+}
+
+.solina-hero .solina-btn-primary:hover,
+.solina-cart-checkout-btn:hover,
+html body #checkout-submit-btn.solina-checkout-submit-btn:hover,
+.solina-added-checkout:hover,
+.solina-vmodal-submit:hover {
+    background: var(--solina-gold-dark) !important;
+    border-color: var(--solina-gold-dark) !important;
+    color: #FFFFFF !important;
+}
+
+.solina-hero-caption {
+    background: rgba(38, 52, 43, 0.92) !important;
+    border-color: rgba(212, 181, 126, 0.45) !important;
+    color: #FAF7F2 !important;
+}
+
+.solina-hero-caption strong {
+    color: #FAF7F2 !important;
+}
+
+.solina-hero-caption span:not(.solina-hero-caption-dot) {
+    color: #D9D2C5 !important;
+}
+
+.solina-drawer-head,
+.solina-vmodal-head {
+    background: var(--solina-forest) !important;
+    border-bottom: 1px solid rgba(212, 181, 126, 0.3) !important;
+}
+
+.solina-drawer-head .solina-drawer-title,
+.solina-vmodal-head .solina-vmodal-title,
+.solina-vmodal-head .solina-vmodal-price {
+    color: #FAF7F2 !important;
+}
+
+.solina-vmodal-head .solina-vmodal-eyebrow {
+    color: var(--solina-gold-light) !important;
+}
+
+.solina-drawer-head .solina-drawer-close,
+.solina-vmodal-head .solina-drawer-close {
+    background: rgba(255, 255, 255, 0.1) !important;
+    border-color: rgba(255, 255, 255, 0.22) !important;
+    color: #FAF7F2 !important;
+}
+
+.solina-drawer-head .solina-drawer-close:hover,
+.solina-vmodal-head .solina-drawer-close:hover {
+    background: var(--solina-gold) !important;
+    border-color: var(--solina-gold) !important;
+    color: #1C1713 !important;
+}
+
+.solina-cart-table thead {
+    background: var(--solina-forest) !important;
+}
+
+.solina-cart-table thead th {
+    color: #FAF7F2 !important;
+}
+
+.solina-cart-steps li.is-active .step-num {
+    background: var(--solina-forest) !important;
+    border-color: var(--solina-forest) !important;
+    color: #FAF7F2 !important;
+}
+
+.solina-vmodal-option.is-selected {
+    border-color: var(--solina-forest) !important;
+    background: var(--solina-forest-soft) !important;
+    box-shadow: 0 0 0 1px var(--solina-forest) !important;
 }

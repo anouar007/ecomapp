@@ -1061,7 +1061,7 @@
                             <span>{{ $shareLabel }}</span>
                         </button>
                         @php
-                            $oosWa = preg_replace('/[^0-9]/', '', setting('social_whatsapp', '212670035202')) ?: '212670035202';
+                            $oosWa = preg_replace('/[^0-9]/', '', setting('social_whatsapp', '212784802767')) ?: '212784802767';
                             $oosMsg = "Bonjour, le produit « {$product->name} » est en rupture. Quand sera-t-il de nouveau disponible ?\n" . route('shop.show', $product->slug ?: $product->id);
                         @endphp
                         <a href="https://wa.me/{{ $oosWa }}?text={{ rawurlencode($oosMsg) }}" target="_blank" rel="noopener" class="pdp-add-btn pdp-notify-btn flex-grow-1 text-nowrap shadow-none text-decoration-none">
@@ -1192,45 +1192,6 @@
         @endphp
 
         @if($hasSpecs || $hasDesc)
-        @if($hasDesc)
-        @php
-            // Spec lines ("• Capteur : …") shown as a camera menu
-            $menuSpecs = collect($extractedSpecs ?? [])->map(fn ($sp) => [$sp['name'], $sp['value']]);
-            if ($menuSpecs->isEmpty()) {
-                $menuSpecs = collect(preg_split('/\R/u', (string) $product->clean_description))
-                    ->map(fn ($line) => trim($line))
-                    ->filter(fn ($line) => preg_match('/^[•\-\*]\s*([^:]{2,40}?)\s*:\s*(.{1,140})$/u', $line))
-                    ->map(function ($line) {
-                        preg_match('/^[•\-\*]\s*([^:]{2,40}?)\s*:\s*(.{1,140})$/u', $line, $mm);
-                        return [trim($mm[1]), trim($mm[2])];
-                    })->values();
-            }
-            $menuSpecs = $menuSpecs->take(10);
-        @endphp
-        @if($menuSpecs->count() >= 3)
-        <section class="clk-cammenu mt-4" aria-labelledby="clkCamMenuTitle">
-            <div class="clk-cammenu-tabs" aria-hidden="true">
-                <span class="is-on"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 8.5A2.5 2.5 0 0 1 5.5 6h2l1.5-2h6l1.5 2h2A2.5 2.5 0 0 1 21 8.5v9a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 17.5z"/><circle cx="12" cy="13" r="3.6"/></svg></span>
-                <span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="2.5" y="6" width="13" height="12" rx="2.5"/><path d="M15.5 10.5l6-3.5v10l-6-3.5z"/></svg></span>
-                <span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg></span>
-                <span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="7" width="16" height="10" rx="2"/><path d="M21 10.5v3"/><path d="M6 10v4M9.5 10v4M13 10v4" stroke-linecap="round"/></svg></span>
-                <span class="clk-cammenu-page">1/1</span>
-            </div>
-            <div class="clk-cammenu-body">
-                <h2 class="clk-cammenu-title" id="clkCamMenuTitle"><span class="clk-cammenu-idx">01</span>{{ __('Fiche technique') }}</h2>
-                <dl class="clk-cammenu-list">
-                    @foreach($menuSpecs as [$specName, $specValue])
-                        <div class="clk-cammenu-row">
-                            <dt>{{ $specName }}</dt>
-                            <dd>{{ $specValue }}</dd>
-                        </div>
-                    @endforeach
-                </dl>
-            </div>
-        </section>
-        @endif
-        @endif
-
         <div class="row g-4 mt-4 align-items-start pdp-details-row">
             @if($hasSpecs)
             <div class="{{ $hasDesc ? 'col-lg-5' : 'col-12' }}">

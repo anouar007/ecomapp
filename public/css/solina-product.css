@@ -12,34 +12,34 @@ html body:not(.z1):not(.z2):not(.z3):not(.z4):not(.z5) .pdp-card { background: t
 html body:not(.z1):not(.z2):not(.z3):not(.z4):not(.z5) .pdp-main-image-wrap { background: var(--solina-surface-card) !important; border: 1px solid var(--solina-border) !important; border-radius: 12px !important; box-shadow: none !important; overflow: hidden; }
 html body:not(.z1):not(.z2):not(.z3):not(.z4):not(.z5) .pdp-main-image { object-fit: cover !important; width: 100%; height: 100%; }
 html body:not(.z1):not(.z2):not(.z3):not(.z4):not(.z5) .pdp-thumb { border: 1px solid var(--solina-border) !important; border-radius: 8px !important; background: var(--solina-surface-card); }
-html body:not(.z1):not(.z2):not(.z3):not(.z4):not(.z5) .pdp-thumb.active { border-color: var(--solina-ink) !important; box-shadow: 0 0 0 1px var(--solina-ink); }
+html body:not(.z1):not(.z2):not(.z3):not(.z4):not(.z5) .pdp-thumb.active { border-color: #26342B !important; box-shadow: 0 0 0 1px #26342B; }
 
 /* title block */
 html body:not(.z1):not(.z2):not(.z3):not(.z4):not(.z5) .pdp-cat-label { color: var(--solina-gold-dark) !important; font-size: 11px !important; letter-spacing: .26em !important; font-weight: 700; margin-bottom: 10px; }
 html body:not(.z1):not(.z2):not(.z3):not(.z4):not(.z5) .pdp-title { font-family: var(--solina-serif) !important; font-weight: 500 !important; letter-spacing: 0 !important; font-size: clamp(2.1rem, 3.4vw, 3rem) !important; line-height: 1.05 !important; color: var(--solina-ink) !important; margin-bottom: 14px !important; }
 html body:not(.z1):not(.z2):not(.z3):not(.z4):not(.z5) .pdp-price-main { font-family: var(--solina-serif) !important; font-size: 2.2rem !important; font-weight: 600 !important; color: var(--solina-ink) !important; letter-spacing: 0 !important; }
 html body:not(.z1):not(.z2):not(.z3):not(.z4):not(.z5) .pdp-price-old { color: var(--solina-muted) !important; }
-html body:not(.z1):not(.z2):not(.z3):not(.z4):not(.z5) .pdp-stock-badge--in { background: transparent !important; color: #3d6b45 !important; font-weight: 600; }
+html body:not(.z1):not(.z2):not(.z3):not(.z4):not(.z5) .pdp-stock-badge--in { background: transparent !important; color: #26342B !important; font-weight: 600; }
 html body:not(.z1):not(.z2):not(.z3):not(.z4):not(.z5) .pdp-stars, html body:not(.z1):not(.z2):not(.z3):not(.z4):not(.z5) .pdp-stars i { color: var(--solina-gold) !important; }
 
 /* buttons */
-html body:not(.z1):not(.z2):not(.z3):not(.z4):not(.z5) .pdp-add-btn, html body:not(.z1):not(.z2):not(.z3):not(.z4):not(.z5) .pdp-add-btn--gold { background: var(--solina-ink) !important; border: 1px solid var(--solina-ink) !important; color: #FAF7F2 !important; border-radius: 4px !important; min-height: 54px; font-size: 12.5px !important; letter-spacing: .14em; text-transform: uppercase; font-weight: 600; box-shadow: none !important; transition: background-color .2s, border-color .2s; }
+html body:not(.z1):not(.z2):not(.z3):not(.z4):not(.z5) .pdp-add-btn, html body:not(.z1):not(.z2):not(.z3):not(.z4):not(.z5) .pdp-add-btn--gold { background: #26342B !important; border: 1px solid #26342B !important; color: #FAF7F2 !important; border-radius: 4px !important; min-height: 54px; font-size: 12.5px !important; letter-spacing: .14em; text-transform: uppercase; font-weight: 600; box-shadow: none !important; transition: background-color .2s, border-color .2s; }
 html body:not(.z1):not(.z2):not(.z3):not(.z4):not(.z5) .pdp-add-btn:hover, html body:not(.z1):not(.z2):not(.z3):not(.z4):not(.z5) .pdp-add-btn--gold:hover { background: var(--solina-gold-dark) !important; border-color: var(--solina-gold-dark) !important; }
-html body:not(.z1):not(.z2):not(.z3):not(.z4):not(.z5) .pdp-add-btn.is-in-cart { background: transparent !important; color: var(--solina-ink) !important; }
-html body:not(.z1):not(.z2):not(.z3):not(.z4):not(.z5) .pdp-commander-btn { background: transparent !important; border: 1px solid var(--solina-ink) !important; color: var(--solina-ink) !important; border-radius: 4px !important; min-height: 54px; font-size: 12.5px !important; letter-spacing: .14em; text-transform: uppercase; font-weight: 600; box-shadow: none !important; }
-html body:not(.z1):not(.z2):not(.z3):not(.z4):not(.z5) .pdp-commander-btn:hover { background: var(--solina-ink) !important; color: #FAF7F2 !important; }
+html body:not(.z1):not(.z2):not(.z3):not(.z4):not(.z5) .pdp-add-btn.is-in-cart { background: rgba(38, 52, 43, 0.08) !important; border-color: #26342B !important; color: #26342B !important; }
+html body:not(.z1):not(.z2):not(.z3):not(.z4):not(.z5) .pdp-commander-btn { background: transparent !important; border: 1px solid #26342B !important; color: #26342B !important; border-radius: 4px !important; min-height: 54px; font-size: 12.5px !important; letter-spacing: .14em; text-transform: uppercase; font-weight: 600; box-shadow: none !important; }
+html body:not(.z1):not(.z2):not(.z3):not(.z4):not(.z5) .pdp-commander-btn:hover { background: #26342B !important; border-color: #26342B !important; color: #FAF7F2 !important; }
 html body:not(.z1):not(.z2):not(.z3):not(.z4):not(.z5) .pdp-share-btn { background: var(--solina-surface-card) !important; border: 1px solid var(--solina-border) !important; border-radius: 4px !important; color: var(--solina-ink) !important; min-height: 54px; box-shadow: none !important; }
 html body:not(.z1):not(.z2):not(.z3):not(.z4):not(.z5) .pdp-qty-wrap { background: #FFFFFF !important; border: 1px solid var(--solina-border) !important; border-radius: 4px !important; }
 html body:not(.z1):not(.z2):not(.z3):not(.z4):not(.z5) .pdp-qty-btn { color: var(--solina-ink) !important; }
 html body:not(.z1):not(.z2):not(.z3):not(.z4):not(.z5) .pdp-variant-pill { border-radius: 4px !important; border-color: var(--solina-border) !important; }
-html body:not(.z1):not(.z2):not(.z3):not(.z4):not(.z5) .pdp-variant-pill.active, html body:not(.z1):not(.z2):not(.z3):not(.z4):not(.z5) .pdp-variant-pill.selected { background: var(--solina-ink) !important; border-color: var(--solina-ink) !important; color: #FAF7F2 !important; }
+html body:not(.z1):not(.z2):not(.z3):not(.z4):not(.z5) .pdp-variant-pill.active, html body:not(.z1):not(.z2):not(.z3):not(.z4):not(.z5) .pdp-variant-pill.selected { background: #26342B !important; border-color: #26342B !important; color: #FAF7F2 !important; }
 
 /* description and facts */
 html body:not(.z1):not(.z2):not(.z3):not(.z4):not(.z5) .pdp-divider { border-color: var(--solina-border) !important; background: var(--solina-border) !important; }
 html body:not(.z1):not(.z2):not(.z3):not(.z4):not(.z5) .pdp-short-desc { color: var(--solina-ink-soft) !important; line-height: 1.75; }
-html body:not(.z1):not(.z2):not(.z3):not(.z4):not(.z5) .pdp-facts { background: var(--solina-surface-card) !important; border: 1px solid var(--solina-border) !important; border-radius: 10px !important; box-shadow: none !important; }
+html body:not(.z1):not(.z2):not(.z3):not(.z4):not(.z5) .pdp-facts { background: var(--solina-surface-card) !important; border: 1px solid var(--solina-border) !important; border-left: 3px solid #26342B !important; border-radius: 10px !important; box-shadow: none !important; }
 html body:not(.z1):not(.z2):not(.z3):not(.z4):not(.z5) .pdp-facts li { border-color: var(--solina-border) !important; }
-html body:not(.z1):not(.z2):not(.z3):not(.z4):not(.z5) .pdp-facts-ico { background: var(--solina-surface) !important; color: var(--solina-gold-dark) !important; border: 1px solid var(--solina-border-gold); border-radius: 50% !important; }
+html body:not(.z1):not(.z2):not(.z3):not(.z4):not(.z5) .pdp-facts-ico { background: rgba(38, 52, 43, 0.07) !important; color: #26342B !important; border: 1px solid rgba(38, 52, 43, 0.22); border-radius: 50% !important; }
 html body:not(.z1):not(.z2):not(.z3):not(.z4):not(.z5) .pdp-facts strong { color: var(--solina-ink) !important; }
 html body:not(.z1):not(.z2):not(.z3):not(.z4):not(.z5) .pdp-facts small { color: var(--solina-muted) !important; font-size: 12.5px; }
 html body:not(.z1):not(.z2):not(.z3):not(.z4):not(.z5) .pdp-sku-badge { border-color: var(--solina-border) !important; color: var(--solina-muted) !important; background: transparent !important; border-radius: 6px !important; }
@@ -54,7 +54,7 @@ html body:not(.z1):not(.z2):not(.z3):not(.z4):not(.z5) .pdp-section-card .accord
 html body:not(.z1):not(.z2):not(.z3):not(.z4):not(.z5) .pdp-section-card .accordion-item { border-color: var(--solina-border) !important; background: transparent !important; }
 
 /* mobile buy bar */
-html body:not(.z1):not(.z2):not(.z3):not(.z4):not(.z5) .pdp-buybar { background: var(--solina-ink) !important; border-radius: 10px !important; }
+html body:not(.z1):not(.z2):not(.z3):not(.z4):not(.z5) .pdp-buybar { background: #26342B !important; border-radius: 10px !important; }
 html body:not(.z1):not(.z2):not(.z3):not(.z4):not(.z5) .pdp-buybar .btn, html body:not(.z1):not(.z2):not(.z3):not(.z4):not(.z5) .pdp-buybar button { background: var(--solina-gold) !important; border-color: var(--solina-gold) !important; color: #1C1713 !important; border-radius: 4px !important; text-transform: uppercase; letter-spacing: .1em; font-size: 12px !important; font-weight: 700; }
 
 html body:not(.z1):not(.z2):not(.z3):not(.z4):not(.z5) .pdp-body button:focus-visible, html body:not(.z1):not(.z2):not(.z3):not(.z4):not(.z5) .pdp-body a:focus-visible, html body:not(.z1):not(.z2):not(.z3):not(.z4):not(.z5) .pdp-body input:focus-visible { outline: 2px solid var(--solina-gold) !important; outline-offset: 2px; }
@@ -67,6 +67,7 @@ html body:not(.z1):not(.z2):not(.z3):not(.z4):not(.z5) .pdp-body button:focus-vi
 
 .pdp-specs-editorial {
     margin-top: 0 !important;
+    border-top: 2.5px solid #26342B !important;
 }
 
 @media (min-width: 992px) {

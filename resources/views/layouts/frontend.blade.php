@@ -183,7 +183,7 @@
       @if(setting('company_phone'))
       "telephone": "{{ setting('company_phone') }}",
       @endif
-      "email": "{{ setting('company_email', 'contact@solinagallery.ma') }}",
+      "email": "{{ setting('company_email', 'solinagallery.ma.co@gmail.com') }}",
       "address": {
         "@type": "PostalAddress",
         "streetAddress": "{{ setting('company_address', 'Casablanca, Maroc') }}",
@@ -221,14 +221,14 @@
       "contactPoint": [
         {
           "@type": "ContactPoint",
-          "telephone": "{{ setting('company_phone', '0670035202') }}",
+          "telephone": "{{ setting('company_phone', '+212 784-802767') }}",
           "contactType": "customer service",
           "areaServed": "MA",
           "availableLanguage": ["French", "Arabic", "English"]
         },
         {
           "@type": "ContactPoint",
-          "telephone": "{{ setting('company_phone', '0670035202') }}",
+          "telephone": "{{ setting('company_phone', '+212 784-802767') }}",
           "contactType": "sales",
           "areaServed": "MA",
           "availableLanguage": ["French", "Arabic", "English"]
@@ -2827,8 +2827,8 @@
         }
         $headerInitialCartCount = array_sum(array_column(session('cart', []), 'quantity'));
         $headerInitialCartTotal = collect(session('cart', []))->sum(fn ($l) => ($l['price'] ?? 0) * ($l['quantity'] ?? 0));
-        $headerWhatsapp = setting('social_whatsapp', '212670035202');
-        $headerPhoneLabel = setting('company_phone', '0670035202');
+        $headerWhatsapp = setting('social_whatsapp', '212784802767');
+        $headerPhoneLabel = setting('company_phone', '+212 784-802767');
     @endphp
 
     @php
@@ -3434,7 +3434,7 @@
 
     {{-- Always-On Floating WhatsApp Button (All Devices & Pages) --}}
     @php
-        $waRawPhone = setting('social_whatsapp', '0670035202');
+        $waRawPhone = setting('social_whatsapp', '212784802767');
         $waCleanPhone = preg_replace('/[^0-9]/', '', $waRawPhone);
         if (str_starts_with($waCleanPhone, '0')) {
             $waCleanPhone = '212' . substr($waCleanPhone, 1);
@@ -3488,10 +3488,10 @@
         $stw  = setting('social_twitter',   '');
         $sig  = setting('social_instagram', 'https://www.instagram.com/solinagallery.ma/');
         $sli  = setting('social_linkedin',  '');
-        $swa  = setting('social_whatsapp',  '212670035202');
+        $swa  = setting('social_whatsapp',  '212784802767');
         $validUrl = fn($v) => $v && $v !== '#' && $v !== '/#';
-        $footerPhone = setting('company_phone', '0670035202');
-        $footerEmail = setting('company_email', 'contact@solinagallery.ma');
+        $footerPhone = setting('company_phone', '+212 784-802767');
+        $footerEmail = setting('company_email', 'solinagallery.ma.co@gmail.com');
         $footerAddress = setting('company_address', 'Casablanca, Maroc');
         $footerIsAr = app()->getLocale() === 'ar';
     @endphp
