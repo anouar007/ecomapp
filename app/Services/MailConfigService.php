@@ -19,8 +19,8 @@ class MailConfigService
             $username = Setting::get('mail_username') ?: config('mail.mailers.smtp.username');
             $password = Setting::get('mail_password') ?: config('mail.mailers.smtp.password');
             $encryption = Setting::get('mail_encryption') ?: config('mail.mailers.smtp.encryption', 'ssl');
-            $fromAddress = Setting::get('mail_from_address') ?: ($username ?: config('mail.from.address', 'contact@winashop.ma'));
-            $fromName = Setting::get('mail_from_name') ?: Setting::get('app_name', config('mail.from.name', 'Wina Shop'));
+            $fromAddress = Setting::get('mail_from_address') ?: ($username ?: config('mail.from.address', 'contact@cameralik.com'));
+            $fromName = Setting::get('mail_from_name') ?: Setting::get('app_name', config('mail.from.name', 'cameralik'));
 
             // Always configure smtp transport (unless Mail is currently faked in tests)
             $isFaked = class_exists(\Illuminate\Support\Testing\Fakes\MailFake::class) 

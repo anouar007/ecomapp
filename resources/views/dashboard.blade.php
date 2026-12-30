@@ -18,7 +18,7 @@
                         <span><strong class="live-clients-badge">{{ $stats['online_clients'] ?? 1 }}</strong> client(s) en ligne sur le site</span>
                     </span>
                 </div>
-                <p class="brand-subtitle mb-0 mt-1">Bienvenue, <strong>{{ auth()->user()->name }}</strong> &bull; Administration Wina Shop</p>
+                <p class="brand-subtitle mb-0 mt-1">Bienvenue, <strong>{{ auth()->user()->name }}</strong> &bull; Administration {{ setting('app_name', 'cameralik') }}</p>
             </div>
         </div>
         <div class="brand-header-actions">
@@ -450,7 +450,7 @@
             </div>
         </div>
 
-        <!-- Widget Alertes Stock (Design Pro Wina Shop) -->
+        <!-- Widget Alertes Stock (Design Pro cameralik) -->
         <div class="col-lg-4">
             <div class="brand-table-card h-100 mb-0 d-flex flex-column justify-content-between">
                 <div>

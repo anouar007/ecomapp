@@ -484,11 +484,11 @@
             <!-- Desktop Brand Logo (Hidden on mobile <992px to keep mobile navbar clean) -->
             <a href="{{ route('dashboard') }}" class="navbar-brand d-none d-lg-inline-flex align-items-center ms-2 text-decoration-none">
                 @php
-                    $winaLogo = site_logo_url('admin');
+                    $adminLogo = site_logo_url('admin');
                     $adminLogoHeight = max(24, min(80, (int) setting('admin_logo_height', 48)));
                 @endphp
-                @if($winaLogo)
-                    <img src="{{ $winaLogo }}" alt="{{ setting('app_name', 'cameralik') }}" width="130" height="{{ $adminLogoHeight }}" style="height: {{ $adminLogoHeight }}px; max-width: 170px; object-fit: contain;">
+                @if($adminLogo)
+                    <img src="{{ $adminLogo }}" alt="{{ setting('app_name', 'cameralik') }}" width="130" height="{{ $adminLogoHeight }}" style="height: {{ $adminLogoHeight }}px; max-width: 170px; object-fit: contain;">
                 @else
                     @include('frontend.partials.logo', ['size' => 36])
                 @endif
@@ -569,15 +569,15 @@
     <!-- Sidebar -->
     <aside class="sidebar">
         @php
-            $winaLogo = site_logo_url('admin');
+            $adminLogo = site_logo_url('admin');
         @endphp
         <!-- Mobile Sidebar Drawer Header -->
         <div class="sidebar-mobile-header d-lg-none d-flex align-items-center justify-content-between p-3 border-bottom bg-light">
             <div class="d-flex align-items-center gap-2">
-                @if($winaLogo)
-                    <img src="{{ $winaLogo }}" alt="{{ setting('app_name', 'cameralik') }}" style="height: 28px; width: auto; object-fit: contain;">
+                @if($adminLogo)
+                    <img src="{{ $adminLogo }}" alt="{{ setting('app_name', 'cameralik') }}" style="height: 28px; width: auto; object-fit: contain;">
                 @else
-                    <span class="fw-bold text-dark"><i class="fas fa-camera text-danger me-1.5"></i>WINA<span class="text-danger">SHOP</span></span>
+                    <span class="fw-bold text-dark"><i class="fas fa-camera me-1.5" style="color: #E85A1B;"></i>camera<span style="color: #E85A1B;">lik</span></span>
                 @endif
             </div>
             <button type="button" class="btn btn-sm btn-light rounded-circle border" id="sidebar-close-btn" style="width: 32px; height: 32px; display: inline-flex; align-items: center; justify-content: center;" aria-label="Fermer le menu">

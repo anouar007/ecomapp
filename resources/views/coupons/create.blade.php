@@ -626,7 +626,7 @@
                 <div class="brand-card-body p-3">
                     <div class="voucher-ticket-preview text-center">
                         <div class="text-uppercase small text-muted mb-2 fw-bold" style="letter-spacing: 1px; font-size: 0.72rem;">
-                            {{ setting('app_name', 'WINA SHOP') }} — {{ __('BON DE RÉDUCTION') }}
+                            {{ setting('app_name', 'cameralik') }} — {{ __('BON DE RÉDUCTION') }}
                         </div>
                         <div class="voucher-code-display mb-3" id="previewCodeDisplay">
                             {{ old('code', 'CODE-PROMO') }}

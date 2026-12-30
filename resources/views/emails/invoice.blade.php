@@ -294,7 +294,7 @@
         <div class="email-footer">
             <div class="footer-company">{{ setting('company_name', 'cameralik') }}</div>
             <div>{{ setting('company_address', 'Casablanca, Maroc') }}</div>
-            <div>Tél : {{ setting('company_phone', '+212 629 035 777') }} &bull; Email : {{ setting('company_email', 'contact@winashop.com') }}</div>
+            <div>Tél : {{ setting('company_phone', '+212 629 035 777') }} &bull; Email : {{ setting('company_email', 'contact@cameralik.com') }}</div>
             @if(setting('company_ice'))
                 <div style="margin-top: 4px; font-size: 11px; opacity: 0.8;">ICE : {{ setting('company_ice') }} &bull; IF : {{ setting('company_if', 'N/A') }} &bull; RC : {{ setting('company_rc', 'N/A') }}</div>
             @endif
