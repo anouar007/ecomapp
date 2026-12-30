@@ -67,7 +67,7 @@ class HomeController extends Controller
                 // Determine image: dashboard uploaded image takes top priority
                 $imageUrl = $cat->image_url;
                 if (empty($imageUrl)) {
-                    $imageUrl = $defaultIcons[$cat->slug] ?? asset('images/camera/cat_cameras.jpg');
+                    $imageUrl = $defaultIcons[$cat->slug] ?? asset('images/camera/icons/cat_camera.svg');
                 }
 
                 return [

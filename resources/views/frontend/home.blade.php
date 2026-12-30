@@ -120,9 +120,7 @@
             <div class="swiper-wrapper">
                 @foreach($popularCategories as $cat)
                     @php
-                        $catSlug = $cat['slug'] ?? '';
-                        $catPhoto = $heroProBanners[$catSlug] ?? null;
-                        $catImgSrc = $catPhoto ? asset($catPhoto) : ($cat['image'] ?? $cat['icon']);
+                        $catImgSrc = $cat['image'] ?? $cat['icon'] ?? asset('images/camera/icons/cat_camera.svg');
                     @endphp
                     <div class="swiper-slide h-auto">
                         <a href="{{ $cat['url'] }}" class="wina-cat-item clk-vf-card {{ !empty($cat['highlight']) ? 'is-highlight' : '' }}">
@@ -130,8 +128,7 @@
                                 <img src="{{ $catImgSrc }}"
                                      alt="{{ $cat['title'] }}"
                                      loading="lazy"
-                                     onerror="this.onerror=null; this.src='{{ asset('images/camera/slide_camera.jpg') }}';">
-                                <div class="clk-vf-scrim"></div>
+                                     onerror="this.onerror=null; this.src='{{ asset('images/camera/icons/cat_camera.svg') }}';">
                                 <span class="clk-vf-corner is-tl" aria-hidden="true"></span>
                                 <span class="clk-vf-corner is-tr" aria-hidden="true"></span>
                                 <span class="clk-vf-corner is-bl" aria-hidden="true"></span>
