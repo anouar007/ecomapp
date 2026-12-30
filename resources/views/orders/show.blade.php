@@ -206,7 +206,7 @@
     <div class="order-show-page">
     @if($order->trashed())
         <div class="alert alert-danger border-danger-subtle rounded-4 shadow-sm d-flex flex-wrap align-items-center justify-content-between gap-3 mb-3 p-3">
-            <div class="d-flex align-items-center gap-2.5">
+            <div class="d-flex align-items-center gap-3">
                 <div class="rounded-3 bg-danger text-white d-flex align-items-center justify-content-center flex-shrink-0" style="width: 38px; height: 38px;">
                     <i class="fas fa-trash-restore"></i>
                 </div>
@@ -1002,8 +1002,8 @@
                     }
                 </style>
                 <div class="order-notes-highlight-card mb-4" id="orderNotesSection">
-                    <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-2.5">
-                        <div class="d-flex align-items-center gap-2.5">
+                    <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-3">
+                        <div class="d-flex align-items-center gap-3">
                             <span class="order-notes-icon-box">
                                 <i class="fas fa-note-sticky"></i>
                             </span>
@@ -1151,6 +1151,18 @@
                                                         </span>
                                                     @endif
                                                 </div>
+                                                @if($item->product?->tags && $item->product->tags->isNotEmpty())
+                                                    <div class="d-flex align-items-center gap-1 flex-wrap mt-1">
+                                                        @foreach($item->product->tags as $pTag)
+                                                            <span class="product-card-tag-badge" style="{{ $pTag->inline_style }} font-size: 0.64rem !important; padding: 1px 7px !important;">
+                                                                @if(!empty($pTag->icon))
+                                                                    <i class="{{ $pTag->icon }}"></i>
+                                                                @endif
+                                                                <span>{{ $pTag->name }}</span>
+                                                            </span>
+                                                        @endforeach
+                                                    </div>
+                                                @endif
                                                 @if(strtolower((string) $order->status) !== 'cancelled' && (auth()->user()?->can('manage_orders') || auth()->user()?->can('edit_orders')))
                                                     <div class="mt-1.5 d-flex align-items-center gap-1.5 flex-wrap">
                                                         <button type="button"
@@ -1303,14 +1315,14 @@
                 </div>
 
                 <!-- Mobile Items Cards (Touch-friendly) -->
-                <div class="d-block d-md-none">
+                <div class="d-flex flex-column gap-3 d-md-none">
                     @foreach($order->items as $item)
                         @php
                             $itemStoreStocks = $item->product ? $item->product->storeStocks->keyBy('store_id') : collect();
                             $hasItemStoreAllocations = $itemStoreStocks->isNotEmpty();
                         @endphp
-                        <div class="order-mobile-item-card {{ !$loop->last ? 'mb-2.5' : '' }}">
-                            <div class="d-flex align-items-start gap-2.5">
+                        <div class="order-mobile-item-card">
+                            <div class="d-flex align-items-start gap-3">
                                 <div class="order-item-thumb-box" style="width: 52px; height: 52px;">
                                     <img src="{{ $item->product_image }}"
                                          alt="{{ $item->clean_product_name }}"
@@ -1341,6 +1353,18 @@
                                             </span>
                                         @endif
                                     </div>
+                                    @if($item->product?->tags && $item->product->tags->isNotEmpty())
+                                        <div class="d-flex align-items-center gap-1 flex-wrap mt-1">
+                                            @foreach($item->product->tags as $pTag)
+                                                <span class="product-card-tag-badge" style="{{ $pTag->inline_style }} font-size: 0.62rem !important; padding: 1px 6px !important;">
+                                                    @if(!empty($pTag->icon))
+                                                        <i class="{{ $pTag->icon }}"></i>
+                                                    @endif
+                                                    <span>{{ $pTag->name }}</span>
+                                                </span>
+                                            @endforeach
+                                        </div>
+                                    @endif
                                 </div>
                             </div>
 
@@ -1554,7 +1578,7 @@
                     <span class="tax-mode-pill tax-mode-{{ $order->normalized_tax_mode }}" id="show-summary-tax-pill">{{ $order->tax_mode_label }}</span>
                 </div>
 
-                <div class="d-flex flex-column gap-2.5 tabular-nums">
+                <div class="d-flex flex-column gap-3 tabular-nums">
                     <div class="d-flex justify-content-between align-items-center text-secondary small">
                         <span>Sous-total HT</span>
                         <span class="fw-semibold text-dark">{{ currency($order->subtotal) }}</span>
@@ -1598,12 +1622,12 @@
                     @endif
 
                     <!-- Statut du Paiement -->
-                    <div class="mt-1 text-center p-2.5 rounded-pill {{ $showPayBadgeClass }} fw-semibold small">
+                    <div class="mt-1 text-center py-2 px-3 rounded-pill {{ $showPayBadgeClass }} fw-semibold small">
                         <i class="fas fa-credit-card me-1.5"></i> {{ $showPayFullText }}
                     </div>
 
                     <!-- Accès rapide Documents (Mobile & Tablette) -->
-                    <div class="d-flex d-lg-none flex-wrap gap-2 mt-1 pt-2.5 border-top">
+                    <div class="d-flex d-lg-none flex-wrap gap-2 mt-1 pt-3 border-top">
                         @if(!$order->invoice)
                             <form action="{{ route('orders.generate-invoice', $order) }}" method="POST" class="flex-fill m-0 p-0">
                                 @csrf
@@ -1649,8 +1673,8 @@
                     @endif
                 </div>
 
-                <div class="d-flex align-items-center gap-3 mb-3">
-                    <div style="width: 46px; height: 46px; border-radius: 12px; background: {{ $order->is_blacklisted ? 'linear-gradient(135deg, #fee2e2 0%, #fca5a5 100%)' : 'linear-gradient(135deg, #eff6ff 0%, #dbeafe 100%)' }}; color: {{ $order->is_blacklisted ? '#dc2626' : '#2563eb' }}; font-weight: 800; font-size: 1.15rem; display: flex; align-items: center; justify-content: center; flex-shrink: 0; border: 1.5px solid {{ $order->is_blacklisted ? '#f87171' : '#bfdbfe' }}; box-shadow: 0 2px 6px rgba(15, 23, 42, 0.08);">
+                <div class="order-client-identity-box d-flex align-items-center gap-3 mb-3">
+                    <div style="width: 48px; height: 48px; border-radius: 12px; background: {{ $order->is_blacklisted ? 'linear-gradient(135deg, #fee2e2 0%, #fca5a5 100%)' : 'linear-gradient(135deg, #eff6ff 0%, #dbeafe 100%)' }}; color: {{ $order->is_blacklisted ? '#dc2626' : '#2563eb' }}; font-weight: 800; font-size: 1.15rem; display: flex; align-items: center; justify-content: center; flex-shrink: 0; border: 1.5px solid {{ $order->is_blacklisted ? '#f87171' : '#bfdbfe' }}; box-shadow: 0 2px 6px rgba(15, 23, 42, 0.08);">
                         @if($order->is_blacklisted)
                             <i class="fas fa-ban"></i>
                         @else
@@ -1658,16 +1682,19 @@
                         @endif
                     </div>
                     <div class="min-w-0 flex-grow-1">
-                        <div class="d-flex align-items-center gap-1.5 flex-wrap">
-                            <span class="fw-bold text-dark text-truncate">{{ $order->customer_name ?: 'Client invité' }}</span>
+                        <div class="d-flex align-items-center gap-2 flex-wrap">
+                            <span class="fw-bold text-dark text-truncate" style="font-size: 1rem;">{{ $order->customer_name ?: 'Client de passage' }}</span>
                             @php $tier = $order->customer_tier; @endphp
-                            <span class="badge {{ $tier['badge_class'] }}" style="font-size: 0.7rem; padding: 2px 6px;" title="{{ $tier['description'] }}">
-                                <i class="fas {{ $tier['icon'] }} me-0.5"></i>{{ $tier['short'] }}
+                            <span class="badge {{ $tier['badge_class'] }}" style="font-size: 0.7rem; padding: 3px 8px;" title="{{ $tier['description'] }}">
+                                <i class="fas {{ $tier['icon'] }} me-1"></i>{{ $tier['short'] }}
                             </span>
                         </div>
-                        <div class="text-muted small mt-0.5">
+                        <div class="text-muted small mt-1 d-flex align-items-center justify-content-between gap-2 flex-wrap">
                             @if($order->customer_record)
-                                <span>{{ $order->customer_record->total_orders }} commande(s) &bull; {{ currency($order->customer_record->total_spent) }}</span>
+                                <span><strong class="text-dark">{{ $order->customer_record->total_orders }}</strong> commande(s) &bull; <strong class="text-dark">{{ currency($order->customer_record->total_spent) }}</strong></span>
+                                <a href="{{ route('customers.show', $order->customer_record) }}" class="badge bg-white text-primary border border-primary-subtle text-decoration-none px-2 py-1" title="Ouvrir la fiche client">
+                                    <i class="fas fa-arrow-up-right-from-square me-1"></i>Fiche client
+                                </a>
                             @else
                                 <span>Nouvelle commande enregistrée</span>
                             @endif
@@ -1675,41 +1702,83 @@
                     </div>
                 </div>
 
-                <div class="d-flex flex-column gap-2 text-secondary small">
-                    @if($order->customer_email)
-                        <div class="order-info-tile d-flex align-items-center gap-2">
-                            <i class="far fa-envelope text-primary" style="width: 16px;"></i>
-                            <a href="mailto:{{ $order->customer_email }}" class="text-decoration-none text-dark hover-danger text-truncate fw-medium">{{ $order->customer_email }}</a>
-                        </div>
-                    @endif
-
+                <div class="order-client-section-label">Coordonnées &amp; Adresse</div>
+                <div class="d-flex flex-column gap-2 text-secondary small mb-3">
                     @if($order->customer_phone)
                         <div class="order-info-tile d-flex align-items-center gap-2">
-                            <i class="fas fa-phone-alt text-primary" style="width: 16px;"></i>
-                            <a href="tel:{{ $order->customer_phone }}" class="text-decoration-none text-dark hover-danger fw-semibold">{{ $order->customer_phone }}</a>
+                            <i class="fas fa-phone-alt text-primary flex-shrink-0" style="width: 16px;"></i>
+                            <div class="min-w-0 flex-grow-1">
+                                <span class="text-muted d-block" style="font-size: 0.68rem; line-height: 1.1;">Téléphone</span>
+                                <a href="tel:{{ $order->customer_phone }}" class="text-decoration-none text-dark hover-danger fw-bold">{{ $order->customer_phone }}</a>
+                            </div>
                             @php
                                 $cleanPhone = preg_replace('/[^0-9]/', '', $order->customer_phone);
                                 if (str_starts_with($cleanPhone, '0')) {
                                     $cleanPhone = '212' . substr($cleanPhone, 1);
                                 }
                             @endphp
-                            <a href="https://wa.me/{{ $cleanPhone }}" target="_blank" class="badge bg-success-subtle text-success border border-success-subtle text-decoration-none ms-auto px-2 py-1" title="Contacter sur WhatsApp">
+                            <a href="https://wa.me/{{ $cleanPhone }}" target="_blank" class="badge bg-success-subtle text-success border border-success-subtle text-decoration-none ms-auto px-2 py-1 flex-shrink-0" title="Contacter sur WhatsApp">
                                 <i class="fab fa-whatsapp me-1"></i>WhatsApp
                             </a>
                         </div>
                     @endif
 
-                    @if($order->shipping_address)
-                        <div class="order-info-tile d-flex align-items-start gap-2">
-                            <i class="fas fa-map-marker-alt text-danger mt-1" style="width: 16px;"></i>
-                            <div>
-                                <span class="fw-semibold text-dark d-block mb-0.5">Adresse de livraison</span>
-                                {{ $order->shipping_address }}<br>
-                                {{ $order->shipping_city }} {{ $order->shipping_zip ? '(' . $order->shipping_zip . ')' : '' }}
-                                <span class="text-muted">• {{ $order->shipping_country ?: 'Maroc' }}</span>
+                    @if($order->customer_email)
+                        <div class="order-info-tile d-flex align-items-center gap-2">
+                            <i class="far fa-envelope text-primary flex-shrink-0" style="width: 16px;"></i>
+                            <div class="min-w-0 flex-grow-1">
+                                <span class="text-muted d-block" style="font-size: 0.68rem; line-height: 1.1;">Email</span>
+                                <a href="mailto:{{ $order->customer_email }}" class="text-decoration-none text-dark hover-danger text-truncate d-block fw-semibold">{{ $order->customer_email }}</a>
                             </div>
                         </div>
                     @endif
+
+                    @if(!$order->customer_phone && !$order->customer_email)
+                        <div class="order-info-tile d-flex align-items-center gap-2 text-muted fst-italic">
+                            <i class="fas fa-address-book opacity-50" style="width: 16px;"></i>
+                            <span>Aucun téléphone ni email renseigné</span>
+                        </div>
+                    @endif
+
+                    @if($order->shipping_address || $order->shipping_city)
+                        <div class="order-info-tile d-flex align-items-start gap-2">
+                            <i class="fas fa-map-marker-alt text-danger mt-1 flex-shrink-0" style="width: 16px;"></i>
+                            <div class="min-w-0 flex-grow-1">
+                                <span class="text-muted d-block mb-1" style="font-size: 0.68rem; line-height: 1.1;">Adresse de livraison</span>
+                                @if($order->shipping_address)
+                                    <div class="fw-semibold text-dark">{{ $order->shipping_address }}</div>
+                                @endif
+                                <div class="text-dark mt-1">
+                                    @if($order->shipping_city)
+                                        <span class="fw-bold">{{ $order->shipping_city }}</span>
+                                    @endif
+                                    @if($order->shipping_zip)
+                                        <span>({{ $order->shipping_zip }})</span>
+                                    @endif
+                                    <span class="text-muted">&bull; {{ $order->shipping_country ?: 'Maroc' }}</span>
+                                </div>
+                            </div>
+                        </div>
+                    @endif
+
+                    @if($order->invoice_company_name || $order->invoice_ice)
+                        <div class="order-info-tile d-flex align-items-start gap-2">
+                            <i class="fas fa-building text-indigo mt-1 flex-shrink-0" style="width: 16px; color: #4f46e5;"></i>
+                            <div class="min-w-0 flex-grow-1">
+                                <span class="text-muted d-block mb-1" style="font-size: 0.68rem; line-height: 1.1;">Facturation Société</span>
+                                @if($order->invoice_company_name)
+                                    <div class="fw-bold text-dark">{{ $order->invoice_company_name }}</div>
+                                @endif
+                                @if($order->invoice_ice)
+                                    <div class="text-muted font-monospace" style="font-size: 0.74rem;">ICE : <strong class="text-dark">{{ $order->invoice_ice }}</strong></div>
+                                @endif
+                            </div>
+                        </div>
+                    @endif
+                </div>
+
+                <div class="order-client-section-label pt-2 border-top">Suivi &amp; Traitement</div>
+                <div class="d-flex flex-column gap-2 text-secondary small">
 
                     @php
                         $tileDeliveryColor = match ($order->effective_delivery_type) {
@@ -1796,7 +1865,7 @@
                     </h2>
                 </div>
 
-                <div class="d-flex flex-column gap-2.5 small">
+                <div class="d-flex flex-column gap-3 small">
                     <div class="d-flex justify-content-between align-items-center">
                         <span class="text-muted">Mode :</span>
                         @php
@@ -1954,7 +2023,7 @@
         <div class="modal-dialog modal-dialog-centered">
             <div class="modal-content border-0 shadow-lg" style="border-radius: 16px;">
                 <div class="modal-header border-bottom px-4 pt-4 pb-3" style="background: #fef2f2; border-top-left-radius: 16px; border-top-right-radius: 16px;">
-                    <div class="d-flex align-items-center gap-2.5">
+                    <div class="d-flex align-items-center gap-3">
                         <div style="width: 38px; height: 38px; border-radius: 10px; background: #fee2e2; color: #dc2626; display: flex; align-items: center; justify-content: center; font-size: 1.1rem; border: 1px solid #fecaca;">
                             <i class="fas fa-ban"></i>
                         </div>
@@ -2004,8 +2073,8 @@
     <div class="modal fade" id="replaceOrderItemModal" tabindex="-1" aria-labelledby="replaceOrderItemModalLabel" aria-hidden="true">
         <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable modal-fullscreen-sm-down">
             <div class="modal-content border-0 shadow-lg" style="border-radius: 16px;">
-                <div class="modal-header border-bottom px-4 pt-3.5 pb-3" style="background: #eff6ff; border-top-left-radius: 16px; border-top-right-radius: 16px;">
-                    <div class="d-flex align-items-center gap-2.5">
+                <div class="modal-header border-bottom px-4 pt-4 pb-3" style="background: #eff6ff; border-top-left-radius: 16px; border-top-right-radius: 16px;">
+                    <div class="d-flex align-items-center gap-3">
                         <div style="width: 38px; height: 38px; border-radius: 10px; background: #dbeafe; color: #1d4ed8; display: flex; align-items: center; justify-content: center; font-size: 1rem; border: 1px solid #bfdbfe;">
                             <i class="fas fa-right-left"></i>
                         </div>
@@ -2050,8 +2119,8 @@
 
                     <!-- Configuration du produit sélectionné -->
                     <div id="replaceSelectedConfig" class="d-none border rounded-3 p-3" style="background: #f8fafc;">
-                        <div class="d-flex align-items-center justify-content-between gap-2 pb-2.5 mb-3 border-bottom">
-                            <div class="d-flex align-items-center gap-2.5 min-w-0">
+                        <div class="d-flex align-items-center justify-content-between gap-2 pb-3 mb-3 border-bottom">
+                            <div class="d-flex align-items-center gap-3 min-w-0">
                                 <img id="replaceNewImg" src="{{ asset('images/camera/cat_cameras.jpg') }}" alt="" style="width: 44px; height: 44px; object-fit: contain; border-radius: 8px; background: #fff; border: 1px solid #e2e8f0; padding: 2px; flex-shrink: 0;">
                                 <div class="min-w-0">
                                     <div class="fw-bold text-dark text-truncate" id="replaceNewName">—</div>
@@ -2109,12 +2178,12 @@
                         </div>
 
                         @if($order->stock_deducted)
-                            <div class="alert alert-info border-0 rounded-3 py-2 px-3 small mt-2.5 mb-0">
+                            <div class="alert alert-info border-0 rounded-3 py-2 px-3 small mt-3 mb-0">
                                 <i class="fas fa-boxes-stacked me-1"></i>
                                 Le stock déjà déduit de l'ancien produit sera automatiquement restitué, puis le nouveau produit sera prélevé depuis le dépôt choisi.
                             </div>
                         @else
-                            <div class="alert alert-secondary border-0 rounded-3 py-2 px-3 small mt-2.5 mb-0">
+                            <div class="alert alert-secondary border-0 rounded-3 py-2 px-3 small mt-3 mb-0">
                                 <i class="fas fa-clock me-1"></i>
                                 Le stock n'a pas encore été déduit sur cette commande ; il sera prélevé automatiquement lors du passage à <strong>Livrée</strong>.
                             </div>
@@ -3402,12 +3471,12 @@ function renderReplacementResults(products) {
         const isOut = p.track_inventory && !p.force_in_stock && p.stock <= 0;
         return `
             <button type="button"
-                    class="w-100 text-start border-0 border-bottom bg-white p-2.5 d-flex align-items-center justify-content-between gap-2.5 replace-product-option"
+                    class="w-100 text-start border-0 border-bottom bg-white p-3 d-flex align-items-center justify-content-between gap-3 replace-product-option"
                     style="cursor:pointer; transition: background 0.12s;"
                     onmouseover="this.style.background='#f8fafc'"
                     onmouseout="this.style.background='#ffffff'"
                     onclick="selectReplacementProductByIndex(${idx})">
-                <div class="d-flex align-items-center gap-2.5 min-w-0 flex-grow-1">
+                <div class="d-flex align-items-center gap-3 min-w-0 flex-grow-1">
                     <img src="${escapeReplaceHtml(p.image || ORDER_REPLACE_CTX.fallbackImg)}" alt="" style="width:40px;height:40px;object-fit:contain;border-radius:8px;background:#fff;border:1px solid #e2e8f0;padding:2px;flex-shrink:0;" onerror="this.onerror=null;this.src='${escapeReplaceHtml(ORDER_REPLACE_CTX.fallbackImg)}';">
                     <div class="min-w-0 flex-grow-1">
                         <div class="fw-bold text-dark text-truncate small">${escapeReplaceHtml(p.name)}${p.has_variants ? ' <span class="badge bg-info-subtle text-info-emphasis border border-info-subtle" style="font-size:0.62rem;">Variantes</span>' : ''}</div>

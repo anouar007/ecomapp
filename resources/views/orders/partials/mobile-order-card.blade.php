@@ -351,14 +351,23 @@
                     <i class="fas {{ $tier['icon'] }} me-0.5"></i>{{ $tier['short'] }}
                 </span>
             </div>
-            <div class="mobile-order-cust-sub text-truncate d-flex align-items-center gap-2">
-                <span>
-                    <i class="fas fa-{{ $order->customer_phone ? 'phone' : 'envelope' }} me-1 opacity-75"></i>{{ $order->customer_phone ?: ($order->customer_email ?: 'Aucun contact') }}
-                </span>
-                @if($order->shipping_city)
-                    <span class="text-muted opacity-75">
-                        <i class="fas fa-map-marker-alt text-danger me-0.5"></i>{{ $order->shipping_city }}
+            <div class="mobile-order-cust-sub d-flex align-items-center flex-wrap gap-2 mt-1">
+                @if($order->customer_phone)
+                    <span class="fw-semibold text-dark">
+                        <i class="fas fa-phone-alt text-primary me-1"></i>{{ $order->customer_phone }}
                     </span>
+                @endif
+                @if($order->shipping_city)
+                    <span class="text-secondary">
+                        <i class="fas fa-map-marker-alt text-danger me-1"></i>{{ $order->shipping_city }}
+                    </span>
+                @endif
+                @if($order->customer_email)
+                    <span class="text-truncate" style="max-width: 190px;">
+                        <i class="far fa-envelope me-1 opacity-75"></i>{{ $order->customer_email }}
+                    </span>
+                @elseif(!$order->customer_phone && !$order->shipping_city)
+                    <span class="fst-italic">Aucun contact</span>
                 @endif
             </div>
         </div>
@@ -426,6 +435,18 @@
                         </span>
                     @endif
                 </div>
+                @if($firstItem->product?->tags && $firstItem->product->tags->isNotEmpty())
+                    <div class="d-flex align-items-center gap-1 flex-wrap mt-1">
+                        @foreach($firstItem->product->tags as $pTag)
+                            <span class="product-card-tag-badge" style="{{ $pTag->inline_style }} font-size: 0.62rem !important; padding: 1px 6px !important;">
+                                @if(!empty($pTag->icon))
+                                    <i class="{{ $pTag->icon }}"></i>
+                                @endif
+                                <span>{{ $pTag->name }}</span>
+                            </span>
+                        @endforeach
+                    </div>
+                @endif
                 @if($mobStores->isNotEmpty() || $mobUnassigned)
                     <div class="mobile-order-item-depot">
                         @foreach($mobStores as $mst)

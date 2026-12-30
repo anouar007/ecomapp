@@ -728,8 +728,8 @@
         $retourPct = $totalOrdersCount > 0 ? round((($stats['retour'] ?? 0) / $totalOrdersCount) * 100, 1) : 0;
     @endphp
 
-    <!-- 9 Delivery Status Cards (3 per row on Mobile & Desktop) -->
-    <div class="row row-cols-2 row-cols-md-3 row-cols-xl-5 g-2 g-md-2.5 mb-3 orders-kpi-grid">
+    <!-- Delivery Status Cards -->
+    <div class="row row-cols-2 row-cols-md-3 row-cols-xl-6 g-2.5 mb-4 orders-kpi-grid">
         <!-- 0. Toutes les commandes (All orders) -->
         <div class="col mb-2">
             <a href="{{ route($indexRoute, request()->except(['status', 'page'])) }}" 
@@ -1807,8 +1807,24 @@
                                             <i class="fas {{ $tier['icon'] }} me-0.5"></i>{{ $tier['short'] }}
                                         </span>
                                     </div>
-                                    <div class="text-muted small d-flex align-items-center gap-2">
-                                        <span class="text-truncate" style="max-width: 190px;">{{ $order->customer_email ?: ($order->customer_phone ?: 'Aucun contact') }}</span>
+                                    <div class="text-muted small d-flex align-items-center gap-2 flex-wrap mt-1">
+                                        @if($order->customer_phone)
+                                            <a href="tel:{{ $order->customer_phone }}" class="text-dark fw-semibold text-decoration-none" title="Appeler {{ $order->customer_phone }}">
+                                                <i class="fas fa-phone-alt text-primary me-1" style="font-size: 10px;"></i>{{ $order->customer_phone }}
+                                            </a>
+                                        @endif
+                                        @if($order->shipping_city)
+                                            <span class="text-muted" style="font-size: 0.76rem;">
+                                                <i class="fas fa-map-marker-alt text-danger me-1" style="font-size: 10px;"></i>{{ $order->shipping_city }}
+                                            </span>
+                                        @endif
+                                        @if($order->customer_email)
+                                            <span class="text-truncate text-muted" style="max-width: 185px; font-size: 0.76rem;" title="{{ $order->customer_email }}">
+                                                <i class="far fa-envelope me-1" style="font-size: 10px;"></i>{{ $order->customer_email }}
+                                            </span>
+                                        @elseif(!$order->customer_phone && !$order->shipping_city)
+                                            <span class="fst-italic">Aucun contact</span>
+                                        @endif
                                         @if($order->customer_record)
                                             <a href="{{ route('customers.show', $order->customer_record) }}" class="text-primary text-decoration-none" title="Consulter la fiche client et ses statistiques">
                                                 <i class="fas fa-arrow-up-right-from-square" style="font-size: 10px;"></i>
@@ -1860,6 +1876,18 @@
                                                 <span class="badge order-multi-items-gold-badge px-1.5 py-0 ms-1" style="font-size: 0.64rem;">{{ $orderTotalQty }} art.</span>
                                             @endif
                                         </div>
+                                        @if($firstItem->product?->tags && $firstItem->product->tags->isNotEmpty())
+                                            <div class="d-flex align-items-center gap-1 flex-wrap mt-1">
+                                                @foreach($firstItem->product->tags as $pTag)
+                                                    <span class="product-card-tag-badge" style="{{ $pTag->inline_style }} font-size: 0.60rem !important; padding: 1px 6px !important;">
+                                                        @if(!empty($pTag->icon))
+                                                            <i class="{{ $pTag->icon }}"></i>
+                                                        @endif
+                                                        <span>{{ $pTag->name }}</span>
+                                                    </span>
+                                                @endforeach
+                                            </div>
+                                        @endif
                                         @php
                                             $orderStoreBadges = $order->items->pluck('store')->filter()->unique('id');
                                             $hasUnassignedItem = $order->items->whereNull('store_id')->isNotEmpty();

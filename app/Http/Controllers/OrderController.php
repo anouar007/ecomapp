@@ -89,6 +89,7 @@ class OrderController extends Controller
             'editedByUser',
             'items.product.images',
             'items.product.primaryImage',
+            'items.product.tags',
             'items.variant',
             'items.store',
             'invoice',
@@ -739,6 +740,7 @@ class OrderController extends Controller
         $order->load([
             'items.product.images',
             'items.product.primaryImage',
+            'items.product.tags',
             'items.product.storeStocks.store',
             'items.variant',
             'items.store',
@@ -1072,6 +1074,7 @@ class OrderController extends Controller
         $order->load([
             'items.product.images',
             'items.product.primaryImage',
+            'items.product.tags',
             'items.product.variants',
             'items.product.storeStocks.store',
             'items.variant',
