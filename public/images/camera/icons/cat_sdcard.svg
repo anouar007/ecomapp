@@ -1,8 +1,22 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="48" height="48" fill="#111111">
-  <path d="M12 8c0-2.2 1.8-4 4-4h28l12 12v40c0 2.2-1.8 4-4 4H16c-2.2 0-4-1.8-4-4V8z"/>
-  <rect x="18" y="8" width="5" height="12" rx="1.5" fill="#ffffff"/>
-  <rect x="26" y="8" width="5" height="12" rx="1.5" fill="#ffffff"/>
-  <rect x="34" y="8" width="5" height="12" rx="1.5" fill="#ffffff"/>
-  <rect x="42" y="16" width="5" height="8" rx="1.5" fill="#ffffff"/>
-  <rect x="8" y="22" width="4" height="8" rx="1" fill="#111111"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" fill="none">
+  <defs>
+    <linearGradient id="bgGrad" x1="0" y1="0" x2="200" y2="200" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="100%" stop-color="#F1F5F9"/>
+    </linearGradient>
+    <linearGradient id="copperGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#F97316"/>
+      <stop offset="100%" stop-color="#E85A1B"/>
+    </linearGradient>
+  </defs>
+  <rect x="6" y="6" width="188" height="188" rx="40" fill="url(#bgGrad)" stroke="#E2E8F0" stroke-width="2.5"/>
+  
+  <path d="M62 44H118L142 68V154C142 158 139 160 134 160H62C57 160 54 157 54 152V52C54 47 57 44 62 44Z" fill="#0F172A"/>
+  <rect x="68" y="56" width="8" height="20" rx="2" fill="#E85A1B"/>
+  <rect x="82" y="56" width="8" height="20" rx="2" fill="#E85A1B"/>
+  <rect x="96" y="56" width="8" height="20" rx="2" fill="#E85A1B"/>
+  <rect x="110" y="56" width="8" height="20" rx="2" fill="#E85A1B"/>
+  <rect x="68" y="96" width="60" height="46" rx="8" fill="#1E293B" stroke="#E85A1B" stroke-width="2.5"/>
+  <path d="M80 116H116M80 128H104" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round"/>
+
 </svg>

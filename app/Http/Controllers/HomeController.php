@@ -36,6 +36,8 @@ class HomeController extends Controller
         $defaultIcons = [
             'camera' => asset('images/camera/icons/cat_camera.svg'),
             'objectifs' => asset('images/camera/icons/cat_lens.svg'),
+            'lenses' => asset('images/camera/icons/cat_lenses_pro.svg'),
+            'gear' => asset('images/camera/icons/cat_gear.svg'),
             'carte-memoire-lecteur' => asset('images/camera/icons/cat_sdcard.svg'),
             'accessoires' => asset('images/camera/icons/cat_accessories.svg'),
             'materiel-de-podcast' => asset('images/camera/icons/cat_podcast.svg'),

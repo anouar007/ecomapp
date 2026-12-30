@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" fill="none">
+  <defs>
+    <linearGradient id="bgGrad" x1="0" y1="0" x2="200" y2="200" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="100%" stop-color="#F1F5F9"/>
+    </linearGradient>
+    <linearGradient id="copperGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#F97316"/>
+      <stop offset="100%" stop-color="#E85A1B"/>
+    </linearGradient>
+  </defs>
+  <rect x="6" y="6" width="188" height="188" rx="40" fill="url(#bgGrad)" stroke="#E2E8F0" stroke-width="2.5"/>
+  
+  <rect x="85" y="42" width="30" height="66" rx="15" fill="#0F172A"/>
+  <path d="M92 58H108M92 70H108M92 82H108" stroke="#E85A1B" stroke-width="3.5" stroke-linecap="round"/>
+  <path d="M68 88C68 106 82 120 100 120C118 120 132 106 132 88" stroke="#0F172A" stroke-width="6" stroke-linecap="round"/>
+  <line x1="100" y1="120" x2="100" y2="148" stroke="#0F172A" stroke-width="6" stroke-linecap="round"/>
+  <line x1="76" y1="148" x2="124" y2="148" stroke="#0F172A" stroke-width="6" stroke-linecap="round"/>
+  <path d="M52 72C46 82 46 96 52 106M148 72C154 82 154 96 148 106" stroke="#E85A1B" stroke-width="4" stroke-linecap="round"/>
+
+</svg>
