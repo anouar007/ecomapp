@@ -103,7 +103,7 @@ if (!function_exists('resolve_setting_asset_url')) {
         if (file_exists(public_path($clean))) {
             return asset($clean);
         }
-        return asset('storage/' . $clean);
+        return null;
     }
 }
 
@@ -117,14 +117,14 @@ if (!function_exists('app_logo_url')) {
      */
     function app_logo_url()
     {
-        $appLogo = setting('app_logo');
-        if ($appLogo) {
-            return resolve_setting_asset_url($appLogo);
-        }
-
-        $companyLogo = setting('company_logo');
-        if ($companyLogo) {
-            return resolve_setting_asset_url($companyLogo);
+        foreach (['app_logo', 'company_logo'] as $key) {
+            $val = setting($key);
+            if ($val) {
+                $resolved = resolve_setting_asset_url($val);
+                if ($resolved) {
+                    return $resolved;
+                }
+            }
         }
 
         if (file_exists(public_path('images/camera/logo.png'))) {
@@ -168,6 +168,10 @@ if (!function_exists('site_logo_url')) {
                     return $resolved;
                 }
             }
+        }
+
+        if ($slot === 'favicon' && file_exists(public_path('images/camera/cameralik-favicon.svg'))) {
+            return asset('images/camera/cameralik-favicon.svg');
         }
 
         return app_logo_url();

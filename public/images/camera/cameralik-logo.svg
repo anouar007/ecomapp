@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 260 64" fill="none">
+  <rect x="2" y="8" width="48" height="48" rx="12" fill="#0B0F19"/>
+  <path d="M14 27V18H23" stroke="#FFFFFF" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M38 37V46H29" stroke="#FFFFFF" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="26" cy="32" r="7" fill="#E85A1B"/>
+  <text x="64" y="37" fill="#0F172A" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="27" font-weight="800" letter-spacing="-0.6">camera<tspan fill="#E85A1B">lik</tspan></text>
+  <text x="65" y="52" fill="#64748B" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="9.5" font-weight="700" letter-spacing="1.6">PHOTO · VIDÉO · MAROC</text>
+</svg>

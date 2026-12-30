@@ -31,8 +31,8 @@
         <div class="auth-card">
             <div class="auth-header">
                 <div class="auth-logo">
-                    <a href="{{ url('/') }}" title="{{ setting('app_name', 'cameralik') }}">
-                        <img src="{{ site_logo_url('admin') }}" alt="{{ setting('app_name', 'cameralik') }}">
+                    <a href="{{ url('/') }}" title="{{ setting('app_name', 'cameralik') }}" style="text-decoration: none; display: inline-flex; justify-content: center;">
+                        @include('frontend.partials.logo', ['size' => 40])
                     </a>
                 </div>
                 <h1 class="auth-title">{{ __('Welcome Back') }}</h1>
