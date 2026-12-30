@@ -81,7 +81,7 @@ class ProductController extends Controller
             'stock' => ['required', 'integer', 'min:0'],
             'min_stock' => ['required', 'integer', 'min:0'],
             'category_id' => ['nullable', 'exists:categories,id'],
-            'images.*' => ['nullable', 'image', 'max:10240'],
+            'images.*' => ['nullable', 'image'],
             'status' => ['required', 'in:active,inactive'],
             'variants' => ['nullable', 'array'],
             'variants.*.size' => ['nullable', 'string', 'max:255'],
@@ -91,7 +91,7 @@ class ProductController extends Controller
             'variants.*.price' => ['nullable', 'numeric', 'min:0'],
             'variants.*.sale_price' => ['nullable', 'numeric', 'min:0'],
             'variants.*.stock' => ['required_with:variants', 'integer', 'min:0'],
-            'variants.*.color_image' => ['nullable', 'image', 'max:10240'],
+            'variants.*.color_image' => ['nullable', 'image'],
             'variants.*.style_key' => ['nullable', 'string', 'max:255'],
         ]);
 
@@ -116,7 +116,7 @@ class ProductController extends Controller
             // Handle multiple image uploads
             if ($request->hasFile('images')) {
                 foreach ($request->file('images') as $index => $image) {
-                    $path = $image->store('products', 'public');
+                    $path = $this->storeOptimizedImage($image, 'products');
                     ProductImage::create([
                         'product_id' => $product->id,
                         'image_path' => $path,
@@ -138,7 +138,7 @@ class ProductController extends Controller
                     $variantFiles = $request->file('variants');
                     if (isset($variantFiles[$index]['color_image'])) {
                         $imageFile = $variantFiles[$index]['color_image'];
-                        $path = $imageFile->store('product_variants', 'public');
+                        $path = $this->storeOptimizedImage($imageFile, 'product_variants');
                         if ($path) {
                             $variantData['color_image'] = $path;
                         } else {
@@ -211,7 +211,7 @@ class ProductController extends Controller
             'stock' => ['required', 'integer', 'min:0'],
             'min_stock' => ['required', 'integer', 'min:0'],
             'category_id' => ['nullable', 'exists:categories,id'],
-            'images.*' => ['nullable', 'image', 'max:10240'],
+            'images.*' => ['nullable', 'image'],
             'status' => ['required', 'in:active,inactive'],
             'remove_images' => ['nullable', 'array'],
             'remove_images.*' => ['exists:product_images,id'],
@@ -224,7 +224,7 @@ class ProductController extends Controller
             'variants.*.price' => ['nullable', 'numeric', 'min:0'],
             'variants.*.sale_price' => ['nullable', 'numeric', 'min:0'],
             'variants.*.stock' => ['required_with:variants', 'integer', 'min:0'],
-            'variants.*.color_image' => ['nullable', 'image', 'max:10240'],
+            'variants.*.color_image' => ['nullable', 'image'],
             'variants.*.style_key' => ['nullable', 'string', 'max:255'],
             'variants.*.remove_image' => ['nullable', 'boolean'],
         ]);
@@ -260,7 +260,7 @@ class ProductController extends Controller
             if ($request->hasFile('images')) {
                 $currentMaxOrder = $product->images()->max('sort_order') ?? -1;
                 foreach ($request->file('images') as $index => $image) {
-                    $path = $image->store('products', 'public');
+                    $path = $this->storeOptimizedImage($image, 'products');
                     ProductImage::create([
                         'product_id' => $product->id,
                         'image_path' => $path,
@@ -289,7 +289,7 @@ class ProductController extends Controller
                     $variantFiles = $request->file('variants');
                     if (isset($variantFiles[$index]['color_image'])) {
                         $imageFile = $variantFiles[$index]['color_image'];
-                        $path = $imageFile->store('product_variants', 'public');
+                        $path = $this->storeOptimizedImage($imageFile, 'product_variants');
                         if ($path) {
                             $variantData['color_image'] = $path;
                         } else {
@@ -516,5 +516,13 @@ class ProductController extends Controller
                 'message' => 'An error occurred: ' . $e->getMessage()
             ], 500);
         }
+    }
+
+    /**
+     * Store uploaded image in original quality.
+     */
+    private function storeOptimizedImage($file, string $directory = 'products'): string
+    {
+        return $file->store($directory, 'public');
     }
 }

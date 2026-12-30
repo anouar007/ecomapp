@@ -519,7 +519,6 @@ function markImageForRemoval(imageId, button) {
 function handleNewImages(event) {
     const container = document.getElementById('imagePreviewContainer');
     const files = Array.from(event.target.files);
-    const maxSize = 10 * 1024 * 1024; // 10MB
     
     let validFiles = [];
     let errorMessages = [];
@@ -527,8 +526,6 @@ function handleNewImages(event) {
     files.forEach(file => {
         if (!file.type.match('image.*')) {
             errorMessages.push(`- ${file.name}: {{ __('Not a valid image file.') }}`);
-        } else if (file.size > maxSize) {
-            errorMessages.push(`- ${file.name}: {{ __('The image is too large. Max size is 10MB.') }}`);
         } else {
             validFiles.push(file);
         }
@@ -661,14 +658,7 @@ function removeVariationRow(btn) {
 }
 
 function previewVariantImage(input, index) {
-    const maxSize = 10 * 1024 * 1024; // 10MB
     if (input.files && input.files[0]) {
-        if (input.files[0].size > maxSize) {
-            showError("{{ __('Error') }}", "{{ __('The image is too large. Max size is 10MB.') }}");
-            input.value = ''; // Reset input
-            return;
-        }
-
         // Type Check
         if (!input.files[0].type.match('image.*')) {
             showError("{{ __('Error') }}", "{{ __('Please select a valid image file.') }}");
@@ -718,24 +708,7 @@ document.getElementById('productForm')?.addEventListener('submit', function(e) {
             hasError = true;
             errorMessage += `\n- ${'{{ __("Variant") }}'} ${i+1}: ${'{{ __("Stock cannot be negative") }}'}`;
         }
-
-        // Final File Size Check (double-check before submit)
-        if (fileInput && fileInput.files[0] && fileInput.files[0].size > 10 * 1024 * 1024) {
-            hasError = true;
-            errorMessage += `\n- ${'{{ __("Variant") }}'} ${i+1}: ${'{{ __("Image exceeds 10MB limit") }}'}`;
-        }
     });
-
-    // Check main product images
-    const mainImagesInput = document.getElementById('images');
-    if (mainImagesInput && mainImagesInput.files.length > 0) {
-        Array.from(mainImagesInput.files).forEach((file, idx) => {
-            if (file.size > 10 * 1024 * 1024) {
-                hasError = true;
-                errorMessage += `\n- {{ __('Main Product Image') }} ${file.name}: {{ __('Image exceeds 10MB limit') }}`;
-            }
-        });
-    }
 
     if (hasError) {
         e.preventDefault();
