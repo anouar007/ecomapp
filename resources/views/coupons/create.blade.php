@@ -4,7 +4,42 @@
 
 @push('styles')
 <style>
-/* Custom styling for searchable picker lists */
+/* Custom styling for searchable picker lists & form polish */
+.coupon-form-shell .brand-card {
+    border-radius: 16px;
+    border: 1px solid #e2e8f0;
+    box-shadow: 0 2px 12px rgba(15, 23, 42, 0.03);
+    overflow: hidden;
+}
+.coupon-form-shell .brand-card-header {
+    padding: 1rem 1.5rem;
+    background: #ffffff;
+    border-bottom: 1px solid #f1f5f9;
+}
+.coupon-form-shell .brand-card-body {
+    padding: 1.5rem !important;
+}
+.coupon-form-shell .form-label {
+    margin-bottom: 0.45rem;
+    letter-spacing: 0.04em;
+}
+.coupon-form-shell .form-control:not(textarea),
+.coupon-form-shell .form-select,
+.coupon-form-shell .input-group .btn,
+.coupon-form-shell .input-group-text {
+    min-height: 40px;
+}
+.coupon-form-shell .form-text {
+    margin-top: 0.35rem;
+    font-size: 0.76rem;
+    color: #64748b;
+}
+@media (min-width: 992px) {
+    .coupon-sticky-sidebar {
+        position: sticky;
+        top: 84px;
+    }
+}
 .picker-search-box {
     position: relative;
 }
@@ -17,15 +52,16 @@
     border: none;
     color: #94a3b8;
     cursor: pointer;
-    font-size: 0.85rem;
-    padding: 0;
+    font-size: 0.95rem;
+    padding: 2px 6px;
+    z-index: 5;
     display: none;
 }
 .picker-search-box .picker-clear-btn:hover {
     color: #0f172a;
 }
 .picker-checklist-container {
-    max-height: 290px;
+    max-height: 310px;
     overflow-y: auto;
     border: 1px solid #e2e8f0;
     border-radius: 12px;
@@ -43,8 +79,8 @@
 .picker-item-row {
     display: flex;
     align-items: center;
-    gap: 12px;
-    padding: 10px 14px;
+    gap: 14px;
+    padding: 12px 16px;
     border-bottom: 1px solid #f1f5f9;
     cursor: pointer;
     transition: background 0.15s ease;
@@ -60,25 +96,26 @@
     background: #f0fdf4;
 }
 .picker-item-thumb {
-    width: 38px;
-    height: 38px;
-    border-radius: 8px;
-    object-fit: cover;
-    background: #f1f5f9;
+    width: 42px;
+    height: 42px;
+    border-radius: 10px;
+    object-fit: contain;
+    background: #ffffff;
+    padding: 2px;
     border: 1px solid #e2e8f0;
     flex-shrink: 0;
 }
 .picker-chips-wrapper {
     display: flex;
     flex-wrap: wrap;
-    gap: 6px;
-    max-height: 120px;
+    gap: 8px;
+    max-height: 128px;
     overflow-y: auto;
-    padding: 8px 10px;
+    padding: 10px 12px;
     background: #f8fafc;
     border: 1px solid #e2e8f0;
-    border-radius: 10px;
-    margin-bottom: 10px;
+    border-radius: 12px;
+    margin-bottom: 12px;
 }
 .picker-chip {
     display: inline-flex;
@@ -180,7 +217,7 @@
 </div>
 @endif
 
-<form action="{{ route('coupons.store') }}" method="POST" id="couponForm">
+<form action="{{ route('coupons.store') }}" method="POST" id="couponForm" class="coupon-form-shell">
     @csrf
     
     <div class="row g-4">
@@ -305,22 +342,42 @@
                         <!-- Chips / Badges des Produits Sélectionnés -->
                         <div id="selectedProductsChips" class="picker-chips-wrapper d-none"></div>
 
-                        <!-- Barre de Recherche Produit (Nom ou SKU) -->
-                        <div class="picker-search-box mb-2">
-                            <div class="input-group">
-                                <span class="input-group-text bg-white border-end-0">
-                                    <i class="fas fa-search text-muted"></i>
-                                </span>
-                                <input type="text" id="productSearchInput" class="form-control border-start-0 ps-1" placeholder="{{ __('Tapez un nom de produit ou code SKU (ex: Sony, A7, FX3, 24-70, SKU-001)...') }}" autocomplete="off">
-                                <button type="button" class="btn btn-outline-secondary btn-sm" id="btnProductSelectAllVisible" title="{{ __('Sélectionner les résultats visibles') }}">
-                                    <i class="fas fa-check-double me-1"></i> {{ __('Cocher visibles') }}
-                                </button>
+                        <!-- Barre de Recherche Produit (Nom ou SKU) + Filtre par Tag -->
+                        <div class="row g-2 align-items-center mb-2.5">
+                            <div class="col-12 col-md-7">
+                                <div class="picker-search-box">
+                                    <div class="input-group">
+                                        <span class="input-group-text bg-white border-end-0">
+                                            <i class="fas fa-search text-muted"></i>
+                                        </span>
+                                        <input type="text" id="productSearchInput" class="form-control border-start-0 ps-1 pe-4" placeholder="{{ __('Nom du produit ou SKU (ex: Sony, A7, FX3)...') }}" autocomplete="off">
+                                    </div>
+                                    <button type="button" class="picker-clear-btn" id="btnProductSearchClear" title="Effacer">&times;</button>
+                                </div>
                             </div>
-                            <button type="button" class="picker-clear-btn" id="btnProductSearchClear">&times;</button>
+                            <div class="col-12 col-md-5">
+                                <div class="input-group">
+                                    <span class="input-group-text bg-white border-end-0">
+                                        <i class="fas fa-tag text-primary"></i>
+                                    </span>
+                                    <select id="productTagFilter" class="form-select border-start-0 ps-1" aria-label="{{ __('Filtrer par tag') }}">
+                                        <option value="">{{ __('Tous les produits') }}</option>
+                                        <option value="has_any_tag">{{ __('🏷️ Avec un tag uniquement') }}</option>
+                                        @foreach(($productTags ?? []) as $tag)
+                                            <option value="{{ $tag->id }}">{{ $tag->name }}</option>
+                                        @endforeach
+                                    </select>
+                                </div>
+                            </div>
                         </div>
-                        <div class="d-flex justify-content-between align-items-center mb-2 px-1">
+                        <div class="d-flex justify-content-between align-items-center mb-2.5 px-1 flex-wrap gap-2">
                             <span class="text-muted small" id="productSearchResultsCount">{{ count($products) }} {{ __('produits disponibles') }}</span>
-                            <span class="text-muted small"><i class="fas fa-info-circle me-1"></i>{{ __('Cliquez sur une ligne pour cocher/décocher') }}</span>
+                            <div class="d-flex align-items-center gap-2">
+                                <button type="button" class="btn btn-sm btn-primary rounded-pill px-2.5 py-0.5 fw-semibold" id="btnProductSelectAllFiltered" style="font-size: 0.74rem;">
+                                    <i class="fas fa-check-double me-1"></i><span>{{ __('Tout sélectionner') }} ({{ count($products) }})</span>
+                                </button>
+                                <span class="text-muted small d-none d-sm-inline"><i class="fas fa-info-circle me-1"></i>{{ __('Cliquez sur une ligne pour cocher/décocher') }}</span>
+                            </div>
                         </div>
 
                         <!-- Liste à Cocher Produits (Scrollable) -->
@@ -338,14 +395,18 @@
                                      data-id="{{ $prod->id }}"
                                      data-name="{{ strtolower($prod->name) }}"
                                      data-sku="{{ strtolower($prodSku) }}"
+                                     data-tag-ids="{{ $prod->tags->pluck('id')->implode(',') }}"
                                      data-price="{{ $prod->active_price }}">
                                     <input type="checkbox" name="applicable_ids[]" value="{{ $prod->id }}" class="form-check-input product-checkbox" {{ $isChecked ? 'checked' : '' }} disabled>
                                     <img src="{{ $prodImg }}" alt="{{ $prod->name }}" class="picker-item-thumb" onerror="this.onerror=null; this.src='{{ asset('images/camera/cat_cameras.jpg') }}';">
                                     <div class="flex-grow-1 min-w-0">
                                         <div class="fw-semibold text-dark text-truncate product-name-label" style="font-size: 0.88rem;">{{ $prod->name }}</div>
-                                        <div class="d-flex align-items-center gap-2 mt-0.5">
+                                        <div class="d-flex align-items-center gap-2 mt-0.5 flex-wrap">
                                             <span class="badge bg-light text-muted border font-monospace" style="font-size: 0.68rem;">SKU: {{ $prodSku }}</span>
                                             <span class="fw-bold text-dark small">{{ currency($prod->active_price) }}</span>
+                                            @foreach($prod->tags as $pt)
+                                                <span class="badge bg-primary-subtle text-primary border border-primary-subtle" style="font-size: 0.65rem;"><i class="fas fa-tag me-0.5"></i>{{ $pt->name }}</span>
+                                            @endforeach
                                         </div>
                                     </div>
                                 </div>
@@ -596,6 +657,7 @@
 
         <!-- Sidebar Column (Right) -->
         <div class="col-12 col-lg-4">
+            <div class="coupon-sticky-sidebar">
             <!-- Statut & Publication -->
             <div class="brand-card mb-4">
                 <div class="brand-card-header">
@@ -642,6 +704,7 @@
                         </div>
                     </div>
                 </div>
+            </div>
             </div>
         </div>
     </div>
@@ -853,9 +916,11 @@ document.addEventListener('DOMContentLoaded', function() {
         });
     }
 
-    // Real-time Search by Name and SKU
+    // Real-time Search by Name, SKU and Tag Filter
+    const productTagFilter = document.getElementById('productTagFilter');
     function filterProducts() {
         const query = (productSearchInput.value || '').trim().toLowerCase();
+        const selectedTag = productTagFilter ? (productTagFilter.value || '') : '';
         let visibleCount = 0;
 
         if (productClearBtn) {
@@ -865,9 +930,15 @@ document.addEventListener('DOMContentLoaded', function() {
         productRows.forEach(row => {
             const name = row.getAttribute('data-name') || '';
             const sku = row.getAttribute('data-sku') || '';
-            const isMatch = name.includes(query) || sku.includes(query);
+            const rawTags = row.getAttribute('data-tag-ids') || '';
+            const tagIds = rawTags ? rawTags.split(',').filter(Boolean) : [];
 
-            if (isMatch) {
+            const matchesQuery = !query || name.includes(query) || sku.includes(query);
+            const matchesTag = !selectedTag
+                ? true
+                : (selectedTag === 'has_any_tag' ? tagIds.length > 0 : tagIds.includes(selectedTag));
+
+            if (matchesQuery && matchesTag) {
                 row.style.display = 'flex';
                 visibleCount++;
             } else {
@@ -881,10 +952,19 @@ document.addEventListener('DOMContentLoaded', function() {
         if (productResultsCount) {
             productResultsCount.textContent = `${visibleCount} {{ __("produits trouvés") }}`;
         }
+        const btnSelectAllFiltered = document.getElementById('btnProductSelectAllFiltered');
+        if (btnSelectAllFiltered) {
+            const spanEl = btnSelectAllFiltered.querySelector('span');
+            if (spanEl) spanEl.textContent = `{{ __('Tout sélectionner') }} (${visibleCount})`;
+            btnSelectAllFiltered.disabled = visibleCount === 0;
+        }
     }
 
     if (productSearchInput) {
         productSearchInput.addEventListener('input', filterProducts);
+    }
+    if (productTagFilter) {
+        productTagFilter.addEventListener('change', filterProducts);
     }
     if (productClearBtn) {
         productClearBtn.addEventListener('click', function() {
@@ -894,18 +974,24 @@ document.addEventListener('DOMContentLoaded', function() {
         });
     }
 
-    // Select all visible products
-    if (btnProductSelectAllVisible) {
-        btnProductSelectAllVisible.addEventListener('click', function() {
-            productRows.forEach(row => {
-                if (row.style.display !== 'none') {
-                    const cb = row.querySelector('.product-checkbox');
-                    if (cb) cb.checked = true;
-                    row.classList.add('is-checked');
-                }
-            });
-            refreshSelectedProductsUI();
+    // Select all visible/filtered products in one click
+    function selectAllVisibleProducts() {
+        productRows.forEach(row => {
+            if (row.style.display !== 'none') {
+                const cb = row.querySelector('.product-checkbox');
+                if (cb) cb.checked = true;
+                row.classList.add('is-checked');
+            }
         });
+        refreshSelectedProductsUI();
+    }
+
+    if (btnProductSelectAllVisible) {
+        btnProductSelectAllVisible.addEventListener('click', selectAllVisibleProducts);
+    }
+    const btnProductSelectAllFiltered = document.getElementById('btnProductSelectAllFiltered');
+    if (btnProductSelectAllFiltered) {
+        btnProductSelectAllFiltered.addEventListener('click', selectAllVisibleProducts);
     }
 
     refreshSelectedProductsUI();

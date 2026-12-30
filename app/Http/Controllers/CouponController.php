@@ -58,12 +58,13 @@ class CouponController extends Controller
 
     public function create()
     {
-        $products = Product::with(['images', 'primaryImage'])->where('status', 'active')->orderBy('name')->get(['id', 'name', 'sku', 'price', 'sale_price', 'sale_end_date', 'image']);
+        $products = Product::with(['images', 'primaryImage', 'tags:id,name'])->where('status', 'active')->orderBy('name')->get(['id', 'name', 'sku', 'price', 'sale_price', 'sale_end_date', 'image']);
         $categories = Category::withCount('products')->orderBy('name')->get(['id', 'name']);
+        $productTags = \App\Models\ProductTag::where('status', 'active')->orderBy('sort_order')->orderBy('name')->get(['id', 'name']);
         $users = User::orderBy('name')->get(['id', 'name', 'email']);
         $customers = Customer::orderBy('name')->get(['id', 'name', 'email']);
 
-        return view('coupons.create', compact('products', 'categories', 'users', 'customers'));
+        return view('coupons.create', compact('products', 'categories', 'productTags', 'users', 'customers'));
     }
 
     public function store(Request $request)
@@ -120,12 +121,13 @@ class CouponController extends Controller
 
     public function edit(Coupon $coupon)
     {
-        $products = Product::with(['images', 'primaryImage'])->where('status', 'active')->orderBy('name')->get(['id', 'name', 'sku', 'price', 'sale_price', 'sale_end_date', 'image']);
+        $products = Product::with(['images', 'primaryImage', 'tags:id,name'])->where('status', 'active')->orderBy('name')->get(['id', 'name', 'sku', 'price', 'sale_price', 'sale_end_date', 'image']);
         $categories = Category::withCount('products')->orderBy('name')->get(['id', 'name']);
+        $productTags = \App\Models\ProductTag::where('status', 'active')->orderBy('sort_order')->orderBy('name')->get(['id', 'name']);
         $users = User::orderBy('name')->get(['id', 'name', 'email']);
         $customers = Customer::orderBy('name')->get(['id', 'name', 'email']);
 
-        return view('coupons.edit', compact('coupon', 'products', 'categories', 'users', 'customers'));
+        return view('coupons.edit', compact('coupon', 'products', 'categories', 'productTags', 'users', 'customers'));
     }
 
     public function update(Request $request, Coupon $coupon)
