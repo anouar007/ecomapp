@@ -126,7 +126,7 @@
     <meta name="twitter:description" content="{!! $cleanMetaDesc !!}">
     <meta name="twitter:image" content="{{ $resolvedOgImage }}">
     <meta name="twitter:image:alt" content="{!! $cleanMetaTitle !!}">
-    <meta name="twitter:site" content="@yield('twitter_site', '@winashop.ma')">
+    <meta name="twitter:site" content="@yield('twitter_site', '@cameralik.ma')">
 
     <!-- Additional Page-Specific SEO Meta (e.g. product:price) -->
     @yield('extra_meta')
@@ -158,7 +158,7 @@
       @if(setting('company_email'))
       "email": "{{ setting('company_email') }}",
       @else
-      "email": "contact@winashop.com",
+      "email": "contact@cameralik.com",
       @endif
       "address": {
         "@type": "PostalAddress",
@@ -224,8 +224,8 @@
       "sameAs": [
         @php
           $socials = array_values(array_filter([
-            setting('social_facebook', 'https://www.facebook.com/WinaShop.0629035777'),
-            setting('social_instagram', 'https://www.instagram.com/winashop.ma/'),
+            setting('social_facebook', 'https://www.facebook.com/cameralik.ma'),
+            setting('social_instagram', 'https://www.instagram.com/cameralik.ma/'),
             setting('social_twitter'),
             setting('social_linkedin'),
             setting('social_whatsapp') ? 'https://wa.me/' . preg_replace('/[^0-9]/', '', setting('social_whatsapp')) : 'https://wa.me/212629035777',
@@ -3563,14 +3563,14 @@
     </a>
 
     @php
-        $sfb  = setting('social_facebook',  'https://www.facebook.com/WinaShop.0629035777');
+        $sfb  = setting('social_facebook',  'https://www.facebook.com/cameralik.ma');
         $stw  = setting('social_twitter',   '');
-        $sig  = setting('social_instagram', 'https://www.instagram.com/winashop.ma/');
+        $sig  = setting('social_instagram', 'https://www.instagram.com/cameralik.ma/');
         $sli  = setting('social_linkedin',  '');
         $swa  = setting('social_whatsapp',  '+212629035777');
         $validUrl = fn($v) => $v && $v !== '#' && $v !== '/#';
         $footerPhone = setting('company_phone', '06 29 03 57 77');
-        $footerEmail = setting('company_email', 'contact@winashop.com');
+        $footerEmail = setting('company_email', 'contact@cameralik.com');
         $footerAddress = setting('company_address', '01 Rue 102, Hay Wiam, Al Oulfa, Casablanca 20220');
         $footerIsAr = app()->getLocale() === 'ar';
     @endphp

@@ -439,7 +439,7 @@
                                 <div class="col-12 col-md-4">
                                     <label class="form-label fw-bold small text-dark">Site web officiel</label>
                                     <input type="text" name="settings[company_website]" class="form-control rounded-3" 
-                                           value="{{ $companySettings->where('key', 'company_website')->first()?->value ?? '' }}" placeholder="https://winashop.ma">
+                                           value="{{ $companySettings->where('key', 'company_website')->first()?->value ?? '' }}" placeholder="https://cameralik.com">
                                 </div>
                             </div>
                         </div>
@@ -1015,8 +1015,8 @@
                                     <div class="input-group">
                                         <span class="input-group-text bg-light"><i class="fas fa-inbox text-danger"></i></span>
                                         <input type="text" name="settings[order_notification_email]" class="form-control rounded-end-3" 
-                                               value="{{ setting('order_notification_email', setting('contact_email', 'contact@winashop.ma')) }}" 
-                                               placeholder="ex: contact@winashop.ma ou manager@winashop.ma">
+                                               value="{{ setting('order_notification_email', setting('contact_email', 'contact@cameralik.com')) }}" 
+                                               placeholder="ex: contact@cameralik.com ou manager@cameralik.com">
                                     </div>
                                     <div class="form-text small text-muted">
                                         L'adresse où vous recevrez les commandes. Vous pouvez en saisir plusieurs séparées par une virgule.
@@ -1058,7 +1058,7 @@
                                         <span class="input-group-text bg-light"><i class="fas fa-user-circle text-muted"></i></span>
                                         <input type="text" name="settings[mail_username]" id="mail_username_input" class="form-control rounded-end-3" 
                                                value="{{ setting('mail_username', '') }}" 
-                                               placeholder="ex: contact@anouar.top ou no-reply@winashop.ma"
+                                               placeholder="ex: contact@anouar.top ou no-reply@cameralik.com"
                                                oninput="syncFromAddress(this.value)">
                                     </div>
                                     <div class="form-text small text-muted">L'adresse email complète créée sur votre hébergement.</div>
@@ -1104,15 +1104,15 @@
                                 <div class="col-12 col-md-6">
                                     <label class="form-label fw-bold small text-dark">Email expéditeur affiché aux destinataires</label>
                                     <input type="email" name="settings[mail_from_address]" id="mail_from_address_input" class="form-control rounded-3" 
-                                           value="{{ setting('mail_from_address', setting('mail_username', 'contact@winashop.ma')) }}" 
-                                           placeholder="ex: no-reply@winashop.ma">
+                                           value="{{ setting('mail_from_address', setting('mail_username', 'contact@cameralik.com')) }}" 
+                                           placeholder="ex: no-reply@cameralik.com">
                                 </div>
 
                                 <div class="col-12 col-md-6">
                                     <label class="form-label fw-bold small text-dark">Nom de l'expéditeur affiché</label>
                                     <input type="text" name="settings[mail_from_name]" class="form-control rounded-3" 
-                                           value="{{ setting('mail_from_name', setting('app_name', 'Wina Shop')) }}" 
-                                           placeholder="ex: Wina Shop Maroc">
+                                           value="{{ setting('mail_from_name', setting('app_name', 'cameralik')) }}" 
+                                           placeholder="ex: cameralik Maroc">
                                 </div>
                             </div>
                         </div>

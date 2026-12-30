@@ -457,7 +457,7 @@ class Product extends Model
             $after = $m[3];
 
             $host = strtolower(parse_url($src, PHP_URL_HOST) ?? '');
-            if ($host && !in_array($host, ['127.0.0.1', 'localhost', 'winashop.ma'])) {
+            if ($host && !in_array($host, ['127.0.0.1', 'localhost', 'cameralik.com'])) {
                 $localSrc = url('/media/proxy') . '?u=' . urlencode($src);
                 return '<img ' . $before . 'src="' . $localSrc . '"' . $after . '>';
             }

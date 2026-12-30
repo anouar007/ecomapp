@@ -272,7 +272,7 @@
                 @if($logoBase64)
                     <img src="{{ $logoBase64 }}" style="max-height: 48px; max-width: 140px; margin-bottom: 4px;">
                 @endif
-                <div class="brand-name">{{ setting('company_name', setting('app_name', 'WINA SHOP')) }}</div>
+                <div class="brand-name">{{ setting('company_name', setting('app_name', 'cameralik')) }}</div>
                 <div class="brand-sub">{{ setting('company_tagline', 'Matériel Audiovisuel Professionnel — Maroc') }}</div>
             </td>
 
@@ -439,7 +439,7 @@
     <!-- Official Moroccan Legal Footer -->
     <div class="page-footer">
         <div>
-            <strong>{{ setting('company_name', setting('app_name', 'WINA SHOP')) }}</strong> &bull; 
+            <strong>{{ setting('company_name', setting('app_name', 'cameralik')) }}</strong> &bull; 
             {{ setting('company_address', 'Casablanca, Maroc') }}
             @if(setting('company_phone')) &bull; Tél : {{ setting('company_phone') }} @endif
             @if(setting('company_email')) &bull; {{ setting('company_email') }} @endif

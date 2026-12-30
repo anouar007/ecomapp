@@ -1,5 +1,5 @@
 @php
-    $storeEmail = setting('company_email') ?: (config('mail.from.address') ?: 'contact@winashop.com');
+    $storeEmail = setting('company_email') ?: (config('mail.from.address') ?: 'contact@cameralik.com');
 @endphp
 
 <!-- Invoice Email Modal (Moroccan Pro SaaS Design) -->
@@ -81,7 +81,7 @@
                             </div>
                             <div>
                                 <label class="stamp-toggle-label mb-0" for="emailWithStamp" style="cursor: pointer;">
-                                    Apposer le Cachet & Signature WINA SHOP
+                                    Apposer le Cachet & Signature cameralik
                                 </label>
                                 <div class="stamp-toggle-sub">Document certifié prêt pour signature ou archivage</div>
                             </div>
@@ -150,7 +150,7 @@
 
 <style>
     /* ═══════════════════════════════════════════════════════
-       WINA SHOP — HIGH-END MOROCCAN EMAIL DISPATCH MODAL
+       cameralik — HIGH-END MOROCCAN EMAIL DISPATCH MODAL
        Palette: Slate #0f172a, Ruby Red #dc2626, Emerald #059669
        ═══════════════════════════════════════════════════════ */
 
@@ -687,7 +687,7 @@
         const isDevis = document.getElementById('emailAsDevis')?.checked;
         const docTitle = isDevis ? 'Devis' : 'Facture';
         const num = currentEmailInvoiceData.number || '';
-        const appName = '{{ setting("app_name", "WINA SHOP") }}';
+        const appName = '{{ setting("app_name", "cameralik") }}';
         const subjectInput = document.getElementById('emailModalSubject');
         if (subjectInput) {
             subjectInput.value = `[${appName}] Votre ${docTitle} #${num}`;

@@ -34,7 +34,7 @@ class InvoiceEmail extends Mailable
         $isQuote = in_array(strtolower($this->as), ['devis', 'quote']);
         $docTitle = $isQuote ? 'Devis' : 'Facture';
         $num = $this->invoice->display_number ?? $this->invoice->invoice_number;
-        $appName = setting('app_name', 'WINA SHOP');
+        $appName = setting('app_name', 'cameralik');
 
         $subject = !empty($this->customSubject) 
             ? $this->customSubject 

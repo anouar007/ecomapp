@@ -373,12 +373,12 @@ class SettingsController extends Controller
         $recipient = $request->input('test_email') 
             ?: Setting::get('order_notification_email') 
             ?: auth()->user()?->email 
-            ?: 'contact@winashop.ma';
+            ?: 'contact@cameralik.com';
 
         try {
             \App\Services\MailConfigService::applyConfig();
 
-            $appName = Setting::get('app_name', 'Wina Shop');
+            $appName = Setting::get('app_name', 'cameralik');
             $senderEmail = config('mail.from.address');
             $host = config('mail.mailers.smtp.host');
             $port = config('mail.mailers.smtp.port');

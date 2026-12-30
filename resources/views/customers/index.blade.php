@@ -414,7 +414,7 @@
                                             if (str_starts_with($cleanPhone, '0')) {
                                                 $cleanPhone = '212' . substr($cleanPhone, 1);
                                             }
-                                            $waMsg = urlencode("Bonjour {$customer->name}, l'équipe WINA SHOP espère que vous allez bien ! Avez-vous besoin d'un renseignement sur nos nouveaux produits ?");
+                                            $waMsg = urlencode("Bonjour {$customer->name}, l'équipe cameralik espère que vous allez bien ! Avez-vous besoin d'un renseignement sur nos nouveaux produits ?");
                                         @endphp
                                         <a href="https://wa.me/{{ $cleanPhone }}?text={{ $waMsg }}" target="_blank" class="action-btn text-success" title="Contacter sur WhatsApp" style="background: #f0fdf4; border-color: #bbf7d0;">
                                             <i class="fab fa-whatsapp"></i>

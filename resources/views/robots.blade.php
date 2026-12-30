@@ -1,5 +1,5 @@
 # Developed by Elegant Boost (https://elegantboost.com/)
-# WINA SHOP Robots.txt - Optimized for Google, Bing, Perplexity, OpenAI & AI Search Engines
+# cameralik Robots.txt - Optimized for Google, Bing, Perplexity, OpenAI & AI Search Engines
 
 # Google Search & Google AI Overviews
 User-agent: Googlebot

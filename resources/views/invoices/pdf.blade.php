@@ -340,11 +340,11 @@
     </style>
 </head>
 @php
-    $companyName = setting('company_name') ?: (setting('app_name') ?: config('app.name', 'WINA SHOP'));
+    $companyName = setting('company_name') ?: (setting('app_name') ?: config('app.name', 'cameralik'));
     $companyTagline = setting('company_tagline') ?: (setting('company_website') ?: 'Commerce & Distribution');
     $companyAddress = setting('company_address') ?: 'Casablanca, Maroc';
     $companyPhone = setting('company_phone');
-    $companyEmail = setting('company_email') ?: config('mail.from.address', 'contact@winashop.com');
+    $companyEmail = setting('company_email') ?: config('mail.from.address', 'contact@cameralik.com');
     $companyIce = setting('company_tax_id') ?: setting('company_ice', '002938475000089');
     $companyRc = setting('company_registry_id') ?: setting('company_rc', '49821');
     $companyIf = setting('company_fiscal_id') ?: setting('company_if', '39482710');

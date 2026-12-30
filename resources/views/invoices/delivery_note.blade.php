@@ -574,7 +574,7 @@
                         <img src="{{ site_logo_url('invoice') }}" class="dn-logo" alt="Logo">
                     @endif
                     <div>
-                        <div class="dn-brand-name">{{ setting('company_name', setting('app_name', 'WINA SHOP')) }}</div>
+                        <div class="dn-brand-name">{{ setting('company_name', setting('app_name', 'cameralik')) }}</div>
                         <div class="dn-brand-sub">{{ setting('company_tagline', 'Matériel Audiovisuel Professionnel — Maroc') }}</div>
                     </div>
                 </div>

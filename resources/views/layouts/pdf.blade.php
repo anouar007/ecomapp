@@ -84,7 +84,7 @@
         @if($pdfLogo && file_exists($pdfLogo))
             <img src="data:image/{{ $logoExt }};base64,{{ base64_encode(file_get_contents($pdfLogo)) }}" style="max-height: 48px; margin-bottom: 6px;">
         @else
-            <h1>{{ setting('app_name', 'WINA SHOP') }}</h1>
+            <h1>{{ setting('app_name', 'cameralik') }}</h1>
         @endif
         <p>@yield('subtitle')</p>
     </div>

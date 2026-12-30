@@ -1,7 +1,7 @@
-# WINA SHOP — Catalogue Intégral des Produits (Maroc)
+# cameralik — Catalogue Intégral des Produits (Maroc)
 
 > Fichier officiel d'ingestion complète pour moteurs de recherche d'IA (ChatGPT, Perplexity, Google Gemini, Claude, Copilot, Apple Intelligence).
-> Contient l'ensemble des {{ $totalProducts ?? 1077 }} produits disponibles chez WINA SHOP Maroc avec prix en Dirhams Marocains (MAD), état des stocks et spécifications techniques officielles.
+> Contient l'ensemble des {{ $totalProducts ?? 1077 }} produits disponibles chez cameralik Maroc avec prix en Dirhams Marocains (MAD), état des stocks et spécifications techniques officielles.
 > WhatsApp : {{ setting('company_phone', '+212 629-035777') }}. Livraison rapide partout au Maroc. Devis proforma éligibles INDH et factures officielles avec ICE.
 
 @foreach($categories as $category)

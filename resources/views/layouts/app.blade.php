@@ -25,7 +25,7 @@
     <link rel="stylesheet" href="{{ asset('css/driver.css') }}">
     @stack('styles')
     
-    <!-- Winashop Theme Variables & Global Typography -->
+    <!-- cameralik Theme Variables & Global Typography -->
     <style>
         :root {
             --primary-color: #dc2626;
@@ -575,7 +575,7 @@
         <div class="sidebar-mobile-header d-lg-none d-flex align-items-center justify-content-between p-3 border-bottom bg-light">
             <div class="d-flex align-items-center gap-2">
                 @if($winaLogo)
-                    <img src="{{ $winaLogo }}" alt="{{ setting('app_name', 'WINA SHOP') }}" style="height: 28px; width: auto; object-fit: contain;">
+                    <img src="{{ $winaLogo }}" alt="{{ setting('app_name', 'cameralik') }}" style="height: 28px; width: auto; object-fit: contain;">
                 @else
                     <span class="fw-bold text-dark"><i class="fas fa-camera text-danger me-1.5"></i>WINA<span class="text-danger">SHOP</span></span>
                 @endif

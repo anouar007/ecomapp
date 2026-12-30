@@ -16,7 +16,7 @@
     "name": "{{ addslashes(setting('app_name', 'cameralik')) }}",
     "image": "{{ asset('images/camera/hero_winashop.jpg') }}",
     "telephone": "+212629035777",
-    "email": "contact@winashop.com",
+    "email": "contact@cameralik.com",
     "address": {
       "@type": "PostalAddress",
       "streetAddress": "01 Rue 102, Hay Wiam, Al Oulfa",
@@ -94,9 +94,9 @@
                         <span class="icon"><i class="fas fa-phone" aria-hidden="true"></i></span>
                         <div><div class="label">{{ __('Téléphone · lun–sam 09h30–19h30') }}</div><div class="value">06 29 03 57 77</div></div>
                     </a>
-                    <a class="clk-row text-decoration-none" href="mailto:contact@winashop.com">
+                    <a class="clk-row text-decoration-none" href="mailto:contact@cameralik.com">
                         <span class="icon"><i class="fas fa-envelope" aria-hidden="true"></i></span>
-                        <div><div class="label">{{ __('Email · devis et partenariats') }}</div><div class="value">contact@winashop.com</div></div>
+                        <div><div class="label">{{ __('Email · devis et partenariats') }}</div><div class="value">contact@cameralik.com</div></div>
                     </a>
                 </div>
             </div>

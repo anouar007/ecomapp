@@ -405,7 +405,7 @@ class CheckoutController extends Controller
                 'badge_class' => 'bg-success-subtle text-success border border-success-subtle',
                 'badge_icon' => 'fas fa-circle-check me-1.5',
                 'title' => __('Commande livrée !'),
-                'subtitle' => __('Votre commande a été livrée avec succès. Merci d\'avoir choisi WINA SHOP !'),
+                'subtitle' => __('Votre commande a été livrée avec succès. Merci d\'avoir choisi cameralik !'),
                 'icon' => 'fas fa-check-double',
                 'accent' => 'linear-gradient(90deg, #10b981 0%, #059669 100%)',
                 'icon_bg' => 'linear-gradient(135deg, #10b981 0%, #059669 100%)',

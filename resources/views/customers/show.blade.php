@@ -65,7 +65,7 @@
                 if (str_starts_with($cleanPhone, '0')) {
                     $cleanPhone = '212' . substr($cleanPhone, 1);
                 }
-                $waMsg = urlencode("Bonjour {$customer->name}, l'équipe WINA SHOP espère que vous allez bien ! Avez-vous besoin d'une information sur nos nouveautés ?");
+                $waMsg = urlencode("Bonjour {$customer->name}, l'équipe cameralik espère que vous allez bien ! Avez-vous besoin d'une information sur nos nouveautés ?");
             @endphp
             <a href="https://wa.me/{{ $cleanPhone }}?text={{ $waMsg }}" target="_blank" class="btn btn-outline-success shadow-sm rounded-pill px-3 py-2 d-inline-flex align-items-center gap-1.5 fw-semibold" style="font-size: 0.84rem;">
                 <i class="fab fa-whatsapp"></i> <span>WhatsApp</span>
@@ -140,7 +140,7 @@
     </div>
     @if($customer->phone)
         @php
-            $relanceMsg = urlencode("Bonjour {$customer->name}, l'équipe WINA SHOP espère que tout va bien pour vous ! Cela fait un petit moment que nous n'avons pas eu le plaisir de vous servir. Nous serions ravis de vous présenter nos dernières nouveautés !");
+            $relanceMsg = urlencode("Bonjour {$customer->name}, l'équipe cameralik espère que tout va bien pour vous ! Cela fait un petit moment que nous n'avons pas eu le plaisir de vous servir. Nous serions ravis de vous présenter nos dernières nouveautés !");
         @endphp
         <a href="https://wa.me/{{ $cleanPhone }}?text={{ $relanceMsg }}" target="_blank" class="btn btn-sm btn-indigo text-white rounded-pill px-3.5 py-2 fw-semibold shadow-xs" style="background: #4f46e5; border-color: #4f46e5;">
             <i class="fab fa-whatsapp me-1.5"></i> Envoyer un message de relance

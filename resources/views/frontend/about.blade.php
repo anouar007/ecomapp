@@ -16,7 +16,7 @@
     "name": "{{ addslashes(setting('app_name', 'cameralik')) }}",
     "image": "{{ asset('images/camera/about_showroom.jpg') }}",
     "telephone": "+212629035777",
-    "email": "contact@winashop.com",
+    "email": "contact@cameralik.com",
     "address": {
       "@type": "PostalAddress",
       "streetAddress": "01 Rue 102, Hay Wiam, Al Oulfa",

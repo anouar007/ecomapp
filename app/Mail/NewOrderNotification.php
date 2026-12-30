@@ -28,7 +28,7 @@ class NewOrderNotification extends Mailable
      */
     public function envelope(): Envelope
     {
-        $appName = setting('app_name', config('app.name', 'Wina Shop'));
+        $appName = setting('app_name', config('app.name', 'cameralik'));
         $totalFormatted = number_format($this->order->total, 2, ',', ' ') . ' ' . setting('currency_code', 'DH');
 
         return new Envelope(
