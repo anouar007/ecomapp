@@ -29,7 +29,7 @@ class ProfitabilityService
      */
     private function itemCostSqlExpression(): string
     {
-        return 'COALESCE(fifo_alloc.fifo_cost, 0) + (GREATEST(0, order_items.quantity - COALESCE(fifo_alloc.fifo_qty, 0)) * COALESCE(product_variants.cost_price, products.cost_price, 0))';
+        return 'COALESCE(fifo_alloc.fifo_cost, 0) + (GREATEST(0, GREATEST(0, order_items.quantity) - COALESCE(fifo_alloc.fifo_qty, 0)) * COALESCE(product_variants.cost_price, products.cost_price, 0))';
     }
 
     /**
@@ -56,7 +56,7 @@ class ProfitabilityService
      */
     private function itemRevenueSqlExpression(): string
     {
-        return 'COALESCE(order_items.subtotal, order_items.price * order_items.quantity)';
+        return 'GREATEST(0, COALESCE(order_items.subtotal, order_items.price * GREATEST(0, order_items.quantity)))';
     }
 
     /**

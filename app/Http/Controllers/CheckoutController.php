@@ -65,7 +65,12 @@ class CheckoutController extends Controller
 
         $subtotal = 0;
         foreach ($cart as $id => $details) {
-            $subtotal += (float)$details['price'] * (int)$details['quantity'];
+            $itemQty = (int) ($details['quantity'] ?? 0);
+            $itemPrice = max(0.0, (float) ($details['price'] ?? 0));
+            if ($itemQty < 1) {
+                return redirect()->route('cart.index')->with('error', 'Quantité invalide détectée dans votre panier. Veuillez vérifier vos articles.');
+            }
+            $subtotal += $itemPrice * $itemQty;
         }
 
         // Verify currently applied coupon
@@ -337,7 +342,12 @@ class CheckoutController extends Controller
 
         $subtotal = 0;
         foreach ($cart as $id => $details) {
-            $subtotal += (float)$details['price'] * (int)$details['quantity'];
+            $itemQty = (int) ($details['quantity'] ?? 0);
+            $itemPrice = max(0.0, (float) ($details['price'] ?? 0));
+            if ($itemQty < 1) {
+                return redirect()->route('cart.index')->with('error', 'Quantité invalide détectée dans votre panier. Veuillez vérifier vos articles.');
+            }
+            $subtotal += $itemPrice * $itemQty;
         }
 
         // Resolve coupon if submitted or stored in session
@@ -412,7 +422,8 @@ class CheckoutController extends Controller
                         $variantName = $details['variant_name'] ?? null;
                         $product = Product::find($productId);
                         $price = (float)$details['price'];
-                        $qty = (int)$details['quantity'];
+                        $qty = max(1, (int) $details['quantity']);
+                        $unitPrice = max(0.0, (float) $details['price']);
 
                         $variantObj = $variantId ? \App\Models\ProductVariant::find($variantId) : null;
                         $itemSku = $variantObj && !empty($variantObj->sku) ? $variantObj->sku : ($product && !empty($product->sku) ? $product->sku : 'N/A');

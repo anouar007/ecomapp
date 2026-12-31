@@ -1879,7 +1879,7 @@
                                         @if($firstItem->product?->tags && $firstItem->product->tags->isNotEmpty())
                                             <div class="d-flex align-items-center gap-1 flex-wrap mt-1">
                                                 @foreach($firstItem->product->tags as $pTag)
-                                                    <span class="product-card-tag-badge" style="{{ $pTag->inline_style }} font-size: 0.60rem !important; padding: 1px 6px !important;">
+                                                    <span class="product-card-tag-badge" style="{{ $pTag->inline_style }} font-size: 0.54rem !important; padding: 1px 5px !important;">
                                                         @if(!empty($pTag->icon))
                                                             <i class="{{ $pTag->icon }}"></i>
                                                         @endif
@@ -2277,6 +2277,36 @@
                                     <i class="fas fa-boxes-packing me-1" style="color: #059669;"></i>Livrés : {{ $dtDelivQty }}/{{ $dtTotalQty }} · Reste : {{ $dtRemQty }}
                                 </span>
                             </div>
+                            @php
+                                $canEditDtOrder = auth()->user()?->can('manage_orders') || auth()->user()?->can('edit_orders');
+                            @endphp
+                            @if($order->ozon_tracking_number)
+                                <div class="mt-1 d-flex align-items-center justify-content-center gap-1 flex-wrap">
+                                    <span class="badge text-white fw-semibold px-2 py-0.5"
+                                          style="font-size: 0.62rem; background: {{ $order->ozon_status_color ?: '#17171F' }};"
+                                          title="Colis OzonExpress : {{ $order->ozon_tracking_number }}">
+                                        <i class="fas fa-box-open me-1"></i>{{ $order->ozon_status_label ?: $order->ozon_tracking_number }}
+                                    </span>
+                                    @if($canEditDtOrder)
+                                        <button type="button"
+                                                class="btn btn-sm btn-light border rounded-pill px-1.5 py-0"
+                                                style="font-size: 0.62rem;"
+                                                onclick="syncListOrderOzon({{ $order->id }}, this)"
+                                                title="Actualiser statut OzonExpress ({{ $order->ozon_tracking_number }})">
+                                            <i class="fas fa-rotate"></i>
+                                        </button>
+                                    @endif
+                                </div>
+                            @elseif($orderDeliveryType === 'ozon' && $canEditDtOrder && strtolower((string) $order->status) !== 'cancelled')
+                                <div class="mt-1">
+                                    <a href="{{ route('orders.show', $order) }}?ozon=create"
+                                       class="badge bg-warning-subtle text-warning-emphasis border border-warning-subtle text-decoration-none px-2 py-0.5"
+                                       style="font-size: 0.62rem;"
+                                       title="Créer un colis sur OzonExpress">
+                                        <i class="fas fa-plus me-0.5"></i>Créer colis Ozon
+                                    </a>
+                                </div>
+                            @endif
                         </td>
                         <td class="text-center">
                             @php
@@ -2442,6 +2472,41 @@
         @endif
     </div>
 </div>
+@push('scripts')
+<script>
+window.syncListOrderOzon = async function(orderId, btnEl) {
+    const origHtml = btnEl ? btnEl.innerHTML : '';
+    if (btnEl) {
+        btnEl.disabled = true;
+        btnEl.innerHTML = '<i class="fas fa-spinner fa-spin"></i>';
+    }
+    try {
+        const res = await fetch(`/orders/${orderId}/ozon/sync-tracking`, {
+            method: 'POST',
+            headers: {
+                'Accept': 'application/json',
+                'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]')?.content || ''
+            }
+        });
+        const data = await res.json();
+        if (!res.ok || !data.success) {
+            throw new Error(data.message || 'Erreur synchronisation OzonExpress.');
+        }
+        window.location.reload();
+    } catch (err) {
+        if (typeof Swal !== 'undefined') {
+            Swal.fire({ icon: 'error', title: 'Erreur OzonExpress', text: err.message, confirmButtonColor: '#dc2626' });
+        } else {
+            alert(err.message);
+        }
+        if (btnEl) {
+            btnEl.disabled = false;
+            btnEl.innerHTML = origHtml;
+        }
+    }
+};
+</script>
+@endpush
 @endsection
 
 @push('scripts')

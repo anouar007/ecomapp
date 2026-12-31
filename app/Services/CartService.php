@@ -20,6 +20,10 @@ class CartService
      */
     public function addToCart(int $productId, int $quantity = 1): bool
     {
+        if ($quantity < 1) {
+            return false;
+        }
+
         $product = Product::find($productId);
         
         if (!$product || !$product->isInStock()) {

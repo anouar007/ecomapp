@@ -5683,6 +5683,42 @@ i.fa-sparkles:before {
     padding: 10px 12px;
 }
 
+.replace-product-results-box {
+    max-height: 300px;
+    overflow-y: auto;
+}
+
+@media (max-width: 575.98px) {
+    #replaceOrderItemModal .modal-content,
+    #replaceOrderItemModal .modal-header,
+    #replaceOrderItemModal .modal-footer {
+        border-radius: 0 !important;
+    }
+
+    #replaceOrderItemModal .modal-body {
+        display: flex;
+        flex-direction: column;
+    }
+
+    #replaceOrderItemModal .replace-product-results-box {
+        flex: 1 1 auto;
+        min-height: 280px;
+        max-height: calc(100dvh - 245px);
+    }
+
+    #replaceOrderItemModal .modal-footer {
+        padding: 12px 14px calc(12px + env(safe-area-inset-bottom, 0px)) !important;
+    }
+
+    #replaceOrderItemModal .modal-footer .btn {
+        flex: 1 1 0;
+        min-height: 42px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+    }
+}
+
 .order-mobile-item-card {
     background: #f8fafc;
     border: 1px solid #cbd5e1;
@@ -7213,8 +7249,8 @@ dt,
 
 .order-show-page .order-mobile-steps-dots {
     display: grid;
-    grid-template-columns: repeat(6, minmax(0, 1fr));
-    gap: 4px;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px 8px;
     text-align: center;
 }
 
@@ -7523,13 +7559,22 @@ dt,
         gap: 6px;
     }
 
+    /* Hide desktop-only action bar on mobile/tablet so it does not duplicate the mobile dock */
+    .order-show-page .brand-header-actions {
+        display: none !important;
+    }
+
     .order-show-page .order-hero-pills .brand-badge-btn,
-    .order-show-page .order-hero-pills .delivery-type-pill {
+    .order-show-page .order-hero-pills .delivery-type-pill,
+    .order-show-page .order-hero-pills .order-ozon-hero-btn {
         min-height: 32px;
         padding: 0.32rem 0.78rem !important;
         font-size: 0.75rem !important;
         font-weight: 700 !important;
         border-radius: 9999px !important;
+        display: inline-flex !important;
+        align-items: center !important;
+        line-height: 1.2 !important;
     }
 
     .order-show-page .order-hero-pills .tax-mode-pill {

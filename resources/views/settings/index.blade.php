@@ -206,6 +206,13 @@
                     </span>
                     <i class="fas fa-chevron-right tab-chevron small"></i>
                 </button>
+                <button type="button" class="settings-nav-btn" data-tab="ozonexpress" onclick="switchSettingsTab('ozonexpress')">
+                    <span class="d-inline-flex align-items-center gap-2">
+                        <i class="fas fa-box-open tab-icon text-warning"></i>
+                        <span>OzonExpress</span>
+                    </span>
+                    <i class="fas fa-chevron-right tab-chevron small"></i>
+                </button>
                 <button type="button" class="settings-nav-btn" data-tab="seo" onclick="switchSettingsTab('seo')">
                     <span class="d-inline-flex align-items-center gap-2">
                         <i class="fab fa-google tab-icon text-danger"></i>
@@ -1412,6 +1419,87 @@
                                     <button type="submit" form="test-email-form" class="btn btn-primary rounded-pill px-4 py-2.5 fw-semibold shadow-sm">
                                         <i class="fas fa-vial me-1.5"></i> Tester l'envoi immédiat
                                     </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    {{-- OzonExpress Delivery API Tab --}}
+                    <div class="tab-pane d-none" id="ozonexpress-tab">
+                        <div class="settings-section-card mb-4">
+                            <h3 class="settings-section-title">
+                                <i class="fas fa-box-open text-warning"></i>
+                                <span>Configuration API OzonExpress</span>
+                            </h3>
+                            <p class="settings-section-desc">
+                                Renseignez vos identifiants OzonExpress pour créer des colis directement depuis vos commandes et synchroniser automatiquement les statuts de livraison.
+                            </p>
+
+                            <div class="row g-3">
+                                <div class="col-md-6">
+                                    <label class="form-label">Customer ID OzonExpress</label>
+                                    <input type="text"
+                                           name="settings[ozonexpress_customer_id]"
+                                           class="form-control font-monospace"
+                                           value="{{ setting('ozonexpress_customer_id', '') }}"
+                                           placeholder="Ex: 80964">
+                                    <div class="form-text">Identifiant client fourni dans votre espace marchand OzonExpress.</div>
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label">API Key OzonExpress</label>
+                                    <input type="password"
+                                           name="settings[ozonexpress_api_key]"
+                                           class="form-control font-monospace"
+                                           value="{{ setting('ozonexpress_api_key', '') }}"
+                                           placeholder="Votre clé API secrète">
+                                    <div class="form-text">Clé API secrète utilisée pour authentifier les appels <code>add-parcel</code> et <code>tracking</code>.</div>
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label">Mode d'expédition par défaut</label>
+                                    <select name="settings[ozonexpress_default_stock]" class="form-select">
+                                        <option value="0" {{ setting('ozonexpress_default_stock', '0') == '0' ? 'selected' : '' }}>Ramassage (0)</option>
+                                        <option value="1" {{ setting('ozonexpress_default_stock', '0') == '1' ? 'selected' : '' }}>Stock OzonExpress (1)</option>
+                                    </select>
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label">Ouverture du colis par défaut</label>
+                                    <select name="settings[ozonexpress_default_open]" class="form-select">
+                                        <option value="1" {{ setting('ozonexpress_default_open', '1') == '1' ? 'selected' : '' }}>Autoriser l'ouverture (1)</option>
+                                        <option value="2" {{ setting('ozonexpress_default_open', '1') == '2' ? 'selected' : '' }}>Ne pas ouvrir le colis (2)</option>
+                                    </select>
+                                </div>
+                                <div class="col-12">
+                                    <div class="form-check form-switch mt-2">
+                                        <input type="hidden" name="settings[ozonexpress_auto_update_status]" value="0">
+                                        <input class="form-check-input"
+                                               type="checkbox"
+                                               id="ozonAutoUpdateSwitch"
+                                               name="settings[ozonexpress_auto_update_status]"
+                                               value="1"
+                                               {{ setting('ozonexpress_auto_update_status', '1') == '1' ? 'checked' : '' }}>
+                                        <label class="form-check-label fw-semibold" for="ozonAutoUpdateSwitch">
+                                            Mettre à jour automatiquement le statut interne de la commande selon le statut OzonExpress
+                                        </label>
+                                    </div>
+                                    <div class="form-text">
+                                        Exemple : <code>DELIVERED</code> &rarr; <strong>Livrée</strong> (déduit le stock), <code>PICKED_UP / SENT / IN_PROGRESS</code> &rarr; <strong>Expédiée</strong>, <code>RETURNED</code> &rarr; <strong>Retour</strong> (restitue le stock).
+                                    </div>
+                                </div>
+                                <div class="col-12">
+                                    <div class="p-3 rounded-3 border bg-light">
+                                        <div class="fw-semibold small text-dark mb-1">
+                                            <i class="fas fa-satellite-dish text-primary me-1"></i> URL Webhook OzonExpress (temps réel)
+                                        </div>
+                                        <div class="d-flex align-items-center gap-2 flex-wrap">
+                                            <code class="flex-grow-1 p-2 bg-white border rounded-2 text-dark" id="ozonWebhookUrlCode">{{ url('/webhooks/ozonexpress') }}</code>
+                                            <button type="button" class="btn btn-sm btn-outline-primary rounded-pill px-3" onclick="navigator.clipboard?.writeText(document.getElementById('ozonWebhookUrlCode').textContent.trim());">
+                                                <i class="far fa-copy me-1"></i>Copier
+                                            </button>
+                                        </div>
+                                        <div class="form-text mt-1">
+                                            Collez cette URL HTTPS dans votre tableau de bord OzonExpress (Notifications / Webhooks) pour recevoir les mises à jour instantanées.
+                                        </div>
+                                    </div>
                                 </div>
                             </div>
                         </div>

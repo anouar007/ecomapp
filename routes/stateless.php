@@ -24,6 +24,7 @@ Route::get('/opensearch.xml', [\App\Http\Controllers\SitemapController::class, '
 Route::get('/indexnow-{key}.txt', [\App\Http\Controllers\SitemapController::class, 'indexNowKey'])->where('key', '[a-zA-Z0-9\-]+')->name('indexnow.key');
 Route::get('/{key}.txt', [\App\Http\Controllers\SitemapController::class, 'indexNowKey'])->where('key', '[a-f0-9]{32}')->name('indexnow.root.key');
 Route::get('/media/proxy', [\App\Http\Controllers\DiagramMediaController::class, 'proxy'])->name('media.proxy');
+Route::post('/webhooks/ozonexpress', [\App\Http\Controllers\OzonExpressController::class, 'webhook'])->name('webhooks.ozonexpress');
 // Google Search Console Automated HTML File Verification
 Route::get('/google{code}.html', function ($code) {
     return response("google-site-verification: google{$code}.html", 200)

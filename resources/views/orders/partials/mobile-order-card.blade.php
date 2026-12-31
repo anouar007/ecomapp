@@ -438,7 +438,7 @@
                 @if($firstItem->product?->tags && $firstItem->product->tags->isNotEmpty())
                     <div class="d-flex align-items-center gap-1 flex-wrap mt-1">
                         @foreach($firstItem->product->tags as $pTag)
-                            <span class="product-card-tag-badge" style="{{ $pTag->inline_style }} font-size: 0.62rem !important; padding: 1px 6px !important;">
+                            <span class="product-card-tag-badge" style="{{ $pTag->inline_style }} font-size: 0.56rem !important; padding: 1px 5px !important;">
                                 @if(!empty($pTag->icon))
                                     <i class="{{ $pTag->icon }}"></i>
                                 @endif
@@ -613,6 +613,33 @@
                 </li>
             </ul>
         </div>
+
+        @php
+            $canEditMobOrder = auth()->user()?->can('manage_orders') || auth()->user()?->can('edit_orders');
+        @endphp
+        @if($order->ozon_tracking_number)
+            <span class="badge text-white fw-semibold px-2 py-1 d-inline-flex align-items-center gap-1"
+                  style="font-size: 0.66rem; background: {{ $order->ozon_status_color ?: '#17171F' }}; border-radius: 9999px;"
+                  title="Tracking OzonExpress : {{ $order->ozon_tracking_number }}">
+                <i class="fas fa-box-open"></i>
+                <span>{{ $order->ozon_status_label ?: $order->ozon_tracking_number }}</span>
+            </span>
+            @if($canEditMobOrder)
+                <button type="button"
+                        class="btn btn-sm btn-light border rounded-pill px-2 py-0.5"
+                        style="font-size: 0.66rem;"
+                        onclick="syncListOrderOzon({{ $order->id }}, this)"
+                        title="Actualiser statut OzonExpress">
+                    <i class="fas fa-rotate"></i>
+                </button>
+            @endif
+        @elseif($mobDeliveryType === 'ozon' && $canEditMobOrder && strtolower((string) $order->status) !== 'cancelled')
+            <a href="{{ route('orders.show', $order) }}?ozon=create"
+               class="badge bg-warning-subtle text-warning-emphasis border border-warning-subtle text-decoration-none px-2 py-1"
+               style="font-size: 0.66rem; border-radius: 9999px;">
+                <i class="fas fa-box-open me-1"></i>Créer colis Ozon
+            </a>
+        @endif
 
         @if($order->payment_method)
             @php

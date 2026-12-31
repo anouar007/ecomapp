@@ -208,6 +208,7 @@ class SettingsController extends Controller
             'cache_' => 'advanced',
             'mail_' => 'email',
             'order_notification_' => 'email',
+            'ozonexpress_' => 'ozonexpress',
             'smtp_' => 'email',
             'seo_' => 'seo',
             'google_' => 'seo',

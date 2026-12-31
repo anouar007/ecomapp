@@ -497,7 +497,7 @@
                             @endif
 
                             @if($canEditOrderShow)
-                                <div class="dropdown d-inline-block ms-auto ms-md-0">
+                                <div class="dropdown d-inline-block">
                                     <button type="button"
                                             class="brand-badge brand-badge-btn {{ $showPayBadgeClass }} dropdown-toggle"
                                             data-bs-toggle="dropdown"
@@ -548,9 +548,39 @@
                                     </ul>
                                 </div>
                             @else
-                                <span class="brand-badge {{ $showPayBadgeClass }} d-inline-flex d-md-none ms-auto" style="font-size: 0.7rem;" id="show-pay-pill-{{ $order->id }}">
+                                <span class="brand-badge {{ $showPayBadgeClass }} d-inline-flex d-md-none" style="font-size: 0.7rem;" id="show-pay-pill-{{ $order->id }}">
                                     {{ $showPayShortLabel }}
                                 </span>
+                            @endif
+
+                            @if($order->ozon_tracking_number)
+                                <span class="brand-badge bg-dark text-white border border-dark" style="font-size: 0.72rem;" title="Numéro de suivi OzonExpress">
+                                    <i class="fas fa-box-open text-warning me-1"></i>
+                                    <span class="font-monospace">{{ $order->ozon_tracking_number }}</span>
+                                </span>
+                                @if($order->ozon_status_label)
+                                    <span class="brand-badge text-white fw-bold"
+                                          id="show-ozon-status-badge-{{ $order->id }}"
+                                          style="font-size: 0.72rem; background: {{ $order->ozon_status_color ?: '#17171F' }}; border-color: transparent;">
+                                        <i class="fas fa-truck-fast me-1"></i>{{ $order->ozon_status_label }}
+                                    </span>
+                                @endif
+                                @if($canEditOrderShow)
+                                    <button type="button"
+                                            class="btn btn-sm btn-outline-dark rounded-pill px-2.5 py-1 fw-semibold order-ozon-hero-btn"
+                                            style="font-size: 0.72rem;"
+                                            onclick="syncOrderOzonTracking({{ $order->id }}, this)"
+                                            title="Synchroniser le statut OzonExpress et mettre à jour la commande">
+                                        <i class="fas fa-rotate me-1"></i>Actualiser Ozon
+                                    </button>
+                                @endif
+                            @elseif($canEditOrderShow && strtolower((string) $order->status) !== 'cancelled')
+                                <button type="button"
+                                        class="btn btn-sm btn-warning text-dark rounded-pill px-3 py-1 fw-bold shadow-2xs order-ozon-hero-btn"
+                                        style="font-size: 0.74rem;"
+                                        onclick="openCreateOzonParcelModal()">
+                                    <i class="fas fa-box-open me-1"></i>Créer colis OzonExpress
+                                </button>
                             @endif
                         </div>
 
@@ -1154,7 +1184,7 @@
                                                 @if($item->product?->tags && $item->product->tags->isNotEmpty())
                                                     <div class="d-flex align-items-center gap-1 flex-wrap mt-1">
                                                         @foreach($item->product->tags as $pTag)
-                                                            <span class="product-card-tag-badge" style="{{ $pTag->inline_style }} font-size: 0.64rem !important; padding: 1px 7px !important;">
+                                                            <span class="product-card-tag-badge" style="{{ $pTag->inline_style }} font-size: 0.58rem !important; padding: 1px 6px !important;">
                                                                 @if(!empty($pTag->icon))
                                                                     <i class="{{ $pTag->icon }}"></i>
                                                                 @endif
@@ -1356,7 +1386,7 @@
                                     @if($item->product?->tags && $item->product->tags->isNotEmpty())
                                         <div class="d-flex align-items-center gap-1 flex-wrap mt-1">
                                             @foreach($item->product->tags as $pTag)
-                                                <span class="product-card-tag-badge" style="{{ $pTag->inline_style }} font-size: 0.62rem !important; padding: 1px 6px !important;">
+                                                <span class="product-card-tag-badge" style="{{ $pTag->inline_style }} font-size: 0.56rem !important; padding: 1px 5px !important;">
                                                     @if(!empty($pTag->icon))
                                                         <i class="{{ $pTag->icon }}"></i>
                                                     @endif
@@ -1832,6 +1862,54 @@
                             @endif
                         </div>
                     @endif
+
+                    @if($order->ozon_tracking_number)
+                        <div class="order-info-tile d-flex flex-column gap-2" id="show-ozon-tile">
+                            <div class="d-flex align-items-center justify-content-between gap-2">
+                                <span class="text-muted">
+                                    <i class="fas fa-box-open me-1 text-warning"></i>Colis OzonExpress
+                                </span>
+                                <div class="d-flex align-items-center gap-1">
+                                    <span class="font-monospace fw-bold text-dark">{{ $order->ozon_tracking_number }}</span>
+                                    <button type="button" class="btn btn-sm btn-light border px-1.5 py-0" style="font-size: 0.68rem;" onclick="navigator.clipboard?.writeText('{{ $order->ozon_tracking_number }}')" title="Copier le tracking">
+                                        <i class="far fa-copy"></i>
+                                    </button>
+                                </div>
+                            </div>
+                            <div class="d-flex align-items-center justify-content-between gap-2 flex-wrap">
+                                <span class="badge text-white fw-bold px-2 py-1"
+                                      id="show-ozon-tile-status-{{ $order->id }}"
+                                      style="background: {{ $order->ozon_status_color ?: '#17171F' }}; font-size: 0.72rem;">
+                                    {{ $order->ozon_status_label ?: ($order->ozon_status_code ?: 'En attente') }}
+                                </span>
+                                @if($order->ozon_synced_at)
+                                    <span class="text-muted" style="font-size: 0.7rem;">
+                                        Sync : {{ $order->ozon_synced_at->format('d/m H:i') }}
+                                    </span>
+                                @endif
+                            </div>
+                            @if($canEditOrderShow)
+                                <button type="button"
+                                        class="btn btn-sm btn-outline-dark rounded-pill w-100 fw-semibold mt-1"
+                                        style="font-size: 0.74rem;"
+                                        onclick="syncOrderOzonTracking({{ $order->id }}, this)">
+                                    <i class="fas fa-rotate me-1"></i>Actualiser statut OzonExpress
+                                </button>
+                            @endif
+                        </div>
+                    @elseif($canEditOrderShow && strtolower((string) $order->status) !== 'cancelled')
+                        <div class="order-info-tile d-flex align-items-center justify-content-between gap-2">
+                            <span class="text-muted">
+                                <i class="fas fa-box-open me-1 text-warning"></i>OzonExpress
+                            </span>
+                            <button type="button"
+                                    class="btn btn-sm btn-warning text-dark rounded-pill px-3 py-1 fw-bold"
+                                    style="font-size: 0.72rem;"
+                                    onclick="openCreateOzonParcelModal()">
+                                <i class="fas fa-plus me-1"></i>Créer colis
+                            </button>
+                        </div>
+                    @endif
                 </div>
 
                 <!-- Actions Blacklist et Historique Client -->
@@ -2073,20 +2151,20 @@
     <div class="modal fade" id="replaceOrderItemModal" tabindex="-1" aria-labelledby="replaceOrderItemModalLabel" aria-hidden="true">
         <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable modal-fullscreen-sm-down">
             <div class="modal-content border-0 shadow-lg" style="border-radius: 16px;">
-                <div class="modal-header border-bottom px-4 pt-4 pb-3" style="background: #eff6ff; border-top-left-radius: 16px; border-top-right-radius: 16px;">
-                    <div class="d-flex align-items-center gap-3">
-                        <div style="width: 38px; height: 38px; border-radius: 10px; background: #dbeafe; color: #1d4ed8; display: flex; align-items: center; justify-content: center; font-size: 1rem; border: 1px solid #bfdbfe;">
+                <div class="modal-header border-bottom px-3 px-sm-4 pt-3 pt-sm-4 pb-3" style="background: #eff6ff; border-top-left-radius: 16px; border-top-right-radius: 16px;">
+                    <div class="d-flex align-items-center gap-3 min-w-0">
+                        <div style="width: 38px; height: 38px; border-radius: 10px; background: #dbeafe; color: #1d4ed8; display: flex; align-items: center; justify-content: center; font-size: 1rem; border: 1px solid #bfdbfe; flex-shrink: 0;">
                             <i class="fas fa-right-left"></i>
                         </div>
-                        <div>
-                            <h5 class="modal-title fw-bold text-dark mb-0" id="replaceOrderItemModalLabel">Remplacer le produit</h5>
-                            <div class="text-muted small">Commande <span class="font-monospace fw-semibold">#{{ $order->order_number }}</span> &bull; Mise à jour produit, stock et totaux</div>
+                        <div class="min-w-0">
+                            <h5 class="modal-title fw-bold text-dark mb-0 text-truncate" id="replaceOrderItemModalLabel">Remplacer le produit</h5>
+                            <div class="text-muted small text-truncate">Commande <span class="font-monospace fw-semibold">#{{ $order->order_number }}</span> &bull; Stock &amp; totaux</div>
                         </div>
                     </div>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fermer"></button>
+                    <button type="button" class="btn-close flex-shrink-0" data-bs-dismiss="modal" aria-label="Fermer"></button>
                 </div>
 
-                <div class="modal-body p-4">
+                <div class="modal-body p-3 p-sm-4">
                     <!-- Article actuel -->
                     <div class="p-3 rounded-3 mb-3 border" style="background: #f8fafc;" id="replaceOldItemCard">
                         <div class="text-uppercase text-muted fw-bold mb-2" style="font-size: 0.68rem; letter-spacing: 0.05em;">Article actuel</div>
@@ -2104,16 +2182,16 @@
                     </div>
 
                     <!-- Recherche du nouveau produit -->
-                    <div class="mb-3">
-                        <label for="replaceProductSearch" class="form-label fw-semibold text-dark small mb-1.5">
-                            <i class="fas fa-search text-primary me-1"></i>1. Rechercher le produit de remplacement (Nom ou SKU)
+                    <div class="mb-3 d-flex flex-column flex-grow-1 min-h-0">
+                        <label for="replaceProductSearch" class="form-label fw-semibold text-dark small mb-2">
+                            <i class="fas fa-search text-primary me-1"></i>1. Rechercher le produit (Nom ou SKU)
                         </label>
-                        <div class="input-group">
-                            <span class="input-group-text bg-white text-muted"><i class="fas fa-search"></i></span>
-                            <input type="text" id="replaceProductSearch" class="form-control" placeholder="Tapez un nom de produit ou un SKU..." autocomplete="off">
+                        <div class="input-group replace-search-group">
+                            <span class="input-group-text bg-white text-muted border-end-0"><i class="fas fa-search"></i></span>
+                            <input type="text" id="replaceProductSearch" class="form-control border-start-0 ps-1" placeholder="Tapez un nom de produit ou un SKU..." autocomplete="off">
                         </div>
-                        <div id="replaceProductResults" class="border rounded-3 mt-2 bg-white" style="max-height: 220px; overflow-y: auto;">
-                            <div class="text-center text-muted small py-3">Chargement des produits...</div>
+                        <div id="replaceProductResults" class="replace-product-results-box border rounded-3 mt-2 bg-white">
+                            <div class="text-center text-muted small py-4">Chargement des produits...</div>
                         </div>
                     </div>
 
@@ -2191,10 +2269,112 @@
                     </div>
                 </div>
 
-                <div class="modal-footer border-top px-4 py-3 bg-light" style="border-bottom-left-radius: 16px; border-bottom-right-radius: 16px;">
-                    <button type="button" class="btn btn-sm btn-light border rounded-pill px-3 py-1.5" data-bs-dismiss="modal">Annuler</button>
-                    <button type="button" id="confirmReplaceItemBtn" class="btn btn-sm btn-primary rounded-pill px-4 py-1.5 fw-semibold shadow-xs" disabled onclick="submitReplaceOrderItem()">
+                <div class="modal-footer border-top px-3 px-sm-4 py-3 bg-light d-flex align-items-center justify-content-end gap-2" style="border-bottom-left-radius: 16px; border-bottom-right-radius: 16px;">
+                    <button type="button" class="btn btn-light border rounded-pill px-3 py-2 fw-semibold" data-bs-dismiss="modal">Annuler</button>
+                    <button type="button" id="confirmReplaceItemBtn" class="btn btn-primary rounded-pill px-4 py-2 fw-semibold shadow-xs" disabled onclick="submitReplaceOrderItem()">
                         <i class="fas fa-check me-1.5"></i> Confirmer le remplacement
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal : Créer un colis OzonExpress -->
+    <div class="modal fade" id="createOzonParcelModal" tabindex="-1" aria-labelledby="createOzonParcelModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable modal-fullscreen-sm-down">
+            <div class="modal-content border-0 shadow-lg" style="border-radius: 16px;">
+                <div class="modal-header border-bottom px-4 pt-4 pb-3" style="background: #fffbeb; border-top-left-radius: 16px; border-top-right-radius: 16px;">
+                    <div class="d-flex align-items-center gap-3">
+                        <div style="width: 40px; height: 40px; border-radius: 10px; background: #fef3c7; color: #b45309; display: flex; align-items: center; justify-content: center; font-size: 1.05rem; border: 1px solid #fde68a;">
+                            <i class="fas fa-box-open"></i>
+                        </div>
+                        <div>
+                            <h5 class="modal-title fw-bold text-dark mb-0" id="createOzonParcelModalLabel">Créer un colis OzonExpress</h5>
+                            <div class="small text-muted">Commande #{{ $order->order_number }}</div>
+                        </div>
+                    </div>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fermer"></button>
+                </div>
+                <div class="modal-body p-4">
+                    @php
+                        $ozonDefaultPrice = in_array(strtolower((string) $order->payment_status), ['paid', 'payé'], true)
+                            ? 0
+                            : ((float) ($order->remaining_amount ?? 0) > 0 ? round((float) $order->remaining_amount, 2) : round((float) $order->total, 2));
+                        $ozonDefaultNature = $order->items->map(fn ($it) => $it->clean_product_name . ' x' . $it->quantity)->implode(', ');
+                    @endphp
+                    <div id="ozonParcelErrorBox" class="alert alert-danger d-none rounded-3 small mb-3"></div>
+                    <form id="createOzonParcelForm" onsubmit="submitCreateOzonParcel(event)">
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label class="form-label fw-semibold small mb-1">Destinataire <span class="text-danger">*</span></label>
+                                <input type="text" id="ozonReceiver" class="form-control" value="{{ $order->customer_name }}" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label fw-semibold small mb-1">Téléphone <span class="text-danger">*</span></label>
+                                <input type="text" id="ozonPhone" class="form-control" value="{{ $order->customer_phone }}" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label fw-semibold small mb-1">
+                                    Ville OzonExpress <span class="text-danger">*</span>
+                                    <span class="text-muted fw-normal" id="ozonCityMatchHint">(Commande : {{ $order->shipping_city ?: 'Non précisée' }})</span>
+                                </label>
+                                <input type="text" id="ozonCityFilter" class="form-control form-control-sm mb-1" placeholder="Rechercher une ville OzonExpress...">
+                                <select id="ozonCityId" class="form-select" required>
+                                    <option value="">Chargement des villes...</option>
+                                </select>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label fw-semibold small mb-1">Montant COD à encaisser (MAD) <span class="text-danger">*</span></label>
+                                <input type="number" step="0.01" min="0" id="ozonPrice" class="form-control fw-bold" value="{{ $ozonDefaultPrice }}" required>
+                                <div class="form-text">0 DH si déjà payée ; sinon reste à payer / total.</div>
+                            </div>
+                            <div class="col-12">
+                                <label class="form-label fw-semibold small mb-1">Adresse complète <span class="text-danger">*</span></label>
+                                <input type="text" id="ozonAddress" class="form-control" value="{{ $order->shipping_address }}" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label fw-semibold small mb-1">Type d'expédition <span class="text-danger">*</span></label>
+                                <select id="ozonStock" class="form-select">
+                                    <option value="0" {{ setting('ozonexpress_default_stock', '0') == '0' ? 'selected' : '' }}>Ramassage (0)</option>
+                                    <option value="1" {{ setting('ozonexpress_default_stock', '0') == '1' ? 'selected' : '' }}>Stock OzonExpress (1)</option>
+                                </select>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label fw-semibold small mb-1">Ouverture du colis</label>
+                                <select id="ozonOpen" class="form-select">
+                                    <option value="1" {{ setting('ozonexpress_default_open', '1') == '1' ? 'selected' : '' }}>Autoriser l'ouverture (1)</option>
+                                    <option value="2" {{ setting('ozonexpress_default_open', '1') == '2' ? 'selected' : '' }}>Ne pas ouvrir le colis (2)</option>
+                                </select>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label fw-semibold small mb-1">Contenu (Nature)</label>
+                                <input type="text" id="ozonNature" class="form-control" value="{{ \Illuminate\Support\Str::limit($ozonDefaultNature, 250, '') }}">
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label fw-semibold small mb-1">Suivi personnalisé (Optionnel)</label>
+                                <input type="text" id="ozonCustomTracking" class="form-control font-monospace" placeholder="Laisser vide pour génération auto">
+                            </div>
+                            <div class="col-12">
+                                <label class="form-label fw-semibold small mb-1">Instructions / Note livreur</label>
+                                <textarea id="ozonNote" class="form-control" rows="2">{{ $order->notes }}</textarea>
+                            </div>
+                            <div class="col-12 d-flex flex-wrap gap-4 pt-1">
+                                <div class="form-check form-switch">
+                                    <input class="form-check-input" type="checkbox" id="ozonFragile">
+                                    <label class="form-check-label fw-semibold small" for="ozonFragile">Colis Fragile</label>
+                                </div>
+                                <div class="form-check form-switch">
+                                    <input class="form-check-input" type="checkbox" id="ozonReplace">
+                                    <label class="form-check-label fw-semibold small" for="ozonReplace">Colis Échange / Remplacement</label>
+                                </div>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer border-top px-4 py-3 d-flex justify-content-end gap-2">
+                    <button type="button" class="btn btn-light border rounded-pill px-4" data-bs-dismiss="modal">Annuler</button>
+                    <button type="submit" form="createOzonParcelForm" id="ozonParcelSubmitBtn" class="btn btn-warning text-dark fw-bold rounded-pill px-4 shadow-sm">
+                        <i class="fas fa-paper-plane me-1"></i>Envoyer à OzonExpress
                     </button>
                 </div>
             </div>
@@ -3476,17 +3656,17 @@ function renderReplacementResults(products) {
                     onmouseover="this.style.background='#f8fafc'"
                     onmouseout="this.style.background='#ffffff'"
                     onclick="selectReplacementProductByIndex(${idx})">
-                <div class="d-flex align-items-center gap-3 min-w-0 flex-grow-1">
-                    <img src="${escapeReplaceHtml(p.image || ORDER_REPLACE_CTX.fallbackImg)}" alt="" style="width:40px;height:40px;object-fit:contain;border-radius:8px;background:#fff;border:1px solid #e2e8f0;padding:2px;flex-shrink:0;" onerror="this.onerror=null;this.src='${escapeReplaceHtml(ORDER_REPLACE_CTX.fallbackImg)}';">
+                <div class="d-flex align-items-start gap-3 min-w-0 flex-grow-1">
+                    <img src="${escapeReplaceHtml(p.image || ORDER_REPLACE_CTX.fallbackImg)}" alt="" style="width:48px;height:48px;object-fit:contain;border-radius:10px;background:#fff;border:1px solid #e2e8f0;padding:3px;flex-shrink:0;" onerror="this.onerror=null;this.src='${escapeReplaceHtml(ORDER_REPLACE_CTX.fallbackImg)}';">
                     <div class="min-w-0 flex-grow-1">
-                        <div class="fw-bold text-dark text-truncate small">${escapeReplaceHtml(p.name)}${p.has_variants ? ' <span class="badge bg-info-subtle text-info-emphasis border border-info-subtle" style="font-size:0.62rem;">Variantes</span>' : ''}</div>
-                        <div class="text-muted" style="font-size:0.7rem;">SKU: <span class="font-monospace">${escapeReplaceHtml(p.sku)}</span> &bull; Stock total : <strong class="${isOut ? 'text-danger' : 'text-success'}">${p.force_in_stock ? 'En stock (forcé)' : p.stock}</strong></div>
-                        <div class="mt-0.5 d-flex flex-wrap gap-1">${storeBadges}</div>
+                        <div class="fw-bold text-dark small lh-sm" style="display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;">${escapeReplaceHtml(p.name)}${p.has_variants ? ' <span class="badge bg-info-subtle text-info-emphasis border border-info-subtle ms-1" style="font-size:0.62rem;">Variantes</span>' : ''}</div>
+                        <div class="text-muted mt-1" style="font-size:0.72rem;">SKU: <span class="font-monospace">${escapeReplaceHtml(p.sku)}</span> &bull; Stock : <strong class="${isOut ? 'text-danger' : 'text-success'}">${p.force_in_stock ? 'En stock (forcé)' : p.stock}</strong></div>
+                        <div class="mt-2 d-flex flex-wrap gap-1">${storeBadges}</div>
                     </div>
                 </div>
-                <div class="text-end flex-shrink-0">
-                    <div class="fw-bold text-danger small">${fmtOrderMoney(p.price)}</div>
-                    <span class="badge bg-primary-subtle text-primary rounded-pill px-2 mt-1" style="font-size:0.65rem;">Choisir</span>
+                <div class="text-end flex-shrink-0 d-flex flex-column align-items-end gap-1">
+                    <div class="fw-bold text-danger tabular-nums" style="font-size:0.88rem;">${fmtOrderMoney(p.price)}</div>
+                    <span class="badge bg-primary-subtle text-primary border border-primary-subtle rounded-pill px-2 py-1 fw-semibold" style="font-size:0.68rem;">Choisir</span>
                 </div>
             </button>
         `;
@@ -3734,6 +3914,179 @@ document.getElementById('replaceStoreSelect')?.addEventListener('change', update
 document.getElementById('replaceQuantityInput')?.addEventListener('input', updateReplaceLivePreview);
 document.getElementById('replacePriceInput')?.addEventListener('input', updateReplaceLivePreview);
 })();
+
+let ozonCitiesCache = null;
+
+function renderOzonCitiesDropdown(filterText = '') {
+    const select = document.getElementById('ozonCityId');
+    if (!select || !Array.isArray(ozonCitiesCache)) return;
+    const needle = filterText.trim().toLowerCase();
+    const orderCity = @json(mb_strtolower(trim((string) $order->shipping_city)));
+    const prevVal = select.value;
+
+    const filtered = needle
+        ? ozonCitiesCache.filter(c => c.name.toLowerCase().includes(needle))
+        : ozonCitiesCache;
+
+    select.innerHTML = '<option value="">-- Choisir une ville OzonExpress --</option>';
+    let matchedId = '';
+    filtered.forEach(c => {
+        const opt = document.createElement('option');
+        opt.value = c.id;
+        opt.textContent = c.name;
+        if (!prevVal && orderCity && (c.name.toLowerCase() === orderCity || c.name.toLowerCase().includes(orderCity) || orderCity.includes(c.name.toLowerCase()))) {
+            matchedId = c.id;
+        }
+        select.appendChild(opt);
+    });
+
+    if (prevVal && filtered.some(c => c.id === prevVal)) {
+        select.value = prevVal;
+    } else if (matchedId) {
+        select.value = matchedId;
+    }
+}
+
+window.openCreateOzonParcelModal = async function() {
+    const modalEl = document.getElementById('createOzonParcelModal');
+    if (!modalEl) return;
+    const errBox = document.getElementById('ozonParcelErrorBox');
+    if (errBox) { errBox.classList.add('d-none'); errBox.textContent = ''; }
+
+    const modal = bootstrap.Modal.getOrCreateInstance(modalEl);
+    modal.show();
+
+    if (!ozonCitiesCache) {
+        try {
+            const res = await fetch(@json(route('ozonexpress.cities')), { headers: { 'Accept': 'application/json' } });
+            const json = await res.json();
+            if (json.success && Array.isArray(json.cities)) {
+                ozonCitiesCache = json.cities;
+                renderOzonCitiesDropdown();
+            }
+        } catch (e) {
+            const select = document.getElementById('ozonCityId');
+            if (select) select.innerHTML = '<option value="">Impossible de charger les villes</option>';
+        }
+    } else {
+        renderOzonCitiesDropdown(document.getElementById('ozonCityFilter')?.value || '');
+    }
+};
+
+document.getElementById('ozonCityFilter')?.addEventListener('input', function() {
+    renderOzonCitiesDropdown(this.value);
+});
+
+window.submitCreateOzonParcel = async function(e) {
+    e.preventDefault();
+    const btn = document.getElementById('ozonParcelSubmitBtn');
+    const errBox = document.getElementById('ozonParcelErrorBox');
+    const citySelect = document.getElementById('ozonCityId');
+    const selectedCityName = citySelect?.options[citySelect.selectedIndex]?.text || '';
+
+    if (errBox) { errBox.classList.add('d-none'); errBox.textContent = ''; }
+    if (btn) {
+        btn.disabled = true;
+        btn.innerHTML = '<i class="fas fa-spinner fa-spin me-1"></i>Création en cours...';
+    }
+
+    try {
+        const res = await fetch(@json(route('orders.ozon.create-parcel', $order)), {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'Accept': 'application/json',
+                'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]')?.content || ''
+            },
+            body: JSON.stringify({
+                receiver: document.getElementById('ozonReceiver')?.value || '',
+                phone: document.getElementById('ozonPhone')?.value || '',
+                city_id: citySelect?.value || '',
+                city_name: selectedCityName,
+                address: document.getElementById('ozonAddress')?.value || '',
+                price: document.getElementById('ozonPrice')?.value || 0,
+                stock: document.getElementById('ozonStock')?.value || '0',
+                open: document.getElementById('ozonOpen')?.value || '1',
+                fragile: document.getElementById('ozonFragile')?.checked ? 1 : 0,
+                replace: document.getElementById('ozonReplace')?.checked ? 1 : 0,
+                nature: document.getElementById('ozonNature')?.value || '',
+                note: document.getElementById('ozonNote')?.value || '',
+                tracking_number: document.getElementById('ozonCustomTracking')?.value || '',
+            })
+        });
+        const data = await res.json();
+        if (!res.ok || !data.success) {
+            throw new Error(data.message || 'Impossible de créer le colis OzonExpress.');
+        }
+
+        if (typeof Swal !== 'undefined') {
+            await Swal.fire({
+                icon: 'success',
+                title: 'Colis OzonExpress créé',
+                text: data.message,
+                confirmButtonColor: '#059669'
+            });
+        }
+        window.location.reload();
+    } catch (err) {
+        if (errBox) {
+            errBox.textContent = err.message;
+            errBox.classList.remove('d-none');
+        } else {
+            alert(err.message);
+        }
+        if (btn) {
+            btn.disabled = false;
+            btn.innerHTML = '<i class="fas fa-paper-plane me-1"></i>Envoyer à OzonExpress';
+        }
+    }
+};
+
+window.syncOrderOzonTracking = async function(orderId, btnEl) {
+    const origHtml = btnEl ? btnEl.innerHTML : '';
+    if (btnEl) {
+        btnEl.disabled = true;
+        btnEl.innerHTML = '<i class="fas fa-spinner fa-spin me-1"></i>Sync...';
+    }
+    try {
+        const res = await fetch(`/orders/${orderId}/ozon/sync-tracking`, {
+            method: 'POST',
+            headers: {
+                'Accept': 'application/json',
+                'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]')?.content || ''
+            }
+        });
+        const data = await res.json();
+        if (!res.ok || !data.success) {
+            throw new Error(data.message || 'Erreur lors de la synchronisation OzonExpress.');
+        }
+        if (typeof Swal !== 'undefined') {
+            await Swal.fire({
+                icon: 'success',
+                title: 'Statut OzonExpress synchronisé',
+                text: data.message + (data.data?.internal_status_changed ? ` (Statut commande -> ${data.data.internal_status})` : ''),
+                confirmButtonColor: '#059669'
+            });
+        }
+        window.location.reload();
+    } catch (err) {
+        if (typeof Swal !== 'undefined') {
+            Swal.fire({ icon: 'error', title: 'Erreur OzonExpress', text: err.message, confirmButtonColor: '#dc2626' });
+        } else {
+            alert(err.message);
+        }
+        if (btnEl) {
+            btnEl.disabled = false;
+            btnEl.innerHTML = origHtml;
+        }
+    }
+};
+
+@if(request('ozon') === 'create' && !$order->ozon_tracking_number && $canEditOrderShow)
+document.addEventListener('DOMContentLoaded', () => {
+    window.openCreateOzonParcelModal();
+});
+@endif
 </script>
 @endpush
 @endsection

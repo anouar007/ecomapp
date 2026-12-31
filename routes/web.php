@@ -163,6 +163,11 @@ Route::middleware('auth')->group(function () {
     Route::middleware('permission:manage_orders|view_orders')->group(function () {
         Route::get('orders', [\App\Http\Controllers\OrderController::class, 'index'])->name('orders.index');
         Route::get('orders/{order}', [\App\Http\Controllers\OrderController::class, 'show'])->name('orders.show')->withTrashed();
+        Route::get('ozonexpress/cities', [\App\Http\Controllers\OzonExpressController::class, 'cities'])->name('ozonexpress.cities');
+    });
+    Route::middleware('permission:manage_orders|edit_orders')->group(function () {
+        Route::post('orders/{order}/ozon/create-parcel', [\App\Http\Controllers\OzonExpressController::class, 'createParcel'])->name('orders.ozon.create-parcel');
+        Route::post('orders/{order}/ozon/sync-tracking', [\App\Http\Controllers\OzonExpressController::class, 'syncTracking'])->name('orders.ozon.sync-tracking');
     });
 
     // Separate Checkout Devis Requests Workspace (never mixed with Orders)

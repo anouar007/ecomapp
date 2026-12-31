@@ -149,6 +149,15 @@ class CartController extends Controller
             
             $cart = session()->get('cart', []);
             $quantity = $request->integer('quantity', 1);
+            if ($quantity < 1) {
+                if ($isAjax) {
+                    return response()->json([
+                        'success' => false,
+                        'message' => 'La quantité doit être au moins de 1.'
+                    ], 422);
+                }
+                return back()->with('error', 'La quantité doit être au moins de 1.');
+            }
             $cartKey = $variant ? "{$product->id}_{$variant->id}" : (string)$product->id;
             
             if (!$product->force_in_stock) {
@@ -222,6 +231,13 @@ class CartController extends Controller
     {
         $id = (string) $request->id;
         $quantity = (int) $request->quantity;
+
+        if ($id && $quantity < 1) {
+            return response()->json([
+                'success' => false,
+                'message' => 'La quantité doit être au moins de 1.'
+            ], 422);
+        }
 
         if ($id && $quantity > 0) {
             $cart = session()->get('cart', []);
