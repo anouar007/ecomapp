@@ -1325,10 +1325,16 @@
             @endif
             @if(auth()->user()->hasRole('Admin') || auth()->user()->can('view_profitability') || auth()->user()->can('view_reports'))
             <li class="sidebar-menu-item" data-section="finance">
-                <a href="{{ route('reports.profitability') }}" class="sidebar-menu-link {{ request()->routeIs('reports.profitability*') || request()->routeIs('shipments.*') || request()->routeIs('accounting.*') ? 'active' : '' }}" data-tooltip="Bénéfices & Marges" data-tooltip-badge="Admin">
+                <a href="{{ route('reports.profitability') }}" class="sidebar-menu-link {{ request()->routeIs('reports.profitability') || request()->routeIs('reports.profitability.costs') || request()->routeIs('shipments.*') || request()->routeIs('accounting.*') ? 'active' : '' }}" data-tooltip="Bénéfices & Marges" data-tooltip-badge="Admin">
                     <i class="fas fa-chart-pie"></i>
                     <span>Bénéfices & Marges</span>
                     <span class="badge bg-danger-subtle text-danger border border-danger-subtle rounded-pill ms-auto" style="font-size: 0.62rem;">Admin</span>
+                </a>
+            </li>
+            <li class="sidebar-menu-item" data-section="finance">
+                <a href="{{ route('reports.profitability.groups') }}" class="sidebar-menu-link {{ request()->routeIs('reports.profitability.groups*') ? 'active' : '' }}" data-tooltip="Groupes de Bénéfices" data-tooltip-badge="Admin">
+                    <i class="fas fa-layer-group"></i>
+                    <span>Groupes de Bénéfices</span>
                 </a>
             </li>
             @endif

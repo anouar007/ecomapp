@@ -789,5 +789,119 @@ class ProfitabilityService
             ];
         });
     }
+
+    /**
+     * Compute aggregate FIFO-aware revenue, cost, benefit, and margin for a custom list of product IDs.
+     */
+    public function getCustomProductIdsSummary(array $productIds, Carbon $startDate, Carbon $endDate, ?int $storeId = null): array
+    {
+        if (empty($productIds)) {
+            return [
+                'revenue' => 0.0,
+                'cost' => 0.0,
+                'profit' => 0.0,
+                'margin' => 0.0,
+                'units_sold' => 0,
+                'orders_count' => 0,
+            ];
+        }
+
+        $fifoAlloc = $this->fifoAllocationsSubquery();
+        $costExpr = $this->itemCostSqlExpression();
+        $revExpr = $this->itemRevenueSqlExpression();
+
+        $query = DB::table('order_items')
+            ->join('orders', 'order_items.order_id', '=', 'orders.id')
+            ->leftJoin('products', 'order_items.product_id', '=', 'products.id')
+            ->leftJoin('product_variants', 'order_items.variant_id', '=', 'product_variants.id')
+            ->leftJoinSub($fifoAlloc, 'fifo_alloc', fn ($join) => $join->on('order_items.id', '=', 'fifo_alloc.order_item_id'))
+            ->whereIn('order_items.product_id', $productIds)
+            ->whereBetween('orders.created_at', [$startDate, $endDate])
+            ->whereNull('orders.deleted_at');
+
+        $this->applyRealizedSalesOrderFilter($query);
+        if ($storeId) {
+            $query->where('order_items.store_id', $storeId);
+        }
+
+        $row = $query->selectRaw("
+            COALESCE(SUM({$revExpr}), 0) as total_revenue,
+            COALESCE(SUM({$costExpr}), 0) as total_cost,
+            COALESCE(SUM(GREATEST(0, order_items.quantity)), 0) as units_sold,
+            COUNT(DISTINCT orders.id) as orders_count
+        ")->first();
+
+        $revenue = round((float) ($row->total_revenue ?? 0), 2);
+        $cost = round((float) ($row->total_cost ?? 0), 2);
+        $profit = round($revenue - $cost, 2);
+        $margin = $revenue > 0 ? round(($profit / $revenue) * 100, 1) : 0.0;
+
+        return [
+            'revenue' => $revenue,
+            'cost' => $cost,
+            'profit' => $profit,
+            'margin' => $margin,
+            'units_sold' => (int) ($row->units_sold ?? 0),
+            'orders_count' => (int) ($row->orders_count ?? 0),
+        ];
+    }
+
+    /**
+     * Per-product breakdown for a custom list of product IDs over a date range.
+     */
+    public function getCustomProductIdsBreakdown(array $productIds, Carbon $startDate, Carbon $endDate, ?int $storeId = null): array
+    {
+        if (empty($productIds)) {
+            return [];
+        }
+
+        $fifoAlloc = $this->fifoAllocationsSubquery();
+        $costExpr = $this->itemCostSqlExpression();
+        $revExpr = $this->itemRevenueSqlExpression();
+
+        $query = DB::table('order_items')
+            ->join('orders', 'order_items.order_id', '=', 'orders.id')
+            ->leftJoin('products', 'order_items.product_id', '=', 'products.id')
+            ->leftJoin('product_variants', 'order_items.variant_id', '=', 'product_variants.id')
+            ->leftJoinSub($fifoAlloc, 'fifo_alloc', fn ($join) => $join->on('order_items.id', '=', 'fifo_alloc.order_item_id'))
+            ->whereIn('order_items.product_id', $productIds)
+            ->whereBetween('orders.created_at', [$startDate, $endDate])
+            ->whereNull('orders.deleted_at');
+
+        $this->applyRealizedSalesOrderFilter($query);
+        if ($storeId) {
+            $query->where('order_items.store_id', $storeId);
+        }
+
+        $rows = $query->groupBy('order_items.product_id', 'products.name', 'products.sku')
+            ->selectRaw("
+                order_items.product_id,
+                COALESCE(products.name, MAX(order_items.product_name)) as product_name,
+                COALESCE(products.sku, MAX(order_items.product_sku), 'N/A') as sku,
+                COALESCE(SUM(GREATEST(0, order_items.quantity)), 0) as units_sold,
+                COALESCE(SUM({$revExpr}), 0) as revenue,
+                COALESCE(SUM({$costExpr}), 0) as cost
+            ")
+            ->orderByDesc(DB::raw("COALESCE(SUM({$revExpr}), 0) - COALESCE(SUM({$costExpr}), 0)"))
+            ->get();
+
+        return $rows->map(function ($r) {
+            $rev = round((float) $r->revenue, 2);
+            $cost = round((float) $r->cost, 2);
+            $profit = round($rev - $cost, 2);
+            $margin = $rev > 0 ? round(($profit / $rev) * 100, 1) : 0.0;
+
+            return [
+                'product_id' => (int) $r->product_id,
+                'name' => $r->product_name,
+                'sku' => $r->sku,
+                'units_sold' => (int) $r->units_sold,
+                'revenue' => $rev,
+                'cost' => $cost,
+                'profit' => $profit,
+                'margin' => $margin,
+            ];
+        })->values()->all();
+    }
 }
 

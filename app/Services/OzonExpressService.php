@@ -497,12 +497,15 @@ class OzonExpressService
      */
     public function computeDefaultCodPrice(Order $order): float
     {
-        $payStatus = strtolower((string) $order->payment_status);
-        if (in_array($payStatus, ['paid', 'payé'], true)) {
-            return 0.0;
-        }
         if ((float) ($order->remaining_amount ?? 0) > 0) {
             return round((float) $order->remaining_amount, 2);
+        }
+        $payStatus = strtolower((string) $order->payment_status);
+        $isPaidNonPos = in_array($payStatus, ['paid', 'payé'], true)
+            && !$order->isPosOrder()
+            && strtolower((string) $order->payment_method) !== 'cod';
+        if ($isPaidNonPos) {
+            return 0.0;
         }
         return round((float) $order->total, 2);
     }

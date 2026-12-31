@@ -2358,9 +2358,12 @@
                 </div>
                 <div class="modal-body p-4">
                     @php
-                        $ozonDefaultPrice = in_array(strtolower((string) $order->payment_status), ['paid', 'payé'], true)
-                            ? 0
-                            : ((float) ($order->remaining_amount ?? 0) > 0 ? round((float) $order->remaining_amount, 2) : round((float) $order->total, 2));
+                        $isPaidNonPos = in_array(strtolower((string) $order->payment_status), ['paid', 'payé'], true)
+                            && !$order->isPosOrder()
+                            && strtolower((string) $order->payment_method) !== 'cod';
+                        $ozonDefaultPrice = (float) ($order->remaining_amount ?? 0) > 0
+                            ? round((float) $order->remaining_amount, 2)
+                            : ($isPaidNonPos ? 0 : round((float) $order->total, 2));
                         $ozonDefaultNature = $order->items->map(fn ($it) => $it->clean_product_name . ' x' . $it->quantity)->implode(', ');
                     @endphp
                     <div id="ozonParcelErrorBox" class="alert alert-danger d-none rounded-3 small mb-3"></div>
@@ -4076,17 +4079,32 @@ function renderOzonCitiesDropdown(filterText = '') {
         ? ozonCitiesCache.filter(c => c.name.toLowerCase().includes(needle))
         : ozonCitiesCache;
 
+    const norm = (s) => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim().toLowerCase();
+    const orderCityNorm = norm(orderCity);
+
     select.innerHTML = '<option value="">-- Choisir une ville OzonExpress --</option>';
-    let matchedId = '';
+    let exactId = '';
+    let startsId = '';
+    let containsId = '';
+
     filtered.forEach(c => {
         const opt = document.createElement('option');
         opt.value = c.id;
         opt.textContent = c.name;
-        if (!prevVal && orderCity && (c.name.toLowerCase() === orderCity || c.name.toLowerCase().includes(orderCity) || orderCity.includes(c.name.toLowerCase()))) {
-            matchedId = c.id;
+        if (!prevVal && orderCityNorm) {
+            const cand = norm(c.name);
+            if (!exactId && cand === orderCityNorm) {
+                exactId = c.id;
+            } else if (!startsId && (cand.startsWith(orderCityNorm) || orderCityNorm.startsWith(cand))) {
+                startsId = c.id;
+            } else if (!containsId && (cand.includes(orderCityNorm) || orderCityNorm.includes(cand))) {
+                containsId = c.id;
+            }
         }
         select.appendChild(opt);
     });
+
+    const matchedId = exactId || startsId || containsId;
 
     if (prevVal && filtered.some(c => c.id === prevVal)) {
         select.value = prevVal;

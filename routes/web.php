@@ -324,6 +324,12 @@ Route::middleware('auth')->group(function () {
     // Profitability & Inbound Purchase Shipments
     Route::middleware('permission:view_reports|view_profitability')->group(function () {
         Route::get('/reports/profitability', [\App\Http\Controllers\ProfitabilityController::class, 'index'])->name('reports.profitability');
+        Route::get('/reports/profitability/groups', [\App\Http\Controllers\BenefitGroupController::class, 'index'])->name('reports.profitability.groups');
+        Route::post('/reports/profitability/groups', [\App\Http\Controllers\BenefitGroupController::class, 'store'])->name('reports.profitability.groups.store');
+        Route::get('/reports/profitability/groups/search-products', [\App\Http\Controllers\BenefitGroupController::class, 'searchProducts'])->name('reports.profitability.groups.search-products');
+        Route::get('/reports/profitability/groups/{benefitGroup}', [\App\Http\Controllers\BenefitGroupController::class, 'show'])->name('reports.profitability.groups.show');
+        Route::put('/reports/profitability/groups/{benefitGroup}', [\App\Http\Controllers\BenefitGroupController::class, 'update'])->name('reports.profitability.groups.update');
+        Route::delete('/reports/profitability/groups/{benefitGroup}', [\App\Http\Controllers\BenefitGroupController::class, 'destroy'])->name('reports.profitability.groups.destroy');
         Route::get('/reports/profitability/costs', [\App\Http\Controllers\ProfitabilityController::class, 'manageCosts'])->name('reports.profitability.costs');
         Route::get('/reports/profitability/export-csv', [\App\Http\Controllers\ProfitabilityController::class, 'exportCsv'])->name('reports.profitability.export');
         Route::get('/reports/profitability/products/{product}/batches', [\App\Http\Controllers\ProfitabilityController::class, 'productBatches'])->name('reports.profitability.product-batches');
