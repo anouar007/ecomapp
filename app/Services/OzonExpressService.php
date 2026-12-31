@@ -141,33 +141,74 @@ class OzonExpressService
     }
 
     /**
-     * Match an order's shipping city name to an OzonExpress city entry.
+     * Match an order's shipping city name (and optional address) to an OzonExpress city entry.
      */
-    public function matchCity(?string $cityName): ?array
+    public function matchCity(?string $cityName, ?string $address = null): ?array
     {
-        $needle = Str::ascii(mb_strtolower(trim((string) $cityName)));
+        $rawCity = trim((string) $cityName);
+        if ($rawCity === '') {
+            return null;
+        }
+
+        // Translate Arabic or variant city names via DeliveryService (config/delivery_cities.php)
+        $knownCity = DeliveryService::findCity($rawCity);
+        if ($knownCity && !empty($knownCity['name_en'])) {
+            $rawCity = $knownCity['name_en'];
+        }
+
+        $norm = static fn (string $s): string => trim((string) preg_replace('/\s+/', ' ', Str::ascii(mb_strtolower($s))));
+        $needle = $norm($rawCity);
         if ($needle === '') {
             return null;
         }
 
         $cities = $this->getCities();
+        if (empty($cities)) {
+            return null;
+        }
+
+        // 1. Exact match (e.g., "Agadir", "Rabat", "Fes", "Tanger", "SALE")
         foreach ($cities as $city) {
-            $candidate = Str::ascii(mb_strtolower(trim($city['name'])));
-            if ($candidate === $needle) {
+            if ($norm($city['name']) === $needle) {
                 return $city;
             }
         }
 
+        // 2. Address-aware neighborhood match for multi-zone cities (e.g., Casablanca – Maarif)
+        $normAddress = $address ? $norm($address) : '';
+        if ($normAddress !== '') {
+            foreach ($cities as $city) {
+                $cand = $norm($city['name']);
+                if (str_starts_with($cand, $needle . ' ')) {
+                    $sub = trim((string) preg_replace('/^' . preg_quote($needle, '/') . '[\s\-–—]+/', '', $cand));
+                    if ($sub !== '' && strlen($sub) >= 3 && str_contains($normAddress, $sub)) {
+                        return $city;
+                    }
+                }
+            }
+        }
+
+        // 3. Preferred "Ville" / "Centre Ville" match (e.g., "KENITRA VILLE", "Casablanca – Centre Ville")
         foreach ($cities as $city) {
-            $candidate = Str::ascii(mb_strtolower(trim($city['name'])));
-            if (str_starts_with($candidate, $needle) || str_starts_with($needle, $candidate)) {
+            $cand = $norm($city['name']);
+            if (in_array($cand, [$needle . ' ville', $needle . ' centre', $needle . ' - centre ville', $needle . ' centre ville'], true)
+                || str_contains($cand, $needle) && (str_contains($cand, 'centre ville') || $cand === $needle . ' ville')) {
                 return $city;
             }
         }
 
+        // 4. Starts with city name
         foreach ($cities as $city) {
-            $candidate = Str::ascii(mb_strtolower(trim($city['name'])));
-            if (str_contains($candidate, $needle) || str_contains($needle, $candidate)) {
+            $cand = $norm($city['name']);
+            if (str_starts_with($cand, $needle . ' ') || str_starts_with($cand, $needle . '-') || str_starts_with($cand, $needle)) {
+                return $city;
+            }
+        }
+
+        // 5. Fallback substring match
+        foreach ($cities as $city) {
+            $cand = $norm($city['name']);
+            if (str_contains($cand, $needle) || str_contains($needle, $cand)) {
                 return $city;
             }
         }

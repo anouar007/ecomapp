@@ -4104,7 +4104,8 @@ function renderOzonCitiesDropdown(filterText = '') {
         select.appendChild(opt);
     });
 
-    const matchedId = exactId || startsId || containsId;
+    const matchedId = (!filterText.trim() && @json(app(\App\Services\OzonExpressService::class)->matchCity($order->shipping_city, $order->shipping_address)['id'] ?? ''))
+        || exactId || startsId || containsId;
 
     if (prevVal && filtered.some(c => c.id === prevVal)) {
         select.value = prevVal;
