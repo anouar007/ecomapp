@@ -5683,12 +5683,19 @@ i.fa-sparkles:before {
     padding: 10px 12px;
 }
 
+.price-at-or-below-cost {
+    border: 1.5px solid #dc2626 !important;
+    box-shadow: 0 0 0 2px rgba(220, 38, 38, 0.16) !important;
+    color: #dc2626 !important;
+}
+
 .replace-product-results-box {
     max-height: 300px;
     overflow-y: auto;
 }
 
 @media (max-width: 575.98px) {
+
     #replaceOrderItemModal .modal-content,
     #replaceOrderItemModal .modal-header,
     #replaceOrderItemModal .modal-footer {
@@ -5700,7 +5707,13 @@ i.fa-sparkles:before {
         flex-direction: column;
     }
 
-    #replaceOrderItemModal .replace-product-results-box {
+    #replaceOrderItemModal .price-at-or-below-cost {
+    border: 1.5px solid #dc2626 !important;
+    box-shadow: 0 0 0 2px rgba(220, 38, 38, 0.16) !important;
+    color: #dc2626 !important;
+}
+
+.replace-product-results-box {
         flex: 1 1 auto;
         min-height: 280px;
         max-height: calc(100dvh - 245px);
@@ -8123,10 +8136,10 @@ dt,
 .orders-index-page .orders-filter-label {
     display: block;
     font-size: 0.66rem;
-    font-weight: 700 !important;
+    font-weight: 900 !important;
     text-transform: uppercase;
     letter-spacing: 0.05em;
-    color: #64748b;
+    color: #da2626;
     line-height: 1.2;
     margin-bottom: 6px;
     white-space: nowrap;
@@ -8155,6 +8168,18 @@ dt,
     background-color: #ffffff;
     border-color: #94a3b8;
     box-shadow: 0 0 0 3px rgba(15, 23, 42, 0.06);
+}
+
+.orders-index-page .is-filter-active,
+.orders-index-page #orderFiltersCollapse .form-select.is-filter-active,
+.orders-index-page #orderFiltersCollapse .form-control.is-filter-active,
+.orders-index-page .brand-search-wrapper .form-control.is-filter-active {
+    border: 1.5px solid #dc2626 !important;
+    box-shadow: 0 0 0 2px rgba(220, 38, 38, 0.12) !important;
+}
+
+.orders-index-page .orders-quick-chip.is-filter-active {
+    border: 1.5px solid #dc2626 !important;
 }
 
 .orders-index-page #orderFiltersCollapse .form-select {

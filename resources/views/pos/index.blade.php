@@ -1120,6 +1120,13 @@
     color: #0369a1;
 }
 
+.price-at-or-below-cost,
+.item-price-input.price-at-or-below-cost {
+    border: 1.5px solid #dc2626 !important;
+    box-shadow: 0 0 0 2px rgba(220, 38, 38, 0.16) !important;
+    color: #dc2626 !important;
+}
+
 .cart-item-store-row {
     margin-top: 8px;
     padding-top: 7px;
@@ -3243,6 +3250,7 @@ window.addToCart = function(productId, variantId = null) {
             name: itemName,
             image: itemImg,
             price: itemPrice,
+            cost_price: selectedVariant && selectedVariant.cost_price != null ? (parseFloat(selectedVariant.cost_price) || 0) : (parseFloat(product.cost_price) || 0),
             custom_price: null,
             quantity: 1,
             stock: selectedVariant ? (parseInt(selectedVariant.stock, 10) || 0) : 0,
@@ -3665,6 +3673,7 @@ window.openPosQuickRestock = function(productId, variantId = null) {
                     name: itemName,
                     image: itemImg,
                     price: itemPrice,
+                    cost_price: updatedVariant && updatedVariant.cost_price != null ? (parseFloat(updatedVariant.cost_price) || 0) : (parseFloat(updatedProduct.cost_price) || 0),
                     custom_price: null,
                     quantity: 1,
                     stock: updatedVariant ? (parseInt(updatedVariant.stock, 10) || 0) : 0,
@@ -3800,6 +3809,9 @@ window.updateItemCustomPrice = function(productId, rawVal, inputEl) {
 
     if (inputEl) {
         inputEl.classList.toggle('has-custom-price', hasItemCustomPrice(item));
+        const itemCost = parseFloat(item.cost_price) || 0;
+        const effectivePrice = (item.custom_price !== null && item.custom_price !== undefined) ? parseFloat(item.custom_price) : (parseFloat(item.price) || 0);
+        inputEl.classList.toggle('price-at-or-below-cost', itemCost > 0 && effectivePrice <= itemCost);
     }
 
     updateTotals();
@@ -3915,7 +3927,7 @@ function renderCart() {
                                 <i class="fas fa-tag me-1 text-primary"></i>Prix (${window.currencyConfig.symbol})<span id="cart-custom-tag-${item.product_id}" class="badge bg-primary-subtle text-primary ms-1" style="font-size:9px;display:${isCustomDiff ? 'inline-block' : 'none'};">Perso</span>
                             </label>
                             <input type="number" id="cart-custom-price-${item.product_id}"
-                                   class="item-price-input ${line.hasCustomPrice ? 'has-custom-price' : ''}"
+                                   class="item-price-input ${line.hasCustomPrice ? 'has-custom-price' : ''} ${(parseFloat(item.cost_price) || 0) > 0 && ((item.custom_price !== null && item.custom_price !== undefined ? parseFloat(item.custom_price) : (parseFloat(item.price) || 0)) <= (parseFloat(item.cost_price) || 0)) ? 'price-at-or-below-cost' : ''}"
                                    min="0" step="0.01"
                                    value="${line.hasCustomPrice ? item.custom_price : ''}"
                                    placeholder="${(parseFloat(item.price) || 0).toFixed(window.currencyConfig.decimals)}"

@@ -681,6 +681,18 @@
                                 {{ $product->productCategory->name ?? ($product->category->name ?? 'Non classé') }}
                             </span>
                         </div>
+                        @if($product->tags && $product->tags->isNotEmpty())
+                            <div class="d-flex align-items-center gap-1 flex-wrap mt-1">
+                                @foreach($product->tags as $pTag)
+                                    <span class="product-card-tag-badge" style="{{ $pTag->inline_style }} font-size: 0.58rem !important; padding: 1px 6px !important;">
+                                        @if(!empty($pTag->icon))
+                                            <i class="{{ $pTag->icon }}"></i>
+                                        @endif
+                                        <span>{{ $pTag->name }}</span>
+                                    </span>
+                                @endforeach
+                            </div>
+                        @endif
                     </div>
                 </div>
 

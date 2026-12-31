@@ -128,6 +128,7 @@
                         'name' => $v->name,
                         'sku' => $v->sku ?: ($prod->sku ?: 'N/A'),
                         'price' => round((float) $v->price, 2),
+                        'cost_price' => $v->cost_price !== null ? round((float) $v->cost_price, 2) : ($prod->cost_price !== null ? round((float) $prod->cost_price, 2) : 0),
                         'stock' => (int) ($v->stock ?? 0),
                         'image' => $v->image_url ?: $prod->thumbnail,
                     ])->values()->all() : [],
@@ -138,6 +139,7 @@
                         'location_code' => $ss->location_code,
                     ])->values()->all() : [],
                     'price' => round(max(0.0, (float) ($oldRow['price'] ?? 0)), 2),
+                    'cost_price' => $variantObj && $variantObj->cost_price !== null ? round((float) $variantObj->cost_price, 2) : ($prod && $prod->cost_price !== null ? round((float) $prod->cost_price, 2) : 0),
                     'catalog_price' => $variantObj ? round((float) $variantObj->price, 2) : ($prod ? round((float) $prod->active_price, 2) : 0),
                     'quantity' => max(1, (int) ($oldRow['quantity'] ?? 1)),
                     'is_new' => empty($oldRow['id']),
@@ -161,6 +163,7 @@
                         'name' => $v->name,
                         'sku' => $v->sku ?: ($prod->sku ?: 'N/A'),
                         'price' => round((float) $v->price, 2),
+                        'cost_price' => $v->cost_price !== null ? round((float) $v->cost_price, 2) : ($prod->cost_price !== null ? round((float) $prod->cost_price, 2) : 0),
                         'stock' => (int) ($v->stock ?? 0),
                         'image' => $v->image_url ?: $prod->thumbnail,
                     ])->values()->all() : [],
@@ -171,6 +174,7 @@
                         'location_code' => $ss->location_code,
                     ])->values()->all() : [],
                     'price' => round((float) $item->price, 2),
+                    'cost_price' => $item->variant && $item->variant->cost_price !== null ? round((float) $item->variant->cost_price, 2) : ($prod && $prod->cost_price !== null ? round((float) $prod->cost_price, 2) : 0),
                     'catalog_price' => $item->original_price
                         ? round((float) $item->original_price, 2)
                         : ($item->variant ? round((float) $item->variant->price, 2) : ($prod ? round((float) $prod->active_price, 2) : round((float) $item->price, 2))),
@@ -759,7 +763,7 @@
                                                min="0"
                                                name="items[{{ $idx }}][price]"
                                                value="{{ number_format((float) $it['price'], 2, '.', '') }}"
-                                               class="form-control form-control-sm fw-bold tabular-nums edit-item-price-input"
+                                               class="form-control form-control-sm fw-bold tabular-nums edit-item-price-input {{ ($it['cost_price'] ?? 0) > 0 && (float) $it['price'] <= (float) ($it['cost_price'] ?? 0) ? 'price-at-or-below-cost' : '' }}"
                                                oninput="onEditRowPriceOrQtyInput('{{ $rowKey }}')">
                                     </div>
 
@@ -1174,7 +1178,7 @@ function renderEditRowHtml(rowData, idx) {
                            min="0"
                            name="items[${idx}][price]"
                            value="${Number(rowData.price || 0).toFixed(2)}"
-                           class="form-control form-control-sm fw-bold tabular-nums edit-item-price-input"
+                           class="form-control form-control-sm fw-bold tabular-nums edit-item-price-input ${Number(rowData.cost_price || 0) > 0 && Number(rowData.price || 0) <= Number(rowData.cost_price || 0) ? 'price-at-or-below-cost' : ''}"
                            oninput="onEditRowPriceOrQtyInput('${escEditHtml(rowKey)}')">
                 </div>
 
@@ -1232,6 +1236,11 @@ window.onEditRowPriceOrQtyInput = function(rowKey) {
 
     state.price = price;
     state.quantity = qty;
+
+    if (priceInp) {
+        const itemCost = Number(state.cost_price || 0);
+        priceInp.classList.toggle('price-at-or-below-cost', itemCost > 0 && price <= itemCost);
+    }
 
     if (subLbl) {
         subLbl.textContent = fmtEditMoney(price * qty);

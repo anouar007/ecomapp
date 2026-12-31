@@ -217,11 +217,14 @@ class OrderController extends Controller
             $dateTo = $request->date;
         }
 
-        // Filter orders listing by date
-        if (!empty($dateFrom)) {
-            $query->whereDate('created_at', '>=', $dateFrom);
-        }
-        if (!empty($dateTo)) {
+        // Filter orders listing by date:
+        // If only start date (date_from) is provided without end date (date_to), filter for that exact day.
+        if (!empty($dateFrom) && !empty($dateTo)) {
+            $query->whereDate('created_at', '>=', $dateFrom)
+                ->whereDate('created_at', '<=', $dateTo);
+        } elseif (!empty($dateFrom)) {
+            $query->whereDate('created_at', '=', $dateFrom);
+        } elseif (!empty($dateTo)) {
             $query->whereDate('created_at', '<=', $dateTo);
         }
 
@@ -408,8 +411,9 @@ class OrderController extends Controller
         }
 
         $priorOrderCounts = $this->computePriorOrderCounts($orders->getCollection());
+        $cancelledOrderCounts = $this->computePriorOrderCounts($orders->getCollection(), 'cancelled', true);
 
-        return view('orders.index', compact('orders', 'stats', 'stores', 'staffUsers', 'channel', 'indexRoute', 'canViewBenefit', 'orderBenefits', 'priorOrderCounts'));
+        return view('orders.index', compact('orders', 'stats', 'stores', 'staffUsers', 'channel', 'indexRoute', 'canViewBenefit', 'orderBenefits', 'priorOrderCounts', 'cancelledOrderCounts'));
     }
 
     private function applyInvoiceRequestFilter($query, string $invReqFilter, bool $needsInvoiceFlag): void
@@ -444,7 +448,7 @@ class OrderController extends Controller
      *
      * @return array<int, int>
      */
-    protected function computePriorOrderCounts($orders): array
+    protected function computePriorOrderCounts($orders, string $status = 'delivered', bool $excludeCurrent = false): array
     {
         if ($orders->isEmpty()) {
             return [];
@@ -496,7 +500,7 @@ class OrderController extends Controller
         }
 
         $candidates = Order::regularOrders()
-            ->where('status', 'delivered')
+            ->where('status', $status)
             ->select(['id', 'customer_id', 'user_id', 'created_by', 'customer_phone', 'customer_email', 'created_at'])
             ->where(function ($q) use ($customerIds, $userIds, $phones, $emails) {
                 if (!empty($customerIds)) {
@@ -566,6 +570,10 @@ class OrderController extends Controller
             }
             if ($em !== '' && isset($byEmail[$em])) {
                 $matched += $byEmail[$em];
+            }
+
+            if ($excludeCurrent) {
+                unset($matched[$curId]);
             }
 
             $result[$curId] = count($matched);
@@ -744,6 +752,7 @@ class OrderController extends Controller
             'items.product.storeStocks.store',
             'items.variant',
             'items.store',
+            'items.batchAllocations',
             'user',
             'createdByUser',
             'confirmedByUser',
@@ -755,8 +764,9 @@ class OrderController extends Controller
         ]);
         $stores = $this->activeStores();
         $orderHistory = $this->buildOrderHistory($order);
+        $clientCancelledCount = $this->computePriorOrderCounts(collect([$order]), 'cancelled', true)[$order->id] ?? 0;
 
-        return view('orders.show', compact('order', 'stores', 'orderHistory'));
+        return view('orders.show', compact('order', 'stores', 'orderHistory', 'clientCancelledCount'));
     }
 
     /**
@@ -1471,6 +1481,7 @@ class OrderController extends Controller
                 'name' => $product->name,
                 'sku' => $product->sku ?: 'N/A',
                 'price' => round((float) $product->active_price, 2),
+                'cost_price' => $product->cost_price !== null ? round((float) $product->cost_price, 2) : null,
                 'regular_price' => round((float) $product->price, 2),
                 'sale_price' => $product->sale_price !== null ? round((float) $product->sale_price, 2) : null,
                 'stock' => (int) ($product->stock ?? 0),
@@ -1483,6 +1494,7 @@ class OrderController extends Controller
                     'name' => $v->name,
                     'sku' => $v->sku ?: ($product->sku ?: 'N/A'),
                     'price' => round((float) $v->price, 2),
+                    'cost_price' => $v->cost_price !== null ? round((float) $v->cost_price, 2) : ($product->cost_price !== null ? round((float) $product->cost_price, 2) : null),
                     'stock' => (int) ($v->stock ?? 0),
                     'image' => $v->image_url ?: $product->thumbnail,
                 ])->values()->all(),

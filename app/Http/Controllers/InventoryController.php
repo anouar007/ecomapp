@@ -219,7 +219,7 @@ class InventoryController extends Controller
 
         $matchedSearchIds = null;
         $query = $this->buildFilteredProductQuery($request, $selectedStoreId, $matchedSearchIds);
-        $query->with(['productCategory', 'categories', 'variants.storeStocks', 'storeStocks.store', 'primaryImage', 'images']);
+        $query->with(['productCategory', 'categories', 'tags', 'variants.storeStocks', 'storeStocks.store', 'primaryImage', 'images']);
 
         // 30-day sales velocity
         $startDate = now()->subDays(30);
@@ -505,7 +505,7 @@ class InventoryController extends Controller
      */
     public function adjust(Request $request, Product $product)
     {
-        $product->load(['variants.storeStocks', 'storeStocks.store', 'images', 'primaryImage']);
+        $product->load(['tags', 'variants.storeStocks', 'storeStocks.store', 'images', 'primaryImage']);
         $stores = $this->activeStores();
         $selectedStoreId = $request->filled('store_id') ? (int) $request->store_id : null;
         $fifoBatches = $this->canManageCosts()

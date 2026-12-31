@@ -40,6 +40,7 @@ class ProductCostController extends Controller
                 'images:id,product_id,image_path,is_primary,sort_order',
                 'brand:id,name',
                 'productCategory:id,name',
+                'tags',
                 'variants' => function ($q) {
                     $q->select(['id', 'product_id', 'name', 'sku', 'stock', 'price', 'cost_price', 'status', 'sort_order'])
                       ->orderBy('sort_order')

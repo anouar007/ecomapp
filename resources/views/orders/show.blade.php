@@ -1201,7 +1201,9 @@
                                                                 onclick="openQuickEditItemPriceQty(this)"
                                                                 data-update-url="{{ route('orders.items.update', [$order, $item]) }}"
                                                                 data-product-name="{{ $item->display_name }}"
+                                                                data-image="{{ $item->product_image }}"
                                                                 data-price="{{ (float) $item->price }}"
+                                                                data-cost-price="{{ (float) ($item->variant?->cost_price ?? $item->product?->cost_price ?? 0) }}"
                                                                 data-quantity="{{ (int) $item->quantity }}">
                                                             <i class="fas fa-pen me-1"></i>Prix / Qté
                                                         </button>
@@ -1318,7 +1320,34 @@
                                         @endif
                                     </td>
                                     <td class="text-end pe-3 py-3 fw-bold text-dark font-heading tabular-nums">
-                                        {{ currency($item->subtotal ?? ($item->price * $item->quantity)) }}
+                                        <div>{{ currency($item->subtotal ?? ($item->price * $item->quantity)) }}</div>
+                                        @if(auth()->check() && auth()->user()->hasAnyRole(['Admin', 'Super Admin']))
+                                            @php
+                                                $itQtyPos = max(0, (int) $item->quantity);
+                                                $itRev = max(0.0, (float) ($item->subtotal ?? ($item->price * $itQtyPos)));
+                                                $itFifoQty = $item->relationLoaded('batchAllocations') ? (int) $item->batchAllocations->sum('quantity') : 0;
+                                                $itFifoCost = $item->relationLoaded('batchAllocations') ? (float) $item->batchAllocations->sum('total_cost') : 0.0;
+                                                $itCatUnitCost = (float) ($item->variant?->cost_price ?? $item->product?->cost_price ?? 0);
+                                                $itTotalCost = $itFifoCost + (max(0, $itQtyPos - $itFifoQty) * $itCatUnitCost);
+                                                $itHasCost = $itTotalCost > 0 || $itCatUnitCost > 0;
+                                                $itBenefit = $itRev - $itTotalCost;
+                                                $itMargin = $itRev > 0 ? round(($itBenefit / $itRev) * 100, 1) : 0.0;
+                                            @endphp
+                                            <div class="mt-1 d-flex flex-column align-items-end gap-1" style="font-family: inherit;">
+                                                @if($itHasCost)
+                                                    <span class="text-muted fw-semibold" style="font-size: 0.7rem;">
+                                                        Coût : <strong class="text-dark">{{ currency($itTotalCost) }}</strong>
+                                                    </span>
+                                                    <span class="badge fw-bold px-2 py-0.5" style="font-size: 0.68rem; background: #000000; color: #ffffff; border: 1px solid #000000;">
+                                                        {{ $itBenefit >= 0 ? '+' : '' }}{{ currency($itBenefit) }} ({{ $itMargin }}%)
+                                                    </span>
+                                                @else
+                                                    <span class="badge bg-light text-muted border fw-normal px-2 py-0.5" style="font-size: 0.66rem;">
+                                                        Coût N/D
+                                                    </span>
+                                                @endif
+                                            </div>
+                                        @endif
                                     </td>
                                 </tr>
                             @endforeach
@@ -1412,6 +1441,31 @@
                                 </span>
                             </div>
 
+                            @if(auth()->check() && auth()->user()->hasAnyRole(['Admin', 'Super Admin']))
+                                @php
+                                    $mobQtyPos = max(0, (int) $item->quantity);
+                                    $mobRev = max(0.0, (float) ($item->subtotal ?? ($item->price * $mobQtyPos)));
+                                    $mobFifoQty = $item->relationLoaded('batchAllocations') ? (int) $item->batchAllocations->sum('quantity') : 0;
+                                    $mobFifoCost = $item->relationLoaded('batchAllocations') ? (float) $item->batchAllocations->sum('total_cost') : 0.0;
+                                    $mobCatUnitCost = (float) ($item->variant?->cost_price ?? $item->product?->cost_price ?? 0);
+                                    $mobTotalCost = $mobFifoCost + (max(0, $mobQtyPos - $mobFifoQty) * $mobCatUnitCost);
+                                    $mobHasCost = $mobTotalCost > 0 || $mobCatUnitCost > 0;
+                                    $mobBenefit = $mobRev - $mobTotalCost;
+                                    $mobMargin = $mobRev > 0 ? round(($mobBenefit / $mobRev) * 100, 1) : 0.0;
+                                @endphp
+                                <div class="d-flex align-items-center justify-content-between gap-2 mt-2 px-2 py-1 rounded-3 border bg-white tabular-nums" style="font-size: 0.74rem;">
+                                    @if($mobHasCost)
+                                        <span class="text-muted">Coût : <strong class="text-dark">{{ currency($mobTotalCost) }}</strong></span>
+                                        <span class="badge fw-bold px-2 py-0.5" style="font-size: 0.7rem; background: #000000; color: #ffffff; border: 1px solid #000000;">
+                                            {{ $mobBenefit >= 0 ? '+' : '' }}{{ currency($mobBenefit) }} ({{ $mobMargin }}%)
+                                        </span>
+                                    @else
+                                        <span class="text-muted">Coût : <span class="fst-italic">Non défini</span></span>
+                                        <span class="badge bg-light text-muted border fw-normal px-2 py-0.5" style="font-size: 0.68rem;">Bénéfice N/D</span>
+                                    @endif
+                                </div>
+                            @endif
+
                             <form action="{{ route('orders.items.update-store', [$order, $item]) }}"
                                   method="POST"
                                   class="item-store-form mt-2 m-0"
@@ -1447,7 +1501,9 @@
                                             onclick="openQuickEditItemPriceQty(this)"
                                             data-update-url="{{ route('orders.items.update', [$order, $item]) }}"
                                             data-product-name="{{ $item->display_name }}"
+                                            data-image="{{ $item->product_image }}"
                                             data-price="{{ (float) $item->price }}"
+                                            data-cost-price="{{ (float) ($item->variant?->cost_price ?? $item->product?->cost_price ?? 0) }}"
                                             data-quantity="{{ (int) $item->quantity }}">
                                         <i class="fas fa-pen me-1"></i>Prix / Qté
                                     </button>
@@ -1718,6 +1774,11 @@
                             <span class="badge {{ $tier['badge_class'] }}" style="font-size: 0.7rem; padding: 3px 8px;" title="{{ $tier['description'] }}">
                                 <i class="fas {{ $tier['icon'] }} me-1"></i>{{ $tier['short'] }}
                             </span>
+                            @if(($clientCancelledCount ?? 0) > 0)
+                                <span class="badge bg-danger-subtle text-danger border border-danger-subtle" style="font-size: 0.7rem; padding: 3px 8px;" title="Ce client a déjà annulé {{ $clientCancelledCount }} commande(s)">
+                                    <i class="fas fa-ban me-1"></i>Annulé · {{ $clientCancelledCount }} cmd{{ $clientCancelledCount > 1 ? 's' : '' }}
+                                </span>
+                            @endif
                         </div>
                         <div class="text-muted small mt-1 d-flex align-items-center justify-content-between gap-2 flex-wrap">
                             @if($order->customer_record)
@@ -3473,7 +3534,9 @@ window.openReplaceItemModal = function(btn) {
 window.openQuickEditItemPriceQty = async function(btn) {
     const updateUrl = btn.getAttribute('data-update-url');
     const name = btn.getAttribute('data-product-name') || 'Article';
+    const imgUrl = btn.getAttribute('data-image') || ORDER_REPLACE_CTX.fallbackImg;
     const curPrice = parseFloat(btn.getAttribute('data-price') || '0') || 0;
+    const costPrice = parseFloat(btn.getAttribute('data-cost-price') || '0') || 0;
     const curQty = Math.max(1, parseInt(btn.getAttribute('data-quantity') || '1', 10) || 1);
     if (!updateUrl) return;
 
@@ -3481,26 +3544,97 @@ window.openQuickEditItemPriceQty = async function(btn) {
     let newQty = curQty;
 
     if (typeof Swal !== 'undefined') {
+        const sym = escapeReplaceHtml(ORDER_REPLACE_CTX.currencySymbol);
         const res = await Swal.fire({
-            title: 'Modifier Prix & Quantité',
+            title: '',
+            width: 480,
+            padding: '1.5rem',
+            customClass: {
+                popup: 'rounded-4 border-0 shadow-lg',
+                htmlContainer: 'm-0 p-0',
+                actions: 'd-flex gap-3 w-100 mt-4 px-0',
+                confirmButton: 'btn btn-danger rounded-pill px-4 py-2 fw-bold flex-fill m-0',
+                cancelButton: 'btn btn-light border rounded-pill px-4 py-2 fw-semibold text-secondary flex-fill m-0'
+            },
+            buttonsStyling: false,
             html: `
-                <div class="text-muted small mb-3">${escapeReplaceHtml(name)}</div>
-                <div class="row g-2.5 text-start">
-                    <div class="col-7">
-                        <label class="form-label small fw-semibold mb-1">Prix unitaire (${escapeReplaceHtml(ORDER_REPLACE_CTX.currencySymbol)})</label>
-                        <input type="number" id="swal-edit-item-price" class="form-control fw-bold" step="0.01" min="0" value="${curPrice.toFixed(2)}">
+                <div class="text-start">
+                    <div class="d-flex align-items-center gap-3 mb-4 pb-3 border-bottom">
+                        <img src="${escapeReplaceHtml(imgUrl)}" alt="" style="width: 48px; height: 48px; object-fit: contain; border-radius: 10px; background: #fff; border: 1px solid #e2e8f0; padding: 3px; flex-shrink: 0;" onerror="this.onerror=null;this.src='${escapeReplaceHtml(ORDER_REPLACE_CTX.fallbackImg)}';">
+                        <div class="min-w-0 flex-grow-1">
+                            <div class="fw-bold text-dark" style="font-size: 1.05rem; line-height: 1.25;">Modifier Prix &amp; Quantité</div>
+                            <div class="text-muted text-truncate mt-1" style="font-size: 0.8rem;" title="${escapeReplaceHtml(name)}">${escapeReplaceHtml(name)}</div>
+                        </div>
                     </div>
-                    <div class="col-5">
-                        <label class="form-label small fw-semibold mb-1">Quantité</label>
-                        <input type="number" id="swal-edit-item-qty" class="form-control fw-bold" step="1" min="1" max="9999" value="${curQty}">
+
+                    <div class="row g-3">
+                        <div class="col-7">
+                            <label class="form-label small fw-semibold text-dark mb-2">Prix unitaire</label>
+                            <div class="input-group">
+                                <input type="number" id="swal-edit-item-price" class="form-control fw-bold tabular-nums" style="height: 44px; border-top-left-radius: 10px; border-bottom-left-radius: 10px;" step="0.01" min="0" value="${curPrice.toFixed(2)}">
+                                <span class="input-group-text bg-light text-muted fw-semibold small" style="border-top-right-radius: 10px; border-bottom-right-radius: 10px;">${sym}</span>
+                            </div>
+                        </div>
+                        <div class="col-5">
+                            <label class="form-label small fw-semibold text-dark mb-2">Quantité</label>
+                            <div class="input-group">
+                                <button type="button" class="btn btn-light border px-2" style="height: 44px; border-top-left-radius: 10px; border-bottom-left-radius: 10px;" onclick="const q=document.getElementById('swal-edit-item-qty'); if(q){q.value=Math.max(1,(parseInt(q.value,10)||1)-1); q.dispatchEvent(new Event('input'));}">
+                                    <i class="fas fa-minus" style="font-size: 0.7rem;"></i>
+                                </button>
+                                <input type="number" id="swal-edit-item-qty" class="form-control fw-bold tabular-nums text-center px-1" style="height: 44px;" step="1" min="1" max="9999" value="${curQty}">
+                                <button type="button" class="btn btn-light border px-2" style="height: 44px; border-top-right-radius: 10px; border-bottom-right-radius: 10px;" onclick="const q=document.getElementById('swal-edit-item-qty'); if(q){q.value=Math.min(9999,(parseInt(q.value,10)||1)+1); q.dispatchEvent(new Event('input'));}">
+                                    <i class="fas fa-plus" style="font-size: 0.7rem;"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div id="swal-edit-cost-warning" class="d-none mt-3 px-3 py-2 rounded-3 bg-danger-subtle text-danger border border-danger-subtle fw-semibold d-flex align-items-center gap-2" style="font-size: 0.76rem;">
+                        <i class="fas fa-triangle-exclamation flex-shrink-0"></i>
+                        <span>Prix inférieur ou égal au coût d'achat (${costPrice.toFixed(2)} ${sym})</span>
+                    </div>
+
+                    <div class="mt-3 rounded-3 border d-flex align-items-center justify-content-between gap-3 tabular-nums" style="background: #f8fafc; padding: 14px 16px;">
+                        <div>
+                            <div class="text-muted text-uppercase fw-bold" style="font-size: 0.65rem; letter-spacing: 0.05em;">Sous-total</div>
+                            <div class="fw-bold text-dark mt-1" style="font-size: 1.08rem;" id="swal-edit-line-total">${fmtOrderMoney(curPrice * curQty)}</div>
+                        </div>
+                        ${costPrice > 0 ? `
+                        <div class="text-end">
+                            <div class="text-muted" style="font-size: 0.72rem;">Coût : <strong class="text-dark">${costPrice.toFixed(2)} ${sym}</strong></div>
+                            <div class="fw-bold mt-1" style="font-size: 0.9rem;" id="swal-edit-line-margin">—</div>
+                        </div>` : ''}
                     </div>
                 </div>
             `,
             showCancelButton: true,
             confirmButtonText: '<i class="fas fa-save me-1"></i> Enregistrer',
             cancelButtonText: 'Annuler',
-            confirmButtonColor: '#dc2626',
             focusConfirm: false,
+            didOpen: () => {
+                const inp = document.getElementById('swal-edit-item-price');
+                const qtyInp = document.getElementById('swal-edit-item-qty');
+                const warnEl = document.getElementById('swal-edit-cost-warning');
+                const totalEl = document.getElementById('swal-edit-line-total');
+                const marginEl = document.getElementById('swal-edit-line-margin');
+                if (!inp) return;
+                const syncModal = () => {
+                    const pVal = Math.max(0, parseFloat(String(inp.value || '').replace(',', '.')) || 0);
+                    const qVal = Math.max(1, parseInt(String(qtyInp?.value || '1'), 10) || 1);
+                    const isLow = costPrice > 0 && pVal <= costPrice;
+                    inp.classList.toggle('price-at-or-below-cost', isLow);
+                    if (warnEl) warnEl.classList.toggle('d-none', !isLow);
+                    if (totalEl) totalEl.textContent = fmtOrderMoney(pVal * qVal);
+                    if (marginEl && costPrice > 0) {
+                        const profit = (pVal - costPrice) * qVal;
+                        marginEl.textContent = (profit >= 0 ? '+' : '') + fmtOrderMoney(profit);
+                        marginEl.className = 'fw-bold ' + (profit > 0 ? 'text-success' : 'text-danger');
+                    }
+                };
+                syncModal();
+                inp.addEventListener('input', syncModal);
+                qtyInp?.addEventListener('input', syncModal);
+            },
             preConfirm: () => {
                 const pVal = parseFloat(String(document.getElementById('swal-edit-item-price')?.value || '').replace(',', '.'));
                 const qVal = parseInt(String(document.getElementById('swal-edit-item-qty')?.value || ''), 10);
@@ -3774,7 +3908,21 @@ function updateReplaceLivePreview() {
     if (!product) return;
 
     const qty = Math.max(1, parseInt(document.getElementById('replaceQuantityInput')?.value, 10) || 1);
-    const price = Math.max(0, parseFloat(document.getElementById('replacePriceInput')?.value) || 0);
+    const replacePriceInp = document.getElementById('replacePriceInput');
+    const price = Math.max(0, parseFloat(replacePriceInp?.value) || 0);
+    const variantSelForCost = document.getElementById('replaceVariantSelect');
+    const selectedVarId = variantSelForCost && !document.getElementById('replaceVariantWrap')?.classList.contains('d-none')
+        ? parseInt(variantSelForCost.value || '0', 10)
+        : 0;
+    const matchedVar = selectedVarId && Array.isArray(product.variants)
+        ? product.variants.find(v => Number(v.id) === selectedVarId)
+        : null;
+    const activeCost = matchedVar && matchedVar.cost_price != null
+        ? Number(matchedVar.cost_price)
+        : (product.cost_price != null ? Number(product.cost_price) : 0);
+    if (replacePriceInp) {
+        replacePriceInp.classList.toggle('price-at-or-below-cost', activeCost > 0 && price <= activeCost);
+    }
     const newLineSubtotal = price * qty;
     const estOrderTotal = Math.max(0, ORDER_REPLACE_CTX.orderTotal - replaceState.oldSubtotal + newLineSubtotal);
 

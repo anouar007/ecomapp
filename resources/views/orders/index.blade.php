@@ -528,6 +528,11 @@
         color: #92400e;
         border: 1px solid #f59e0b;
     }
+    .order-repeat-badge.is-cancelled-history {
+        background: #fef2f2;
+        color: #dc2626;
+        border: 1px solid #fecaca;
+    }
 </style>
 @endpush
 
@@ -975,7 +980,7 @@
             <div class="orders-toolbar-top d-flex align-items-center gap-2 flex-wrap">
                 <div class="brand-search-wrapper position-relative flex-grow-1 min-w-0" style="min-width: 170px;">
                     <i class="fas fa-search"></i>
-                    <input type="text" name="search" class="form-control {{ request('search') ? 'pe-5' : '' }}"
+                    <input type="text" name="search" class="form-control {{ request('search') ? 'pe-5 is-filter-active' : '' }}"
                            placeholder="Client, téléphone, ville, email, N° commande..."
                            value="{{ request('search') }}">
                     @if(request('search'))
@@ -987,7 +992,7 @@
 
                 <div class="brand-search-wrapper position-relative flex-grow-1 min-w-0" style="min-width: 170px;">
                     <i class="fas fa-box-open"></i>
-                    <input type="text" name="product_search" class="form-control {{ request('product_search') ? 'pe-5' : '' }}"
+                    <input type="text" name="product_search" class="form-control {{ request('product_search') ? 'pe-5 is-filter-active' : '' }}"
                            placeholder="Rechercher par produit, SKU..."
                            value="{{ request('product_search') }}">
                     @if(request('product_search'))
@@ -1186,7 +1191,7 @@
                             <div class="dropdown w-100">
                                 <button type="button"
                                         id="orderStatusMultiBtn"
-                                        class="form-select form-select-sm fw-semibold text-start text-truncate dropdown-toggle"
+                                        class="form-select form-select-sm fw-semibold text-start text-truncate dropdown-toggle {{ !empty($selectedStatuses) ? 'is-filter-active' : '' }}"
                                         data-bs-toggle="dropdown"
                                         data-bs-auto-close="outside"
                                         aria-expanded="false">
@@ -1226,7 +1231,7 @@
                     <div class="col-6 col-md-4 col-xl-2">
                         <div class="orders-filter-field">
                             <span class="orders-filter-label">Paiement</span>
-                            <select name="payment_status" class="form-select form-select-sm">
+                            <select name="payment_status" class="form-select form-select-sm {{ request()->filled('payment_status') ? 'is-filter-active' : '' }}">
                                 <option value="">Tous paiements</option>
                                 @php
                                     $paymentStatusNames = [
@@ -1248,7 +1253,7 @@
                     <div class="col-6 col-md-4 col-xl-2">
                         <div class="orders-filter-field">
                             <span class="orders-filter-label">Régime</span>
-                            <select name="tax_mode" class="form-select form-select-sm fw-semibold">
+                            <select name="tax_mode" class="form-select form-select-sm fw-semibold {{ request()->filled('tax_mode') ? 'is-filter-active' : '' }}">
                                 <option value="">Tous (TTC / HT)</option>
                                 <option value="ttc" {{ strtolower((string) request('tax_mode')) === 'ttc' ? 'selected' : '' }}>TTC</option>
                                 <option value="ht" {{ strtolower((string) request('tax_mode')) === 'ht' ? 'selected' : '' }}>HT</option>
@@ -1266,7 +1271,7 @@
                     <div class="col-6 col-md-4 col-xl-2">
                         <div class="orders-filter-field">
                             <span class="orders-filter-label">Besoin d'une facture</span>
-                            <select name="invoice_request_status" class="form-select form-select-sm fw-semibold">
+                            <select name="invoice_request_status" class="form-select form-select-sm fw-semibold {{ $invReqFilterVal !== '' ? 'is-filter-active' : '' }}">
                                 <option value="">Toutes commandes</option>
                                 <option value="all" {{ $invReqFilterVal === 'all' ? 'selected' : '' }}>Toutes demandes</option>
                                 <option value="client_pending" {{ $invReqFilterVal === 'client_pending' ? 'selected' : '' }}>📩 Client : À envoyer</option>
@@ -1281,7 +1286,7 @@
                     <div class="col-6 col-md-4 col-xl-2">
                         <div class="orders-filter-field">
                             <span class="orders-filter-label">Livraison</span>
-                            <select name="delivery_type" class="form-select form-select-sm fw-semibold">
+                            <select name="delivery_type" class="form-select form-select-sm fw-semibold {{ request()->filled('delivery_type') ? 'is-filter-active' : '' }}">
                                 <option value="">Toutes livraisons</option>
                                 <option value="store" {{ strtolower((string) request('delivery_type')) === 'store' ? 'selected' : '' }}>Store</option>
                                 <option value="our_team" {{ in_array(strtolower((string) request('delivery_type')), ['our_team', 'livreur'], true) ? 'selected' : '' }}>Livreur</option>
@@ -1295,7 +1300,7 @@
                     <div class="col-6 col-md-4 col-xl-2">
                         <div class="orders-filter-field">
                             <span class="orders-filter-label">{{ $isAllChannel ? 'Utilisateur' : ($isPosChannel ? 'Créée par' : 'Confirmée par') }}</span>
-                            <select name="staff_id" class="form-select form-select-sm fw-semibold">
+                            <select name="staff_id" class="form-select form-select-sm fw-semibold {{ request()->filled('staff_id') ? 'is-filter-active' : '' }}">
                                 <option value="">Tous utilisateurs</option>
                                 @if(!$isPosChannel)
                                     <option value="unconfirmed" {{ request('staff_id') === 'unconfirmed' ? 'selected' : '' }}>⏳ Non confirmées</option>
@@ -1313,7 +1318,7 @@
                     <div class="col-6 col-md-4 col-xl-2">
                         <div class="orders-filter-field">
                             <span class="orders-filter-label">Dépôt</span>
-                            <select name="store_id" class="form-select form-select-sm">
+                            <select name="store_id" class="form-select form-select-sm {{ request()->filled('store_id') ? 'is-filter-active' : '' }}">
                                 <option value="">Tous les dépôts</option>
                                 <option value="unassigned" {{ request('store_id') === 'unassigned' ? 'selected' : '' }}>⚠️ Dépôt à affecter</option>
                                 @foreach($stores ?? [] as $st)
@@ -1329,7 +1334,12 @@
                     <div class="col-6 col-md-4 col-xl-2">
                         <div class="orders-filter-field">
                             <span class="orders-filter-label">Période</span>
-                            <select name="date_preset" id="orderDatePreset" class="form-select form-select-sm">
+                            @php
+                                $datePresetActive = request()->filled('date_preset') || request()->filled('date_from') || request()->filled('date_to');
+                                $dateFromVal = request('date_from', request('date_preset') ? ($stats['date_from'] ?? '') : '');
+                                $dateToVal = request('date_to', request('date_preset') ? ($stats['date_to'] ?? '') : '');
+                            @endphp
+                            <select name="date_preset" id="orderDatePreset" class="form-select form-select-sm {{ $datePresetActive ? 'is-filter-active' : '' }}">
                                 <option value="">📅 Toutes les dates</option>
                                 <option value="today" {{ request('date_preset') == 'today' ? 'selected' : '' }}>Aujourd'hui</option>
                                 <option value="yesterday" {{ request('date_preset') == 'yesterday' ? 'selected' : '' }}>Hier</option>
@@ -1345,8 +1355,8 @@
                     <div class="col-6 col-md-4 col-xl-2">
                         <div class="orders-filter-field">
                             <span class="orders-filter-label">Du</span>
-                            <input type="date" name="date_from" id="orderDateFrom" class="form-control form-control-sm"
-                                   value="{{ request('date_from', request('date_preset') ? ($stats['date_from'] ?? '') : '') }}"
+                            <input type="date" name="date_from" id="orderDateFrom" class="form-control form-control-sm {{ !empty($dateFromVal) ? 'is-filter-active' : '' }}"
+                                   value="{{ $dateFromVal }}"
                                    title="Date de début">
                         </div>
                     </div>
@@ -1355,8 +1365,8 @@
                     <div class="col-6 col-md-4 col-xl-2">
                         <div class="orders-filter-field">
                             <span class="orders-filter-label">Au</span>
-                            <input type="date" name="date_to" id="orderDateTo" class="form-control form-control-sm"
-                                   value="{{ request('date_to', request('date_preset') ? ($stats['date_to'] ?? '') : '') }}"
+                            <input type="date" name="date_to" id="orderDateTo" class="form-control form-control-sm {{ !empty($dateToVal) ? 'is-filter-active' : '' }}"
+                                   value="{{ $dateToVal }}"
                                    title="Date de fin">
                         </div>
                     </div>
@@ -1366,7 +1376,7 @@
                     <div class="col-6 col-md-4 col-xl-2">
                         <div class="orders-filter-field">
                             <span class="orders-filter-label">Trier par</span>
-                            <select name="sort" class="form-select form-select-sm fw-semibold" onchange="this.form.submit()">
+                            <select name="sort" class="form-select form-select-sm fw-semibold {{ $curSort !== '' ? 'is-filter-active' : '' }}" onchange="this.form.submit()">
                                 <option value="">Plus récentes</option>
                                 <option value="total_desc" {{ $curSort === 'total_desc' ? 'selected' : '' }}>Total ↓ (décroissant)</option>
                                 <option value="total_asc" {{ $curSort === 'total_asc' ? 'selected' : '' }}>Total ↑ (croissant)</option>
@@ -1608,6 +1618,7 @@
                 'canViewBenefit' => $canViewBenefit ?? false,
                 'orderBenefit' => ($orderBenefits ?? [])[$order->id] ?? null,
                 'priorOrderCount' => ($priorOrderCounts ?? [])[$order->id] ?? 0,
+                'cancelledOrderCount' => ($cancelledOrderCounts ?? [])[$order->id] ?? 0,
             ])
         @empty
             <div class="text-center py-5 bg-white rounded-4 border p-4 shadow-sm">
@@ -1795,6 +1806,13 @@
                                             <span class="order-repeat-badge is-vip" title="Ce client a {{ $priorCount }} commandes livrées">
                                                 <i class="fas fa-crown"></i>
                                                 <span>Fidèle · {{ $priorCount }} cmds</span>
+                                            </span>
+                                        @endif
+                                        @php $cancelledCount = (int) (($cancelledOrderCounts ?? [])[$order->id] ?? 0); @endphp
+                                        @if($cancelledCount > 0)
+                                            <span class="order-repeat-badge is-cancelled-history" title="Ce client a déjà annulé {{ $cancelledCount }} commande(s)">
+                                                <i class="fas fa-ban"></i>
+                                                <span>Annulé · {{ $cancelledCount }} cmd{{ $cancelledCount > 1 ? 's' : '' }}</span>
                                             </span>
                                         @endif
                                         @if($order->is_blacklisted)
@@ -2474,6 +2492,18 @@
 </div>
 @push('scripts')
 <script>
+document.addEventListener('DOMContentLoaded', () => {
+    const filterControls = document.querySelectorAll('#orderFiltersCollapse select, #orderFiltersCollapse input[type="date"], .orders-toolbar-top input[name="search"], .orders-toolbar-top input[name="product_search"]');
+    filterControls.forEach(el => {
+        el.addEventListener('change', () => {
+            el.classList.toggle('is-filter-active', String(el.value || '').trim() !== '');
+        });
+        el.addEventListener('input', () => {
+            el.classList.toggle('is-filter-active', String(el.value || '').trim() !== '');
+        });
+    });
+});
+
 window.syncListOrderOzon = async function(orderId, btnEl) {
     const origHtml = btnEl ? btnEl.innerHTML : '';
     if (btnEl) {

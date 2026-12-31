@@ -341,6 +341,13 @@
                         <span>Fidèle · {{ $mobPriorCount }} cmds</span>
                     </span>
                 @endif
+                @php $mobCancelledCount = (int) ($cancelledOrderCount ?? 0); @endphp
+                @if($mobCancelledCount > 0)
+                    <span class="order-repeat-badge is-cancelled-history" title="Ce client a déjà annulé {{ $mobCancelledCount }} commande(s)">
+                        <i class="fas fa-ban"></i>
+                        <span>Annulé · {{ $mobCancelledCount }} cmd{{ $mobCancelledCount > 1 ? 's' : '' }}</span>
+                    </span>
+                @endif
                 @if($order->is_blacklisted)
                     <span class="badge bg-danger text-white fw-bold py-0.5 px-1.5 d-none" style="font-size: 0.65rem;" title="Client sur liste noire : {{ $order->blacklist_reason ?: 'Sans motif' }}">
                         <i class="fas fa-ban me-0.5"></i>Liste Noire

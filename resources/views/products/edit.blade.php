@@ -2092,8 +2092,36 @@ function updatePricingAndProfit() {
     } else {
         profitBox.style.display = 'none';
     }
+
+    const priceEl = document.getElementById('price');
+    if (priceEl) {
+        priceEl.classList.toggle('price-at-or-below-cost', cost > 0 && price <= cost);
+    }
+    if (typeof window.syncVariantPriceCostBorders === 'function') {
+        window.syncVariantPriceCostBorders();
+    }
 }
 window.updateProfitCalc = updatePricingAndProfit;
+
+window.syncVariantPriceCostBorders = function() {
+    const mainCost = parseFloat(document.getElementById('cost_price')?.value) || 0;
+    document.querySelectorAll('input[name^="variants["][name$="[price]"]').forEach(priceInp => {
+        const row = priceInp.closest('.variant-row, .card, tr') || priceInp.parentElement?.parentElement;
+        const costInp = row ? row.querySelector('input[name$="[cost_price]"]') : null;
+        const vCost = (costInp && costInp.value !== '') ? (parseFloat(costInp.value) || 0) : mainCost;
+        const vPrice = parseFloat(priceInp.value) || 0;
+        priceInp.classList.toggle('price-at-or-below-cost', vCost > 0 && priceInp.value !== '' && vPrice <= vCost);
+    });
+};
+
+document.addEventListener('DOMContentLoaded', () => {
+    updatePricingAndProfit();
+});
+document.addEventListener('input', function(e) {
+    if (e.target && e.target.matches('input[name^="variants["][name$="[price]"], input[name^="variants["][name$="[cost_price]"]')) {
+        window.syncVariantPriceCostBorders();
+    }
+});
 
 // 4K Studio Image Finder Logic
 window.setQuery4k = function(val) {
