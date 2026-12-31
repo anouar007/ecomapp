@@ -624,6 +624,9 @@ class OrderController extends Controller
             'discount' => ['nullable', 'numeric', 'min:0'],
             'payment_method' => ['nullable', 'string', 'max:50'],
             'tax_mode' => ['nullable', 'in:ttc,ht'],
+            'invoice_request_type' => ['nullable', 'in:client,wina'],
+            'customer_company' => ['nullable', 'string', 'max:255'],
+            'ice' => ['nullable', 'string', 'max:50'],
             'invoice_request_status' => ['nullable', 'in:en_attente,created,sent'],
             'delivery_type' => ['nullable', 'in:store,our_team,livreur,ozon,autre'],
             'default_store_id' => ['nullable', 'exists:stores,id'],
@@ -1131,6 +1134,9 @@ class OrderController extends Controller
             'paid_amount' => ['nullable', 'numeric', 'min:0'],
             'payment_due_date' => ['nullable', 'date'],
             'tax_mode' => ['nullable', 'in:ttc,ht'],
+            'invoice_request_type' => ['nullable', 'in:client,wina'],
+            'customer_company' => ['nullable', 'string', 'max:255'],
+            'ice' => ['nullable', 'string', 'max:50'],
             'invoice_request_status' => ['nullable', 'in:en_attente,created,sent'],
             'delivery_type' => ['nullable', 'in:store,our_team,livreur,ozon,autre'],
             'shipping_cost' => ['nullable', 'numeric', 'min:0'],
@@ -1821,6 +1827,9 @@ class OrderController extends Controller
             'paid_amount' => ['nullable', 'numeric', 'min:0'],
             'payment_due_date' => ['nullable', 'date'],
             'tax_mode' => ['nullable', 'in:ttc,ht'],
+            'invoice_request_type' => ['nullable', 'in:client,wina'],
+            'customer_company' => ['nullable', 'string', 'max:255'],
+            'ice' => ['nullable', 'string', 'max:50'],
             'invoice_request_status' => ['nullable', 'in:en_attente,created,sent'],
             'delivery_type' => ['nullable', 'in:store,our_team,livreur,ozon,autre'],
             'shipping_cost' => ['nullable', 'numeric', 'min:0'],
@@ -2004,10 +2013,19 @@ class OrderController extends Controller
                 );
             }
 
-            if (isset($validated['tax_mode']) && $validated['tax_mode'] !== $order->tax_mode) {
+            if (isset($validated['tax_mode']) && ($validated['tax_mode'] !== $order->tax_mode || !empty($validated['invoice_request_type']))) {
                 $order->tax_mode = $validated['tax_mode'];
-                if ($validated['tax_mode'] === 'ttc' && !$order->needs_invoice) {
+                if ($validated['tax_mode'] === 'ttc') {
                     $order->needs_invoice = true;
+                    if (!empty($validated['invoice_request_type'])) {
+                        $order->invoice_request_type = $validated['invoice_request_type'];
+                    }
+                    if (!empty($validated['customer_company'])) {
+                        $order->customer_company = trim((string) $validated['customer_company']);
+                    }
+                    if (!empty($validated['ice'])) {
+                        $order->ice = trim((string) $validated['ice']);
+                    }
                     if (empty($order->invoice_request_status)) {
                         $order->invoice_request_status = 'en_attente';
                     }

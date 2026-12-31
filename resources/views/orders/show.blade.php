@@ -574,6 +574,33 @@
                                         <i class="fas fa-rotate me-1"></i>Actualiser Ozon
                                     </button>
                                 @endif
+                                <div class="dropdown d-inline-block">
+                                    <button type="button"
+                                            class="btn btn-sm btn-dark rounded-pill px-2.5 py-1 fw-semibold dropdown-toggle order-ozon-hero-btn"
+                                            style="font-size: 0.72rem;"
+                                            data-bs-toggle="dropdown"
+                                            aria-expanded="false"
+                                            title="Imprimer l'étiquette de livraison OzonExpress">
+                                        <i class="fas fa-print me-1"></i>Étiquette
+                                    </button>
+                                    <ul class="dropdown-menu dropdown-menu-end shadow-lg border rounded-3 p-1.5">
+                                        <li>
+                                            <a class="dropdown-item rounded-2 py-1.5 px-2 small fw-semibold" href="{{ route('orders.ozon.delivery-label', [$order, 'format' => '10x10']) }}" target="_blank">
+                                                <i class="fas fa-tag text-danger me-1.5"></i>Étiquette 10×10 cm
+                                            </a>
+                                        </li>
+                                        <li>
+                                            <a class="dropdown-item rounded-2 py-1.5 px-2 small fw-semibold" href="{{ route('orders.ozon.delivery-label', [$order, 'format' => 'a4']) }}" target="_blank">
+                                                <i class="fas fa-file-pdf text-primary me-1.5"></i>Étiquette A4
+                                            </a>
+                                        </li>
+                                        <li>
+                                            <a class="dropdown-item rounded-2 py-1.5 px-2 small fw-semibold" href="{{ route('orders.ozon.delivery-label', [$order, 'format' => 'bl']) }}" target="_blank">
+                                                <i class="fas fa-file-lines text-secondary me-1.5"></i>Bon de livraison PDF
+                                            </a>
+                                        </li>
+                                    </ul>
+                                </div>
                             @elseif($canEditOrderShow && strtolower((string) $order->status) !== 'cancelled')
                                 <button type="button"
                                         class="btn btn-sm btn-warning text-dark rounded-pill px-3 py-1 fw-bold shadow-2xs order-ozon-hero-btn"
@@ -1943,20 +1970,59 @@
                                       style="background: {{ $order->ozon_status_color ?: '#17171F' }}; font-size: 0.72rem;">
                                     {{ $order->ozon_status_label ?: ($order->ozon_status_code ?: 'En attente') }}
                                 </span>
-                                @if($order->ozon_synced_at)
+                                @if($order->ozon_delivery_note_ref)
+                                    <span class="badge bg-light text-dark border font-monospace" style="font-size: 0.68rem;">
+                                        BL: {{ $order->ozon_delivery_note_ref }}
+                                    </span>
+                                @elseif($order->ozon_synced_at)
                                     <span class="text-muted" style="font-size: 0.7rem;">
                                         Sync : {{ $order->ozon_synced_at->format('d/m H:i') }}
                                     </span>
                                 @endif
                             </div>
-                            @if($canEditOrderShow)
-                                <button type="button"
-                                        class="btn btn-sm btn-outline-dark rounded-pill w-100 fw-semibold mt-1"
-                                        style="font-size: 0.74rem;"
-                                        onclick="syncOrderOzonTracking({{ $order->id }}, this)">
-                                    <i class="fas fa-rotate me-1"></i>Actualiser statut OzonExpress
-                                </button>
+                            @if($canEditOrderShow && !$order->ozon_delivery_note_ref)
+                                <form action="{{ route('orders.ozon.save-bl-ref', $order) }}" method="POST" class="d-flex align-items-center gap-1 mt-1">
+                                    @csrf
+                                    <input type="text" name="ozon_delivery_note_ref" class="form-control form-control-sm font-monospace" style="font-size: 0.72rem; height: 28px;" placeholder="Réf. BL Ozon (ex: BL...)" required>
+                                    <button type="submit" class="btn btn-sm btn-light border fw-semibold px-2" style="font-size: 0.7rem; height: 28px;" title="Associer un BL déjà créé sur OzonExpress">OK</button>
+                                </form>
                             @endif
+                            <div class="d-flex flex-wrap gap-2 mt-1">
+                                @if($canEditOrderShow)
+                                    <button type="button"
+                                            class="btn btn-sm btn-outline-dark rounded-pill flex-fill fw-semibold"
+                                            style="font-size: 0.74rem;"
+                                            onclick="syncOrderOzonTracking({{ $order->id }}, this)">
+                                        <i class="fas fa-rotate me-1"></i>Actualiser
+                                    </button>
+                                @endif
+                                <div class="dropdown flex-fill">
+                                    <button type="button"
+                                            class="btn btn-sm btn-dark rounded-pill w-100 fw-semibold dropdown-toggle"
+                                            style="font-size: 0.74rem;"
+                                            data-bs-toggle="dropdown"
+                                            aria-expanded="false">
+                                        <i class="fas fa-print me-1"></i>Étiquette
+                                    </button>
+                                    <ul class="dropdown-menu dropdown-menu-end shadow-lg border rounded-3 p-1.5">
+                                        <li>
+                                            <a class="dropdown-item rounded-2 py-1.5 px-2 small fw-semibold" href="{{ route('orders.ozon.delivery-label', [$order, 'format' => '10x10']) }}" target="_blank">
+                                                <i class="fas fa-tag text-danger me-1.5"></i>Étiquette 10×10 cm
+                                            </a>
+                                        </li>
+                                        <li>
+                                            <a class="dropdown-item rounded-2 py-1.5 px-2 small fw-semibold" href="{{ route('orders.ozon.delivery-label', [$order, 'format' => 'a4']) }}" target="_blank">
+                                                <i class="fas fa-file-pdf text-primary me-1.5"></i>Étiquette A4
+                                            </a>
+                                        </li>
+                                        <li>
+                                            <a class="dropdown-item rounded-2 py-1.5 px-2 small fw-semibold" href="{{ route('orders.ozon.delivery-label', [$order, 'format' => 'bl']) }}" target="_blank">
+                                                <i class="fas fa-file-lines text-secondary me-1.5"></i>Bon de livraison PDF
+                                            </a>
+                                        </li>
+                                    </ul>
+                                </div>
+                            </div>
                         </div>
                     @elseif($canEditOrderShow && strtolower((string) $order->status) !== 'cancelled')
                         <div class="order-info-tile d-flex align-items-center justify-content-between gap-2">
@@ -3136,16 +3202,100 @@ window.quickUpdateShowPaymentStatus = async function(orderId, value) {
     }
 };
 
+window.promptShowTtcInvoiceType = async function(defaultCompany = '', defaultIce = '') {
+    if (typeof Swal === 'undefined') {
+        const ans = window.prompt('Facture pour Client (client) ou Wina interne (wina) ?', 'client');
+        if (!ans) return null;
+        return { invoice_request_type: ans.toLowerCase().trim() === 'wina' ? 'wina' : 'client', customer_company: defaultCompany, ice: defaultIce };
+    }
+    const res = await Swal.fire({
+        title: '',
+        width: 460,
+        padding: '1.5rem',
+        customClass: {
+            popup: 'rounded-4 border-0 shadow-lg',
+            htmlContainer: 'm-0 p-0',
+            actions: 'd-flex gap-3 w-100 mt-4 px-0',
+            confirmButton: 'btn btn-primary rounded-pill px-4 py-2 fw-bold flex-fill m-0',
+            cancelButton: 'btn btn-light border rounded-pill px-4 py-2 fw-semibold text-secondary flex-fill m-0',
+        },
+        buttonsStyling: false,
+        html: `
+            <div class="text-start">
+                <div class="d-flex align-items-center gap-3 mb-3 pb-3 border-bottom">
+                    <div style="width: 40px; height: 40px; border-radius: 10px; background: #eff6ff; color: #1d4ed8; display: flex; align-items: center; justify-content: center; border: 1px solid #bfdbfe; flex-shrink: 0;">
+                        <i class="fas fa-file-invoice"></i>
+                    </div>
+                    <div>
+                        <div class="fw-bold text-dark" style="font-size: 1.02rem;">Passage en TTC · Type de facture</div>
+                        <div class="text-muted small">Pour qui la facture doit-elle être créée ?</div>
+                    </div>
+                </div>
+                <div class="d-flex flex-column gap-2 mb-3">
+                    <label class="d-flex align-items-start gap-2 p-3 rounded-3 border bg-light" style="cursor: pointer;" for="swalShowTtcClient">
+                        <input type="radio" name="swalShowTtcInvType" id="swalShowTtcClient" value="client" class="form-check-input mt-1" checked>
+                        <div>
+                            <div class="fw-bold text-dark small"><i class="fas fa-user-tie text-danger me-1"></i>Client (À envoyer au client)</div>
+                            <div class="text-muted" style="font-size: 0.74rem;">La commande reste mise en avant jusqu'à l'envoi de la facture au client.</div>
+                        </div>
+                    </label>
+                    <label class="d-flex align-items-start gap-2 p-3 rounded-3 border bg-light" style="cursor: pointer;" for="swalShowTtcWina">
+                        <input type="radio" name="swalShowTtcInvType" id="swalShowTtcWina" value="wina" class="form-check-input mt-1">
+                        <div>
+                            <div class="fw-bold text-dark small"><i class="fas fa-building text-primary me-1"></i>Wina (Usage interne uniquement)</div>
+                            <div class="text-muted" style="font-size: 0.74rem;">Facture interne Wina, sans envoi requis au client.</div>
+                        </div>
+                    </label>
+                </div>
+                <div class="row g-2">
+                    <div class="col-6">
+                        <label class="form-label small fw-semibold mb-1">Société (optionnel)</label>
+                        <input type="text" id="swalShowTtcCompany" class="form-control form-control-sm" value="${String(defaultCompany || '').replace(/"/g, '&quot;')}" placeholder="Nom société">
+                    </div>
+                    <div class="col-6">
+                        <label class="form-label small fw-semibold mb-1">ICE (optionnel)</label>
+                        <input type="text" id="swalShowTtcIce" class="form-control form-control-sm font-monospace" value="${String(defaultIce || '').replace(/"/g, '&quot;')}" placeholder="N° ICE">
+                    </div>
+                </div>
+            </div>
+        `,
+        showCancelButton: true,
+        confirmButtonText: '<i class="fas fa-check me-1"></i> Passer en TTC',
+        cancelButtonText: 'Annuler',
+        preConfirm: () => {
+            const type = document.querySelector('input[name="swalShowTtcInvType"]:checked')?.value || 'client';
+            const company = document.getElementById('swalShowTtcCompany')?.value?.trim() || '';
+            const ice = document.getElementById('swalShowTtcIce')?.value?.trim() || '';
+            return { invoice_request_type: type, customer_company: company, ice: ice };
+        }
+    });
+    return res.isConfirmed ? res.value : null;
+};
+
 window.quickUpdateShowTaxMode = async function(orderId, value) {
     const pill = document.getElementById(`show-tax-pill-${orderId}`);
     if (pill) {
-        pill.style.opacity = '0.6';
-        pill.style.pointerEvents = 'none';
         if (typeof bootstrap !== 'undefined' && bootstrap.Dropdown) {
             bootstrap.Dropdown.getInstance(pill)?.hide();
         }
         pill.classList.remove('show');
         pill.closest('.dropdown')?.querySelector('.dropdown-menu')?.classList.remove('show');
+    }
+
+    let payload = { tax_mode: value };
+    if (value === 'ttc' && pill && pill.classList.contains('tax-mode-ht')) {
+        const chosenTtc = await promptShowTtcInvoiceType(@json($order->customer_company ?? ''), @json($order->ice ?? ''));
+        if (chosenTtc === null) {
+            return;
+        }
+        payload.invoice_request_type = chosenTtc.invoice_request_type;
+        if (chosenTtc.customer_company) payload.customer_company = chosenTtc.customer_company;
+        if (chosenTtc.ice) payload.ice = chosenTtc.ice;
+    }
+
+    if (pill) {
+        pill.style.opacity = '0.6';
+        pill.style.pointerEvents = 'none';
     }
 
     const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '{{ csrf_token() }}';
@@ -3157,7 +3307,7 @@ window.quickUpdateShowTaxMode = async function(orderId, value) {
                 'X-CSRF-TOKEN': csrfToken,
                 'Accept': 'application/json',
             },
-            body: JSON.stringify({ tax_mode: value }),
+            body: JSON.stringify(payload),
         });
         const data = await res.json();
         if (!res.ok || !data.success || !data.order) {

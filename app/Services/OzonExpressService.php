@@ -388,6 +388,118 @@ class OzonExpressService
     }
 
     /**
+     * Ensure an OzonExpress delivery note (Bon de livraison) exists for this order's parcel
+     * and return its printable PDF URLs (10x10cm label, A4 label, standard BL).
+     *
+     * @throws \RuntimeException
+     */
+    public function ensureDeliveryNoteForOrder(Order $order): array
+    {
+        if (!$this->isConfigured()) {
+            throw new \RuntimeException("Veuillez configurer votre Customer ID et API Key OzonExpress dans les Paramètres.");
+        }
+
+        $tracking = trim((string) $order->ozon_tracking_number);
+        if ($tracking === '') {
+            throw new \RuntimeException("Veuillez d'abord créer un colis OzonExpress pour cette commande.");
+        }
+
+        $blRef = trim((string) $order->ozon_delivery_note_ref);
+
+        if ($blRef === '') {
+            // 0. Check parcel-info first in case this parcel is already attached to a BL in OzonExpress
+            try {
+                $infoRes = Http::asForm()->timeout(15)->post($this->endpoint('parcel-info'), [
+                    'tracking-number' => $tracking,
+                ]);
+                if ($infoRes->successful() && is_array($infoRes->json())) {
+                    $infoJson = $infoRes->json();
+                    $pInfo = $infoJson['PARCEL-INFO']['INFOS'] ?? $infoJson['PARCEL-INFO'] ?? $infoJson;
+                    if (is_array($pInfo)) {
+                        $existingBl = trim((string) ($pInfo['DN_REF'] ?? $pInfo['BL'] ?? $pInfo['DELIVERY_NOTE'] ?? $pInfo['DELIVERY-NOTE'] ?? ''));
+                        if ($existingBl !== '') {
+                            $blRef = $existingBl;
+                        }
+                    }
+                }
+            } catch (\Throwable $e) {
+                // Ignore parcel-info lookup failure and proceed to add-delivery-note
+            }
+        }
+
+        if ($blRef === '') {
+            // 1. Create Delivery Note (official 3-step OzonExpress BL flow)
+            $res1 = Http::timeout(20)->post($this->endpoint('add-delivery-note'));
+            $data1 = $res1->json();
+            if (!$res1->successful() || !is_array($data1)) {
+                throw new \RuntimeException('Erreur OzonExpress lors de la création du bon de livraison (HTTP ' . $res1->status() . ').');
+            }
+
+            if (isset($data1['ADD-BL']['RESULT']) && strtoupper((string) $data1['ADD-BL']['RESULT']) === 'ERROR') {
+                $err = (string) ($data1['ADD-BL']['MESSAGE'] ?? 'Impossible de créer le bon de livraison OzonExpress.');
+                if (stripos($err, 'au moins 1 colis') !== false) {
+                    throw new \RuntimeException("OzonExpress : aucun colis en statut « Nouveau Colis » disponible pour générer un nouveau BL (ce colis est peut-être déjà dans un BL sur OzonExpress). Renseignez la référence du BL existant sur la fiche commande pour imprimer l'étiquette officielle OzonExpress.");
+                }
+                throw new \RuntimeException('OzonExpress : ' . $err);
+            }
+
+            $blRef = trim((string) (
+                $data1['ref']
+                ?? $data1['REF']
+                ?? $data1['ADD-BL']['REF']
+                ?? $data1['ADD-BL']['ref']
+                ?? $data1['ADD-BL']['NEW-BL']['REF']
+                ?? $data1['ADD-BL']['NEW-BL']['ref']
+                ?? $data1['ADD-DELIVERY-NOTE']['REF']
+                ?? $data1['ADD-DELIVERY-NOTE']['ref']
+                ?? ''
+            ));
+            if ($blRef === '') {
+                Log::warning('OzonExpress add-delivery-note unexpected response', ['response' => $data1]);
+                $err = $data1['ERROR'] ?? $data1['error'] ?? $data1['MESSAGE'] ?? ($data1['ADD-BL']['MESSAGE'] ?? 'Impossible de récupérer la référence du bon de livraison OzonExpress.');
+                throw new \RuntimeException((string) $err);
+            }
+
+            // 2. Attach Parcel to Delivery Note
+            $res2 = Http::asForm()->timeout(20)->post($this->endpoint('add-parcel-to-delivery-note'), [
+                'Ref' => $blRef,
+                'Codes' => [0 => $tracking],
+            ]);
+            if (!$res2->successful()) {
+                throw new \RuntimeException('Erreur lors de l\'ajout du colis au bon de livraison (HTTP ' . $res2->status() . ').');
+            }
+            $data2 = $res2->json();
+            if (is_array($data2) && isset($data2['ADD-PARCEL-TO-BL']['RESULT']) && strtoupper((string) $data2['ADD-PARCEL-TO-BL']['RESULT']) === 'ERROR') {
+                throw new \RuntimeException('OzonExpress : ' . (string) ($data2['ADD-PARCEL-TO-BL']['MESSAGE'] ?? 'Impossible d\'ajouter ce colis au BL.'));
+            }
+
+            // 3. Save Delivery Note
+            $res3 = Http::asForm()->timeout(20)->post($this->endpoint('save-delivery-note'), [
+                'Ref' => $blRef,
+            ]);
+            if (!$res3->successful()) {
+                throw new \RuntimeException('Erreur lors de la sauvegarde du bon de livraison (HTTP ' . $res3->status() . ').');
+            }
+            $data3 = $res3->json();
+            if (is_array($data3) && isset($data3['SAVE-BL']['RESULT']) && strtoupper((string) $data3['SAVE-BL']['RESULT']) === 'ERROR') {
+                throw new \RuntimeException('OzonExpress : ' . (string) ($data3['SAVE-BL']['MESSAGE'] ?? 'Impossible de sauvegarder le BL.'));
+            }
+
+            $order->ozon_delivery_note_ref = $blRef;
+            $order->save();
+        }
+
+        $encodedRef = rawurlencode($blRef);
+
+        return [
+            'ref' => $blRef,
+            'label_10x10' => "https://client.ozoneexpress.ma/pdf-delivery-note-tickets-4-4?dn-ref={$encodedRef}",
+            'label_a4' => "https://client.ozoneexpress.ma/pdf-delivery-note-tickets?dn-ref={$encodedRef}",
+            'bl_pdf' => "https://client.ozoneexpress.ma/pdf-delivery-note?dn-ref={$encodedRef}",
+        ];
+    }
+
+    /**
      * Handle incoming OzonExpress webhook payload.
      */
     public function handleWebhook(array $payload): array

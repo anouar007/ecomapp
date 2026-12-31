@@ -87,6 +87,46 @@ class OzonExpressController extends Controller
     }
 
     /**
+     * Generate/reuse OzonExpress delivery note and redirect to the printable delivery label PDF.
+     */
+    public function deliveryLabel(Request $request, Order $order, OzonExpressService $ozon)
+    {
+        $format = strtolower(trim((string) $request->query('format', '10x10')));
+
+        if (empty($order->ozon_tracking_number)) {
+            return back()->with('error', "Veuillez d'abord créer un colis OzonExpress pour cette commande.");
+        }
+
+        try {
+            $urls = $ozon->ensureDeliveryNoteForOrder($order);
+            $targetUrl = match ($format) {
+                'a4' => $urls['label_a4'],
+                'bl', 'standard' => $urls['bl_pdf'],
+                default => $urls['label_10x10'],
+            };
+
+            return redirect()->away($targetUrl);
+        } catch (\Throwable $e) {
+            return redirect()->route('orders.show', $order)->with('error', $e->getMessage());
+        }
+    }
+
+    /**
+     * Save an existing OzonExpress BL reference manually onto the order (when BL was created on Ozon portal).
+     */
+    public function saveDeliveryNoteRef(Request $request, Order $order)
+    {
+        $validated = $request->validate([
+            'ozon_delivery_note_ref' => ['required', 'string', 'max:64'],
+        ]);
+
+        $order->ozon_delivery_note_ref = trim($validated['ozon_delivery_note_ref']);
+        $order->save();
+
+        return redirect()->route('orders.show', $order)->with('success', 'Référence BL OzonExpress enregistrée : ' . $order->ozon_delivery_note_ref);
+    }
+
+    /**
      * Public CSRF-exempt webhook receiver for OzonExpress status notifications.
      */
     public function webhook(Request $request, OzonExpressService $ozon): JsonResponse

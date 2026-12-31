@@ -2504,6 +2504,76 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 });
 
+window.promptTtcInvoiceType = async function(defaultCompany = '', defaultIce = '') {
+    if (typeof Swal === 'undefined') {
+        const ans = window.prompt('Facture pour Client (client) ou Wina interne (wina) ?', 'client');
+        if (!ans) return null;
+        return { invoice_request_type: ans.toLowerCase().trim() === 'wina' ? 'wina' : 'client', customer_company: defaultCompany, ice: defaultIce };
+    }
+    const res = await Swal.fire({
+        title: '',
+        width: 460,
+        padding: '1.5rem',
+        customClass: {
+            popup: 'rounded-4 border-0 shadow-lg',
+            htmlContainer: 'm-0 p-0',
+            actions: 'd-flex gap-3 w-100 mt-4 px-0',
+            confirmButton: 'btn btn-primary rounded-pill px-4 py-2 fw-bold flex-fill m-0',
+            cancelButton: 'btn btn-light border rounded-pill px-4 py-2 fw-semibold text-secondary flex-fill m-0',
+        },
+        buttonsStyling: false,
+        html: `
+            <div class="text-start">
+                <div class="d-flex align-items-center gap-3 mb-3 pb-3 border-bottom">
+                    <div style="width: 40px; height: 40px; border-radius: 10px; background: #eff6ff; color: #1d4ed8; display: flex; align-items: center; justify-content: center; border: 1px solid #bfdbfe; flex-shrink: 0;">
+                        <i class="fas fa-file-invoice"></i>
+                    </div>
+                    <div>
+                        <div class="fw-bold text-dark" style="font-size: 1.02rem;">Passage en TTC · Type de facture</div>
+                        <div class="text-muted small">Pour qui la facture doit-elle être créée ?</div>
+                    </div>
+                </div>
+                <div class="d-flex flex-column gap-2 mb-3">
+                    <label class="d-flex align-items-start gap-2 p-3 rounded-3 border bg-light" style="cursor: pointer;" for="ttcTypeClient">
+                        <input type="radio" name="swalTtcInvType" id="ttcTypeClient" value="client" class="form-check-input mt-1" checked>
+                        <div>
+                            <div class="fw-bold text-dark small"><i class="fas fa-user-tie text-danger me-1"></i>Client (À envoyer au client)</div>
+                            <div class="text-muted" style="font-size: 0.74rem;">La commande reste mise en avant jusqu'à l'envoi de la facture au client.</div>
+                        </div>
+                    </label>
+                    <label class="d-flex align-items-start gap-2 p-3 rounded-3 border bg-light" style="cursor: pointer;" for="ttcTypeWina">
+                        <input type="radio" name="swalTtcInvType" id="ttcTypeWina" value="wina" class="form-check-input mt-1">
+                        <div>
+                            <div class="fw-bold text-dark small"><i class="fas fa-building text-primary me-1"></i>Wina (Usage interne uniquement)</div>
+                            <div class="text-muted" style="font-size: 0.74rem;">Facture interne Wina, sans envoi requis au client.</div>
+                        </div>
+                    </label>
+                </div>
+                <div class="row g-2">
+                    <div class="col-6">
+                        <label class="form-label small fw-semibold mb-1">Société (optionnel)</label>
+                        <input type="text" id="swalTtcCompany" class="form-control form-control-sm" value="${String(defaultCompany || '').replace(/"/g, '&quot;')}" placeholder="Nom société">
+                    </div>
+                    <div class="col-6">
+                        <label class="form-label small fw-semibold mb-1">ICE (optionnel)</label>
+                        <input type="text" id="swalTtcIce" class="form-control form-control-sm font-monospace" value="${String(defaultIce || '').replace(/"/g, '&quot;')}" placeholder="N° ICE">
+                    </div>
+                </div>
+            </div>
+        `,
+        showCancelButton: true,
+        confirmButtonText: '<i class="fas fa-check me-1"></i> Passer en TTC',
+        cancelButtonText: 'Annuler',
+        preConfirm: () => {
+            const type = document.querySelector('input[name="swalTtcInvType"]:checked')?.value || 'client';
+            const company = document.getElementById('swalTtcCompany')?.value?.trim() || '';
+            const ice = document.getElementById('swalTtcIce')?.value?.trim() || '';
+            return { invoice_request_type: type, customer_company: company, ice: ice };
+        }
+    });
+    return res.isConfirmed ? res.value : null;
+};
+
 window.syncListOrderOzon = async function(orderId, btnEl) {
     const origHtml = btnEl ? btnEl.innerHTML : '';
     if (btnEl) {
@@ -3180,6 +3250,23 @@ window.syncListOrderOzon = async function(orderId, btnEl) {
         let deliveredQuantitiesPayload = undefined;
         let partialPaidPayload = undefined;
         let partialDueDatePayload = undefined;
+        let invoiceRequestTypePayload = undefined;
+        let companyNamePayload = undefined;
+        let icePayload = undefined;
+
+        if (field === 'tax_mode' && value === 'ttc') {
+            const sourceTaxPill = document.getElementById(`dt-tax-pill-${orderId}`) || document.getElementById(`mob-tax-pill-${orderId}`);
+            const isCurrentlyHt = !sourceTaxPill || sourceTaxPill.classList.contains('tax-mode-ht');
+            if (isCurrentlyHt) {
+                const chosenTtc = await promptTtcInvoiceType();
+                if (chosenTtc === null) {
+                    return;
+                }
+                invoiceRequestTypePayload = chosenTtc.invoice_request_type;
+                if (chosenTtc.customer_company) companyNamePayload = chosenTtc.customer_company;
+                if (chosenTtc.ice) icePayload = chosenTtc.ice;
+            }
+        }
         if (field === 'status' && value === 'cancelled') {
             const sourceStatusPill = document.getElementById(`dt-status-pill-${orderId}`) || document.getElementById(`mob-status-pill-${orderId}`);
             const existingReason = sourceStatusPill?.dataset.cancellationReason || '';
@@ -3293,6 +3380,15 @@ window.syncListOrderOzon = async function(orderId, btnEl) {
             }
             if (deliveredQuantitiesPayload !== undefined) {
                 bodyPayload.delivered_quantities = deliveredQuantitiesPayload;
+            }
+            if (invoiceRequestTypePayload !== undefined) {
+                bodyPayload.invoice_request_type = invoiceRequestTypePayload;
+            }
+            if (companyNamePayload !== undefined) {
+                bodyPayload.customer_company = companyNamePayload;
+            }
+            if (icePayload !== undefined) {
+                bodyPayload.ice = icePayload;
             }
             if (partialPaidPayload !== undefined) {
                 bodyPayload.paid_amount = partialPaidPayload;
@@ -3699,7 +3795,8 @@ window.syncListOrderOzon = async function(orderId, btnEl) {
             });
         } else {
             const ir = order.invoice_request_status;
-            const irLabel = ir === 'created' ? 'Créée' : (ir === 'sent' ? 'Envoyée' : 'En attente');
+            const typeTag = order.invoice_request_type === 'client' ? ' (Client)' : (order.invoice_request_type === 'wina' ? ' (Wina)' : '');
+            const irLabel = (ir === 'created' ? 'Créée' : (ir === 'sent' ? 'Envoyée' : 'En attente')) + typeTag;
             const irIcon = ir === 'created' ? 'fas fa-file-circle-check' : (ir === 'sent' ? 'fas fa-paper-plane' : 'fas fa-clock');
             const irCheckClass = ir === 'created' ? 'text-primary' : (ir === 'sent' ? 'text-success' : 'text-warning');
 
