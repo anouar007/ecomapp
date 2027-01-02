@@ -8,9 +8,9 @@
         body { margin: 0; padding: 0; background-color: #f1f5f9; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; color: #1e293b; line-height: 1.5; }
         .wrapper { width: 100%; table-layout: fixed; background-color: #f1f5f9; padding: 30px 10px; }
         .email-container { max-width: 620px; margin: 0 auto; background-color: #ffffff; border-radius: 16px; overflow: hidden; box-shadow: 0 4px 24px rgba(15, 23, 42, 0.08); border: 1px solid #e2e8f0; }
-        .email-header { background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%); padding: 32px 30px; text-align: center; border-bottom: 3px solid #dc2626; color: #ffffff; }
-        .brand-title { font-size: 20px; font-weight: 800; letter-spacing: 1px; text-transform: uppercase; margin: 0 0 10px; color: #ffffff; }
-        .alert-pill { display: inline-block; background-color: rgba(220, 38, 38, 0.2); border: 1px solid #dc2626; color: #fecaca; font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.8px; padding: 6px 14px; border-radius: 9999px; }
+        .email-header { background: #26342B; padding: 32px 30px; text-align: center; border-bottom: 3px solid #AE8A52; color: #FAF7F2; }
+        .brand-title { font-size: 20px; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; margin: 0 0 10px; color: #FAF7F2; }
+        .alert-pill { display: inline-block; background-color: rgba(174, 138, 82, 0.18); border: 1px solid #AE8A52; color: #F5E6CC; font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.8px; padding: 6px 14px; border-radius: 9999px; }
         .email-body { padding: 30px; }
         .order-headline { font-size: 22px; font-weight: 800; color: #0f172a; margin: 0 0 6px; }
         .order-date { font-size: 13px; color: #64748b; margin: 0 0 24px; }
@@ -18,7 +18,7 @@
         /* Info Cards */
         .info-grid { width: 100%; border-collapse: separate; border-spacing: 0; margin-bottom: 24px; }
         .info-card { background-color: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px; padding: 18px; vertical-align: top; }
-        .info-card-title { font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.6px; color: #dc2626; margin: 0 0 10px; }
+        .info-card-title { font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.6px; color: #8D6C3A; margin: 0 0 10px; }
         .info-card-text { font-size: 13.5px; color: #334155; margin: 0 0 6px; line-height: 1.45; }
         .info-card-text strong { color: #0f172a; }
         
@@ -33,11 +33,11 @@
         .summary-box { background: #f8fafc; border-radius: 12px; border: 1px solid #e2e8f0; padding: 18px 22px; margin-bottom: 26px; }
         .summary-row { display: flex; justify-content: space-between; font-size: 13.5px; color: #64748b; margin-bottom: 8px; }
         .summary-row.total-row { font-size: 18px; font-weight: 800; color: #0f172a; border-top: 2px dashed #cbd5e1; padding-top: 12px; margin-top: 8px; margin-bottom: 0; }
-        .total-price { color: #dc2626; }
+        .total-price { color: #26342B; }
         
         /* CTA Button */
-        .btn-cta { display: block; text-align: center; background-color: #dc2626; color: #ffffff !important; text-decoration: none; font-size: 15px; font-weight: 700; padding: 14px 28px; border-radius: 10px; margin: 24px 0 16px; box-shadow: 0 4px 12px rgba(220, 38, 38, 0.25); }
-        .btn-cta:hover { background-color: #b91c1c; }
+        .btn-cta { display: block; text-align: center; background-color: #26342B; color: #FAF7F2 !important; text-decoration: none; font-size: 15px; font-weight: 700; padding: 14px 28px; border-radius: 8px; margin: 24px 0 16px; }
+        .btn-cta:hover { background-color: #8D6C3A; }
         
         /* Footer */
         .email-footer { background-color: #f8fafc; border-top: 1px solid #e2e8f0; padding: 20px 30px; text-align: center; font-size: 12px; color: #94a3b8; }
@@ -48,7 +48,7 @@
         <div class="email-container">
             <!-- Header -->
             <div class="email-header">
-                <div class="brand-title">{{ setting('app_name', 'cameralik') }}</div>
+                <div class="brand-title">{{ setting('app_name', 'Solina Gallery') }}</div>
                 <div class="alert-pill">🔔 Nouvelle Commande Reçue</div>
             </div>
 

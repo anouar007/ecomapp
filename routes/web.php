@@ -201,7 +201,14 @@ Route::middleware('auth')->group(function () {
         Route::get('/reports/export-csv', [\App\Http\Controllers\ReportController::class, 'exportCSV'])->name('reports.export.csv');
     });
     
-    // Settings
+    // Email & Notifications Settings (Accessible to Admin & Super Admin)
+    Route::middleware('role:Super Admin|Admin')->group(function () {
+        Route::get('/settings/email', [\App\Http\Controllers\SettingsController::class, 'emailSettings'])->name('settings.email');
+        Route::put('/settings/email', [\App\Http\Controllers\SettingsController::class, 'updateEmailSettings'])->name('settings.email.update');
+        Route::post('/settings/test-email', [\App\Http\Controllers\SettingsController::class, 'sendTestEmail'])->name('settings.test-email');
+    });
+
+    // Full Settings & Brand Studio (Super Admin only)
     Route::middleware('role:Super Admin')->group(function () {
         Route::get('/settings', [\App\Http\Controllers\SettingsController::class, 'index'])->name('settings.index');
         Route::put('/settings', [\App\Http\Controllers\SettingsController::class, 'update'])->name('settings.update');
@@ -210,7 +217,6 @@ Route::middleware('auth')->group(function () {
         Route::post('/settings/stamp', [\App\Http\Controllers\SettingsController::class, 'uploadStamp'])->name('settings.stamp');
         Route::delete('/settings/stamp', [\App\Http\Controllers\SettingsController::class, 'removeStamp'])->name('settings.stamp.remove');
         Route::post('/settings/reset', [\App\Http\Controllers\SettingsController::class, 'reset'])->name('settings.reset');
-        Route::post('/settings/test-email', [\App\Http\Controllers\SettingsController::class, 'sendTestEmail'])->name('settings.test-email');
         Route::post('/settings/seo-boost', [\App\Http\Controllers\SettingsController::class, 'boostSeoAndAiIndex'])->name('settings.seo-boost');
 
         // Centralized Logos & Icons Management Studio

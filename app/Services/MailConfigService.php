@@ -19,8 +19,8 @@ class MailConfigService
             $username = Setting::get('mail_username') ?: config('mail.mailers.smtp.username');
             $password = Setting::get('mail_password') ?: config('mail.mailers.smtp.password');
             $encryption = Setting::get('mail_encryption') ?: config('mail.mailers.smtp.encryption', 'ssl');
-            $fromAddress = Setting::get('mail_from_address') ?: ($username ?: config('mail.from.address', 'contact@winashop.ma'));
-            $fromName = Setting::get('mail_from_name') ?: Setting::get('app_name', config('mail.from.name', 'Wina Shop'));
+            $fromAddress = Setting::get('mail_from_address') ?: ($username ?: config('mail.from.address', 'solinagallery.ma.co@gmail.com'));
+            $fromName = Setting::get('mail_from_name') ?: Setting::get('app_name', config('mail.from.name', 'Solina Gallery'));
 
             // Always configure smtp transport (unless Mail is currently faked in tests)
             $isFaked = class_exists(\Illuminate\Support\Testing\Fakes\MailFake::class) 
@@ -35,7 +35,7 @@ class MailConfigService
             Config::set('mail.mailers.smtp.encryption', ($encryption === 'none' || empty($encryption)) ? null : $encryption);
             Config::set('mail.mailers.smtp.username', $username);
             Config::set('mail.mailers.smtp.password', $password);
-            Config::set('mail.mailers.smtp.timeout', 4);
+            Config::set('mail.mailers.smtp.timeout', 10);
 
             if (!empty($fromAddress)) {
                 Config::set('mail.from.address', $fromAddress);
@@ -54,9 +54,10 @@ class MailConfigService
      */
     public static function getOrderNotificationRecipients(): array
     {
-        $raw = Setting::get('order_notification_email') 
-            ?: Setting::get('contact_email') 
-            ?: Setting::get('company_email') 
+        $raw = Setting::get('order_notification_email')
+            ?: Setting::get('contact_email')
+            ?: Setting::get('company_email')
+            ?: Setting::get('mail_username')
             ?: config('mail.from.address');
 
         if (empty($raw)) {

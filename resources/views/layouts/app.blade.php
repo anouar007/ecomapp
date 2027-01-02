@@ -684,7 +684,16 @@
             </li>
             @endrole
 
-            @can('manage_settings')
+            @hasanyrole('Super Admin|Admin')
+            <li class="sidebar-menu-item">
+                <a href="{{ route('settings.email') }}" class="sidebar-menu-link {{ request()->routeIs('settings.email*') ? 'active' : '' }}">
+                    <i class="fas fa-envelope-open-text"></i>
+                    <span>Emails & Alertes</span>
+                </a>
+            </li>
+            @endhasanyrole
+
+            @role('Super Admin')
             <li class="sidebar-menu-item">
                 <a href="{{ route('settings.logos-icons') }}" class="sidebar-menu-link {{ request()->routeIs('settings.logos-icons*') ? 'active' : '' }}">
                     <i class="fas fa-icons"></i>
@@ -697,7 +706,7 @@
                     <span>Paramètres</span>
                 </a>
             </li>
-            @endcan
+            @endrole
             
             <!-- Developer Credit -->
             <li class="sidebar-menu-item mt-auto pt-4 pb-2 px-4 text-center">

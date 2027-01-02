@@ -28,8 +28,8 @@ class NewOrderNotification extends Mailable
      */
     public function envelope(): Envelope
     {
-        $appName = setting('app_name', config('app.name', 'Wina Shop'));
-        $totalFormatted = number_format($this->order->total, 2, ',', ' ') . ' ' . setting('currency_code', 'DH');
+        $appName = setting('app_name', config('app.name', 'Solina Gallery'));
+        $totalFormatted = currency($this->order->total);
 
         return new Envelope(
             subject: "🔔 [{$appName}] Nouvelle Commande #{$this->order->order_number} ({$totalFormatted})",

@@ -128,6 +128,44 @@ class SettingsController extends Controller
     }
 
     /**
+     * Display the dedicated Email & Notifications settings page.
+     */
+    public function emailSettings()
+    {
+        return view('settings.email');
+    }
+
+    /**
+     * Save only the Email & SMTP settings.
+     */
+    public function updateEmailSettings(Request $request)
+    {
+        $request->validate([
+            'settings' => 'required|array',
+        ]);
+
+        $allowed = [
+            'order_notifications_enabled' => ['boolean', 'email'],
+            'order_notification_email'    => ['string', 'email'],
+            'mail_username'               => ['string', 'email'],
+            'mail_password'               => ['string', 'email'],
+            'mail_host'                   => ['string', 'email'],
+            'mail_port'                   => ['integer', 'email'],
+            'mail_encryption'             => ['string', 'email'],
+            'mail_from_address'           => ['string', 'email'],
+            'mail_from_name'              => ['string', 'email'],
+        ];
+
+        foreach ($allowed as $key => [$type, $group]) {
+            if (array_key_exists($key, $request->settings)) {
+                Setting::set($key, $request->settings[$key], $type, $group);
+            }
+        }
+
+        return back()->with('success', 'Paramètres e-mail et SMTP enregistrés avec succès.');
+    }
+
+    /**
      * Update settings
      *
      * @param Request $request
@@ -373,12 +411,12 @@ class SettingsController extends Controller
         $recipient = $request->input('test_email') 
             ?: Setting::get('order_notification_email') 
             ?: auth()->user()?->email 
-            ?: 'contact@winashop.ma';
+            ?: 'solinagallery.ma.co@gmail.com';
 
         try {
             \App\Services\MailConfigService::applyConfig();
 
-            $appName = Setting::get('app_name', 'Wina Shop');
+            $appName = Setting::get('app_name', 'Solina Gallery');
             $senderEmail = config('mail.from.address');
             $host = config('mail.mailers.smtp.host');
             $port = config('mail.mailers.smtp.port');
